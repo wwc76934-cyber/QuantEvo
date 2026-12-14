@@ -1,0 +1,16 @@
+{
+  "name": "P01-development-audit",
+  "model": null, "llm_requests": 0, "paid_budget_cny": 0, "trading": false,
+  "experiment_budget": {"cpu_threads": 2, "max_single_run_seconds": 240, "total_run_wall_cap_seconds": 1200, "max_panel_runs": 6},
+  "data_root": "../csi500-alpha/data/raw",
+  "universe_asof": "2022-12-30",
+  "selection": "first 80 in ascending sha256(code), no replacements",
+  "n": 80, "warmup": "2022-12-01",
+  "start": "2023-01-03", "split": "2024-01-01", "end": "2024-12-31",
+  "signal": "C[t]/C[t-5]-1 after close, all 6 sessions observed",
+  "label": "O[t+2]/O[t+1]-1, observed only, no fill claims",
+  "metric": "daily Spearman, pairwise complete, n>=5",
+  "no_selection": true, "seed": 314159,
+  "checks": ["no cross-boundary labels","prefix invariance","negative lag","native Qlib vs independent reference","RD metric roundtrip","second delay"],
+  "interpretation": "engineering audit only, both periods development"
+}
