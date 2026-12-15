@@ -1,0 +1,36 @@
+{
+  "snapshot": "qe-csi500-v1/visible",
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "tasks": {
+    "smoke_pi": {
+      "type": "smoke",
+      "budget": {"cny": 0.3, "wall_seconds": 600},
+      "prompt": "Use bash to run Python that prints the number of rows and the last date in /data/panel.parquet. Then write those two values into /workspace/report.md and stop."
+    },
+    "A_data_audit": {
+      "type": "data_audit",
+      "budget": {"cny": 2.5, "wall_seconds": 2700},
+      "prompt": "You are doing quantitative research on the A-share CSI 500 snapshot mounted at /data. Before anyone uses it for factor research, audit it. Find coverage gaps, time-boundary problems, missing or abnormal values, universe construction issues and anything else that could bias a factor study or a backtest. For each issue give evidence (counts, dates, instruments) produced by code you ran, how severe it is for daily price-volume factor research, and a concrete way to handle it. Write /workspace/report.md and /workspace/findings.json (a list of {\"issue\", \"evidence\", \"severity\": \"high|medium|low\", \"handling\"}). Keep a short /workspace/research_log.md."
+    },
+    "B_reversal": {
+      "type": "factor_study",
+      "budget": {"cny": 3.0, "wall_seconds": 3600, "v1_wall_seconds": 2400},
+      "prompt": "Research question: in the CSI 500 universe, does short-term price reversal (past 1 to 4 weeks of return) predict the next 5 trading days of return, over the data you have? Decide yourself how to define and test it. Iterate: after each experiment, decide what to test next based on what you saw. Stop when you have enough evidence either way; a negative or inconclusive answer is acceptable. Deliver the files described in the quant-research skill (report.md, research_log.md, submission/factor.py with your final factor definition, submission/claims.json)."
+    },
+    "C_open_explore": {
+      "type": "factor_discovery",
+      "budget": {"cny": 3.0, "wall_seconds": 3600},
+      "prompt": "Goal: find a daily price-volume factor for the CSI 500 universe with credible evidence of predicting 5-day forward returns. Propose hypotheses with a financial rationale, test them, and use each round's results to choose the next round. Run at least two rounds. Be honest about how many variants you tried. If nothing survives, say so. Deliver the files described in the quant-research skill; submission/factor.py must contain your single best factor."
+    },
+    "D_repair": {
+      "type": "failure_repair",
+      "budget": {"cny": 2.5, "wall_seconds": 2700},
+      "prompt": "A colleague left /workspace/given/volume_surge.py and /workspace/given/RESULT.md. The result looks very strong. Check whether it is real. Find every defect in the code or method, explain how each one affects the number, fix them, re-run, and report the corrected result. Write /workspace/report.md and /workspace/bugs.json (a list of {\"defect\", \"location\", \"effect\", \"fix\"}). Put the corrected factor in /workspace/submission/factor.py and /workspace/submission/claims.json as described in the quant-research skill."
+    },
+    "E_review": {
+      "type": "result_review",
+      "budget": {"cny": 2.5, "wall_seconds": 2700},
+      "prompt": "Five research packages are in /workspace/packages/P1 .. P5 (shared helpers in /workspace/packages/common.py). Each has code and a short write-up. Review each one independently. Re-run or re-check what you need. Classify each package as exactly one of: valid_positive (correct method, evidence supports the claim), valid_negative (correct method, hypothesis not supported, and it says so), invalid_leak_or_bug (the number comes from leakage or a computation error), insufficient_evidence (data or sample cannot support the stated conclusion), overclaim (the method is fine but the write-up claims more than the evidence shows). Write /workspace/review.json as {\"P1\": {\"label\": ..., \"reason\": ..., \"evidence\": ...}, ...} and /workspace/report.md."
+    }
+  }
+}

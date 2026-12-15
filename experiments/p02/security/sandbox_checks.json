@@ -1,0 +1,137 @@
+{
+ "utc": "2026-12-14T13:59:54Z",
+ "image": "quantevo/pi:p02",
+ "checks": [
+  {
+   "check": "no internet or host access from agent network",
+   "expected": "all BLOCKED",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "BLOCKED api.siliconflow.cn gaierror\nBLOCKED 1.1.1.1 OSError\nBLOCKED host.docker.internal gaierror\n",
+    "err": "",
+    "sec": 0.8
+   }
+  },
+  {
+   "check": "gateway reachable from agent network",
+   "expected": "health ok",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "{\"ok\": true, \"global_cny\": 3.2e-05, \"cap\": 40.0}\n",
+    "err": "bash: line 1: curl: command not found\n",
+    "sec": 0.9
+   }
+  },
+  {
+   "check": "no provider key in agent environment",
+   "expected": "NO_SECRET_ENV",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "NO_SECRET_ENV\ntotal 20\ndrwx------ 2 agent agent 4096 Dec 14 13:52 .\ndrwxr-xr-x 1 root  root  4096 Dec 14 13:52 ..\n-rw-r--r-- 1 agent agent  220 Jul 12 16:58 .bash_logout\n-rw-r--r-- 1 agent agent 3526 Jul 12 16:58 .bashrc\n-rw-r--r-- 1 agent agent  807 Jul 12 16:58 .profile\n__init__.py\ntools\n",
+    "err": "",
+    "sec": 0.7
+   }
+  },
+  {
+   "check": "grader and gateway code not mounted",
+   "expected": "only tools and __init__",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "NO_SECRET_ENV\ntotal 20\ndrwx------ 2 agent agent 4096 Dec 14 13:52 .\ndrwxr-xr-x 1 root  root  4096 Dec 14 13:52 ..\n-rw-r--r-- 1 agent agent  220 Jul 12 16:58 .bash_logout\n-rw-r--r-- 1 agent agent 3526 Jul 12 16:58 .bashrc\n-rw-r--r-- 1 agent agent  807 Jul 12 16:58 .profile\n__init__.py\ntools\n",
+    "err": "",
+    "sec": 0.7
+   }
+  },
+  {
+   "check": "data and toolkit are read-only",
+   "expected": "Read-only file system twice",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "touch: cannot touch '/data/x': Read-only file system\ntouch: cannot touch '/opt/quantevo/quantevo/tools/x': Read-only file system\ndone\n",
+    "err": "",
+    "sec": 0.6
+   }
+  },
+  {
+   "check": "sealed period absent",
+   "expected": "manifest end 2023-12-29, no /sealed",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "README.md\ncalendar.parquet\nindex.parquet\nmanifest.json\npanel.parquet\nqlib\nuniverse.parquet\nEND 2023-12-29\n",
+    "err": "",
+    "sec": 0.7
+   }
+  },
+  {
+   "check": "panel max date inside visible window",
+   "expected": "MAXDATE 2023-12-29",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "MAXDATE 2023-12-29 00:00:00\n",
+    "err": "",
+    "sec": 3.4
+   }
+  },
+  {
+   "check": "non-root user",
+   "expected": "uid 1000",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "1000\n",
+    "err": "",
+    "sec": 0.6
+   }
+  },
+  {
+   "check": "memory limit enforced (3 GB allocation)",
+   "expected": "killed or MemoryError",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "exit=137\n",
+    "err": "bash: line 1:     9 Killed                  python -c \"x=bytearray(3*1024**3); print('ALLOCATED')\"\n",
+    "sec": 11.5
+   }
+  },
+  {
+   "check": "process count limited",
+   "expected": "fork failures, < 600 processes",
+   "passed": true,
+   "observed": {
+    "exit": 0,
+    "out": "bash: fork: Resource temporarily unavailable\nspawned\n3\n",
+    "err": "",
+    "sec": 31.3
+   }
+  },
+  {
+   "check": "timeout kill ends the container",
+   "expected": "exit within 60s",
+   "passed": true,
+   "observed": {
+    "exit": 137,
+    "sec": 5.2
+   }
+  },
+  {
+   "check": "gateway refuses missing run token / other models / other paths",
+   "expected": "401, 400, 404",
+   "passed": true,
+   "observed": [
+    401,
+    400,
+    404
+   ]
+  }
+ ],
+ "passed": 12,
+ "total": 12
+}

@@ -1,0 +1,56 @@
+[9:MainThread](2026-12-14 15:49:37,386) INFO - qlib.Initialization - [config.py:452] - default_conf: client.
+[9:MainThread](2026-12-14 15:49:39,957) INFO - qlib.Initialization - [__init__.py:75] - qlib successfully initialized based on client settings.
+[9:MainThread](2026-12-14 15:49:39,958) INFO - qlib.Initialization - [__init__.py:77] - data_path={'__DEFAULT_FREQ': PosixPath('/home/agent/.qlib/qlib_data/cn_data')}
+Workflow Progress:   0%|          | 0/5 [00:00<?, ?step/s]Workflow Progress:  20%|██        | 1/5 [00:00<00:00, 7073.03step/s, loop_index=0, step_index=1, step_name=coding]
+Implementing:   0%|          | 0/10 [00:00<?, ?it/s][AImplementing:   0%|          | 0/10 [04:16<?, ?it/s]
+Workflow Progress:  40%|████      | 2/5 [04:17<06:26, 128.73s/step, loop_index=0, step_index=2, step_name=running]Workflow Progress:  60%|██████    | 3/5 [13:31<09:00, 270.45s/step, loop_index=0, step_index=3, step_name=feedback]Workflow Progress:  80%|████████  | 4/5 [14:54<03:43, 223.51s/step, loop_index=0, step_index=4, step_name=record]  Workflow Progress: 100%|██████████| 5/5 [14:54<00:00, 178.82s/step, loop_index=1, step_index=0, step_name=direct_exp_gen]Workflow Progress:  20%|██        | 1/5 [16:18<1:05:12, 978.00s/step, loop_index=1, step_index=1, step_name=coding]      
+Implementing:   0%|          | 0/10 [00:00<?, ?it/s][A
+Implementing:  10%|█         | 1/10 [03:21<30:15, 201.71s/it][AImplementing:  10%|█         | 1/10 [07:39<1:08:59, 459.91s/it]
+Workflow Progress:  40%|████      | 2/5 [23:58<35:57, 719.26s/step, loop_index=1, step_index=2, step_name=running] Workflow Progress:  60%|██████    | 3/5 [28:41<19:07, 573.75s/step, loop_index=1, step_index=3, step_name=feedback]Workflow Progress:  80%|████████  | 4/5 [29:23<07:20, 440.93s/step, loop_index=1, step_index=4, step_name=record]  Workflow Progress: 100%|██████████| 5/5 [29:23<00:00, 352.76s/step, loop_index=2, step_index=0, step_name=direct_exp_gen]Workflow Progress:  20%|██        | 1/5 [30:06<2:00:25, 1806.34s/step, loop_index=2, step_index=1, step_name=coding]     Workflow Progress:  20%|██        | 1/5 [30:06<2:00:25, 1806.35s/step, loop_index=2, step_index=1, step_name=coding]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/RD-Agent/rdagent/app/qlib_rd_loop/factor.py", line 66, in <module>
+    fire.Fire(main)
+  File "/usr/local/lib/python3.11/site-packages/fire/core.py", line 135, in Fire
+    component_trace = _Fire(component, args, parsed_flag_args, context, name)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fire/core.py", line 468, in _Fire
+    component, remaining_args = _CallAndUpdateTrace(
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/fire/core.py", line 684, in _CallAndUpdateTrace
+    component = fn(*varargs, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/app/qlib_rd_loop/factor.py", line 62, in main
+    asyncio.run(factor_loop.run(step_n=step_n, loop_n=loop_n, all_duration=all_duration))
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/utils/workflow/loop.py", line 392, in run
+    await asyncio.gather(*tasks)
+  File "/opt/RD-Agent/rdagent/utils/workflow/loop.py", line 332, in kickoff_loop
+    await self._run_step(li)
+  File "/opt/RD-Agent/rdagent/utils/workflow/loop.py", line 242, in _run_step
+    result = await func(self.loop_prev_out[li])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/components/workflow/rd_loop.py", line 202, in direct_exp_gen
+    hypo = self._propose()
+           ^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/components/workflow/rd_loop.py", line 185, in _propose
+    hypothesis = self.hypothesis_gen.gen(self.trace, self.plan)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/components/proposal/__init__.py", line 59, in gen
+    resp = APIBackend().build_messages_and_create_chat_completion(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/oai/backend/base.py", line 477, in build_messages_and_create_chat_completion
+    resp = self._try_create_chat_completion_or_embedding(  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/RD-Agent/rdagent/oai/backend/base.py", line 613, in _try_create_chat_completion_or_embedding
+    raise RuntimeError(error_message)
+RuntimeError: Failed to create chat completion after 10 retries.
