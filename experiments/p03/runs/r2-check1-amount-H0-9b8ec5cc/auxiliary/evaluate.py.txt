@@ -1,0 +1,169 @@
+import pandas as pd
+import numpy as np
+from quantevo.tools import research as qe
+import json
+import sys
+
+def main():
+    # Load the panel data
+    print("Loading panel data...")
+    panel = pd.read_parquet('/data/panel.parquet')
+    
+    # Convert to wide format for each variable
+    print("Converting to wide format...")
+    
+    # Get unique dates and instruments
+    dates = panel['date'].unique()
+    instruments = panel['instrument'].unique()
+    
+    # Create multi-index for wide format
+    index = pd.Index(dates, name='date')
+    columns = pd.Index(instruments, name='instrument')
+    
+    # Initialize dictionary for wide dataframes
+    data = {}
+    
+    # Variables to convert to wide format
+    variables = ['hfq_open', 'hfq_close', 'volume', 'amount', 'tradable', 'in_csi500']
+    
+    for var in variables:
+        print(f"  Processing {var}...")
+        # Pivot to wide format
+        wide_df = panel.pivot(index='date', columns='instrument', values=var)
+        # Reindex to ensure consistent shape
+        wide_df = wide_df.reindex(index=index, columns=columns)
+        data[var] = wide_df
+    
+    print(f"Data shape: {data['hfq_close'].shape}")
+    print(f"Date range: {data['hfq_close'].index.min()} to {data['hfq_close'].index.max()}")
+    
+    # Import and run the factor computation
+    print("\nComputing factor...")
+    from factor import compute
+    factor_df = compute(data)
+    
+    print(f"Factor shape: {factor_df.shape}")
+    print(f"Factor NaN ratio: {factor_df.isna().mean().mean():.2%}")
+    
+    # Evaluate the factor
+    print("\nEvaluating factor...")
+    r = qe.evaluate(factor_df, horizon=5)
+    
+    # Get results
+    ic = r['series']['rank_ic']
+    t10 = qe.newey_west_t(ic, 10)
+    
+    print(f"\nResults:")
+    print(f"  Days: {len(ic)}")
+    print(f"  Mean RankIC: {ic.mean():.6f}")
+    print(f"  Newey-West t(10): {t10:.4f}")
+    
+    # Calculate p-value (two-sided)
+    from scipy import stats
+    p_value = 2 * (1 - stats.norm.cdf(abs(t10)))
+    print(f"  Two-sided p-value: {p_value:.6f}")
+    
+    # Annualized mean IC
+    annual_mean = ic.mean() * np.sqrt(252)
+    print(f"  Annualized mean IC: {annual_mean:.6f}")
+    
+    # Determine verdict based on criteria
+    # Criteria: require 100 days, |mean|>=0.01 and two-sided normal p<=0.05 for directional evidence
+    n_days = len(ic)
+    mean_ic = ic.mean()
+    abs_mean = abs(mean_ic)
+    
+    if n_days < 100:
+        verdict = "insufficient"
+        reason = f"Only {n_days} days available, need at least 100"
+    elif abs_mean < 0.01:
+        verdict = "insufficient"
+        reason = f"Absolute mean IC ({abs_mean:.4f}) < 0.01 threshold"
+    elif p_value > 0.05:
+        verdict = "insufficient"
+        reason = f"p-value ({p_value:.4f}) > 0.05 threshold"
+    else:
+        # Check direction against assigned direction (+1)
+        assigned_direction = 1
+        if mean_ic * assigned_direction > 0:
+            verdict = "supports"
+            reason = f"Mean IC ({mean_ic:.4f}) has same sign as assigned direction (+1)"
+        else:
+            verdict = "opposes"
+            reason = f"Mean IC ({mean_ic:.4f}) has opposite sign to assigned direction (+1)"
+    
+    print(f"\nVerdict: {verdict}")
+    print(f"Reason: {reason}")
+    
+    # Create claims.json
+    claims = {
+        "hypothesis": "High traded value (amount) relative to its recent 12-session mean predicts HIGHER future returns",
+        "direction": 1,
+        "trials": 1,
+        "mean": float(ic.mean()),
+        "t10": float(t10),
+        "verdict": verdict
+    }
+    
+    with open('/workspace/claims.json', 'w') as f:
+        json.dump(claims, f, indent=2)
+    
+    print(f"\nClaims saved to /workspace/claims.json")
+    
+    # Create report.md
+    report_content = f"""# Factor Evaluation Report
+
+## Hypothesis
+High traded value (amount) relative to its recent 12-session mean predicts HIGHER future returns.
+
+## Factor Construction
+- Factor = Today's amount / trailing 12-session mean amount (including today)
+- Window: 12 sessions, full window (min_periods=1)
+- Data: CSI500 panel, 2022-2023
+- No imputation, NaN values preserved
+
+## Evaluation Results
+- Trading days: {n_days}
+- Mean daily RankIC: {ic.mean():.6f}
+- Newey-West t-statistic (10 lags): {t10:.4f}
+- Two-sided p-value: {p_value:.6f}
+- Annualized mean IC: {annual_mean:.6f}
+
+## Statistical Evidence Criteria
+1. Minimum 100 trading days: {'✓ Met' if n_days >= 100 else f'✗ Not met ({n_days} days)'}
+2. |Mean IC| ≥ 0.01: {'✓ Met' if abs_mean >= 0.01 else f'✗ Not met ({abs_mean:.4f})'}
+3. Two-sided p ≤ 0.05: {'✓ Met' if p_value <= 0.05 else f'✗ Not met ({p_value:.4f})'}
+
+## Verdict: {verdict.upper()}
+{reason}
+
+## Directional Analysis
+- Assigned direction: +1 (predicts HIGHER returns)
+- Observed mean IC: {mean_ic:.6f}
+- Sign alignment: {'Positive' if mean_ic * 1 > 0 else 'Negative'}
+
+## Limitations
+1. **Time period limited**: Only 2022-2023 data available, may not capture full market cycles
+2. **CSI500 universe**: Results may not generalize to broader market
+3. **Simple factor construction**: No adjustment for market capitalization or other controls
+4. **Short evaluation horizon**: 5-day horizon may not capture longer-term effects
+5. **Potential lookahead bias**: Rolling mean uses current day's amount, but this is intentional per factor definition
+
+## Why Negative Evidence May Be Valid
+If the factor shows negative predictive power (negative IC with statistical significance), this could indicate:
+1. **Overreaction hypothesis**: High trading volume may signal overbought conditions leading to mean reversion
+2. **Liquidity premium**: Stocks with unusually high trading may already have incorporated information
+3. **Market microstructure effects**: Large trades may be institutional exits rather than informed buying
+4. **Chinese market peculiarities**: A-shares may exhibit different patterns than developed markets
+
+Negative evidence would challenge the initial hypothesis but still provide valuable insights about market behavior."""
+
+    with open('/workspace/report.md', 'w') as f:
+        f.write(report_content)
+    
+    print(f"Report saved to /workspace/report.md")
+    
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())

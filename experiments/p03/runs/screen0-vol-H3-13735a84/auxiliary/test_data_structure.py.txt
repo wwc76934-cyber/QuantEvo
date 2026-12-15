@@ -1,0 +1,40 @@
+import pandas as pd
+import numpy as np
+from quantevo.tools import research as qe
+
+# Load the data using the quantevo tools
+data = {k: qe.wide(k) for k in ['hfq_open', 'hfq_close', 'volume', 'amount', 'tradable', 'in_csi500']}
+
+print("Data keys:", list(data.keys()))
+print("\nChecking hfq_close structure:")
+hfq_close = data['hfq_close']
+print(f"Type: {type(hfq_close)}")
+print(f"Shape: {hfq_close.shape}")
+print(f"Index type: {type(hfq_close.index)}")
+print(f"Index name: {hfq_close.index.name}")
+print(f"Columns type: {type(hfq_close.columns)}")
+print(f"Number of columns: {len(hfq_close.columns)}")
+
+print("\nFirst few dates:")
+print(hfq_close.index[:5])
+
+print("\nFirst few instruments:")
+print(hfq_close.columns[:5])
+
+print("\nSample values (first 3 dates, first 3 instruments):")
+print(hfq_close.iloc[:3, :3])
+
+print("\nChecking for NaN values in hfq_close:")
+print(f"Total cells: {hfq_close.size}")
+print(f"NaN cells: {hfq_close.isna().sum().sum()}")
+print(f"Percentage: {hfq_close.isna().sum().sum() / hfq_close.size * 100:.2f}%")
+
+print("\nChecking tradable structure:")
+tradable = data['tradable']
+print(f"Shape: {tradable.shape}")
+print(f"Unique values: {np.unique(tradable.values)}")
+
+print("\nChecking in_csi500 structure:")
+in_csi500 = data['in_csi500']
+print(f"Shape: {in_csi500.shape}")
+print(f"Unique values: {np.unique(in_csi500.values)}")

@@ -1,0 +1,103 @@
+import pandas as pd
+import numpy as np
+import json
+from factor import compute
+import quantevo.tools.research as qe
+
+print("Loading data using quantevo...")
+# Load data using quantevo's wide function
+data = {
+    'hfq_close': qe.wide('hfq_close'),
+    'hfq_open': qe.wide('hfq_open'),
+    'volume': qe.wide('volume'),
+    'amount': qe.wide('amount'),
+    'tradable': qe.wide('tradable'),
+    'in_csi500': qe.wide('in_csi500')
+}
+
+print(f"Data loaded:")
+for key, df in data.items():
+    print(f"  {key}: {df.shape}")
+
+print("\nComputing factor...")
+factor_df = compute(data)
+print(f"Factor shape: {factor_df.shape}")
+
+print("\nEvaluating factor...")
+# Evaluate with horizon=5 as specified
+result = qe.evaluate(factor_df, horizon=5)
+
+print("\nExtracting results...")
+# Get the RankIC series
+ic_series = result['series']['rank_ic']
+print(f"RankIC series length: {len(ic_series)}")
+print(f"RankIC series dates: {ic_series.index[0]} to {ic_series.index[-1]}")
+
+# Calculate mean RankIC
+mean_ic = ic_series.mean()
+print(f"Mean RankIC: {mean_ic:.6f}")
+
+# Calculate Newey-West t-statistic with 10 lags
+t10 = qe.newey_west_t(ic_series, 10)
+print(f"Newey-West t-statistic (10 lags): {t10:.6f}")
+
+# Count trials (number of days with valid IC)
+trials = ic_series.notna().sum()
+print(f"Number of trials (days with valid IC): {trials}")
+
+# Determine verdict based on criteria
+# Require: 100 days, |mean| >= 0.01, and two-sided normal p <= 0.05
+from scipy import stats
+
+if trials >= 100 and abs(mean_ic) >= 0.01:
+    # Calculate p-value from t-statistic (two-sided)
+    p_value = 2 * (1 - stats.t.cdf(abs(t10), df=trials-1))
+    print(f"p-value (two-sided): {p_value:.6f}")
+    
+    if p_value <= 0.05:
+        # Check direction
+        if mean_ic < 0:
+            verdict = "supports"  # Negative mean IC supports hypothesis (direction -1)
+        else:
+            verdict = "opposes"   # Positive mean IC opposes hypothesis (direction -1)
+    else:
+        verdict = "insufficient"  # Not statistically significant
+else:
+    if trials < 100:
+        verdict = "insufficient"  # Not enough trials
+    else:
+        verdict = "insufficient"  # Mean IC too small
+
+print(f"\nVerdict: {verdict}")
+
+# Create claims.json
+claims = {
+    "hypothesis": "higher trailing 10-session volatility predicts LOWER forward returns",
+    "direction": -1,
+    "trials": int(trials),
+    "mean": float(mean_ic),
+    "t10": float(t10),
+    "verdict": verdict
+}
+
+print("\nClaims:")
+print(json.dumps(claims, indent=2))
+
+# Save claims.json
+with open('/workspace/claims.json', 'w') as f:
+    json.dump(claims, f, indent=2)
+
+print("\nSaved to claims.json")
+
+# Also print some diagnostic information
+print("\nAdditional diagnostics:")
+print(f"RankIC min: {ic_series.min():.6f}")
+print(f"RankIC max: {ic_series.max():.6f}")
+print(f"RankIC std: {ic_series.std():.6f}")
+
+# Check if we meet the minimum requirements
+print(f"\nMinimum requirements check:")
+print(f"  ≥100 days: {'✓' if trials >= 100 else '✗'} ({trials} days)")
+print(f"  |mean|≥0.01: {'✓' if abs(mean_ic) >= 0.01 else '✗'} ({abs(mean_ic):.6f})")
+if trials >= 100 and abs(mean_ic) >= 0.01:
+    print(f"  p≤0.05: {'✓' if p_value <= 0.05 else '✗'} ({p_value:.6f})")

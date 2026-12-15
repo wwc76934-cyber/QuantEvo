@@ -13,7 +13,7 @@ def charge(ticket):
     if rec['status']!=599 or rec['book_state']!='uncertain':
         raise ValueError('Only a reviewed transport disconnect can be accounted this way')
     body=(folder/'bodies'/rec['run']/('%05d.resp.txt'%rec['seq'])).read_bytes()
-    if not body.startswith(b"RemoteDisconnected("):
+    if not body.startswith((b"RemoteDisconnected(",b"URLError(ConnectionRefusedError(")):
         raise ValueError('Inspect this error separately')
     if any((LAB/'tickets').iterdir()):
         raise RuntimeError('Active grants')
@@ -29,7 +29,8 @@ def charge(ticket):
         after=db.execute('select count(*),sum(cost),sum(tokens) from calls').fetchone()
         if before!=after:
             raise RuntimeError('accounting mismatch')
-        save(OUT/f'charge-{ticket}.json',dict(original=rec,reason='RemoteDisconnected; fully charged, no refund',
+        reason='RemoteDisconnected' if body.startswith(b'Remote') else 'ConnectionRefusedError'
+        save(OUT/f'charge-{ticket}.json',dict(original=rec,reason=reason+'; fully charged, no refund',
             state='charged_max',units=['requests','microcny','token bound'],before=before,after=after))
 
 

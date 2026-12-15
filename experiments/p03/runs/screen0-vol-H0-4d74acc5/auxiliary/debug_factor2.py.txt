@@ -1,0 +1,81 @@
+import pandas as pd
+import numpy as np
+from factor import compute
+
+# Load the panel data
+print("Loading panel data...")
+panel = pd.read_parquet('/data/panel.parquet')
+
+# Convert to wide format
+close_wide = panel.pivot(index='date', columns='instrument', values='hfq_close')
+
+# Find instruments with most data
+instrument_counts = panel.groupby('instrument').size()
+top_instruments = instrument_counts.nlargest(5).index.tolist()
+
+print(f"Instruments with most data:")
+for i, inst in enumerate(top_instruments):
+    count = instrument_counts[inst]
+    print(f"  {i+1}. {inst}: {count} observations")
+
+# Test with first instrument
+instrument = top_instruments[0]
+print(f"\nTesting with instrument {instrument}...")
+
+# Get the data
+inst_data = panel[panel['instrument'] == instrument].sort_values('date')
+close_series = close_wide[instrument]
+
+print(f"  Total observations: {len(inst_data)}")
+print(f"  Date range: {inst_data['date'].min()} to {inst_data['date'].max()}")
+print(f"  NaN in wide series: {close_series.isna().sum()} out of {len(close_series)}")
+
+# Manual calculation
+log_returns = np.log(close_series / close_series.shift(1))
+rolling_std = log_returns.rolling(window=10, min_periods=10).std(ddof=0)
+annualized_vol = rolling_std * np.sqrt(252)
+
+print(f"\nManual calculation:")
+print(f"  First valid log return at index: {log_returns.first_valid_index()}")
+print(f"  First valid rolling std at index: {rolling_std.first_valid_index()}")
+print(f"  Value at first valid rolling std: {rolling_std[rolling_std.first_valid_index()]:.6f}")
+print(f"  Annualized vol at that point: {annualized_vol[annualized_vol.first_valid_index()]:.6f}")
+
+# Check values around day 10
+print(f"\nValues around day 10 (indices 8-12):")
+for i in range(8, 13):
+    date = close_series.index[i]
+    print(f"  Index {i} ({date}):")
+    print(f"    Close: {close_series.iloc[i]:.4f}")
+    print(f"    Log return: {log_returns.iloc[i]:.6f}")
+    print(f"    Rolling std: {rolling_std.iloc[i]:.6f}")
+    print(f"    Annualized vol: {annualized_vol.iloc[i]:.6f}")
+
+# Now test the factor function
+print(f"\n\nTesting factor function...")
+open_wide = panel.pivot(index='date', columns='instrument', values='hfq_open')
+volume_wide = panel.pivot(index='date', columns='instrument', values='volume')
+amount_wide = panel.pivot(index='date', columns='instrument', values='amount')
+tradable_wide = panel.pivot(index='date', columns='instrument', values='tradable')
+in_csi500_wide = panel.pivot(index='date', columns='instrument', values='in_csi500')
+
+data = {
+    'hfq_close': close_wide,
+    'hfq_open': open_wide,
+    'volume': volume_wide,
+    'amount': amount_wide,
+    'tradable': tradable_wide,
+    'in_csi500': in_csi500_wide
+}
+
+factor = compute(data)
+
+print(f"\nFactor values for {instrument} around day 10:")
+for i in range(8, 13):
+    date = factor.index[i]
+    factor_value = factor.loc[date, instrument]
+    manual_value = annualized_vol.iloc[i]
+    print(f"  Index {i} ({date}):")
+    print(f"    Factor: {factor_value:.6f}")
+    print(f"    Manual: {manual_value:.6f}")
+    print(f"    Match: {np.isclose(factor_value, manual_value) or (pd.isna(factor_value) and pd.isna(manual_value))}")

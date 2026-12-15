@@ -1,0 +1,35 @@
+import sys
+sys.path.insert(0, '/workspace')
+
+from factor import compute
+import pandas as pd
+import numpy as np
+
+# Load data
+print("Loading data...")
+df = pd.read_parquet('/data/panel.parquet')
+
+# Reshape to wide format
+print("Reshaping to wide format...")
+data_dict = {}
+for col in ['hfq_open', 'hfq_close', 'volume', 'amount', 'tradable', 'in_csi500']:
+    wide = df.pivot(index='date', columns='instrument', values=col)
+    data_dict[col] = wide
+
+print(f"Data shapes:")
+for k, v in data_dict.items():
+    print(f"  {k}: {v.shape}")
+
+# Compute factor
+print("\nComputing factor...")
+factor = compute(data_dict)
+print(f"Factor shape: {factor.shape}")
+print(f"Factor non-NaN count: {factor.notna().sum().sum()}")
+print(f"Factor sample:\n{factor.iloc[:5, :5]}")
+
+# Check for any issues
+print(f"\nFactor stats:")
+print(f"  Mean: {factor.stack().mean():.6f}")
+print(f"  Std: {factor.stack().std():.6f}")
+print(f"  Min: {factor.stack().min():.6f}")
+print(f"  Max: {factor.stack().max():.6f}")

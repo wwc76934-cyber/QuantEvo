@@ -1,0 +1,66 @@
+import pandas as pd
+import numpy as np
+from factor import compute
+
+# Load the panel data
+print("Loading panel data...")
+panel = pd.read_parquet('/data/panel.parquet')
+
+# Convert to wide format for testing
+print("Converting to wide format...")
+close_wide = panel.pivot(index='date', columns='instrument', values='hfq_close')
+open_wide = panel.pivot(index='date', columns='instrument', values='hfq_open')
+volume_wide = panel.pivot(index='date', columns='instrument', values='volume')
+amount_wide = panel.pivot(index='date', columns='instrument', values='amount')
+tradable_wide = panel.pivot(index='date', columns='instrument', values='tradable')
+in_csi500_wide = panel.pivot(index='date', columns='instrument', values='in_csi500')
+
+# Create data dict
+data = {
+    'hfq_close': close_wide,
+    'hfq_open': open_wide,
+    'volume': volume_wide,
+    'amount': amount_wide,
+    'tradable': tradable_wide,
+    'in_csi500': in_csi500_wide
+}
+
+print(f"Data shapes:")
+print(f"  Close: {close_wide.shape}")
+print(f"  Open: {open_wide.shape}")
+print(f"  Dates: {close_wide.index.min()} to {close_wide.index.max()}")
+print(f"  Instruments: {len(close_wide.columns)}")
+
+# Test the compute function
+print("\nComputing factor...")
+factor = compute(data)
+
+print(f"\nFactor shape: {factor.shape}")
+print(f"Factor index matches close index: {factor.index.equals(close_wide.index)}")
+print(f"Factor columns matches close columns: {factor.columns.equals(close_wide.columns)}")
+
+# Check some sample values
+print(f"\nSample factor values (first 5 dates, first 5 instruments):")
+print(factor.iloc[:5, :5])
+
+# Check for NaN patterns
+print(f"\nNaN statistics:")
+print(f"  Total values: {factor.size}")
+print(f"  NaN count: {factor.isna().sum().sum()}")
+print(f"  NaN percentage: {factor.isna().sum().sum() / factor.size * 100:.2f}%")
+
+# Check that we have full windows
+print(f"\nChecking window requirements...")
+# The first 9 rows should be NaN (need 10 returns for full window)
+print(f"  First 9 rows all NaN: {factor.iloc[:9].isna().all().all()}")
+print(f"  Row 10 has some non-NaN: {not factor.iloc[9].isna().all()}")
+
+# Verify calculation for a specific instrument
+print(f"\nVerifying calculation for instrument {factor.columns[0]}...")
+inst_close = close_wide[factor.columns[0]]
+log_returns = np.log(inst_close / inst_close.shift(1))
+manual_vol = log_returns.rolling(window=10, min_periods=10).std(ddof=0) * np.sqrt(252)
+
+print(f"  Manual calc row 10: {manual_vol.iloc[9]:.6f}")
+print(f"  Factor row 10: {factor.iloc[9, 0]:.6f}")
+print(f"  Match: {np.isclose(manual_vol.iloc[9], factor.iloc[9, 0])}")

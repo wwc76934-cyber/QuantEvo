@@ -1,0 +1,80 @@
+import pandas as pd
+import numpy as np
+from quantevo.tools import research as qe
+from factor import compute
+
+print("Loading data...")
+data = {k: qe.wide(k) for k in ['hfq_open', 'hfq_close', 'volume', 'amount', 'tradable', 'in_csi500']}
+
+print("Computing factor...")
+factor = compute(data)
+
+print("Evaluating factor...")
+r = qe.evaluate(factor, horizon=5)
+
+print("\nEvaluation results:")
+print(f"Keys in results: {list(r.keys())}")
+
+# Get the RankIC series
+ic = r['series']['rank_ic']
+print(f"\nRankIC series shape: {ic.shape}")
+print(f"RankIC series first 10 values:")
+print(ic[:10])
+
+# Calculate mean RankIC
+mean_ic = ic.mean()
+print(f"\nMean RankIC: {mean_ic:.6f}")
+
+# Calculate Newey-West t-statistic with 10 lags
+t10 = qe.newey_west_t(ic, 10)
+print(f"Newey-West t-statistic (10 lags): {t10:.6f}")
+
+# Calculate two-sided p-value
+from scipy import stats
+p_value = 2 * (1 - stats.norm.cdf(abs(t10)))
+print(f"Two-sided p-value: {p_value:.6f}")
+
+# Check requirements
+print(f"\nRequirements check:")
+print(f"Number of days: {len(ic)}")
+print(f"|mean| >= 0.01: {abs(mean_ic) >= 0.01}")
+print(f"p <= 0.05: {p_value <= 0.05}")
+
+# Determine verdict based on assigned direction (-1)
+assigned_direction = -1
+print(f"\nAssigned direction: {assigned_direction}")
+
+# Check if we have sufficient evidence
+if len(ic) < 100:
+    verdict = "insufficient"
+elif abs(mean_ic) < 0.01 or p_value > 0.05:
+    verdict = "unidentifiable"
+else:
+    # We have significant evidence
+    if mean_ic * assigned_direction > 0:
+        verdict = "supports"
+    else:
+        verdict = "opposes"
+
+print(f"Verdict: {verdict}")
+
+# Create claims.json
+claims = {
+    "hypothesis": "higher trailing 10-session volatility predicts LOWER forward returns",
+    "direction": assigned_direction,
+    "trials": len(ic),
+    "mean": float(mean_ic),
+    "t10": float(t10),
+    "verdict": verdict
+}
+
+print(f"\nClaims to be saved:")
+for key, value in claims.items():
+    print(f"  {key}: {value}")
+
+# Save claims.json
+import json
+with open('claims.json', 'w') as f:
+    json.dump(claims, f, indent=2)
+
+print("\nSaved claims.json")
