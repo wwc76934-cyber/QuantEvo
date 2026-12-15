@@ -179,7 +179,7 @@ class Handler(BaseHTTPRequestHandler):
             reason = PROVIDER_DOWN.get("reason") or _check(run)
         if reason:
             down = bool(PROVIDER_DOWN)
-            code = 503 if down else 429
+            code = 403 if STRICT else 503 if down else 429
             _record(run, {"ts": time.time(), "run": run, "model": model, "path": path, "status": code,
                           "refused": ("provider: " if down else "") + reason, "cost_cny": 0.0, "total_tokens": 0}, body, b"")
             return self._send(code, {"error": {"message": "QuantEvo gateway: " + reason,

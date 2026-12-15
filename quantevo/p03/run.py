@@ -45,7 +45,7 @@ def manifest():
            ROOT/'quantevo/trace/normalize.py',VISIBLE/'panel.parquet',SLICE/'panel.parquet']
     for folder in [PI/'agent-dir',H,HERE,ROOT/'quantevo/gateway']:
         paths.extend(x for x in folder.iterdir() if x.is_file())
-    return {'files':{p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)},
+    return {'revision':'R2','files':{p.relative_to(ROOT).as_posix():digest(p) for p in sorted(paths)},
             'model':C['model'],'images':[C['pi'],C['gateway']], 'schedule':[list(x) for x in schedule()],
             'provider':'SiliconFlow','pi':'1.10.0','memory':'fresh','tools':['bash','read','edit','write'],
             'skills':[],'system':'image default','temperature':0.5,'cutoffs':'3 fresh host random draws without replacement from [75,n-2] per execution',
@@ -79,7 +79,7 @@ def start():
 
 def one(entry):
     block,key,arm=entry
-    run='-'.join([block,key,arm,secrets.token_hex(4)])
+    run='-'.join(['r2',block,key,arm,secrets.token_hex(4)])
     print('begin',run,utc(),flush=True)
     base=LAB/'runs'/run
     out=OUT/'runs'/run
@@ -87,7 +87,7 @@ def one(entry):
     for d in (ws,trace): d.mkdir(parents=True)
     shutil.copytree(PI/'agent-dir',ad)
     task=C['tasks'][key]
-    prompt=task['goal']+'\nAssigned direction: '+str(task['direction'])+'\n'+(H/'base.md').read_text()
+    prompt=task['goal']+'\nAssigned direction: '+str(task['direction'])+'\n'+(H/'base.md').read_text('utf8')
     extra=[]
     if arm in ('H2','H23'):
         prompt+='\nOptional tool: python /check.py tests your factor.py for index and prefix consistency before submission.'
@@ -104,6 +104,7 @@ def one(entry):
         save(ticket,dict(run=run,task=key,deadline=time.time()+C['wall']))
         args=['--network',net,*hardening(),'-e','QE_RUN_KEY='+token,'-e','QE_DATA=/data','-e','HOME=/home/agent',
               '-e',f'QE_WALL_BUDGET_S={C["wall"]}','-e',f'QE_BASH_TIMEOUT_S={C["bash"]}',
+              '-v',f'{H/"evaluate.py"}:/evaluate.py:ro',
               '-v',f'{SLICE}:/data:ro','-v',f'{ROOT/"quantevo/tools"}:/opt/quantevo/quantevo/tools:ro',
               '-v',f'{PI/"extensions"}:/opt/ext:ro','-v',f'{ws}:/workspace','-v',f'{trace}:/trace',
               '-v',f'{ad}:/home/agent/.pi/agent',*extra,C['pi'],'pi','--mode','json','--session-dir','/trace/sessions',
@@ -116,10 +117,13 @@ def one(entry):
         docker('network','rm',net)
     time.sleep(1)
     rows=[json.loads(x) for x in (BOOK/'ledger.jsonl').read_text().splitlines() if json.loads(x)['run']==run] if (BOOK/'ledger.jsonl').exists() else []
-    status='timeout' if timeout else 'infra' if not rows or any(r['status']!=200 for r in rows) else 'agent_error' if rc else 'finished'
+    status='timeout' if timeout else 'infra' if not rows or any(r['status']!=200 and 'refused' not in r for r in rows) else 'agent_error' if rc else 'finished'
     sessions=list(trace.rglob('*.jsonl'))
     sess=next((s for s in sessions if s.name!='events.jsonl'),None)
     steps=pi_steps(sess) if sess else []
+    errors=pi_summary(steps)['errors']
+    if status=='finished' and any('circuit breaker' in e for e in errors):status='infra'
+    if status=='finished' and any('budget' in e or 'cap reached' in e for e in errors):status='limit'
     meta.update(status=status,end=utc(),wall=seconds,rc=rc,calls=len(rows),cost=sum(r['cost_cny'] for r in rows),
                 tokens=sum(r['total_tokens'] for r in rows),trace=pi_summary(steps),delivered=all((ws/f).is_file() for f in ['factor.py','report.md','claims.json']))
     save(out/'run.json',meta)
@@ -147,9 +151,9 @@ def main():
         return
     start()
     try:
-        with cf.ThreadPoolExecutor(5) as pool:
+        with cf.ThreadPoolExecutor(4) as pool:
             items=iter(schedule()[int(op):int(sys.argv[2])])
-            pending={pool.submit(one,x) for x in [next(items,None) for _ in range(5)] if x}
+            pending={pool.submit(one,x) for x in [next(items,None) for _ in range(4)] if x}
             while pending:
                 done,pending=cf.wait(pending,return_when=cf.FIRST_COMPLETED)
                 if 'infra' in [x.result() for x in done]:break
