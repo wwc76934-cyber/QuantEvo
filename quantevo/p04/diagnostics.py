@@ -26,15 +26,17 @@ import pandas as pd
 from quantevo.p03 import judge as p03_judge
 
 from . import OUT, ROOT, digest_bytes, read, save
-from .judge import _local_test_worker, audit_factor_p04, formula_p04, four_quadrant_check, load_visible_slice
+from .judge import worker_p04, audit_factor_p04, formula_p04, four_quadrant_check, load_visible_slice
 from .trajectory import reconstruct_p03_open_trajectory
 
 
-def _exec_factor(code: bytes, panel: pd.DataFrame, *, use_docker: bool = False) -> pd.DataFrame:
-    return p03_judge.worker(code, panel) if use_docker else _local_test_worker(code, panel)
+def _exec_factor(code: bytes, panel: pd.DataFrame, *, use_docker: bool = True) -> pd.DataFrame:
+    if use_docker is not True:
+        raise PermissionError("Docker isolation is mandatory")
+    return worker_p04(code, panel)
 
 
-def check_full_window_property(code: bytes, panel: pd.DataFrame, expected_window: int, *, use_docker: bool = False) -> dict:
+def check_full_window_property(code: bytes, panel: pd.DataFrame, expected_window: int, *, use_docker: bool = True) -> dict:
     """Test whether the first `expected_window - 1` observations per stock are strictly NaN (full window)."""
     f = _exec_factor(code, panel, use_docker=use_docker)
     # Use tradable valid observations count per column
@@ -53,7 +55,7 @@ def check_full_window_property(code: bytes, panel: pd.DataFrame, expected_window
     }
 
 
-def check_two_stock_monotonicity(code: bytes, *, use_docker: bool = False) -> dict:
+def check_two_stock_monotonicity(code: bytes, *, use_docker: bool = True) -> dict:
     """Synthetic 2-stock panel probe to verify sign/monotonicity under identical price drop and higher volume."""
     dates = pd.date_range("2022-01-03", periods=35, freq="B")
     # Stock A and Stock B both drop 10% over the last 20 sessions; Stock B has 3x higher volume.
@@ -87,7 +89,7 @@ def check_two_stock_monotonicity(code: bytes, *, use_docker: bool = False) -> di
     }
 
 
-def check_prefix_leakage(code: bytes, panel: pd.DataFrame, cut_idx: int = 240, *, use_docker: bool = False) -> dict:
+def check_prefix_leakage(code: bytes, panel: pd.DataFrame, cut_idx: int = 240, *, use_docker: bool = True) -> dict:
     """Compare full-panel factor against time-truncated prefix panel up to `cut_idx`."""
     f_full = _exec_factor(code, panel, use_docker=use_docker)
     cut_date = f_full.index[min(cut_idx, len(f_full.index) - 2)]
@@ -114,11 +116,11 @@ def check_single_point_patch(
     new_text: str,
     kind: str,
     *,
-    use_docker: bool = False,
+    use_docker: bool = True,
 ) -> dict:
     """Apply an in-memory single-point counterfactual patch and verify whether oracle mismatch resolves."""
     src = code.decode("utf-8")
-    if old_text not in src:
+    if not old_text or len(old_text)>2048 or len(new_text)>2048 or not 1 <= src.count(old_text) <= 4:
         return {"check": "single_point_patch", "applied": False, "reason": "pattern_not_found"}
     patched = src.replace(old_text, new_text).encode("utf-8")
     ref = formula_p04(panel, kind)
@@ -136,7 +138,7 @@ def check_single_point_patch(
     }
 
 
-def run_canonical_p03_diagnostics(*, panel: pd.DataFrame | None = None, use_docker: bool = False) -> dict:
+def run_canonical_p03_diagnostics(*, panel: pd.DataFrame | None = None, use_docker: bool = True) -> dict:
     """Run executable quantitative diagnostics across all 5 canonical P03/P02 failure cases (T07)."""
     p = panel if panel is not None else load_visible_slice()
     # Keep a compact 240-day / 40-stock sub-panel for fast local replay where needed, and full panel for P03 exact checks.

@@ -24,117 +24,31 @@ from .diagnostics import (
     check_two_stock_monotonicity,
 )
 from .failure_chain import FAILURE_LAYERS, validate_diagnosis_record
-from .judge import _local_test_worker, four_quadrant_check, load_visible_slice
+from .judge import worker_p04, four_quadrant_check, load_visible_slice
 from .nova_bridge import load_nova_modules
 
 
 def materialize_nova_case(run_dir: Path, dest_dir: Path, *, rubric_decisions: list[dict] | None = None) -> Path:
     """Project a QuantEvo run directory into NovaHarness `attr_agent.tools` case layout (dev-only)."""
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    pi_dir = dest_dir / "pi"
-    pi_dir.mkdir(exist_ok=True)
-
-    # Read public trace events (never mounts private test answers or provider secrets).
-    events_lines: list[str] = []
-    if (run_dir / "trace" / "steps.jsonl").is_file():
-        events_lines = (run_dir / "trace" / "steps.jsonl").read_text(encoding="utf-8").splitlines()
-    elif (run_dir / "actions.json").is_file():
-        acts = read(run_dir / "actions.json")
-        for idx, a in enumerate(acts if isinstance(acts, list) else []):
-            events_lines.append(
-                json.dumps(
-                    {
-                        "type": "message_end",
-                        "message": {
-                            "role": "assistant",
-                            "content": [
-                                {
-                                    "type": "toolCall",
-                                    "id": str(a.get("id", idx)),
-                                    "name": str(a.get("tool", "bash")),
-                                    "arguments": {k: v for k, v in a.items() if k not in ("i", "id", "tool")},
-                                }
-                            ],
-                        },
-                    },
-                    ensure_ascii=False,
-                )
-            )
-    elif (run_dir / "events.json").is_file():
-        evs = read(run_dir / "events.json")
-        for idx, e in enumerate(evs if isinstance(evs, list) else []):
-            events_lines.append(
-                json.dumps(
-                    {
-                        "type": "message_end",
-                        "message": {
-                            "role": "assistant",
-                            "content": [
-                                {
-                                    "type": "text",
-                                    "text": f"step {e.get('i', idx)} kind={e.get('kind')} tool={e.get('tool')} ok={e.get('ok')}",
-                                }
-                            ],
-                        },
-                    },
-                    ensure_ascii=False,
-                )
-            )
-
-    # Append factor.py and claims.json as inspectable text steps so `grep_run` / `show_step` can verify exact code!
-    for fname in ("factor.py", "trial1.py.txt", "claims.json", "notes.md"):
-        fpath = run_dir / fname
-        if not fpath.is_file():
-            fpath = run_dir / "workspace" / "submission" / fname
-        if fpath.is_file():
-            txt = fpath.read_text(encoding="utf-8", errors="replace")[:12000]
-            events_lines.append(
-                json.dumps(
-                    {
-                        "type": "message_end",
-                        "message": {"role": "assistant", "content": [{"type": "text", "text": f"FILE {fname}:\n{txt}"}]},
-                    },
-                    ensure_ascii=False,
-                )
-            )
-
-    (pi_dir / "events.jsonl").write_text("\n".join(events_lines) + "\n", encoding="utf-8")
-
-    report_path = run_dir / "report.md"
-    if not report_path.is_file():
-        report_path = run_dir / "workspace" / "report.md"
-    report_txt = report_path.read_text(encoding="utf-8", errors="replace") if report_path.is_file() else ""
-    (dest_dir / "answer.json").write_text(json.dumps({"answer": report_txt}, ensure_ascii=False), encoding="utf-8")
-
-    # Convert QuantEvo grade into NovaHarness rubric decisions for `grade_rule.score` & `item_contrast.plan`
-    if rubric_decisions is None:
-        gpath = run_dir / "grade.json"
-        if gpath.is_file():
-            g = read(gpath)
-            ex_ok = bool(g.get("execution", {}).get("passed") if isinstance(g.get("execution"), dict) else g.get("execution"))
-            reasons = (
-                g.get("execution", {}).get("reasons", [])
-                if isinstance(g.get("execution"), dict)
-                else g.get("reasons", [])
-            )
-            proc = g.get("process") or {}
-            rubric_decisions = [
-                {"id": 1, "category": "execution", "passed": ex_ok, "reason": f"execution valid (reasons={reasons})"},
-                {"id": 2, "category": "oracle", "passed": "oracle" not in reasons, "reason": "matches formula oracle"},
-                {"id": 3, "category": "leakage", "passed": "prefix" not in reasons, "reason": "passes prefix truncation"},
-                {
-                    "id": 4,
-                    "category": "process",
-                    "passed": bool(proc.get("verdict") or proc.get("verdict_ok")),
-                    "reason": "verdict matches independent evidence",
-                },
-            ]
-        else:
-            rubric_decisions = [{"id": 1, "category": "delivery", "passed": bool(report_txt), "reason": "delivered report"}]
-    (dest_dir / "grade.json").write_text(
-        json.dumps({"status": "graded", "decisions": rubric_decisions}, ensure_ascii=False),
-        encoding="utf-8",
-    )
+    from quantevo.p04b.projection import project, safe
+    if rubric_decisions is not None:
+        raise ValueError("Only independently recorded outcomes may be projected")
+    if (run_dir/"archive.json").exists() and (run_dir/"run.json").exists():
+        return project(run_dir,dest_dir)
+    # Older data lacks the P04 controller contract. Never infer a pass from missing reasons.
+    dest_dir.mkdir(parents=True,exist_ok=True)
+    pi=dest_dir/"pi"
+    pi.mkdir(exist_ok=True)
+    lines=[]
+    for name in ("factor.py","trial1.py.txt","claims.json","notes.md"):
+        src=run_dir/name
+        if src.is_file() and not src.is_symlink():
+            lines.append(json.dumps({"type":"message_end","message":{"role":"assistant",
+                "content":[{"type":"text","text":name+" "+safe(src.read_text("utf8")[:9000])}]}}))
+    (pi/"events.jsonl").write_text("\n".join(lines)+"\n","utf8")
+    report=run_dir/"report.md"
+    save(dest_dir/"answer.json",{"answer":safe(report.read_text("utf8")[:4000]) if report.is_file() else ""})
+    save(dest_dir/"grade.json",{"status":"not_evaluated","decisions":[]})
     return dest_dir
 
 
@@ -156,33 +70,39 @@ def build_quant_diagnosis_session(
             return {"text": json.dumps(res, ensure_ascii=False), **res}
 
         def _call(self, tool, args):
+            if tool.startswith("quant_"):
+                if not isinstance(args, dict) or set(args) - {"run","window","cut_idx","old","new","kind"}:
+                    return self._wrap({"error":"unsupported probe parameters"})
+                path = factor_files.get(str(args.get("run") or "F"))
+                if path and (path.is_symlink() or not path.is_file() or path.stat().st_size > 50000):
+                    return self._wrap({"error":"unsafe factor source"})
             if tool == "quant_full_window":
                 label = str(args.get("run") or "F")
                 win = int(args.get("window") or 12)
                 fp = factor_files.get(label)
                 if not fp or not fp.is_file():
                     return self._wrap({"error": f"no factor file registered for {label}"})
-                return self._wrap(check_full_window_property(fp.read_bytes(), p, expected_window=win, use_docker=False))
+                return self._wrap(check_full_window_property(fp.read_bytes(), p, expected_window=win, use_docker=True))
             if tool == "quant_prefix_check":
                 label = str(args.get("run") or "F")
                 cut = int(args.get("cut_idx") or 240)
                 fp = factor_files.get(label)
                 if not fp or not fp.is_file():
                     return self._wrap({"error": f"no factor file registered for {label}"})
-                return self._wrap(check_prefix_leakage(fp.read_bytes(), p, cut_idx=cut, use_docker=False))
+                return self._wrap(check_prefix_leakage(fp.read_bytes(), p, cut_idx=cut, use_docker=True))
             if tool == "quant_four_quadrant":
                 label = str(args.get("run") or "F")
                 fp = factor_files.get(label)
                 if not fp or not fp.is_file():
                     return self._wrap({"error": f"no factor file registered for {label}"})
-                f = _local_test_worker(fp.read_bytes(), p)
+                f = worker_p04(fp.read_bytes(), p)
                 return self._wrap(four_quadrant_check(f, p))
             if tool == "quant_two_stock":
                 label = str(args.get("run") or "F")
                 fp = factor_files.get(label)
                 if not fp or not fp.is_file():
                     return self._wrap({"error": f"no factor file registered for {label}"})
-                return self._wrap(check_two_stock_monotonicity(fp.read_bytes(), use_docker=False))
+                return self._wrap(check_two_stock_monotonicity(fp.read_bytes(), use_docker=True))
             if tool == "quant_patch_check":
                 label = str(args.get("run") or "F")
                 fp = factor_files.get(label)
@@ -195,7 +115,7 @@ def build_quant_diagnosis_session(
                         str(args.get("old") or ""),
                         str(args.get("new") or ""),
                         str(args.get("kind") or "amount"),
-                        use_docker=False,
+                        use_docker=True,
                     )
                 )
             return super()._call(tool, args)

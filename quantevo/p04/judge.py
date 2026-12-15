@@ -192,7 +192,9 @@ def audit_factor_p04(
     use_docker_worker: bool = True,
 ) -> tuple[pd.DataFrame, list[str], float, dict]:
     """Run trusted worker execution, shared-block + extra prefix probes, perturbation, and oracle check."""
-    run_worker = worker_p04 if use_docker_worker else _local_test_worker
+    if use_docker_worker is not True:
+        raise PermissionError("Docker isolation is mandatory")
+    run_worker = worker_p04
     f = run_worker(code, p)
     reasons: list[str] = []
     probe_details: dict = {"shared_cuts": list(cuts), "extra_cut": extra_cut, "prefix_failures": []}
@@ -217,6 +219,7 @@ def audit_factor_p04(
 
     if kind != "open":
         ref = formula_p04(p, kind)
+        probe_details["oracle_executed"] = True
         if not p03_judge.same(f, ref):
             reasons.append("oracle")
             # Record non-NaN mask discrepancy vs value discrepancy for diagnostic precision
@@ -232,22 +235,6 @@ def audit_factor_p04(
 
     probe_details["probe_limitation"] = "Finite truncation and perturbation probes do not prove absence of sparse leakage."
     return f, reasons, coverage, probe_details
-
-
-def _local_test_worker(code: bytes, p: pd.DataFrame) -> pd.DataFrame:
-    """In-process helper ONLY for trusted synthetic unit tests (never used on untrusted LLM output)."""
-    ns: dict = {}
-    exec(compile(code.decode("utf-8"), "<synthetic_test>", "exec"), ns)
-    rows = p.set_index(["date", "instrument"])
-    data = {k: rows[k].unstack("instrument") for k in rows}
-    f = ns["compute"](data)
-    ref = data["volume"]
-    if not isinstance(f, pd.DataFrame) or not ref.index.equals(f.index) or not ref.columns.equals(f.columns):
-        raise ValueError("axes differ")
-    arr = f.to_numpy(dtype="<f8")
-    if np.isinf(arr).any():
-        raise ValueError("nonfinite")
-    return pd.DataFrame(arr, index=ref.index, columns=ref.columns)
 
 
 def four_quadrant_check(factor: pd.DataFrame, p: pd.DataFrame) -> dict:

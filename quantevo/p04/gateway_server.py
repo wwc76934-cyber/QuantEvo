@@ -56,7 +56,12 @@ class GatewayRuntime:
         self.cfg = cfg
         self.lock = threading.Lock()
         self.ledger_jsonl = self.ledger_dir / "ledger.jsonl"
-        prices = cfg["prices_cny_per_mtok"].get(cfg["allowed_models"][0], cfg["prices_cny_per_mtok"]["default"])
+        if len(cfg["allowed_models"]) != 1:
+            raise ValueError("One priced model per gateway")
+        prices = cfg["prices_cny_per_mtok"].get(cfg["allowed_models"][0])
+        if not prices and cfg.get("stage") == "P04b":
+            raise ValueError("No registered price")
+        prices = prices or cfg["prices_cny_per_mtok"]["default"]
         self.book = BookV2(
             self.ledger_dir / "p04.db",
             cfg["strict"],
@@ -162,6 +167,8 @@ def make_handler(rt: GatewayRuntime):
             clean_req = {k: v for k, v in req.items() if k in keep}
             clean_req["model"] = model
             clean_req["n"] = 1
+            if "enable_thinking" in rt.cfg:
+                clean_req["enable_thinking"] = rt.cfg["enable_thinking"]
             clean_req["temperature"] = float(rt.cfg.get("temperature", 0.5))
             req_max = int(req.get("max_tokens") or strict["output"])
             clean_req["max_tokens"] = min(req_max, int(strict["output"]))
@@ -284,6 +291,9 @@ def make_handler(rt: GatewayRuntime):
                     "model": model,
                     "path": path,
                     "stream": stream,
+                    "role": scope.get("role","research"),
+                    "cached": (usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
+                    "reasoning": (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
                     "attempt": attempt,
                     "ticket": ticket,
                     "status": status,
@@ -459,7 +469,8 @@ class GatewayTransport:
         dt = time.time() - t0
         pt = int(usage.get("prompt_tokens") or 0)
         ct = int(usage.get("completion_tokens") or 0)
-        cost_cny = round((pt * 4.5 + ct * 7.0) / 1e6, 6)
+        rates = getattr(self, "rates", (4.5,7.0))
+        cost_cny = round((pt * rates[0] + ct * rates[1]) / 1e6, 6)
         receipt = {
             "model": model,
             "usage": {

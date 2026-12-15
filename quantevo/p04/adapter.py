@@ -57,8 +57,17 @@ def run_pi_harness_session(
     for d in (ws, trace):
         d.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "agents" / "pi" / "agent-dir", ad)
+    b = cfg.get("stage") == "P04b"
+    if b:
+        models=json.loads((ad/"models.json").read_text("utf8"))
+        spec=models["providers"]["qe"]["models"][0]
+        spec.update(id=cfg["model"],name=cfg["model"],contextWindow=131072,
+                    maxTokens=cfg["strict"]["output"],cost=dict(input=0,output=0,cacheRead=0,cacheWrite=0))
+        save(ad/"models.json",models)
 
     base_md = (harness_dir / "base.md").read_text(encoding="utf-8")
+    if b:
+        base_md=base_md.replace("14 model requests maximum",str(cfg["strict"]["run"]["calls"])+" model requests maximum")
     skill_texts = []
     skills_dir = harness_dir / "skills"
     if skills_dir.is_dir():
@@ -125,7 +134,8 @@ def run_pi_harness_session(
             "-e", "/opt/ext/qe-harness-p04.ts",
             prompt,
         ]
-        rc, timed_out, seconds = run_container(args, net, trace / "events.jsonl", trace / "stderr.log", int(cfg["wall_s"]))
+        capture = base if b else trace
+        rc, timed_out, seconds = run_container(args, net, capture / "events.jsonl", capture / "stderr.log", int(cfg["wall_s"]))
     finally:
         gateway_rt.revoke_grant(token)
         try:
@@ -149,6 +159,17 @@ def run_pi_harness_session(
 
     sessions = list(trace.rglob("*.jsonl"))
     sess = next((s for s in sessions if s.name != "events.jsonl"), None)
+    if b:
+        sess=base/"normalized.jsonl"
+        with sess.open("w",encoding="utf8") as dst:
+            for line in (base/"events.jsonl").read_text("utf8",errors="replace").splitlines():
+                try:
+                    event=json.loads(line)
+                except ValueError:
+                    continue
+                if event.get("type")=="message_end":
+                    m=event["message"]
+                    dst.write(json.dumps(dict(type="message",timestamp=m.get("timestamp"),message=m))+"\n")
     steps = pi_steps(sess) if sess else []
     tsum = pi_summary(steps)
     delivered = all((ws / f).is_file() for f in ("factor.py", "report.md", "claims.json"))
@@ -171,7 +192,7 @@ def run_pi_harness_session(
         "task": task["id"],
         "arm": arm_name,
         "on": list(on_switches),
-        "harness_dir": str(harness_dir),
+        "harness_dir": harness_dir.name if b else str(harness_dir),
         "start_utc": utc(),
         "wall": seconds,
         "rc": rc,
@@ -185,6 +206,9 @@ def run_pi_harness_session(
         "trace": tsum,
     }
     save(out / "run.json", run_meta)
+    if b:
+        from quantevo.p04b.evidence import capture_run
+        capture_run(out,base,steps,cfg,run_meta)
 
     grade = grade_run_p04(
         out,
@@ -197,6 +221,9 @@ def run_pi_harness_session(
         run_meta=run_meta,
         use_docker_worker=True,
     )
+    if b:
+        from quantevo.p04b.evidence import process_audit
+        process_audit(out,grade,run_meta)
     save(out / "grade.json", grade)
 
     valid_complete = bool(delivered and grade["execution"]["passed"] and grade["process"].get("passed"))

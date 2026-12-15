@@ -225,7 +225,7 @@ def test_p03_open_trajectory_contamination_and_diagnostics():
     assert "b045d609-exp-002" in chain["contamination"]["downstream_contaminated"]
 
     # Real canonical P03 diagnostics (amount min_periods=1 counterfactual + open v1/v2 + C-8f58 2-stock)
-    diag = run_canonical_p03_diagnostics(use_docker=False)
+    diag = run_canonical_p03_diagnostics(use_docker=True)
     c2 = diag["cases"]["case2_amount_min_periods"]
     assert c2["full_window_check"]["passes_full_window"] is False
     assert c2["single_point_patch"]["orig_matches_oracle"] is False

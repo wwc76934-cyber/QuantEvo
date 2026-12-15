@@ -74,8 +74,8 @@ def _start_docker_gateway(cfg: dict, ledger_dir: Path, tickets_dir: Path, stage_
     """Start the P04 fault-isolated gateway inside Docker so containerized Pi sessions can reach it."""
     ledger_dir.mkdir(parents=True, exist_ok=True)
     tickets_dir.mkdir(parents=True, exist_ok=True)
-    gw_name = "qe-p04-gateway"
-    subprocess.run(["docker", "rm", "-f", gw_name], capture_output=True)
+    stage_b = cfg.get("stage") == "P04b"
+    gw_name = "qe-p04b-gateway" if stage_b else "qe-p04-gateway"
     gw_cfg = {
         "allowed_models": [cfg["model"]],
         "model_aliases": {},
@@ -91,12 +91,15 @@ def _start_docker_gateway(cfg: dict, ledger_dir: Path, tickets_dir: Path, stage_
         "stage_cap_cny": stage_cap_cny,
     }
     cfg_path = LAB_P04 / "gateway_p04.json"
+    if stage_b:
+        cfg_path = ledger_dir.parent / "gateway.json"
+        gw_cfg.update(stage="P04b",enable_thinking=cfg["enable_thinking"])
     save(cfg_path, gw_cfg)
     env = dict(os.environ, **secret_env)
     cmd = [
         "docker", "run", "-d", "--rm", "--name", gw_name,
         "--memory", "256m", "--cpus", "1",
-        "-p", "127.0.0.1:18084:8080",
+        "-p", "127.0.0.1:18085:8080" if stage_b else "127.0.0.1:18084:8080",
         "-e", "LLM_API_KEY", "-e", "LLM_BASE_URL",
         "-e", "QE_P04_GW_CFG=/config/gateway_p04.json",
         "-e", "QE_P04_LEDGER=/ledger",
