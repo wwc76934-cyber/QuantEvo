@@ -49,6 +49,10 @@ def _totals() -> dict:
 
 STATE = _totals()
 PROVIDER_DOWN: dict = {}
+STRICT = CFG.get('strict')
+if STRICT:
+    from reserve import Book
+    BOOK = Book(LEDGER_DIR / 'p03.db', STRICT, CFG['prior'])
 
 
 def _cost(model: str, usage: dict) -> float:
@@ -122,6 +126,8 @@ class Handler(BaseHTTPRequestHandler):
         return "".join(c for c in tok[3:] if c.isalnum() or c in "-_.") or None
 
     def do_GET(self):
+        if STRICT:
+            return self._send(404, {})
         if self.path.rstrip("/").endswith("/health"):
             return self._send(200, {"ok": True, "global_cny": round(STATE["cny"], 6), "cap": CFG["global_cap_cny"]})
         if self.path.rstrip("/").endswith("/models"):
@@ -133,6 +139,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         run = self._run_tag()
         n = int(self.headers.get("Content-Length", "0"))
+        if STRICT:
+            self.close_connection = True
+            import hashlib
+            token = self.headers.get('Authorization','')
+            grant = Path('/tickets') / hashlib.sha256(token.encode()).hexdigest()
+            if not 0 < n < 2_000_000 or not grant.is_file():
+                return self._send(403,{})
+            scope=json.loads(grant.read_text())
+            run=scope['run']
         body = self.rfile.read(n)
         if run is None:
             return self._send(401, {"error": {"message": "use Bearer qe-<run_tag>"}})
@@ -145,6 +160,11 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(body)
         except Exception:
             return self._send(400, {"error": {"message": "invalid json"}})
+        if STRICT:
+            if path!='/chat/completions' or not isinstance(req,dict) or req.get('model')!=CFG['allowed_models'][0]:
+                return self._send(400,{})
+            req={k:v for k,v in req.items() if k in ('messages','model','tools','tool_choice','stream')}
+            req.update(n=1,temperature=0.5,max_tokens=STRICT['output'])
         model = req.get("model", "")
         model = CFG.get("model_aliases", {}).get(model, model)
         req["model"] = model
@@ -171,6 +191,11 @@ class Handler(BaseHTTPRequestHandler):
         up = urllib.request.Request(UPSTREAM + path, data=fwd, method="POST",
                                     headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"})
         usage, status, chunks = {}, 0, []
+        if STRICT:
+            try:
+                ticket=BOOK.reserve(run,scope['task'],scope['deadline'])
+            except ValueError as exc:
+                return self._send(403,{'error':{'message':str(exc)}})
         try:
             resp = urllib.request.urlopen(up, timeout=CFG.get("upstream_timeout_s", 600))
             status = resp.status
@@ -236,6 +261,9 @@ class Handler(BaseHTTPRequestHandler):
                 p = _price(model)
                 rec["cost_cny"] = round((est_in * p["input"] + est_out * p["output"]) / 1e6, 8)
                 rec["cost_estimated"] = True
+            if STRICT:
+                c,t,state=BOOK.settle(ticket,status,usage)
+                rec.update(ticket=ticket,book_state=state,cost_cny=c/1e6,reserved_or_used_tokens=t)
             _record(run, rec, fwd, b"".join(chunks))
 
 
