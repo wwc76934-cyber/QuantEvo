@@ -107,6 +107,11 @@ def _record(run: str, rec: dict, req_body: bytes, resp_body: bytes) -> None:
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    def end_headers(self):
+        if STRICT:
+            self.send_header("Connection", "close")
+        super().end_headers()
+
     def log_message(self, *a):  # quiet
         pass
 
@@ -213,9 +218,12 @@ class Handler(BaseHTTPRequestHandler):
                                 usage = u
                         except Exception:
                             pass
+                    if STRICT and line.strip() == b'data: [DONE]':
+                        continue
                     self.wfile.write(f"{len(line):X}\r\n".encode() + line + b"\r\n")
                     self.wfile.flush()
-                self.wfile.write(b"0\r\n\r\n")
+                if not STRICT:
+                    self.wfile.write(b"0\r\n\r\n")
             else:
                 data = resp.read()
                 chunks.append(data)
@@ -265,6 +273,9 @@ class Handler(BaseHTTPRequestHandler):
                 c,t,state=BOOK.settle(ticket,status,usage)
                 rec.update(ticket=ticket,book_state=state,cost_cny=c/1e6,reserved_or_used_tokens=t)
             _record(run, rec, fwd, b"".join(chunks))
+            if STRICT and stream and status == 200:
+                # Allow the next turn only after accounting for this one.
+                self.wfile.write(b"e\r\ndata: [DONE]\n\n\r\n0\r\n\r\n")
 
 
 def main():

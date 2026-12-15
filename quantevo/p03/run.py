@@ -139,6 +139,7 @@ def main():
     if op=='grade':
         if manifest()!=read(FREEZE):raise RuntimeError('freeze mismatch')
         for d in sorted((OUT/'runs').iterdir()):
+            if read(d/'run.json')['freeze']!=digest(FREEZE):continue
             if (d/'grade.json').exists() or read(d/'run.json')['status']=='starting':continue
             g=grade(d,C['tasks'][read(d/'run.json')['task']])
             save(d/'grade.json',g)
@@ -146,10 +147,14 @@ def main():
         return
     start()
     try:
-        with cf.ThreadPoolExecutor(3) as pool:
-            for i in range(int(op),int(sys.argv[2]),3):
-                batch=schedule()[i:min(i+3,int(sys.argv[2]))]
-                if 'infra' in list(pool.map(one,batch)):break
+        with cf.ThreadPoolExecutor(5) as pool:
+            items=iter(schedule()[int(op):int(sys.argv[2])])
+            pending={pool.submit(one,x) for x in [next(items,None) for _ in range(5)] if x}
+            while pending:
+                done,pending=cf.wait(pending,return_when=cf.FIRST_COMPLETED)
+                if 'infra' in [x.result() for x in done]:break
+                for _ in done:
+                    if x:=next(items,None):pending.add(pool.submit(one,x))
     finally:
         docker('stop',GW)
 
