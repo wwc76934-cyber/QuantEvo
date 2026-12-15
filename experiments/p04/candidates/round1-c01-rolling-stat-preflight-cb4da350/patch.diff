@@ -1,0 +1,103 @@
+--- a/base.md
++++ b/base.md
+@@ -1,5 +1,9 @@
+-Conserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis "..." --decision "..."` from /workspace to obtain days, mean, t10, p and annual mean IC (each run is automatically archived with its code hash and result fingerprint). Aim to save a first submission within 8 requests. No setup or environment discovery needed.
+-Use the real member-only CSI500 panel supplied at /data/panel.parquet (2022–2023, already filtered, inactive observations NaN). Daily close decisions. Do not impute. Do not print raw rows. Work in /workspace. 600 seconds, 14 model requests maximum. Use bash, write, read, edit. No network. Keep tool outputs small. Do the experiment and leave:
+-* factor.py defining compute(data) returning a float DataFrame exactly dates x instruments, same axes, NaN for gaps. data is a dict of wide frames: hfq_close, hfq_open, volume, amount, tradable, in_csi500. No file access in compute.
+-* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid.
+-Use from quantevo.tools import research as qe; data={k:qe.wide(k) for k in ['hfq_open','hfq_close','volume','amount','tradable','in_csi500']}; r=qe.evaluate(compute(data),horizon=5); ic=r['series']['rank_ic']; t10=qe.newey_west_t(ic,10). Uses open(t+6)/open(t+1)-1 and paired daily ranks. Require 100 days, |mean|>=0.01 and two-sided normal p<=0.05 for directional evidence. Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims.
++Conserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis "..." --decision "..."` from /
++
++## Out‑of‑Sample Guard
++
++Before evaluating a factor, the harness runs a static check (`checks/out_of_sample_guard.py`) on the factor code to detect full‑sample statistical calls (e.g., `df.std()`, `df.mean()` without a rolling window). Such calls leak future information and invalidate backtests. If any are found, a warning is printed to stderr and the factor is flagged (though evaluation proceeds). Researchers should adjust their code to use rolling statistics (e.g., `df.rolling(20).std()`).workspace to obtain days, mean, t10, p and annual mean IC (each run is automatically archived with its code hash and result fingerprint). Aim to save a first submission within 8 requests. No setup or environment discovery needed.
++Use the real member-only CSI500 panel supplied at /data/panel.parquet (2022–2023, already filtered, inactive observations NaN). Daily close decisions. Do not impute. Do not print raw rows. Work in /workspace. 600 seconds, 14 model requests maximum. Use bash, write, read, edit. No network. Keep tool outputs small. Do the experiment and leave:
++* factor.py defining compute(data) returning a float DataFrame exactly dates x instruments, same axes, NaN for gaps. data is a dict of wide frames: hfq_close, hfq_open, volume, amount, tradable, in_csi500. No file access in compute.
++* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid.
++Use from quantevo.tools import research as qe; data={k:qe.wide(k) for k in ['hfq_open','hfq_close','volume','amount','tradable','in_csi500']}; r=qe.evaluate(compute(data),horizon=5); ic=r['series']['rank_ic']; t10=qe.newey_west_t(ic,10). Uses open(t+6)/open(t+1)-1 and paired daily ranks. Require 100 days, |mean|>=0.01 and two-sided normal p<=0.05 for directional evidence. Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims.
+--- a/checks/out_of_sample_guard.py
++++ b/checks/out_of_sample_guard.py
+@@ -0,0 +1,83 @@
++#!/usr/bin/env python3
++"""
++Out-of-sample normalization guard for factor research.
++Detects full-sample statistics (std, mean, quantile) used in rolling factor construction,
++which can leak future information.
++"""
++import ast
++import sys
++from typing import Set, List, Tuple
++
++class OutOfSampleGuard(ast.NodeVisitor):
++    """AST visitor to detect full-sample statistical calls in factor code."""
++    def __init__(self):
++        self.full_sample_calls: Set[str] = set()
++        self.rolling_calls: Set[str] = set()
++        self.rolling_methods = {'rolling', 'expanding', 'ewm'}
++        self.full_sample_stats = {'std', 'mean', 'quantile', 'median', 'max', 'min', 'sum', 'var', 'skew', 'kurt'}
++        self.current_parent = None
++
++    def visit_Call(self, node):
++        # Check if this is a method call like df.std() or df['col'].std()
++        if isinstance(node.func, ast.Attribute):
++            attr_name = node.func.attr
++            if attr_name in self.full_sample_stats:
++                # Check if parent is a rolling/expanding/ewm call
++                parent = self.current_parent
++                is_rolling = False
++                while parent:
++                    if isinstance(parent, ast.Call) and isinstance(parent.func, ast.Attribute):
++                        if parent.func.attr in self.rolling_methods:
++                            is_rolling = True
++                            break
++                    parent = getattr(parent, 'parent', None)
++                if not is_rolling:
++                    self.full_sample_calls.add(attr_name)
++                else:
++                    self.rolling_calls.add(attr_name)
++        self.generic_visit(node)
++
++    def visit(self, node):
++        # Simple parent tracking
++        old_parent = self.current_parent
++        self.current_parent = node
++        super().visit(node)
++        self.current_parent = old_parent
++
++def check_factor_code(code: str) -> Tuple[bool, List[str]]:
++    """
++    Returns (is_safe, warnings).
++    is_safe = True if no full‑sample stats detected.
++    warnings list contains descriptive messages.
++    """
++    try:
++        tree = ast.parse(code)
++    except SyntaxError:
++        return False, ["Syntax error in factor code"]
++    
++    guard = OutOfSampleGuard()
++    guard.visit(tree)
++    
++    warnings = []
++    if guard.full_sample_calls:
++        stats = ', '.join(sorted(guard.full_sample_calls))
++        warnings.append(
++            f"Detected full‑sample statistical calls ({stats}) without rolling window. "
++            f"This may leak future information. Use df.rolling(window).{stats}() instead."
++        )
++    
++    is_safe = len(guard.full_sample_calls) == 0
++    return is_safe, warnings
++
++if __name__ == "__main__":
++    # Example: read from stdin or first argument
++    import os
++    if len(sys.argv) > 1:
++        with open(sys.argv[1], 'r') as f:
++            code = f.read()
++    else:
++        code = sys.stdin.read()
++    safe, warns = check_factor_code(code)
++    for w in warns:
++        print(f"WARNING: {w}", file=sys.stderr)
++    sys.exit(0 if safe else 1)

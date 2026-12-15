@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "checks/data_availability_check.py",
+        "content": "#!/usr/bin/env python3\n\"\"\"\nData availability preflight check for quantitative research harness.\n\nChecks existence of required input files before candidate execution,\nproviding explicit error messaging if missing.\n\"\"\"\n\nimport os\nimport sys\nimport json\nfrom pathlib import Path\n\ndef check_data_availability(task_id: str, data_dir: str = '/data') -> dict:\n    \"\"\"\n    Check if required input files for the given task exist.\n    \n    Args:\n        task_id: The task identifier (e.g., 'amount_dev', 'open_dev').\n        data_dir: Root directory containing task data.\n    \n    Returns:\n        Dict with keys:\n            - ok: bool, True if all required files exist.\n            - missing: list of missing file paths if any.\n            - message: human-readable status.\n    \"\"\"\n    # Map task IDs to expected input files (based on typical harness structure)\n    # This mapping can be extended as new tasks are added.\n    task_files = {\n        'amount_dev': ['amount_dev.csv'],\n        'open_dev': ['open_dev.csv'],\n        'close_dev': ['close_dev.csv'],\n        'volume_dev': ['volume_dev.csv'],\n        'high_dev': ['high_dev.csv'],\n        'low_dev': ['low_dev.csv'],\n        # Add more task‑to‑file mappings as needed\n    }\n    \n    required = task_files.get(task_id, [])\n    missing = []\n    for filename in required:\n        filepath = Path(data_dir) / filename\n        if not filepath.exists():\n            missing.append(str(filepath))\n    \n    ok = len(missing) == 0\n    message = (\n        f\"All required data files present for task '{task_id}'.\"\n        if ok else\n        f\"Missing required data files for task '{task_id}': {', '.join(missing)}\"\n    )\n    return {\n        'ok': ok,\n        'missing': missing,\n        'message': message\n    }\n\nif __name__ == '__main__':\n    # When run directly, read task_id from environment or first argument\n    task_id = os.environ.get('TASK_ID', '')\n    if not task_id and len(sys.argv) > 1:\n        task_id = sys.argv[1]\n    \n    if not task_id:\n        print(json.dumps({\n            'ok': False,\n            'missing': [],\n            'message': 'No task_id provided.'\n        }))\n        sys.exit(1)\n    \n    result = check_data_availability(task_id)\n    print(json.dumps(result))\n    sys.exit(0 if result['ok'] else 1)"
+      }
+    },
+    {
+      "tool": "check_candidate",
+      "args": {}
+    }
+  ]
+}

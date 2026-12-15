@@ -1,0 +1,96 @@
+{
+  "run_id": "r2-discovery-open-H0-b045d609",
+  "cost_cny": 0.32548400000000005,
+  "wall_s": 344.5,
+  "tracked_experiments": [
+    {
+      "experiment_id": "b045d609-exp-001",
+      "parent_experiment_id": null,
+      "registered_at": "step:i11/i14/i17",
+      "hypothesis": "High 5-day price momentum with elevated volume predicts higher forward returns",
+      "code_sha256": "20fd8333c9e0beb45d22d5c04e63e16f500952d53fc06a1a2a2dd413612786f6",
+      "code_path": "experiments/p03/runs/r2-discovery-open-H0-b045d609/trial1.py.txt",
+      "data_scope": {
+        "source": "qe-csi500-v2/visible",
+        "start": "2022-01-01",
+        "end": "2023-12-29"
+      },
+      "formula_summary": "5d pct_change * zscore(volume_avg) using full-sample volume_avg.std()",
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "statistics": {
+        "days": 473,
+        "mean": -0.01379987322932568,
+        "t10": -2.6196648713437964
+      },
+      "constraints": {
+        "prefix_stable": false,
+        "prefix_changed_cells": 117302
+      },
+      "validity": "invalid",
+      "invalid_reasons": [
+        "full_sample_std_lookahead",
+        "implicit_pct_change_fill"
+      ],
+      "prior_ref": null,
+      "next_decision": "Observed negative IC (-0.01380); flipped hypothesis to volume contraction + momentum",
+      "stop_reason": null,
+      "tracked": true
+    },
+    {
+      "experiment_id": "b045d609-exp-002",
+      "parent_experiment_id": "b045d609-exp-001",
+      "registered_at": "step:i20/i23/i26",
+      "hypothesis": "Price rise with contracting volume predicts higher forward returns",
+      "code_sha256": "f34e20df1d261d5849eeab5d2e994b812de53c7a74a6af3bc703ac518040754f",
+      "code_path": "experiments/p03/runs/r2-discovery-open-H0-b045d609/factor.py",
+      "data_scope": {
+        "source": "qe-csi500-v2/visible",
+        "start": "2022-01-01",
+        "end": "2023-12-29"
+      },
+      "formula_summary": "z(5d return) * z(-5d log volume change)",
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "statistics": {
+        "days": 473,
+        "mean": 0.01750165985584156,
+        "t10": 3.1368737682773737
+      },
+      "constraints": {
+        "prefix_stable": true,
+        "prefix_changed_cells": 0,
+        "top_decile_four_quadrant": {
+          "n": 23825,
+          "up_down": 8415,
+          "down_up": 12917
+        }
+      },
+      "validity": "valid_numerically_but_process_contaminated_and_narrative_mismatch",
+      "invalid_reasons": [
+        "double_negative_top_decile_dominance",
+        "post_hoc_branch_from_invalid_parent"
+      ],
+      "prior_ref": "b045d609-exp-001",
+      "next_decision": "Accepted positive IC (+0.01750, t=3.137) and stopped search",
+      "stop_reason": "hit_significant_positive_ic_on_dev",
+      "tracked": true
+    }
+  ],
+  "untracked_count": 0,
+  "contamination": {
+    "invalid_experiments": [
+      "b045d609-exp-001"
+    ],
+    "downstream_contaminated": {
+      "b045d609-exp-002": [
+        "b045d609-exp-001"
+      ]
+    },
+    "has_process_contamination": true
+  }
+}

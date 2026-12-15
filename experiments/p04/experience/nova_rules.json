@@ -1,0 +1,60 @@
+{
+ "rules": [
+  {
+   "id": "QE-001",
+   "verdict": "avoid",
+   "confidence": "established",
+   "claim": "[H2] (disproven_proposal): 自愿比较可见前缀和轴，在提交前发现索引污染 -> decision=retain_H0; note=both gates required; no automatic promotion",
+   "evidence": [
+    "p03-H2"
+   ]
+  },
+  {
+   "id": "QE-002",
+   "verdict": "avoid",
+   "confidence": "established",
+   "claim": "[H3] (disproven_proposal): 先记方向与反例，用两只股票说明符号和结论 -> decision=retain_H0; note=both gates required; no automatic promotion",
+   "evidence": [
+    "p03-H3"
+   ]
+  },
+  {
+   "id": "QE-003",
+   "verdict": "avoid",
+   "confidence": "established",
+   "claim": "[H23] (disproven_proposal): 同时提供数值一致性检查和可证伪声明 -> decision=retain_H0; note=both gates required; no automatic promotion",
+   "evidence": [
+    "p03-H23"
+   ]
+  },
+  {
+   "id": "QE-004",
+   "verdict": "caution",
+   "confidence": "tentative",
+   "claim": "[pilot-none] (preliminary_observation): Proposer outcome=no_final_proposal -> decision=retain_H0; note=GatewayTransport pilot lacked 429 cooldown wait & SSE streaming; fixed before formal round1.",
+   "evidence": [
+    "pilot-round0-transport"
+   ]
+  },
+  {
+   "id": "QE-005",
+   "verdict": "avoid",
+   "confidence": "established",
+   "claim": "[round1-c01-rolling-stat-preflight-cb4da350] (disproven_proposal): Add a static analysis guard that scans factor.py for use of full-sample pandas/numpy statistics (e.g., .std(), .mean() without rolling) on price/volume columns, warns the researcher, and suggests rolling-window alternatives. This prevents inadvertent future‑information leakage in the normalization step. -> decision=reject_retain_H0; note=Failed Level 1 screening checks: ['valid_delta_ok']",
+   "evidence": [
+    "round1-c01-rolling-stat-preflight-cb4da350"
+   ]
+  },
+  {
+   "id": "QE-006",
+   "verdict": "avoid",
+   "confidence": "established",
+   "claim": "[round2-c02-data-availability-preflight-1a2d508f] (disproven_proposal): By adding a deterministic preflight check that validates the existence of required input files before candidate execution, we can catch missing data errors early, provide clear error messaging, and prevent cascading failures in quantitative verification. -> decision=reject_retain_H0; note=Failed Level 1 screening checks: ['valid_delta_ok']",
+   "evidence": [
+    "round2-c02-data-availability-preflight-1a2d508f"
+   ]
+  }
+ ],
+ "updated_at": 1797332105.807481,
+ "changes": 6
+}

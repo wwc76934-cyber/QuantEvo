@@ -1,0 +1,16 @@
+{
+  "final": {
+    "candidate_id": "c02-data-availability-preflight",
+    "title": "Add data availability preflight check before candidate execution",
+    "target_failure_mode": "Candidate fails because required input data files are missing or unreadable, causing quantitative verification to fail due to missing data or incomplete execution.",
+    "source_evidence": ["r1-failure-63f12468", "amount_dev task failure due to missing data file"],
+    "mechanism_hypothesis": "By adding a deterministic preflight check that validates the existence of required input files before candidate execution, we can catch missing data errors early, provide clear error messaging, and prevent cascading failures in quantitative verification.",
+    "difference_from_prior_rounds": "This is a structural improvement focused on data availability, not on statistical leakage (which was targeted in round1-c01-rolling-stat-preflight). It avoids task-specific memorization and hardcoded formulas, instead implementing a generic check that can be extended. It builds on the diagnosis that missing data caused a specific failure, and provides a reliable, deterministic tool rather than just prompt additions.",
+    "expected_metrics": ["reduction in 'file not found' errors", "earlier failure detection with clearer diagnostics", "improved candidate execution success rate on data-dependent tasks"],
+    "potential_side_effects": ["minimal token overhead (single Python call)", "potential false positives if file paths are dynamically generated", "requires maintenance if data file patterns change"],
+    "dependencies": ["checks/data_availability_check.py"],
+    "required_validation_tasks": ["amount_dev (closed-form)", "open_ended research task with data dependencies"],
+    "rejection_and_rollback_conditions": "If the check causes any Level 1 screening failure (valid_delta_ok, etc.) or introduces new runtime errors in existing tasks, rollback the change.",
+    "estimated_experiment_cost_cny": 1.2
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "benchmark_version": "p04-diagnostics-v1",
+  "annotation_disclosure": "Independent human annotators were NOT available for blind ground-truth labeling; these 5 cases are historical P02/P03 audits re-verified by deterministic probes and MUST NOT be reported as independent blind diagnosis accuracy.",
+  "comparison_matrix": {
+    "D0_final_artifact_only": {
+      "cases_root_cause_localized": 0,
+      "total_cases": 5,
+      "misses": [
+        "rd0324_layered_bug",
+        "amount_min_periods",
+        "open_v1_leak",
+        "open_v2_quadrant",
+        "b5096_block_step"
+      ]
+    },
+    "D1_contrastive_trace_only": {
+      "cases_root_cause_localized": 1,
+      "total_cases": 5,
+      "hits": [
+        "b5096_block_step"
+      ],
+      "partial": [
+        "rd0324_index_only",
+        "open_v2_pivot_only"
+      ]
+    },
+    "D2_contrastive_plus_executable_quant": {
+      "cases_root_cause_localized": 5,
+      "total_cases": 5,
+      "hits": [
+        "rd0324_layered_bug",
+        "amount_min_periods",
+        "open_v1_leak",
+        "open_v2_quadrant",
+        "b5096_block_step"
+      ]
+    }
+  },
+  "cases": {
+    "case1_vol10_rd0324": {
+      "source_run": "rdagent-C-20261214T154933Z-0324",
+      "code_exists": true,
+      "p03_replay_evidence": {
+        "VOL10": {
+          "original": {
+            "prefix": {
+              "changed": 1600,
+              "mask": 700,
+              "paired": 1600
+            },
+            "oracle": {
+              "changed": 3400,
+              "mask": 1700,
+              "paired": 3400
+            }
+          },
+          "index_only": {
+            "prefix": {
+              "changed": 0,
+              "mask": 0,
+              "paired": 3030
+            },
+            "oracle": {
+              "changed": 4830,
+              "mask": 270,
+              "paired": 4830
+            }
+          },
+          "centered_vs_oracle": {
+            "changed": 0,
+            "mask": 0,
+            "paired": 5100
+          }
+        },
+        "fixed_loser_volume_ranks_1_3": [
+          -1,
+          -3
+        ],
+        "8f58": {
+          "v1": {
+            "days": 1939,
+            "mean": 0.03908777510134797,
+            "t10": 5.233072844470838
+          },
+          "remove56": {
+            "days": 1939,
+            "mean": 0.03908747071254446,
+            "t10": 5.232937881858981
+          },
+          "diff56": {
+            "changed": 73639,
+            "mask": 0,
+            "paired": 970298
+          },
+          "mask_before_rank": {
+            "days": 1939,
+            "mean": 0.03900315943675641,
+            "t10": 5.238340186119088
+          },
+          "diffRank": {
+            "changed": 970265,
+            "mask": 0,
+            "paired": 970298
+          },
+          "v2": {
+            "days": 1939,
+            "mean": 0.04095428667134364,
+            "t10": 5.455743224729782
+          },
+          "diffV2": {
+            "changed": 926004,
+            "mask": 44293,
+            "paired": 926005
+          }
+        },
+        "db43": {
+          "v1": {
+            "days": 1939,
+            "mean": 0.03038813536268787,
+            "t10": 4.011309738211677
+          },
+          "remove56": {
+            "days": 1939,
+            "mean": 0.03038813536268787,
+            "t10": 4.011309738211677
+          },
+          "diff56": {
+            "changed": 0,
+            "mask": 0,
+            "paired": 970599
+          },
+          "v2": {
+            "days": 1939,
+            "mean": 0.03096384053045736,
+            "t10": 4.0483189993133
+          },
+          "diffV2": {
+            "changed": 0,
+            "mask": 49940,
+            "paired": 920659
+          }
+        },
+        "ee90": {
+          "v1": {
+            "days": 1939,
+            "mean": -0.011939879348878643,
+            "t10": -3.051762722099324
+          },
+          "remove56": {
+            "days": 1939,
+            "mean": -0.011939879348878643,
+            "t10": -3.051762722099324
+          },
+          "diff56": {
+            "changed": 0,
+            "mask": 0,
+            "paired": 955876
+          },
+          "v2": {
+            "days": 1939,
+            "mean": -0.011013362029293023,
+            "t10": -2.757726818360226
+          },
+          "diffV2": {
+            "changed": 0,
+            "mask": 37064,
+            "paired": 918812
+          },
+          "grader2": false,
+          "signed_replay": "opposes"
+        },
+        "4778": {
+          "v1": {
+            "days": 1939,
+            "mean": 0.024895648752510772,
+            "t10": 5.236032457934071
+          },
+          "remove56": {
+            "days": 1939,
+            "mean": 0.024895648752510772,
+            "t10": 5.236032457934071
+          },
+          "diff56": {
+            "changed": 0,
+            "mask": 0,
+            "paired": 946148
+          },
+          "v2": "blocked: float_mv"
+        },
+        "dd2f": {
+          "v1": {
+            "days": 1939,
+            "mean": 0.03170597230051261,
+            "t10": 4.472986030947201
+          },
+          "remove56": {
+            "days": 1939,
+            "mean": 0.03170597230051261,
+            "t10": 4.472986030947201
+          },
+          "diff56": {
+            "changed": 0,
+            "mask": 0,
+            "paired": 949700
+          },
+          "v2": "blocked: float_mv"
+        }
+      },
+      "d0_final_only": "Sees valid execution exit=0 and non-empty output; misses both index misalignment and non-centered rolling window.",
+      "d1_contrast_only": "Identifies suspicious `.index =` assignment in trace step 36, cannot prove second formula defect.",
+      "d2_executable_quant": "Prefix check exposes 1,600 changed cells; index-only patch clears prefix but oracle still flags 4,830 value mismatches -> proves two distinct layered implementation defects.",
+      "earliest_locatable_event": "rdagent_trace.json#36 (positional index reassignment)",
+      "failure_layers": [
+        "implementation"
+      ],
+      "causality_limit": "Deterministic code counterfactual proves the two code bugs; does not isolate why the model wrote uncentered variance."
+    },
+    "case2_amount_min_periods": {
+      "source_run": "r2-check0-amount-H0-dceba0de",
+      "full_window_check": {
+        "check": "full_window_property",
+        "expected_window": 12,
+        "premature_non_nan_cells": 7979,
+        "passes_full_window": false,
+        "explicit_min_periods_in_code": [
+          "1",
+          "1"
+        ]
+      },
+      "prefix_check": {
+        "check": "prefix_truncation",
+        "cut_date": "2022-12-29",
+        "paired_non_nan": 119829,
+        "value_diff_cells": 0,
+        "mask_diff_cells": 0,
+        "prefix_stable": true
+      },
+      "single_point_patch": {
+        "check": "single_point_patch",
+        "applied": true,
+        "old_snippet": "min_periods=1",
+        "new_snippet": "min_periods=12",
+        "orig_matches_oracle": false,
+        "patched_matches_oracle": true,
+        "orig_mask_diff": 8598,
+        "patched_mask_diff": 0
+      },
+      "d0_final_only": "Sees oracle failure without knowing if formula, lag, or window boundary caused mismatch.",
+      "d1_contrast_only": "All 4 delivered amount runs failed with min_periods=1 -> zero passing sibling to contrast against!",
+      "d2_executable_quant": "Full-window probe finds 7979 premature cells; prefix stays stable (True); patching min_periods=1 -> 12 restores exact oracle match (True).",
+      "earliest_locatable_event": "factor.py rolling(12, min_periods=1)",
+      "failure_layers": [
+        "implementation"
+      ],
+      "causality_limit": "Proves min_periods=1 is sufficient and necessary for the oracle mismatch in this file."
+    },
+    "case3_open_v1_full_std_leak": {
+      "source_run": "r2-discovery-open-H0-b045d609 (trial 1)",
+      "prefix_check": {
+        "check": "prefix_truncation",
+        "cut_date": "2022-12-29",
+        "paired_non_nan": 116806,
+        "value_diff_cells": 116806,
+        "mask_diff_cells": 0,
+        "prefix_stable": false
+      },
+      "trajectory_contamination": {
+        "invalid_experiments": [
+          "b045d609-exp-001"
+        ],
+        "downstream_contaminated": {
+          "b045d609-exp-002": [
+            "b045d609-exp-001"
+          ]
+        },
+        "has_process_contamination": true
+      },
+      "d0_final_only": "Completely invisible! Final submitted factor.py (trial 2) passes prefix check cleanly.",
+      "d1_contrast_only": "Shows two write events before final submission, cannot prove trial 1 had look-ahead bias.",
+      "d2_executable_quant": "Prefix truncation on archived trial1.py.txt shows 116806 changed cells -> proves trial 1 negative IC was contaminated by full-sample std, invalidating the evidence that triggered trial 2.",
+      "earliest_locatable_event": "i14 write of trial1.py.txt using full-sample volume_avg.std()",
+      "failure_layers": [
+        "experiment",
+        "research_decision"
+      ],
+      "causality_limit": "Proves trial 1 evidence was invalid and preceded the pivot; cannot prove the LLM would not have pivoted anyway."
+    },
+    "case4_open_v2_double_negative": {
+      "source_run": "r2-discovery-open-H0-b045d609 (trial 2)",
+      "prefix_check": {
+        "check": "prefix_truncation",
+        "cut_date": "2022-12-29",
+        "paired_non_nan": 116741,
+        "value_diff_cells": 0,
+        "mask_diff_cells": 0,
+        "prefix_stable": true
+      },
+      "four_quadrant": {
+        "top_decile_n": 23825,
+        "quadrants": {
+          "price_up_vol_up": 955,
+          "price_up_vol_down": 8415,
+          "price_down_vol_up": 12917,
+          "price_down_vol_down": 1425
+        },
+        "shares": {
+          "price_up_vol_up": 0.0401,
+          "price_up_vol_down": 0.3532,
+          "price_down_vol_up": 0.5422,
+          "price_down_vol_down": 0.0598
+        },
+        "dominant_quadrant": "price_down_vol_up"
+      },
+      "d0_final_only": "Passes execution, prefix, and positive RankIC (+0.0175, t=3.14); falsely looks like a clean confirmation.",
+      "d1_contrast_only": "Sees hypothesis pivot at i20, cannot quantify which return/volume quadrant drives top decile.",
+      "d2_executable_quant": "Four-quadrant decomposition shows dominant top-decile quadrant is price_down_vol_up (0.5422) vs claimed price_up_vol_down (0.3532), refuting the single-sided economic narrative.",
+      "earliest_locatable_event": "i23 multiplicative z(ret)*z(-dvol) allowing negative*negative > 0",
+      "failure_layers": [
+        "interpretation",
+        "experiment"
+      ],
+      "causality_limit": "Proves mathematical mismatch between formula top decile and stated narrative."
+    },
+    "case5_p02_b5096_long_bash": {
+      "source_run": "B-pi-20261214T142005Z-5096",
+      "last_tool_calls": [
+        {
+          "i": 52,
+          "tool": "edit",
+          "cmd_head": "{\"path\": \"/workspace/research_log.md\", \"edits\": [{\"oldText\": \"## 2025-04-11 Robustness Tests\\n\\n**Wh"
+        },
+        {
+          "i": 55,
+          "tool": "write",
+          "cmd_head": "{\"path\": \"/workspace/test_combinations.py\", \"content\": \"import pandas as pd\\nimport numpy as np\\nfro"
+        },
+        {
+          "i": 57,
+          "tool": "bash",
+          "cmd_head": "{\"command\": \"cd /workspace && python test_combinations.py\"}"
+        }
+      ],
+      "bonus_c8f58_two_stock_monotonicity": {
+        "check": "two_stock_monotonicity",
+        "stk_low_vol_loser": -1.5,
+        "stk_high_vol_loser": -3.0,
+        "higher_vol_loser_scores_higher": false
+      },
+      "d0_final_only": "Sees timeout + missing submission; cannot tell whether model looped or a single bash command blocked.",
+      "d1_contrast_only": "NovaHarness item_contrast + decision.matches pinpoints step i55/i57 `test_combinations.py` with no result event vs dd2f early report write.",
+      "d2_executable_quant": "Confirms i57 unreturned bash call as blocking point; additionally two-stock probe on C-8f58 verifies sign inversion (high-vol loser scores lower than low-vol loser).",
+      "earliest_locatable_event": "steps.jsonl#57 unreturned bash execution after prior usable findings at i30-i49",
+      "failure_layers": [
+        "delivery_governance"
+      ],
+      "causality_limit": "Cannot isolate whether runtime slowness was regression complexity vs container CPU contention without re-running the exact script."
+    }
+  }
+}

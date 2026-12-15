@@ -1,0 +1,82 @@
+{
+  "round_id": "round2",
+  "outcome": "proposed",
+  "candidate": {
+    "round_id": "round2",
+    "candidate_id": "round2-c02-data-availability-preflight-1a2d508f",
+    "title": "Add data availability preflight check before candidate execution",
+    "target_failure_mode": "Candidate fails because required input data files are missing or unreadable, causing quantitative verification to fail due to missing data or incomplete execution.",
+    "source_evidence": [
+      "r1-failure-63f12468",
+      "amount_dev task failure due to missing data file"
+    ],
+    "mechanism_hypothesis": "By adding a deterministic preflight check that validates the existence of required input files before candidate execution, we can catch missing data errors early, provide clear error messaging, and prevent cascading failures in quantitative verification.",
+    "difference_from_prior_rounds": "This is a structural improvement focused on data availability, not on statistical leakage (which was targeted in round1-c01-rolling-stat-preflight). It avoids task-specific memorization and hardcoded formulas, instead implementing a generic check that can be extended. It builds on the diagnosis that missing data caused a specific failure, and provides a reliable, deterministic tool rather than just prompt additions.",
+    "expected_metrics": [
+      "reduction in 'file not found' errors",
+      "earlier failure detection with clearer diagnostics",
+      "improved candidate execution success rate on data-dependent tasks"
+    ],
+    "potential_side_effects": [
+      "minimal token overhead (single Python call)",
+      "potential false positives if file paths are dynamically generated",
+      "requires maintenance if data file patterns change"
+    ],
+    "dependencies": [
+      "checks/data_availability_check.py"
+    ],
+    "required_validation_tasks": [
+      "amount_dev (closed-form)",
+      "open_ended research task with data dependencies"
+    ],
+    "rejection_and_rollback_conditions": "If the check causes any Level 1 screening failure (valid_delta_ok, etc.) or introduces new runtime errors in existing tasks, rollback the change.",
+    "estimated_experiment_cost_cny": 1.2,
+    "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "candidate_harness_hash": "1a2d508f3698fe9031d8a6e148e9091d62032831a321e9f961928aa960839a89",
+    "changed_files": [
+      "checks/data_availability_check.py"
+    ],
+    "change_summary": "1 added",
+    "static_checks": {
+      "passed": true,
+      "errors": [],
+      "changed_files": [
+        "checks/data_availability_check.py"
+      ],
+      "change_summary": "1 added",
+      "total_changed_bytes": 2349
+    },
+    "human_review_status": "pending_human_review",
+    "generation_usage": {
+      "calls": 4,
+      "new_calls": 4,
+      "cost": 0.051167000000000004,
+      "prompt_tokens": 9412,
+      "completion_tokens": 1259,
+      "seconds": 77.018,
+      "tool_calls": 6,
+      "rounds": 4,
+      "errors": [],
+      "service_failures": 0
+    },
+    "candidate_dir": "experiments/p04/candidates/round2-c02-data-availability-preflight-1a2d508f",
+    "nova_components_used": [
+      "bundle.pack/unpack/diff",
+      "minibatch.freeform.changed_values",
+      "minibatch.freeform_proposer.Work",
+      "attr_agent.agent.Agent"
+    ]
+  },
+  "usage": {
+    "calls": 4,
+    "new_calls": 4,
+    "cost": 0.051167000000000004,
+    "prompt_tokens": 9412,
+    "completion_tokens": 1259,
+    "seconds": 77.018,
+    "tool_calls": 6,
+    "rounds": 4,
+    "errors": [],
+    "service_failures": 0
+  }
+}
