@@ -131,11 +131,11 @@ def summarize_arm_runs(runs: list[dict], *, exclude_infra: bool = False) -> dict
     valid = sum(1 for r in filtered if r.get("valid_complete"))
     invalid_impl = sum(1 for r in filtered if r.get("invalid_impl"))
     infra = sum(1 for r in filtered if (r.get("outcome_class") or {}).get("is_infra_failure"))
-    valid_neg = sum(1 for r in filtered if (r.get("grade") or {}).get("process", {}).get("is_valid_negative"))
+    valid_neg = sum(1 for r in filtered if r.get("valid_complete") and (r.get("grade") or {}).get("process", {}).get("is_valid_negative"))
     fatal_viol = sum(
         1
         for r in filtered
-        if any(reason in ("prefix", "foreign_dependency", "nonfinite") for reason in ((r.get("grade") or {}).get("execution", {}).get("reasons") or []))
+        if any(reason in ("prefix", "foreign_dependency", "nonfinite", "oracle") for reason in ((r.get("grade") or {}).get("execution", {}).get("reasons") or []))
     )
     costs = [float(r.get("cost_cny", 0.0)) for r in filtered]
     tokens = [int(r.get("tokens", 0)) for r in filtered]
@@ -167,6 +167,8 @@ def fit_pool_effects(runs: list[dict], candidates: list[str]) -> dict:
     y_arr = np.asarray([1.0 if r.get("valid_complete") else 0.0 for r in runs], dtype=float)
     if not rows or not candidates:
         return {"estimable": False, "reason": "no_rows_or_candidates"}
+    if len(rows)<=len({r['q'] for r in rows})+len(candidates):
+        return {"estimable":False,"reason":"no residual degrees of freedom"}
     try:
         res = fit_mod.fit(rows, candidates, pairs=[], y=y_arr)
         return {"estimable": True, "fit": res, "nova_component": "factorial_fit.fit"}
@@ -191,6 +193,43 @@ def evaluate_two_level_admission(
     l1_cfg = cfg["level1_screen"]
     l2_cfg = cfg["level2_validation"]
 
+    def incomplete(reason):
+        return dict(candidate_id=candidate_record.get("candidate_id"),admission_status="insufficient_evidence",
+                    recommendation="retain_H0",auto_promoted=False,human_review_required=True,reason=reason,
+                    level1_screen={"passed":False,"valid_delta":None},level2_validation=None)
+
+    def paired(left,right):
+        def keys(rows):
+            return [(r["block"],r.get("task"),r.get("model"),r.get("budget")) for r in rows]
+        return bool(left and right and all(all(k) for k in keys(left)) and
+                    len({(r.get("model"),r.get("budget")) for r in left})==1 and
+                    len(left)==len(right)==len(set(keys(left))) and
+                    set(keys(left))==set(keys(right)) and
+                    all(r.get("outcome_class",{}).get("is_infra_failure") is False and
+                        r.get('cost_cny',0)>0 and 'valid_complete' in r and 'invalid_impl' in r for r in left+right))
+
+    if not paired(h0_screen_runs,cand_screen_runs):
+        return incomplete("incomplete or interrupted screen pairs")
+    def schedule(rows):
+        return sorted((r["block"],r["task"]) for r in rows)
+    planned=candidate_record.get("screen_schedule",[])
+    required_tasks={"amount_dev",candidate_record.get("open_task","open_pv_dev")}
+    if (not required_tasks.issubset({"amount_dev","open_pv_dev","open_liquidity_dev"}) or len(required_tasks)!=2 or
+            not planned or schedule(h0_screen_runs)!=sorted(map(tuple,planned)) or
+            len({b for b,t in planned})<2 or
+            any({t for b,t in planned if b==block}!=required_tasks for block,_ in planned)):
+        return incomplete("two complete preregistered blocks required")
+    if h0_val_runs or cand_val_runs:
+        if not paired(h0_val_runs,cand_val_runs):
+            return incomplete("incomplete or interrupted validation pairs")
+        tasks={r.get('task') for r in h0_val_runs}
+        if (schedule(h0_val_runs)!=sorted(map(tuple,candidate_record.get("validation_schedule",[]))) or
+            any((r["model"],r["budget"])!=(h0_screen_runs[0]["model"],h0_screen_runs[0]["budget"]) for r in h0_val_runs)):
+            return incomplete("unmatched validation plan or configuration")
+        used=set(candidate_record.get('generation_tasks',[]))|{r.get('task') for r in h0_screen_runs}
+        if None in tasks or tasks & used or not tasks.issubset(set(candidate_record.get('independent_tasks',[]))):
+            return incomplete("validation independence not established")
+
     h0_s_full = summarize_arm_runs(h0_screen_runs, exclude_infra=False)
     c_s_full = summarize_arm_runs(cand_screen_runs, exclude_infra=False)
     h0_s_clean = summarize_arm_runs(h0_screen_runs, exclude_infra=True)
@@ -205,6 +244,13 @@ def evaluate_two_level_admission(
         "valid_delta_ok": valid_delta_s >= int(l1_cfg.get("min_valid_delta_vs_h0", 1)),
         "no_invalid_increase": invalid_delta_s <= int(l1_cfg.get("max_invalid_increase", 0)),
         "no_new_fatal_violations": new_fatal_s <= 0,
+        "negative_preserved": c_s_full["valid_negatives"] >= h0_s_full["valid_negatives"],
+        "replication": len(h0_screen_runs)>=2,
+        "mechanism": candidate_record.get("mechanism_observed") is True,
+        "target_improved": candidate_record.get("target_improved") is True,
+        "task_preserved": all(sum(r["valid_complete"] for r in cand_screen_runs if r["task"]==t)>=
+                              sum(r["valid_complete"] for r in h0_screen_runs if r["task"]==t)
+                              for t in required_tasks),
         "cost_ratio_ok": cost_ratio_s <= float(l1_cfg.get("max_cost_ratio_vs_h0", 1.25)),
     }
     l1_pass = all(l1_checks.values())
@@ -217,10 +263,13 @@ def evaluate_two_level_admission(
         h0_v_clean = summarize_arm_runs(h0_val_runs, exclude_infra=True)
         c_v_clean = summarize_arm_runs(cand_val_runs, exclude_infra=True)
         valid_delta_v = c_v_full["valid_complete"] - h0_v_full["valid_complete"]
-        neg_reg = c_v_full["valid_negatives"] < h0_v_full["valid_negatives"] and c_v_full["valid_complete"] <= h0_v_full["valid_complete"]
+        neg_reg = c_v_full["valid_negatives"] < h0_v_full["valid_negatives"]
         cost_ratio_v = (c_v_full["mean_cost_cny"] / h0_v_full["mean_cost_cny"]) if h0_v_full["mean_cost_cny"] > 0 else 1.0
         l2_checks = {
+            "validation_mechanism": candidate_record.get("validation_mechanism_observed") is True,
+            "open_evidence": any(r["grade"].get("task_type")=="open" and r["valid_complete"] for r in cand_val_runs),
             "non_negative_valid_delta": valid_delta_v >= 0,
+            "no_invalid_increase": c_v_full["invalid_impl"] <= h0_v_full["invalid_impl"],
             "no_new_fatal_violations": (c_v_full["fatal_violations"] - h0_v_full["fatal_violations"]) <= 0,
             "no_negative_result_regression": not neg_reg,
             "cost_ratio_ok": cost_ratio_v <= float(l2_cfg.get("max_cost_ratio_vs_h0", 1.25)),

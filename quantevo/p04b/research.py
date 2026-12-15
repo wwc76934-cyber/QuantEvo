@@ -1,6 +1,7 @@
 """One provider model per process. Isolated paired Pi sessions with shared probes."""
 import concurrent.futures as cf
 from contextlib import contextmanager
+from contextlib import nullcontext
 import secrets
 import subprocess
 import sys
@@ -25,9 +26,9 @@ def freeze():
                       ('p04b','__init__ evidence research')]:
         paths.extend(ROOT/'quantevo'/pkg/(k+'.py') for k in files.split())
     obj=dict(parent=parent,hashes={p.relative_to(ROOT).as_posix():digest(p) for p in paths},
-             plan='M0 M1 M2 on amount_dev + open_pv_dev, H0 14; M1 24 sensitivity. No retries replacing draws.',
+             plan='R3 minimized Pi output. H0 M1/M0 at 14. M1 at 24. M2 excluded by conservative reservation. Keep every draw.',
              admission='two complete randomized blocks minimum, improvement in target, no regression, <=1.25x cost, trigger required. No blind custody: shadow only.')
-    p=OUT/'freeze.json'
+    p=OUT/'freeze-r3.json'
     if not p.exists():
         save(p,obj)
     if read(p)!=obj:
@@ -49,12 +50,12 @@ def gateway(c):
         subprocess.run(['docker','stop',name],check=True,stdout=subprocess.DEVNULL)
 
 
-def launch(key,n,tasks):
+def launch(key,n,tasks,shared=None):
     freeze()
     c=config(key,n)
     if not any(read(f)['feedback_json'] and read(f)['function'] for f in (OUT/'smoke').glob('smoke-'+key+'*.json')):
         raise RuntimeError('missing smoke')
-    with gateway(c) as (name,gw):
+    with (nullcontext(shared) if shared else gateway(c)) as (name,gw):
         store=BlockProbeStore(LAB/'probes.json')
         import pandas as pd
         days=pd.read_parquet(LAB_ROOT/'p03/slice/panel.parquet',columns=['date']).date.nunique()
@@ -67,11 +68,11 @@ def launch(key,n,tasks):
                  on_switches=[] if hdir==AGENTS_H0 else [hdir.parent.name],gateway_container=name,gateway_rt=gw,
                  out_runs_dir=OUT/'runs',lab_runs_dir=LAB/'runs',probe_store=store)
             print(r['run_id'],r['outcome_class']['category'],r['valid_complete'],r['cost_cny'],flush=True)
-        with cf.ThreadPoolExecutor(2) as ex:
+        with cf.ThreadPoolExecutor(1 if key=='M2' else 2) as ex:
             list(ex.map(one,tasks))
 
 
 if __name__=='__main__':
     for arg in sys.argv[1:]:
         key,count=arg.split('-')
-        launch(key,int(count),[('base'+count+'-'+task,task,key,AGENTS_H0) for task in ['amount_dev','open_pv_dev']])
+        launch(key,int(count),[('r3base'+count+'-'+task,task,key,AGENTS_H0) for task in ['amount_dev','open_pv_dev']])

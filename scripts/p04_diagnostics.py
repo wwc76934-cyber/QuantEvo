@@ -89,7 +89,7 @@ def main() -> None:
     save(OUT / "p03_open_trajectory_chain.json", open_chain)
 
     # Run canonical 5-case D0/D1/D2 quantitative diagnostics
-    diag = run_canonical_p03_diagnostics(use_docker=False)
+    diag = run_canonical_p03_diagnostics(use_docker=True)
 
     # Export Agent Learning Readiness audit
     learning = export_learning_readiness()

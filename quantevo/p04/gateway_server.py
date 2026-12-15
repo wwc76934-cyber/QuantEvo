@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -20,6 +21,51 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .gateway_book import BookV2, FATAL_GLOBAL_FAULTS
+
+
+def minimize_pi_tools(messages):
+    """Project Pi observations to fixed receipts. Never pass arbitrary stdout, tables or files."""
+    result=[]
+    calls={}
+    for m in messages:
+        if m.get("role")=="assistant":
+            for call in m.get("tool_calls") or []:
+                fn=call["function"]
+                args=json.loads(fn["arguments"])
+                calls[call["id"]]=(fn["name"],str(args.get("command","")))
+        if m.get("role") in ("user","system","assistant"):
+            result.append(m)
+            continue
+        if m.get("role")!="tool" or m.get("tool_call_id") not in calls:
+            raise ValueError("unexpected tool envelope")
+        tool,command=calls[m["tool_call_id"]]
+        s=m.get("content")
+        if isinstance(s,list):
+            s="\n".join(x["text"] for x in s if x.get("type")=="text")
+        text="Output withheld. Only aggregate /evaluate.py results and operation status are available."
+        if tool in ("write","edit") and s.startswith("Successfully"):
+            text="File operation succeeded."
+        elif tool=="bash":
+            errors=re.findall(r"\b(?:ValueError|NameError|IndexError|SyntaxError|KeyError|TypeError|AttributeError|FileNotFoundError|ModuleNotFoundError|ImportError|PermissionError|TimeoutError|RuntimeError|AssertionError|ZeroDivisionError|IndentationError)\b",s)
+            if errors or "Command exited with code" in s:
+                text="Command error: "+",".join(errors[:3])
+            if re.search(r"\bpython3?\s+/evaluate[.]py\b",command):
+                number=r"(-?\d{1,4}(?:[.]\d{1,22})?(?:e[+-]?\d{1,3})?)"
+                pattern=(r"(?m)^\{'experiment_id': 'exp-\d{3}-[a-f0-9]{8}', 'days': (\d{1,3}), 'mean': "+
+                         number+", 't10': "+number+", 'p': "+number+r"\}\s*$")
+                hits=re.findall(pattern,s)
+                if len(hits)==1:
+                    days,mean,t,p=map(float,hits[0])
+                    if 0<=days<=500 and abs(mean)<=1 and abs(t)<10000 and 0<=p<=1:
+                        text=f"Evaluation summary days={int(days)}, mean={mean:.9g}, t10={t:.9g}, p={p:.9g}"
+                        annual=re.search(r"annual mean IC \{'2022': "+number+", '2023': "+number+r"\}",s)
+                        if annual and all(abs(float(x))<=1 for x in annual.groups()):
+                            text+="; annual IC 2022/2023="+"/".join(f"{float(x):.6g}" for x in annual.groups())
+            wall=re.search(r"\[harness\] wall clock: (\d{1,2}) of 10 minutes used",s)
+            if wall:
+                text+=" Wall minutes used: "+str(int(wall[1]))
+        result.append(dict(role="tool",tool_call_id=m["tool_call_id"],content=text))
+    return result
 
 
 def _extract_retry_after(headers) -> float | None:
@@ -165,13 +211,20 @@ def make_handler(rt: GatewayRuntime):
             strict = rt.cfg["strict"]
             keep = ("messages", "model", "tools", "tool_choice", "stream", "response_format")
             clean_req = {k: v for k, v in req.items() if k in keep}
+            if rt.cfg.get("stage")=="P04b" and scope.get("role")=="research":
+                try:
+                    clean_req["messages"]=minimize_pi_tools(clean_req["messages"])
+                except (KeyError,TypeError,AttributeError,ValueError):
+                    return self._send(400, {"error":{"message":"unrecognized Pi observation"}})
             clean_req["model"] = model
             clean_req["n"] = 1
             if "enable_thinking" in rt.cfg:
                 clean_req["enable_thinking"] = rt.cfg["enable_thinking"]
             clean_req["temperature"] = float(rt.cfg.get("temperature", 0.5))
             req_max = int(req.get("max_tokens") or strict["output"])
-            clean_req["max_tokens"] = min(req_max, int(strict["output"]))
+            clean_req["max_tokens"] = min(req_max, int(strict.get("visible_output",strict["output"])))
+            if strict.get("thinking_budget"):
+                clean_req["thinking_budget"] = strict["thinking_budget"]
             stream = bool(clean_req.get("stream"))
             if stream:
                 clean_req["stream_options"] = {"include_usage": True}

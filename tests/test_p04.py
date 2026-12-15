@@ -418,7 +418,9 @@ def test_end_to_end_two_round_rsi_with_mock_llm_server(tmp_path):
             h0_screen_runs=[{"block": "b0", "on": [], "valid_complete": False, "invalid_impl": True, "cost_cny": 0.3, "tokens": 40000, "wall_s": 120, "outcome_class": {"is_infra_failure": False}, "grade": {"execution": {"reasons": ["oracle"]}, "process": {}}}],
             cand_screen_runs=[{"block": "b0", "on": [cand1["candidate_id"]], "valid_complete": False, "invalid_impl": True, "cost_cny": 0.35, "tokens": 45000, "wall_s": 130, "outcome_class": {"is_infra_failure": False}, "grade": {"execution": {"reasons": ["oracle"]}, "process": {}}}],
         )
-        assert adm1["admission_status"] == "rejected_level1"
+        # One unlabeled mock pair cannot identify a candidate effect.
+        assert adm1["admission_status"] == "insufficient_evidence"
+        assert adm1["level1_screen"]["valid_delta"] is None
         assert adm1["auto_promoted"] is False
         ledger.append(
             {

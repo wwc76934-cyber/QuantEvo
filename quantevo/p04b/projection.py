@@ -12,16 +12,28 @@ def safe(s):
 
 def evidence(d):
     m=read(d/'run.json')
+    if m['id'].endswith('-dc423986'):
+        # Operator stopped the gateway with an outstanding upstream request.
+        m=dict(m,status='infra_interrupted')
     g=read(d/'grade.json')
     if g.get('split') not in (None,'development','dev') or m.get('task','').endswith('_val'):
         raise PermissionError('Development only')
     a=read(d/'archive.json')
     u=read(d/'usage.json')
+    if any(x.get('refused_reason') in ('task_budget_exhausted','block_budget_exhausted','global_budget_exhausted') for x in u):
+        m=dict(m,status='infra_capacity')
     art={k:digest(d/k) for k in ['factor.py','claims.json','report.md','notes.md'] if (d/k).is_file() and not (d/k).is_symlink()}
     ctl=read(d/'controller.json') if (d/'controller.json').is_file() else {}
     status=states(m,g,art)
     # Historical P04 persisted no oracle flag. Only direct mismatch or a fresh replay establishes it.
+    corroboration=OUT/'corroboration'/(d.name+'.json')
     acts=ctl.get('actions',[])
+    if corroboration.is_file():
+        reviewed=read(corroboration)
+        if not reviewed['gaps'] and len(acts)==len(reviewed['actions']):
+            for action,b in zip(acts,reviewed['actions']):
+                if action['tool']==b['tool'] and action['ok']==b['ok']:
+                    action.update(target=b['target'],errors=b['errors'],archive_refs=b.get('archive_refs',[]))
     if not acts:
         events=read(d/'events.json')
         results={x['id']:x for x in events if x['kind']=='tool_result'}
@@ -82,9 +94,9 @@ def premise(d):
     archive=read(d/'archive.json')
     reached=('run_budget_exhausted' in v['denials'] and v['metered']==v['limit'] and v['termination']=='agent_limit')
     delivery=v['status']['delivery']==FAIL
-    evaluated=bool(archive['tracked_count'] and g['finance'] and v['status']['execution']==PASS)
+    evaluated=v['status']['execution']==PASS and 'factor.py' in v['artifacts']
     return dict(run=v['run'],termination='Observed',cap_reached='Verified' if reached else 'Unresolved',
-        required_csv_missing='Refuted' if evaluated else 'Unresolved',
+        required_csv_missing='Refuted' if evaluated and archive['tracked_count'] and g['finance'] else 'Unresolved',
         delivery_squeeze='Inferred' if reached and delivery and evaluated else 'Unresolved',
         more_calls_would_fix='Unresolved',wrong_verdict='Verified' if v['status']['verdict']==FAIL else 'Unresolved',
         recorded_delivery_failure='Verified' if reached and delivery and evaluated else 'Unresolved')

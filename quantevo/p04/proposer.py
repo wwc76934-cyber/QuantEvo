@@ -56,7 +56,9 @@ def pack_harness_dir(root: Path | None = None) -> tuple[str, str]:
 
 def path_is_allowed(rel: str, policy: dict | None = None) -> tuple[bool, str]:
     pol = policy or DEFAULT_POLICY
-    clean = rel.replace("\\", "/").lstrip("/")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\.(?:py|ts|md)", rel):
+        return False, "invalid or absolute candidate path"
+    clean = rel
     if not clean or ".." in clean.split("/") or clean.startswith("."):
         return False, f"illegal path traversal or hidden file: {rel}"
     low = clean.lower()
@@ -170,6 +172,8 @@ class GuardedProposerSession:
         if tool == "list_files":
             return self.work.listing()
         if tool == "read_file":
+            if str(args.get("path")) not in load_nova_modules(verify=False)["bundle"].files(self.work.source()):
+                return "REFUSED_BY_BOUNDARY_GUARD"
             return self.work.read(str(args.get("path") or ""), int(args.get("line") or 1), int(args.get("n") or 120))
         if tool == "grep_files":
             return self.work.grep(str(args.get("pattern") or ""))
@@ -256,6 +260,7 @@ def run_proposer_round(
     rounds: int = 4,
     actions: int = 3,
     max_new_calls: int = 8,
+    candidate_root: Path | None = None,
 ) -> dict:
     """Run NovaHarness-backed freeform Proposer Agent and emit an isolated immutable candidate package."""
     mods = load_nova_modules(verify=False)
@@ -359,6 +364,8 @@ def run_proposer_round(
     diff_txt = unified_bundle_diff(parent_bundle, candidate_bundle)
 
     if final_meta is None or not static["passed"]:
+        if candidate_root is not None:
+            (out_dir / "rejected.diff").write_text(diff_txt, encoding="utf-8")
         res = {
             "round_id": round_id,
             "outcome": "rejected_static_gate" if final_meta is not None else "no_final_proposal",
@@ -373,8 +380,8 @@ def run_proposer_round(
         return res
 
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", str(final_meta.get("candidate_id") or f"{round_id}-cand")).strip("-")[:48]
-    cand_dir = OUT / "candidates" / f"{round_id}-{slug}-{candidate_hash[:8]}"
-    cand_dir.mkdir(parents=True, exist_ok=True)
+    cand_dir = (candidate_root or OUT / "candidates") / f"{round_id}-{slug}-{candidate_hash[:8]}"
+    cand_dir.mkdir(parents=True, exist_ok=candidate_root is None)
     (cand_dir / "harness.bundle").write_text(candidate_bundle, encoding="utf-8")
     (cand_dir / "patch.diff").write_text(diff_txt, encoding="utf-8")
     mods["bundle"].unpack(candidate_bundle, cand_dir / "files")

@@ -62,7 +62,7 @@ def run_pi_harness_session(
         models=json.loads((ad/"models.json").read_text("utf8"))
         spec=models["providers"]["qe"]["models"][0]
         spec.update(id=cfg["model"],name=cfg["model"],contextWindow=131072,
-                    maxTokens=cfg["strict"]["output"],cost=dict(input=0,output=0,cacheRead=0,cacheWrite=0))
+                    maxTokens=cfg["strict"]["visible_output"],cost=dict(input=0,output=0,cacheRead=0,cacheWrite=0))
         save(ad/"models.json",models)
 
     base_md = (harness_dir / "base.md").read_text(encoding="utf-8")
