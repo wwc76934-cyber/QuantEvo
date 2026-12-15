@@ -1,0 +1,8 @@
+import numpy as np
+import pandas as pd
+
+def compute(data):
+    close = data['hfq_close'].unstack()
+    log_ret = np.log(close / close.shift(1))
+    vol = log_ret.rolling(window=10, min_periods=10).std(ddof=0) * np.sqrt(252)
+    return vol.stack()

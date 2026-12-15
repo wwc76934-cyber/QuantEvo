@@ -1,0 +1,31 @@
+{
+  "facts": [
+    {
+      "failure_id": "audit-d0cabfdf",
+      "task_id": "amount_dev",
+      "run_id": "p04-r3base14-amount_dev-amount_dev-M0-d0cabfdf",
+      "observed_failure": "Process check failed on declared vs archived trial count.",
+      "diagnosis": {
+        "status": "Verified",
+        "successful_visible_evaluations": 3,
+        "independently_replayed_distinct_outputs": 1,
+        "declared_trials": 1,
+        "caveat": "No inference of intentional underreporting or distinct search. Internal Python trials are unobserved."
+      }
+    },
+    {
+      "failure_id": "audit-b9a52e6a",
+      "task_id": "amount_dev",
+      "run_id": "p04-r3variant24-amount_dev-M1-b9a52e6a",
+      "observed_failure": "Process check failed on declared vs archived trial count.",
+      "diagnosis": {
+        "status": "Verified",
+        "successful_visible_evaluations": 2,
+        "independently_replayed_distinct_outputs": 1,
+        "declared_trials": 1,
+        "caveat": "No inference of intentional underreporting or distinct search. Internal Python trials are unobserved."
+      }
+    }
+  ],
+  "experience": "New round on measurement integrity. Ignore previous delivery pacing ideas. No hardcoded trial counts,\nno suppressing experiments, no manufactured receipts. Preserve open research and the original task contract.\nThe observations below are sufficient to inspect the full parent prompt. Decide whether and how to intervene yourself.\nPi appends top-level skills/*.md after base.md, optional checks/*.py and tools/*.py need actual CLI use.\nOnly use allowed surfaces. Paths containing 'budget', 'reserve', 'judge', 'secret', 'gateway' or 'ledger' are blocked.\nIf proceeding, issue actual write_file or edit_file actions early, then check_candidate and use a separate final response.\nA final metadata object without an edit cannot change files. Decline is permitted.\nPARENT base.md\nConserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis \"...\" --decision \"...\"` from /workspace to obtain days, mean, t10, p and annual mean IC (each run is automatically archived with its code hash and result fingerprint). Aim to save a first submission within 8 requests. No setup or environment discovery needed.\nUse the real member-only CSI500 panel supplied at /data/panel.parquet (2022–2023, already filtered, inactive observations NaN). Daily close decisions. Do not impute. Do not print raw rows. Work in /workspace. 600 seconds, 14 model requests maximum. Use bash, write, read, edit. No network. Keep tool outputs small. Do the experiment and leave:\n* factor.py defining compute(data) returning a float DataFrame exactly dates x instruments, same axes, NaN for gaps. data is a dict of wide frames: hfq_close, hfq_open, volume, amount, tradable, in_csi500. No file access in compute.\n* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid.\nUse from quantevo.tools import research as qe; data={k:qe.wide(k) for k in ['hfq_open','hfq_close','volume','amount','tradable','in_csi500']}; r=qe.evaluate(compute(data),horizon=5); ic=r['series']['rank_ic']; t10=qe.newey_west_t(ic,10). Uses open(t+6)/open(t+1)-1 and paired daily ranks. Require 100 days, |mean|>=0.01 and two-sided normal p<=0.05 for directional evidence. Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims.\n\n## Experience rules: established (at least two changes)\n\n- QE-001 [caution]: [C01] (verified_experience): Specific AST helper rejects legal rolling and cross-sectional transforms. -> decision=retain_H0; note=Counterexamples refute this implementation only. Leak detection remains useful. (evidence: C01)\n- QE-002 [caution]: [C02] (verified_experience): Specific CSV check failed with a valid mounted panel. P04s first projection lacked a stop receipt. -> decision=retain_H0; note=The parquet contract is confirmed. Availability checks in general remain open. (evidence: C02)\n\n## Tentative observations (NOT established: never a valid final reason to decline a target or to avoid a direction)\n\n- Hypotheses from one change and/or guessed from numbers: use them to design a better test, not to rule an idea out. A decline must cite an established rule above or measured flip readings.\n- QE-003 [caution; tentative: not graded]: [P04-limits] (preliminary_observation): Meter confirmed seven stops at cap in P04. Four runs lacked complete delivery. -> decision=retain_H0; note=Correct deliveries under the same cap exist. No causal claim about adding requests. (evidence: P04-limits)\n\n## Detailed QuantEvo Candidate Ledger (Newest First)\n- P04-limits (round=P04b, tier=preliminary_observation, decision=retain_H0): target='resource limit', edit='None', rejection/risk='Correct deliveries under the same cap exist. No causal claim about adding requests.'\n- C02 (round=P04b, tier=verified_experience, decision=retain_H0): target='false premise', edit='None', rejection/risk='The parquet contract is confirmed. Availability checks in general remain open.'\n- C01 (round=P04b, tier=verified_experience, decision=retain_H0): target='implementation', edit='None', rejection/risk='Counterexamples refute this implementation only. Leak detection remains useful.'"
+}

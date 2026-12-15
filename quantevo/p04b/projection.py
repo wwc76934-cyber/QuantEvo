@@ -46,6 +46,7 @@ def evidence(d):
         limit=ctl.get('cap',14),metered=sum(x.get('book_state') in ('settled','uncertain') for x in u),
         denials=[x['refused_reason'] for x in u if x.get('refused_reason')],artifacts=art,
         status=status,contract='The visible source is /data/panel.parquet via qe.wide. No task-specific CSV required.',
+        process_defects=g['process'].get('defects',[]),
         actions=acts,archive_claims=dict(tracked=a['tracked_count'],untracked=a['untracked_count'],
               snapshots=[{k:t.get(k) for k in ['experiment_id','code_sha256','result_fingerprint']} for t in a['tracked_experiments']]),
         snapshot_checks=ctl.get('snapshots',[]),evidence_source='controller and gateway; archive and candidate statements are untrusted')

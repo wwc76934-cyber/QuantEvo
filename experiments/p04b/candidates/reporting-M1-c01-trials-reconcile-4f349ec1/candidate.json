@@ -1,0 +1,73 @@
+{
+  "round_id": "reporting-M1",
+  "candidate_id": "reporting-M1-c01-trials-reconcile-4f349ec1",
+  "title": "Trials reconciliation check: reconcile declared trials with archived visible evaluations",
+  "target_failure_mode": "Process-check failure on declared vs archived trial count: agent declares trials=1 in claims.json while the archive shows 2-3 successful visible evaluate.py runs (audit-d0cabfdf, audit-b9a52e6a), typically because debug/retry runs are not counted.",
+  "source_evidence": [
+    "audit-d0cabfdf (p04-r3base14-amount_dev): declared_trials=1 vs successful_visible_evaluations=3",
+    "audit-b9a52e6a (p04-r3variant24-amount_dev): declared_trials=1 vs successful_visible_evaluations=2",
+    "O2/O4: evaluate.py auto-archives every run to /workspace/.qe_archive/experiments.jsonl with statistics.days, giving a deterministic ground-truth count"
+  ],
+  "mechanism_hypothesis": "The mismatch is a reporting/reconciliation error, not necessarily dishonesty: the base prompt never defined what 'trials' means, so agents report only 'real' experiments while evaluate.py archives every run (including debug/retry runs). The candidate (a) defines trials deterministically in base.md as the total archived evaluate.py run count, and (b) adds checks/trials_reconcile.py, a deterministic pre-submission check that compares claims.json trials against the archived count and exits 1 on mismatch or missing/invalid files. Because both sides of the reconciliation are machine-readable, the failure mode is eliminated at delivery time without restricting open-ended research.",
+  "difference_from_prior_rounds": "Ledger entries C01/C02 caution against brittle AST/CSV availability checks with over-narrow validation; this check performs no AST parsing, no data validation, and no environment discovery - it only counts JSONL records already guaranteed to exist by the evaluate.py contract (confirmed in O2). It imposes no trial-count quota, no suppression of experiments, and no manufactured receipts: it asks the agent to report the true archived count, preserving the original task contract and open research. It builds on the ledger note that 'leak detection remains useful' by being a narrow, deterministic integrity check rather than a heuristic filter.",
+  "expected_metrics": [
+    "process/audit pass rate on declared-vs-archived trials (target: 100% on reruns of amount_dev-style tasks)",
+    "reporting consistency of claims.json with .qe_archive/experiments.jsonl",
+    "no degradation of research-quality metrics (mean |RankIC|, t10, days coverage) since the check adds no research constraints"
+  ],
+  "potential_side_effects": [
+    "one extra bash call per run to execute the check (~small token/time overhead within the 14-request budget)",
+    "if an agent runs evaluate.py but never creates claims.json, the check fails by design (correct behavior, but could squeeze delivery if run late); mitigated by instructing to run it before finishing",
+    "if .qe_archive is manually deleted or evaluate.py is bypassed via internal Python trials, the check cannot see those runs - the base.md definition plus archived-count instruction narrows but cannot fully close unobserved internal trials (acknowledged in diagnosis caveats)",
+    "false positives only if claims.json is malformed, which is already a delivery defect"
+  ],
+  "dependencies": [
+    "checks/trials_reconcile.py (written, verified present via O8)",
+    "base.md edits defining trials and mandating the pre-submission check (verified present via O9)",
+    "existing /evaluate.py archival behavior (immutable, read-only dependency)"
+  ],
+  "required_validation_tasks": [
+    "closed-form: amount_dev rerun where agent is instructed to run one debug evaluate.py call plus one final call, then set trials - check must pass only when trials=2",
+    "closed-form: negative control with trials=1 but two archived runs - check must exit 1 with a clear message",
+    "open-ended: a fresh open research task (e.g., volume-based factor) verifying the check does not alter exploration breadth, verdict distribution, or request usage vs parent harness"
+  ],
+  "rejection_and_rollback_conditions": "Roll back (git-revert base.md edits, delete checks/trials_reconcile.py) if: (1) process audit pass rate on trials reconciliation does not improve on at least 2 of 3 validation runs, (2) the check produces any false mismatch when claims.json trials equals the archived count, or (3) median model-request usage increases by more than 1 request or first-submission rate drops versus parent. Single check_candidate failure or any boundary-guard violation also triggers immediate rollback.",
+  "estimated_experiment_cost_cny": 1.2,
+  "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "candidate_harness_hash": "4f349ec1f7945f6df1b2d7d18e777bb5fc22360d9324b056a6d3f914c49ebdec",
+  "changed_files": [
+    "base.md",
+    "checks/trials_reconcile.py"
+  ],
+  "change_summary": "1 changed, 1 added",
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "changed_files": [
+      "base.md",
+      "checks/trials_reconcile.py"
+    ],
+    "change_summary": "1 changed, 1 added",
+    "total_changed_bytes": 4352
+  },
+  "human_review_status": "pending_human_review",
+  "generation_usage": {
+    "calls": 6,
+    "new_calls": 6,
+    "cost": 0.033804,
+    "prompt_tokens": 24332,
+    "completion_tokens": 5121,
+    "seconds": 98.30900000000001,
+    "tool_calls": 9,
+    "rounds": 6,
+    "errors": [],
+    "service_failures": 0
+  },
+  "candidate_dir": "experiments/p04b/candidates/reporting-M1-c01-trials-reconcile-4f349ec1",
+  "nova_components_used": [
+    "bundle.pack/unpack/diff",
+    "minibatch.freeform.changed_values",
+    "minibatch.freeform_proposer.Work",
+    "attr_agent.agent.Agent"
+  ]
+}

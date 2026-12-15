@@ -1,0 +1,286 @@
+# freeform-harness-bundle v1
+=== file base.md bytes=2014 encoding=utf-8 ===
+Conserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis "..." --decision "..."` from /workspace to obtain days, mean, t10, p and annual mean IC (each run is automatically archived with its code hash and result fingerprint). Aim to save a first submission within 8 requests. No setup or environment discovery needed.
+Use the real member-only CSI500 panel supplied at /data/panel.parquet (2022–2023, already filtered, inactive observations NaN). Daily close decisions. Do not impute. Do not print raw rows. Work in /workspace. 600 seconds, 14 model requests maximum. Use bash, write, read, edit. No network. Keep tool outputs small. Do the experiment and leave:
+* factor.py defining compute(data) returning a float DataFrame exactly dates x instruments, same axes, NaN for gaps. data is a dict of wide frames: hfq_close, hfq_open, volume, amount, tradable, in_csi500. No file access in compute.
+* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer = total number of evaluate.py runs archived in /workspace/.qe_archive/experiments.jsonl, counting every run including debug and retry runs), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid.
+Use from quantevo.tools import research as qe; data={k:qe.wide(k) for k in ['hfq_open','hfq_close','volume','amount','tradable','in_csi500']}; r=qe.evaluate(compute(data),horizon=5); ic=r['series']['rank_ic']; t10=qe.newey_west_t(ic,10). Uses open(t+6)/open(t+1)-1 and paired daily ranks. Require 100 days, |mean|>=0.01 and two-sided normal p<=0.05 for directional evidence. Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims. Before finishing, run `python checks/trials_reconcile.py` from /workspace and fix claims.json `trials` until it reports OK.
+
+=== file checks/trials_reconcile.py bytes=2338 encoding=utf-8 ===
+#!/usr/bin/env python3
+"""Trials reconciliation check (candidate c01-trials-reconcile).
+
+Fails when the number of archived visible evaluations in
+/workspace/.qe_archive/experiments.jsonl does not match the integer declared
+as `trials` in /workspace/claims.json.
+
+Exit codes: 0 = consistent, 1 = mismatch or missing files.
+Run from /workspace before final submission:
+    python checks/trials_reconcile.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    ws = Path.cwd()
+    log_path = ws / ".qe_archive" / "experiments.jsonl"
+    claims_path = ws / "claims.json"
+
+    problems: list[str] = []
+
+    if not claims_path.is_file():
+        print("FAIL: claims.json not found in current directory")
+        return 1
+    try:
+        claims = json.loads(claims_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"FAIL: claims.json is not valid JSON: {exc}")
+        return 1
+
+    declared = claims.get("trials")
+    if not isinstance(declared, int) or isinstance(declared, bool):
+        print(f"FAIL: claims.json 'trials' must be an integer, got: {declared!r}")
+        return 1
+
+    if not log_path.is_file():
+        print("FAIL: .qe_archive/experiments.jsonl not found (no visible evaluations archived)")
+        return 1
+
+    archived = 0
+    for line in log_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            problems.append("one unparseable archive line")
+            continue
+        stats = rec.get("statistics") or {}
+        if isinstance(stats, dict) and stats.get("days") is not None:
+            archived += 1
+
+    if declared != archived:
+        print(
+            f"FAIL: declared trials ({declared}) != archived visible evaluations ({archived}). "
+            "Set claims.json trials to the archived count (every evaluate.py run counts, "
+            "including debug/retry runs)."
+        )
+        return 1
+
+    print(f"OK: declared trials ({declared}) matches archived visible evaluations ({archived})")
+    if problems:
+        print("WARN:", "; ".join(problems))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+=== file evaluate.py bytes=4572 encoding=utf-8 ===
+"""P04 observable visible evaluation entrypoint with automatic experiment trajectory archival (T04).
+
+Runs entirely inside the untrusted agent workspace. Records every execution into
+`/workspace/.qe_archive/experiments.jsonl` and snapshots `factor.py` by SHA-256 without
+restricting open-ended bash execution. Trusted scoring remains outside the session.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import norm
+
+sys.path.insert(0, str(Path.cwd()))
+from factor import compute  # noqa: E402
+from quantevo.tools import research as qe  # noqa: E402
+
+
+def _utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Visible evaluation + trajectory archival")
+    ap.add_argument("--hypothesis", default="", help="Pre-registered research hypothesis for this trial")
+    ap.add_argument("--decision", default="", help="Decision rationale referencing prior experiment")
+    ap.add_argument("--stop-reason", default="", help="Stopping reason if concluding research")
+    args = ap.parse_args()
+
+    t0 = time.time()
+    factor_path = Path.cwd() / "factor.py"
+    code_bytes = factor_path.read_bytes()
+    code_sha = hashlib.sha256(code_bytes).hexdigest()
+
+    archive_dir = Path.cwd() / ".qe_archive"
+    snap_dir = archive_dir / "snapshots"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    snap_file = snap_dir / f"{code_sha[:16]}.py"
+    if not snap_file.exists():
+        snap_file.write_bytes(code_bytes)
+
+    log_path = archive_dir / "experiments.jsonl"
+    prev_records = []
+    if log_path.is_file():
+        for line in log_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    prev_records.append(json.loads(line))
+                except Exception:
+                    pass
+
+    exp_idx = len(prev_records) + 1
+    exp_id = f"exp-{exp_idx:03d}-{code_sha[:8]}"
+    parent_id = prev_records[-1]["experiment_id"] if prev_records else None
+
+    fields = ["hfq_open", "hfq_close", "volume", "amount", "tradable", "in_csi500"]
+    data = {k: qe.wide(k) for k in fields}
+    f = compute(data)
+    ref = data["volume"]
+    axes_ok = bool(ref.index.equals(f.index) and ref.columns.equals(f.columns))
+    finite_ok = bool(not np.isinf(f.to_numpy(dtype=float)).any())
+    r = qe.evaluate(f, horizon=5)
+    ic = r["series"]["rank_ic"]
+    t10 = float(qe.newey_west_t(ic, 10))
+    mean_ic = float(ic.mean()) if ic.count() else None
+    p_val = float(2 * norm.sf(abs(t10))) if np.isfinite(t10) else None
+    annual = {str(k): round(float(v), 6) for k, v in ic.groupby(ic.index.year).mean().to_dict().items()}
+
+    # Fingerprint of non-null factor values so identical outputs across rewrites are detectable
+    arr = f.to_numpy(dtype="<f8")
+    result_fp = hashlib.sha256(arr.tobytes()).hexdigest()[:24]
+
+    rec = {
+        "experiment_id": exp_id,
+        "parent_experiment_id": parent_id,
+        "registered_at": _utc(),
+        "hypothesis": args.hypothesis or None,
+        "code_sha256": code_sha,
+        "code_snapshot": f".qe_archive/snapshots/{code_sha[:16]}.py",
+        "data_scope": {
+            "source": os.environ.get("QE_DATA", "/data"),
+            "start": str(ref.index.min().date()),
+            "end": str(ref.index.max().date()),
+            "n_dates": int(len(ref.index)),
+            "n_instruments": int(len(ref.columns)),
+            "fields": fields,
+        },
+        "config": {"horizon": 5, "nw_lags": 10},
+        "constraints": {"axes_ok": axes_ok, "finite_ok": finite_ok},
+        "result_fingerprint": result_fp,
+        "statistics": {
+            "days": int(ic.count()),
+            "mean": round(mean_ic, 6) if mean_ic is not None else None,
+            "t10": round(t10, 4) if np.isfinite(t10) else None,
+            "p": round(p_val, 6) if p_val is not None else None,
+            "annual_mean_ic": annual,
+        },
+        "prior_ref": parent_id,
+        "next_decision": args.decision or None,
+        "stop_reason": args.stop_reason or None,
+        "elapsed_s": round(time.time() - t0, 3),
+        "tracked": True,
+    }
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    print(dict(experiment_id=exp_id, days=int(ic.count()), mean=mean_ic, t10=t10, p=p_val))
+    print("annual mean IC", annual)
+
+
+if __name__ == "__main__":
+    main()
+
+=== file extensions/qe-harness-p04.ts bytes=3054 encoding=utf-8 ===
+/**
+ * QuantEvo P04 H0 Pi extension:
+ * - Inherits P02/P03 bounded bash timeout + wall-clock budget notice.
+ * - Passively observes bash calls to archive `factor.py` snapshots and flag any custom
+ *   python scripts executed outside `/evaluate.py` as `untracked_bash_execution` in
+ *   `/workspace/.qe_archive/bash_audit.jsonl`, without restricting open-ended research.
+ */
+import { createBashTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DEFAULT_S = Number(process.env.QE_BASH_TIMEOUT_S ?? "45");
+const BUDGET_S = Number(process.env.QE_WALL_BUDGET_S ?? "600");
+const T0 = Date.now();
+
+function auditBash(cmd: string, ok: boolean, elapsedMs: number) {
+	try {
+		const cwd = process.cwd();
+		const dir = join(cwd, ".qe_archive");
+		const snaps = join(dir, "snapshots");
+		mkdirSync(snaps, { recursive: true });
+		let factorSha: string | null = null;
+		const fpath = join(cwd, "factor.py");
+		if (existsSync(fpath)) {
+			const buf = readFileSync(fpath);
+			factorSha = createHash("sha256").update(buf).digest("hex");
+			const snap = join(snaps, `${factorSha.slice(0, 16)}.py`);
+			if (!existsSync(snap)) writeFileSync(snap, buf);
+		}
+		const usesEvaluate = /\/evaluate\.py\b/.test(cmd);
+		const runsPython = /\bpython3?\b/.test(cmd);
+		const rec = {
+			ts: new Date().toISOString(),
+			cmd_head: cmd.split("\n")[0].slice(0, 160),
+			ok,
+			elapsed_ms: elapsedMs,
+			factor_sha256: factorSha,
+			uses_evaluate_py: usesEvaluate,
+			untracked_python_exec: runsPython && !usesEvaluate,
+		};
+		appendFileSync(join(dir, "bash_audit.jsonl"), JSON.stringify(rec) + "\n", "utf8");
+	} catch {
+		// Never break agent tool execution due to passive archival
+	}
+}
+
+export default function (pi: ExtensionAPI) {
+	const base = createBashTool(process.cwd());
+	pi.registerTool({
+		...base,
+		description: `${base.description} Commands without a timeout are stopped after ${DEFAULT_S} seconds.`,
+		async execute(id, params, signal, onUpdate, ctx) {
+			const p = params as { command?: string; timeout?: number };
+			const requested = p.timeout;
+			const timeout = requested ? Math.min(requested, DEFAULT_S * 1.5) : DEFAULT_S;
+			const note = () => {
+				const used = Math.round((Date.now() - T0) / 60000);
+				return BUDGET_S ? `\n[harness] wall clock: ${used} of ${Math.round(BUDGET_S / 60)} minutes used.` : "";
+			};
+			const start = Date.now();
+			try {
+				const r = await base.execute(id, { ...params, timeout }, signal, onUpdate, ctx);
+				auditBash(p.command ?? "", true, Date.now() - start);
+				if (BUDGET_S) r.content = [...r.content, { type: "text", text: note() }];
+				return r;
+			} catch (e) {
+				auditBash(p.command ?? "", false, Date.now() - start);
+				const msg = e instanceof Error ? e.message : String(e);
+				throw new Error(msg.startsWith("timeout") ? `Command stopped after ${timeout} s (harness timeout).${note()}` : `${msg}${note()}`);
+			}
+		},
+	});
+}
+
+=== file skills/quant-research.md bytes=276 encoding=utf-8 ===
+# QuantEvo H0 Research Skill (Baseline)
+
+This baseline H0 skill contains no extra heuristic rules beyond `base.md`.
+Candidate harness improvements proposed during P04 RSI may add domain checks,
+skills, or helper tools under `agents/p04/` subject to immutable-boundary review.
+

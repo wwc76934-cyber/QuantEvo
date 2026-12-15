@@ -1,0 +1,117 @@
+--- a/quantevo/p04/gateway_server.py
++++ b/quantevo/p04/gateway_server.py
+@@ -12,6 +12,7 @@
+ import hashlib
+ import json
+ import os
++import re
+ import threading
+ import time
+ import urllib.error
+@@ -20,6 +21,51 @@
+ from pathlib import Path
+ 
+ from .gateway_book import BookV2, FATAL_GLOBAL_FAULTS
++
++
++def minimize_pi_tools(messages):
++    """Project Pi observations to fixed receipts. Never pass arbitrary stdout, tables or files."""
++    result=[]
++    calls={}
++    for m in messages:
++        if m.get("role")=="assistant":
++            for call in m.get("tool_calls") or []:
++                fn=call["function"]
++                args=json.loads(fn["arguments"])
++                calls[call["id"]]=(fn["name"],str(args.get("command","")))
++        if m.get("role") in ("user","system","assistant"):
++            result.append(m)
++            continue
++        if m.get("role")!="tool" or m.get("tool_call_id") not in calls:
++            raise ValueError("unexpected tool envelope")
++        tool,command=calls[m["tool_call_id"]]
++        s=m.get("content")
++        if isinstance(s,list):
++            s="\n".join(x["text"] for x in s if x.get("type")=="text")
++        text="Output withheld. Only aggregate /evaluate.py results and operation status are available."
++        if tool in ("write","edit") and s.startswith("Successfully"):
++            text="File operation succeeded."
++        elif tool=="bash":
++            errors=re.findall(r"\b(?:ValueError|NameError|IndexError|SyntaxError|KeyError|TypeError|AttributeError|FileNotFoundError|ModuleNotFoundError|ImportError|PermissionError|TimeoutError|RuntimeError|AssertionError|ZeroDivisionError|IndentationError)\b",s)
++            if errors or "Command exited with code" in s:
++                text="Command error: "+",".join(errors[:3])
++            if re.search(r"\bpython3?\s+/evaluate[.]py\b",command):
++                number=r"(-?\d{1,4}(?:[.]\d{1,22})?(?:e[+-]?\d{1,3})?)"
++                pattern=(r"(?m)^\{'experiment_id': 'exp-\d{3}-[a-f0-9]{8}', 'days': (\d{1,3}), 'mean': "+
++                         number+", 't10': "+number+", 'p': "+number+r"\}\s*$")
++                hits=re.findall(pattern,s)
++                if len(hits)==1:
++                    days,mean,t,p=map(float,hits[0])
++                    if 0<=days<=500 and abs(mean)<=1 and abs(t)<10000 and 0<=p<=1:
++                        text=f"Evaluation summary days={int(days)}, mean={mean:.9g}, t10={t:.9g}, p={p:.9g}"
++                        annual=re.search(r"annual mean IC \{'2022': "+number+", '2023': "+number+r"\}",s)
++                        if annual and all(abs(float(x))<=1 for x in annual.groups()):
++                            text+="; annual IC 2022/2023="+"/".join(f"{float(x):.6g}" for x in annual.groups())
++            wall=re.search(r"\[harness\] wall clock: (\d{1,2}) of 10 minutes used",s)
++            if wall:
++                text+=" Wall minutes used: "+str(int(wall[1]))
++        result.append(dict(role="tool",tool_call_id=m["tool_call_id"],content=text))
++    return result
+ 
+ 
+ def _extract_retry_after(headers) -> float | None:
+@@ -165,6 +211,11 @@
+             strict = rt.cfg["strict"]
+             keep = ("messages", "model", "tools", "tool_choice", "stream", "response_format")
+             clean_req = {k: v for k, v in req.items() if k in keep}
++            if rt.cfg.get("stage")=="P04b" and scope.get("role")=="research":
++                try:
++                    clean_req["messages"]=minimize_pi_tools(clean_req["messages"])
++                except (KeyError,TypeError,AttributeError,ValueError):
++                    return self._send(400, {"error":{"message":"unrecognized Pi observation"}})
+             clean_req["model"] = model
+             clean_req["n"] = 1
+             if "enable_thinking" in rt.cfg:
+--- a/quantevo/p04b/research.py
++++ b/quantevo/p04b/research.py
+@@ -1,6 +1,7 @@
+ """One provider model per process. Isolated paired Pi sessions with shared probes."""
+ import concurrent.futures as cf
+ from contextlib import contextmanager
++from contextlib import nullcontext
+ import secrets
+ import subprocess
+ import sys
+@@ -25,9 +26,9 @@
+                       ('p04b','__init__ evidence research')]:
+         paths.extend(ROOT/'quantevo'/pkg/(k+'.py') for k in files.split())
+     obj=dict(parent=parent,hashes={p.relative_to(ROOT).as_posix():digest(p) for p in paths},
+-             plan='M0 M1 M2 on amount_dev + open_pv_dev, H0 14; M1 24 sensitivity. No retries replacing draws.',
++             plan='R3 minimized Pi output. H0 M1/M0 at 14. M1 at 24. M2 excluded by conservative reservation. Keep every draw.',
+              admission='two complete randomized blocks minimum, improvement in target, no regression, <=1.25x cost, trigger required. No blind custody: shadow only.')
+-    p=OUT/'freeze-r2.json'
++    p=OUT/'freeze-r3.json'
+     if not p.exists():
+         save(p,obj)
+     if read(p)!=obj:
+@@ -49,12 +50,12 @@
+         subprocess.run(['docker','stop',name],check=True,stdout=subprocess.DEVNULL)
+ 
+ 
+-def launch(key,n,tasks):
++def launch(key,n,tasks,shared=None):
+     freeze()
+     c=config(key,n)
+     if not any(read(f)['feedback_json'] and read(f)['function'] for f in (OUT/'smoke').glob('smoke-'+key+'*.json')):
+         raise RuntimeError('missing smoke')
+-    with gateway(c) as (name,gw):
++    with (nullcontext(shared) if shared else gateway(c)) as (name,gw):
+         store=BlockProbeStore(LAB/'probes.json')
+         import pandas as pd
+         days=pd.read_parquet(LAB_ROOT/'p03/slice/panel.parquet',columns=['date']).date.nunique()
+@@ -74,4 +75,4 @@
+ if __name__=='__main__':
+     for arg in sys.argv[1:]:
+         key,count=arg.split('-')
+-        launch(key,int(count),[('r2base'+count+'-'+task,task,key,AGENTS_H0) for task in ['amount_dev','open_pv_dev']])
++        launch(key,int(count),[('r3base'+count+'-'+task,task,key,AGENTS_H0) for task in ['amount_dev','open_pv_dev']])

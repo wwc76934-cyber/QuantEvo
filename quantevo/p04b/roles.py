@@ -72,6 +72,9 @@ The Pi adapter appends top-level skills/*.md to base.md in sorted order; checks/
             raise ValueError('repair out of scope')
         text='One repair on original H0. Actual prior diff and independent test feedback:\n'+feedback['feedback']+'\n'+text
     filtered=verified_inputs()
+    if label=='reporting-M1':
+        from .reporting import proposal_input
+        filtered,text=proposal_input()
     save(OUT/'inputs'/(label+'.json'),dict(facts=filtered,experience=text))
     return run_proposer_round(transport=tr,model=model,round_id=label,parent_harness_dir=AGENTS_H0,
             diagnoses=filtered,experience_text=text,out_dir=folder,rounds=5,actions=3,
@@ -80,7 +83,7 @@ The Pi adapter appends top-level skills/*.md to base.md in sorted order; checks/
 
 def run(spec,shared=None):
     key,case=spec.split(':')
-    role='proposer' if case in ('propose','repair') else 'research' if case=='drill' else 'diagnosis'
+    role='proposer' if case in ('propose','repair','reporting') else 'research' if case=='drill' else 'diagnosis'
     label=case+'-'+key
     c=config(key,8)
     freeze()

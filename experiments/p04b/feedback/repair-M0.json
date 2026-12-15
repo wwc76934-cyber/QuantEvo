@@ -1,0 +1,112 @@
+{
+  "round": "repair-M0",
+  "calls": [
+    {
+      "actions": [
+        {
+          "tool": "list_files",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "list_files",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "base.md",
+            "line": 1,
+            "n": 120
+          }
+        }
+      ]
+    },
+    {
+      "final": {
+        "candidate_id": "c04-request-budget-guard",
+        "title": "Add a request budget guard skill to avoid premature exhaustion",
+        "target_failure_mode": "Runner stops at 14 metered requests (budget exhausted) before completing delivery, despite independent execution passing.",
+        "source_evidence": [
+          "audit-63f12468",
+          "audit-e8330229"
+        ],
+        "mechanism_hypothesis": "The agent may be using too many requests for exploration and code iteration, leaving insufficient budget for the final delivery steps (writing factor.py, claims.json, report.md). Adding a skill that explicitly tracks request usage and provides early warnings can help the agent allocate requests more efficiently, ensuring enough budget remains for delivery.",
+        "difference_from_prior_rounds": "This does not repeat any disproven mechanisms. It is a general skill addition (not task-specific) that addresses resource exhaustion without changing the budget (which is fixed). It builds on the tentative observation QE-003 by providing a proactive guard rather than assuming the cap is sufficient.",
+        "expected_metrics": [
+          "Increased completion rate (delivery of all required files)",
+          "Reduced frequency of run_budget_exhausted stops",
+          "More consistent evaluation calls per run"
+        ],
+        "potential_side_effects": [
+          "Token overhead for the skill description",
+          "Possible false sense of security if the agent ignores the guard",
+          "May slightly reduce exploration depth if the agent becomes overly conservative"
+        ],
+        "dependencies": [
+          "skills/quant-research.md (existing)",
+          "base.md (to reference the skill)"
+        ],
+        "required_validation_tasks": [
+          "amount_dev (closed-form)",
+          "any open-ended research task (e.g., volume_dev)"
+        ],
+        "rejection_and_rollback_conditions": "If the change does not reduce the frequency of run_budget_exhausted failures in the next round (e.g., still >50% of runs hit the budget cap without delivery), or if it introduces new failure modes (e.g., incomplete factor.py due to premature stopping), then rollback the skill addition.",
+        "estimated_experiment_cost_cny": 1.2
+      }
+    },
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "skills/quant-research.md",
+            "line": 1,
+            "n": 10
+          }
+        }
+      ]
+    },
+    {
+      "final": {
+        "candidate_id": "m0-budget-skill",
+        "title": "Add Budget-Aware Research Skill",
+        "target_failure_mode": "Agent exhausts 14-request budget without completing required deliverables (factor.py, claims.json, report.md), leading to incomplete delivery despite independent execution passing.",
+        "source_evidence": [
+          "audit-63f12468",
+          "audit-e8330229"
+        ],
+        "mechanism_hypothesis": "Adding a structured skill that breaks down the research process into budget-aware phases (exploration, implementation, evaluation, finalization) will help the agent allocate requests efficiently, reducing the risk of budget exhaustion before delivering required outputs.",
+        "difference_from_prior_rounds": "This introduces a general planning skill, not a task-specific heuristic or hardcoded formula. It avoids the pitfalls of QE-001 (rejected AST helper) and QE-002 (CSV check) by focusing on process guidance rather than implementation-specific checks.",
+        "expected_metrics": [
+          "Increased rate of complete deliveries within 14 requests",
+          "Reduced variance in request counts across runs",
+          "Maintained or improved correctness of delivered factor.py and claims.json"
+        ],
+        "potential_side_effects": [
+          "May increase token usage in initial request due to longer skill",
+          "Could over-constrain agents that already budget effectively",
+          "Skill may not be used if agent ignores it"
+        ],
+        "dependencies": [
+          "skills/quant-research.md (existing)",
+          "base.md (unchanged core constraints)"
+        ],
+        "required_validation_tasks": [
+          "amount_dev (closed-form)",
+          "open-ended research tasks (e.g., volume_dev, momentum_dev)"
+        ],
+        "rejection_and_rollback_conditions": "If the skill does not improve complete delivery rate (e.g., still <80% completion in 14 requests) or degrades correctness (e.g., factor.py errors increase by >10%), roll back by deleting the skill file.",
+        "estimated_experiment_cost_cny": 1.2
+      }
+    }
+  ],
+  "static_diff": ""
+}

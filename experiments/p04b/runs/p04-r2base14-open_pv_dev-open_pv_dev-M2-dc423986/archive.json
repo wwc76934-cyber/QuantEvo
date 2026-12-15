@@ -1,0 +1,149 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-4fec5be1",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-15T11:59:53Z",
+      "hypothesis": "Exp1: volume-confirmed momentum — cs_rank(5d past return) x cs_rank(5d/20d volume shock), both windows end at t; higher interaction predicts higher 5-day forward return (underreaction+attention in mid-caps)",
+      "code_sha256": "4fec5be12f0e272f5dab7942873a092dfd8a3d4e88413f8abda8895c8db6c713",
+      "code_snapshot": ".qe_archive/snapshots/4fec5be12f0e272f.py",
+      "data_scope": {
+        "source": "/data",
+        "start": "2022-01-04",
+        "end": "2023-12-29",
+        "n_dates": 484,
+        "n_instruments": 729,
+        "fields": [
+          "hfq_open",
+          "hfq_close",
+          "volume",
+          "amount",
+          "tradable",
+          "in_csi500"
+        ]
+      },
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "constraints": {
+        "axes_ok": true,
+        "finite_ok": true
+      },
+      "result_fingerprint": "9c580af98a5a58bf28a0f16b",
+      "statistics": {
+        "days": 454,
+        "mean": -0.000468,
+        "t10": -0.0412,
+        "p": 0.967168,
+        "annual_mean_ic": {
+          "2022": -0.011389,
+          "2023": 0.009621
+        }
+      },
+      "prior_ref": null,
+      "next_decision": "First pre-registered trial; direction +1 assigned; falsification: meanIC<=-0.01&p<=0.05 opposes, |meanIC|<0.01 or p>0.05 inconclusive",
+      "stop_reason": null,
+      "elapsed_s": 1.35,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-6828df33",
+      "parent_experiment_id": "exp-001-4fec5be1",
+      "registered_at": "2026-12-15T12:00:20Z",
+      "hypothesis": "Exp2: Amihud illiquidity — 20d mean |ret|/amount, window ends at t; higher illiquidity predicts higher 5-day forward return (liquidity risk premium)",
+      "code_sha256": "6828df3314b1ac273bb6fe601cc7cb5722572af2e17fe1c21f523c408e3d592e",
+      "code_snapshot": ".qe_archive/snapshots/6828df3314b1ac27.py",
+      "data_scope": {
+        "source": "/data",
+        "start": "2022-01-04",
+        "end": "2023-12-29",
+        "n_dates": 484,
+        "n_instruments": 729,
+        "fields": [
+          "hfq_open",
+          "hfq_close",
+          "volume",
+          "amount",
+          "tradable",
+          "in_csi500"
+        ]
+      },
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "constraints": {
+        "axes_ok": true,
+        "finite_ok": true
+      },
+      "result_fingerprint": "489de836cf573ec8015a425f",
+      "statistics": {
+        "days": 458,
+        "mean": 0.048526,
+        "t10": 4.0647,
+        "p": 4.8e-05,
+        "annual_mean_ic": {
+          "2022": 0.04996,
+          "2023": 0.047176
+        }
+      },
+      "prior_ref": "exp-001-4fec5be1",
+      "next_decision": "Exp1 interaction was inconclusive (meanIC=-0.0005,p=0.97, sign flips 2022 vs 2023); switching to a level price-volume variable with a cleaner premium story",
+      "stop_reason": null,
+      "elapsed_s": 1.284,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-15T11:59:18.021Z",
+      "cmd_head": "cd /workspace && python -c \"",
+      "ok": true,
+      "elapsed_ms": 4233,
+      "factor_sha256": null,
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T12:00:41.196Z",
+      "cmd_head": "cd /workspace && python - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 4479,
+      "factor_sha256": "6828df3314b1ac273bb6fe601cc7cb5722572af2e17fe1c21f523c408e3d592e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T12:01:01.479Z",
+      "cmd_head": "cd /workspace && python - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 6338,
+      "factor_sha256": "6828df3314b1ac273bb6fe601cc7cb5722572af2e17fe1c21f523c408e3d592e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T12:01:27.054Z",
+      "cmd_head": "cd /workspace && python - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 10195,
+      "factor_sha256": "6828df3314b1ac273bb6fe601cc7cb5722572af2e17fe1c21f523c408e3d592e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T12:01:48.575Z",
+      "cmd_head": "cd /workspace && python - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 6359,
+      "factor_sha256": "6828df3314b1ac273bb6fe601cc7cb5722572af2e17fe1c21f523c408e3d592e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 5,
+  "completeness": "partial_has_untracked_bash"
+}

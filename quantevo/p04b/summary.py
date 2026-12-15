@@ -85,13 +85,19 @@ def report():
             raise ValueError('observation mismatch')
         left=groups['L1-H0']
         right=groups.get('L1-CAND',[])
-        failures=lambda arm:sum(r['status']=='agent_limit' and not r['delivered'] for r in arm)
+        def failures(arm):
+            if cid.startswith('reporting-'):
+                return sum('trial_discrepancy' in r['grade']['process'].get('defects',[]) for r in arm)
+            return sum(r['status']=='agent_limit' and not r['delivered'] for r in arm)
+        def depth(arm):
+            return sum(r['tracked']-r['repeated'] for r in arm if r['independent_match'])
         rec.update(mechanism_observed=bool(evaluation['observed_in']) and
                   set(evaluation['observed_in'])<={x['run_id'] for x in right},
-                  target_improved=failures(right)<failures(left),
+                  target_improved=failures(right)<failures(left) and depth(right)>=depth(left)
+                    and sum(r['independent_match'] for r in right)>=sum(r['independent_match'] for r in left),
                   screen_schedule=[b[0][:2] for b in trial['queue']],open_task=OPEN['id'])
         result=evaluate_two_level_admission(candidate_record=rec,h0_screen_runs=left,cand_screen_runs=right)
-        result.update(target_limit_failures=[failures(left),failures(right)],
+        result.update(target_failures=[failures(left),failures(right)],distinct_replays=[depth(left),depth(right)],
             differences=[dict(block=l['block'],task=l['task'],delta=int(r['valid_complete'])-int(l['valid_complete']))
                for l in left for r in right if (l['block'],l['task'])==(r['block'],r['task']) and
                not any(x['outcome_class']['is_infra_failure'] for x in [l,r])])

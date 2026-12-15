@@ -155,7 +155,7 @@ class GuardedProposerSession:
     def render_obs(self, cap: int = 24000) -> str:
         lines = ["OBSERVATIONS:"]
         for oid, tool, args, res in self.obs:
-            lines.append(f"[{oid}] {tool}({json.dumps(args, ensure_ascii=False)[:180]}) -> {str(res)[:1200]}")
+            lines.append(f"[{oid}] {tool}({json.dumps(args, ensure_ascii=False)[:180]}) -> {str(res)[:6400]}")
         out = "\n".join(lines)
         return out[-cap:] if len(out) > cap else out
 
@@ -174,7 +174,11 @@ class GuardedProposerSession:
         if tool == "read_file":
             if str(args.get("path")) not in load_nova_modules(verify=False)["bundle"].files(self.work.source()):
                 return "REFUSED_BY_BOUNDARY_GUARD"
-            return self.work.read(str(args.get("path") or ""), int(args.get("line") or 1), int(args.get("n") or 120))
+            rel=str(args["path"])
+            lines=self.work.path(rel).read_text(encoding="utf8").splitlines(keepends=True)
+            start=max(0,int(args.get("line") or 1)-1)
+            n=min(200,max(1,int(args.get("n") or 120)))
+            return self.work.read(rel,len("".join(lines[:start])),max(1,len("".join(lines[start:start+n]))))
         if tool == "grep_files":
             return self.work.grep(str(args.get("pattern") or ""))
         if tool in ("write_file", "edit_file", "delete_file"):

@@ -29,7 +29,8 @@ def plan(key,cid):
     return dict(research=key,candidate=cid,limit=14,open=OPEN,queue=batches,
         comparison='Two blocks, same role configuration, shared block probes, randomized launch within task. Incomplete or infrastructure pair: hold, no replacement.',
         eligibility='More valid complete runs and fewer target failures, no task regression, no extra invalid or fatal, negatives retained, cost ratio <=1.25, evidence of use required. No independent custody.',
-        selection=digest(OUT/'selection.json'),base=digest(OUT/'freeze-r3.json'),
+        selection=digest(OUT/('replication-plan.json' if cid.startswith('reporting-') else 'selection.json')),
+        base=digest(OUT/'freeze-r3.json'),
         review=digest(OUT/'reviews'/(cid+'.json')),reach=digest(OUT/'reach'/(cid+'-'+key+'.json')),
         code={p.name:digest(p) for p in [ROOT/'quantevo/p04/pool_admission.py',ROOT/'quantevo/p04b/screen.py']})
 

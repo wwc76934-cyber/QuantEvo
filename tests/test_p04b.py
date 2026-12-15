@@ -9,6 +9,26 @@ from quantevo.p04.pool_admission import evaluate_two_level_admission as admissio
 from quantevo.p04.gateway_server import minimize_pi_tools
 
 
+def test_proposer_reads_complete_lines(tmp_path):
+    from quantevo.p04.proposer import pack_harness_dir,GuardedProposerSession,AGENTS_H0
+    parent=pack_harness_dir(AGENTS_H0)[0]
+    s=GuardedProposerSession(parent,tmp_path/'edit')
+    data=s.call('read_file',dict(path='base.md',line=1,n=120))
+    assert 'Conserve calls.' in data and 'no performance claims' in data
+    assert 'no performance claims' in s.render_obs()
+    line=s.call('read_file',dict(path='base.md',line=2,n=1))
+    assert 'Use the real' in line and 'Conserve calls.' not in line
+    assert 'REFUSED' in s.call('read_file',dict(path='../base.md'))
+
+
+def test_no_unverified_proposer_claims():
+    from quantevo.p04b.roles import verified_inputs
+    facts=verified_inputs()
+    assert len(facts)==2 and all(f['diagnosis']['status']=='Verified' for f in facts)
+    assert 'csv' not in str(facts) and 'unverified' in str(facts)
+    assert 'root_cause_hypothesis' not in str(facts)
+
+
 def test_tool_egress():
     call=dict(role='assistant',tool_calls=[dict(id='x',function=dict(name='bash',arguments='{"command":"python /evaluate.py"}'))])
     def check(s):
