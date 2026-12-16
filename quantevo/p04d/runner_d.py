@@ -195,6 +195,8 @@ def run_confirmatory_rsi_phases(
     secret_env: dict,
 ) -> dict[str, Any]:
     """Execute preregistered E1 (6-block L1), E2 (4-arm + budget interaction), and E3 (L2 independent validation)."""
+    if budget_cny != cfg["authorized_budget_cny"] or not set(phases) <= {"e1","e2","e3"}:
+        raise ValueError("runtime scope differs from signed configuration")
     cert_key = load_or_create_control_cert_key()
     env_dig = _runtime_env_digest(cfg)
     ctr_dig = _contract_digest(cfg)
@@ -205,6 +207,7 @@ def run_confirmatory_rsi_phases(
     ok_c, reason_c = verify_signed_certificate(
         arm_c_dir,
         arm_c_cert,
+        live_config=cfg,
         secret_key=cert_key,
         expected_parent_hash=PARENT_H0_HASH,
         expected_runtime_env_digest=env_dig,
@@ -219,6 +222,7 @@ def run_confirmatory_rsi_phases(
     ok_b, reason_b = verify_signed_certificate(
         be_dir,
         be_cert,
+        live_config=cfg,
         secret_key=cert_key,
         expected_parent_hash=PARENT_H0_HASH,
         expected_runtime_env_digest=env_dig,
@@ -615,7 +619,13 @@ def run_stage3_long_horizon_open_research(*, cfg: dict, budget_cny: float, secre
 
     # Use Arm C if certified, else H0 — stage read-only copy with receipt CLI + long-panel data description
     arm_c_dir = OUT / "candidates" / ARM_C_ID / "files"
-    h_base = arm_c_dir if arm_c_dir.is_dir() else AGENTS_H0
+    # A directory is not an admission. Long-horizon live experiments require a
+    # separate scope and data release; paired development certs cannot authorize them.
+    if cfg.get("long_release_scope") != "h0-only-authorized" or budget_cny != cfg["authorized_budget_cny"]:
+        raise PermissionError("long panel cloud release and new scope required")
+    if digest(panel_path) != man["panel_sha256"]:
+        raise ValueError("long panel drift")
+    h_base = AGENTS_H0
     h_staged = _stage_receipt_harness(h_base, "p04d-open16y")
     # Update staged base.md cleanly for the 17-year panel schema (without mutating H0 or Arm C!)
     bm = (h_staged / "base.md").read_text(encoding="utf-8")
@@ -655,7 +665,7 @@ def run_stage3_long_horizon_open_research(*, cfg: dict, budget_cny: float, secre
     stage_slice.mkdir(parents=True, exist_ok=True)
     # Symlink or copy local panel into mount dir
     dst_p = stage_slice / "panel.parquet"
-    if not dst_p.is_file() or dst_p.stat().st_size != panel_path.stat().st_size:
+    if not dst_p.is_file() or digest(dst_p) != man["panel_sha256"]:
         shutil.copy2(panel_path, dst_p)
     p04_adapter.LAB_P03 = stage_parent
 

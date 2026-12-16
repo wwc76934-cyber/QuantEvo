@@ -1,0 +1,125 @@
+{
+  "episode_id": "A-5101-ref-policy",
+  "task_family": "A",
+  "task_id": "synthetic-v1-A",
+  "arm": "ref",
+  "actor": "model",
+  "model_id": "Qwen/Qwen2-0.5B@91d2aff3f957f99e4c74c962f2f408dcc88a18d8",
+  "harness_hash": "dadc97db5a5d8eefb8c8e7fdb56ce65938e4e468c14188f8a12ae9714d554937",
+  "data_snapshot_id": "00760bd336934f33ad822073d999d4eeb5c35b9d0bb53f3680acf6b8d4a42782",
+  "license_status": "synthetic development only, training not authorized",
+  "steps": [
+    {
+      "step_id": 1,
+      "observation": {
+        "prompt": "Compute trailing five-session mean of amount. Require a complete window. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: []. Controller: {'evaluations': 0, 'unique_signals': 0, 'valid_signals': 0, 'unique_codes': 0, 'selection_events': 0, 'untracked': 0}. Calls left 3, tokens 4096, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'3': '3', '5': '5', '8': '8'}. Answer with one symbol:",
+        "choices": [
+          "3",
+          "5",
+          "8"
+        ]
+      },
+      "assistant_action": "3",
+      "generation": {
+        "action": "3",
+        "token": 18,
+        "logp": -0.47402265667915344,
+        "raw_logp": -11.382975578308105,
+        "inputs": 166,
+        "seconds": 1.9219999999913853
+      },
+      "tool_call": "execute",
+      "experiment_id": "A-5101-ref-policy-1",
+      "artifact_hash": "a356ad0c44323cf89d4fb3d6fb511718aef0e8ef4342941b97d33c1c44b9edee",
+      "evidence_status": "invalid",
+      "tool_result": {
+        "formula": false,
+        "status": "invalid"
+      },
+      "usage": 167,
+      "previous": "05bddd246a64ff96b55de2f58e5394c29d6a69fafb2a83772d83510cc73fd644",
+      "controller_template": "def compute(d):\n    return d['amount'].rolling(3).mean()\n",
+      "signal": "9dcc52ff210370f879222956003240bb9e250bde4953592f99e6bd6e9b4f2572",
+      "seconds": 7.828,
+      "mac": "7b54850014ad727f51fc722e1544006ba54fc11bb1c996152b70f013e38fbe2b"
+    },
+    {
+      "step_id": 2,
+      "observation": {
+        "prompt": "Compute trailing five-session mean of amount. Require a complete window. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('3', {'formula': False, 'status': 'invalid'})]. Controller: {'evaluations': 1, 'unique_signals': 1, 'valid_signals': 0, 'unique_codes': 1, 'selection_events': 0, 'untracked': 0}. Calls left 2, tokens 3929, local only, CNY 0. repair. Choices: {'3': '3', '5': '5', '8': '8', 'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "3",
+          "5",
+          "8",
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "Y",
+      "generation": {
+        "action": "Y",
+        "token": 56,
+        "logp": -1.3994134664535522,
+        "raw_logp": -11.820721626281738,
+        "inputs": 209,
+        "seconds": 2.5940000000118744
+      },
+      "tool_call": "submit",
+      "experiment_id": null,
+      "artifact_hash": null,
+      "evidence_status": "none",
+      "tool_result": {},
+      "usage": 210,
+      "previous": "7b54850014ad727f51fc722e1544006ba54fc11bb1c996152b70f013e38fbe2b",
+      "seconds": 10.688,
+      "mac": "78e7fc850617290c47a3d817098169b46d07fac42da32f4c8600c3a602233a53"
+    }
+  ],
+  "termination_reason": "submitted",
+  "counts": {
+    "evaluations": 1,
+    "unique_signals": 1,
+    "valid_signals": 0,
+    "unique_codes": 1,
+    "selection_events": 1,
+    "untracked": 0
+  },
+  "authenticated_at_close": true,
+  "independent_grade": {
+    "execution": false,
+    "claim_correct": false,
+    "developer_challenge": "invalid",
+    "external_blind": false
+  },
+  "reward_components": {
+    "state": "low_quality",
+    "vectors": {
+      "execution": false,
+      "process": {
+        "repaired": false,
+        "distinct_verified": 0,
+        "repeats": 0,
+        "adaptive_search_unconfirmed": false,
+        "model_credit": true,
+        "hypothesis_quality": null,
+        "novelty": null
+      },
+      "outcome": {
+        "answer": false,
+        "economic_generalization": null
+      },
+      "efficiency": {
+        "tokens": 377,
+        "calls": 2,
+        "cny": 0,
+        "seconds": 18.516000000000002,
+        "redundant": 0
+      }
+    }
+  },
+  "controller_mac": "d48216ee16c93a33d64592d746d5294c37ffe2f41c0da4a290bb9a0c35556a35"
+}

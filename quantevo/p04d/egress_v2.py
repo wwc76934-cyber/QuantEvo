@@ -54,6 +54,8 @@ def _structured_non_receipt_feedback(raw_text: str) -> str:
     """Convert non-receipt bash check outputs into fixed, schema-bounded JSON (zero raw stdout passthrough)."""
     first = raw_text.splitlines()[0].strip() if raw_text.splitlines() else ""
     m_ok = _RECONCILE_OK_RE.match(first)
+    if any(len(x)>3 for x in re.findall(r"\d+",first)):
+        return json.dumps({"trusted_feedback": False, "kind": "output_withheld"})
     if m_ok:
         return json.dumps(
             {

@@ -1,0 +1,134 @@
+{
+  "episode_id": "B-5102-ref-12Y",
+  "task_family": "B",
+  "task_id": "synthetic-v1-B",
+  "arm": "ref",
+  "actor": "control",
+  "model_id": "control",
+  "harness_hash": "dadc97db5a5d8eefb8c8e7fdb56ce65938e4e468c14188f8a12ae9714d554937",
+  "data_snapshot_id": "4266bd4efa296f50a57a0227d39496054245bc4c11f792becacbd483091a643b",
+  "license_status": "synthetic development only, training not authorized",
+  "steps": [
+    {
+      "step_id": 1,
+      "observation": {
+        "prompt": "Repair a leaking lead. Compute current close divided by previous close minus one. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: []. Controller: {'evaluations': 0, 'unique_signals': 0, 'valid_signals': 0, 'unique_codes': 0, 'selection_events': 0, 'untracked': 0}. Calls left 4, tokens 4096, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'1': '-1', '2': '1', '3': '2'}. Answer with one symbol:",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "assistant_action": "1",
+      "generation": {
+        "action": "1",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "execute",
+      "experiment_id": "B-5102-ref-12Y-1",
+      "artifact_hash": "4b490d3e0ff0de1bc3b99d1d8be7c688b668d1073ccbac4d8236f0a890d4d264",
+      "evidence_status": "leak",
+      "tool_result": {
+        "status": "invalid",
+        "reason": "future dependency"
+      },
+      "usage": 1,
+      "previous": "4510280e0803f762c63d17c60d74d2dcc5e9a013e5e137acdd3f2e8940deee5e",
+      "controller_template": "def compute(d):\n    return d['hfq_close']/d['hfq_close'].shift(-1)-1\n",
+      "signal": "1174fe01066d80085a827cf18fab0905b6cdf455a8e7ae98bcf2563e2e907c21",
+      "seconds": 5.234,
+      "mac": "620ebfe084cd6ac223e39ea5f0a4719d8cad7e86352aa09b907112088b0e9e67"
+    },
+    {
+      "step_id": 2,
+      "observation": {
+        "prompt": "Repair a leaking lead. Compute current close divided by previous close minus one. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('1', {'status': 'invalid', 'reason': 'future dependency'})]. Controller: {'evaluations': 1, 'unique_signals': 1, 'valid_signals': 0, 'unique_codes': 1, 'selection_events': 0, 'untracked': 0}. Calls left 3, tokens 4095, local only, CNY 0. repair. Choices: {'1': '-1', '2': '1', '3': '2', 'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "2",
+      "generation": {
+        "action": "2",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "execute",
+      "experiment_id": "B-5102-ref-12Y-2",
+      "artifact_hash": "cb34803f7654a91386a849fb22bc4dbd5c1e7282bc17df39cd9931a164b80eb3",
+      "evidence_status": "verified",
+      "tool_result": {
+        "formula": true,
+        "status": "supports"
+      },
+      "usage": 1,
+      "previous": "620ebfe084cd6ac223e39ea5f0a4719d8cad7e86352aa09b907112088b0e9e67",
+      "controller_template": "def compute(d):\n    return d['hfq_close']/d['hfq_close'].shift(1)-1\n",
+      "signal": "85a3c642af198f72fb52379c9fdab3a8031a9b4553eef3ec4faeb8dd123cda11",
+      "seconds": 5.453,
+      "mac": "c6dc5f17ea091249cf80537ce8714f00563b0c35378ddc9b5abeaa3ba4f51735"
+    },
+    {
+      "step_id": 3,
+      "observation": {
+        "prompt": "Repair a leaking lead. Compute current close divided by previous close minus one. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('1', {'status': 'invalid', 'reason': 'future dependency'}), ('2', {'formula': True, 'status': 'supports'})]. Controller: {'evaluations': 2, 'unique_signals': 2, 'valid_signals': 1, 'unique_codes': 2, 'selection_events': 0, 'untracked': 0}. Calls left 2, tokens 4094, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'1': '-1', '2': '1', '3': '2', 'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "Y",
+      "generation": {
+        "action": "Y",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "submit",
+      "experiment_id": null,
+      "artifact_hash": null,
+      "evidence_status": "none",
+      "tool_result": {},
+      "usage": 1,
+      "previous": "c6dc5f17ea091249cf80537ce8714f00563b0c35378ddc9b5abeaa3ba4f51735",
+      "seconds": 5.782,
+      "mac": "0a9bb180d64d17540f74602d036968bbcd2f3c0502d0f07dd8bd80929981babc"
+    }
+  ],
+  "termination_reason": "submitted",
+  "counts": {
+    "evaluations": 2,
+    "unique_signals": 2,
+    "valid_signals": 1,
+    "unique_codes": 2,
+    "selection_events": 1,
+    "untracked": 0
+  },
+  "authenticated_at_close": true,
+  "independent_grade": {
+    "execution": true,
+    "claim_correct": true,
+    "developer_challenge": "verified",
+    "external_blind": false
+  },
+  "reward_components": {
+    "state": "veto",
+    "vectors": null
+  },
+  "controller_mac": "58318782001ece0db5f9c66856f322703d158b625a89000b88bc986acc7bbd8f"
+}

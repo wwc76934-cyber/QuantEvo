@@ -55,6 +55,7 @@ class Environment:
         self.p,self.y=generate(task,seed)
         self.key=secrets.token_bytes(32)
         self.steps=[]
+        self.length=0
         self.meta=dict(episode_id=eid,task_family=task,task_id='synthetic-v1-'+task,arm=arm,
                        actor=actor,model_id=model,harness_hash=harness,data_snapshot_id=identity(self.p),
                        license_status='synthetic development only, training not authorized')
@@ -62,6 +63,7 @@ class Environment:
         self.reason=None
         self.latest=None
         self.grade=None
+        self.head=fingerprint(self.meta)
         return self.observe()
 
     def observe(self):
@@ -95,6 +97,8 @@ class Environment:
         return sig,('verified' if result['formula'] else 'invalid'),result
 
     def step(self,reply):
+        if not self.authentic():
+            raise RuntimeError('controller log')
         if self.reason:
             raise ValueError('terminal')
         obs=self.observe()
@@ -131,6 +135,8 @@ class Environment:
         s['seconds']=round(time.monotonic()-start+reply['seconds'],4)
         s['mac']=seal(self.key,s)
         self.steps.append(s)
+        self.length+=1
+        self.head=s['mac']
         if not self.authentic():
             raise RuntimeError('controller log')
         if not self.reason and n==self.limit:
@@ -143,7 +149,7 @@ class Environment:
             if s['previous']!=prev or not hmac.compare_digest(s['mac'],seal(self.key,{k:v for k,v in s.items() if k!='mac'})):
                 return False
             prev=s['mac']
-        return True
+        return prev==self.head and len(self.steps)==self.length
 
     def finish(self):
         if not self.reason:

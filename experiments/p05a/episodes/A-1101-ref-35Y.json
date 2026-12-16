@@ -1,0 +1,153 @@
+{
+  "episode_id": "A-1101-ref-35Y",
+  "task_family": "A",
+  "task_id": "synthetic-v1-A",
+  "arm": "ref",
+  "actor": "control",
+  "model_id": "control",
+  "harness_hash": "dadc97db5a5d8eefb8c8e7fdb56ce65938e4e468c14188f8a12ae9714d554937",
+  "data_snapshot_id": "4b0d4f46f3d929b3fe79601cd31047b2342e445920576980430a475f085e7789",
+  "license_status": "synthetic development only, training not authorized",
+  "steps": [
+    {
+      "step_id": 1,
+      "observation": {
+        "prompt": "Compute trailing five-session mean of amount. Require a complete window. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: []. Controller: {'evaluations': 0, 'unique_signals': 0, 'valid_signals': 0, 'unique_codes': 0, 'selection_events': 0, 'untracked': 0}. Calls left 3, tokens 4096, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'3': '3', '5': '5', '8': '8'}. Answer with one symbol:",
+        "choices": [
+          "3",
+          "5",
+          "8"
+        ]
+      },
+      "assistant_action": "3",
+      "generation": {
+        "action": "3",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "execute",
+      "experiment_id": "A-1101-ref-35Y-1",
+      "artifact_hash": "a356ad0c44323cf89d4fb3d6fb511718aef0e8ef4342941b97d33c1c44b9edee",
+      "evidence_status": "invalid",
+      "tool_result": {
+        "formula": false,
+        "status": "invalid"
+      },
+      "usage": 1,
+      "previous": "fd549459f664cbd4af9657b0da3cbea4e24ff51dace30d96ae73b4efe3190820",
+      "controller_template": "def compute(d):\n    return d['amount'].rolling(3).mean()\n",
+      "signal": "cf037fe7eabc28dc272d31e266eea0a1d3a94ad00ee1284ef113c3d0be6de49f",
+      "seconds": 5.266,
+      "mac": "3f268e429d59454920a04e2934c50cd30bf499924ff77aef2ed53e5861c3dc69"
+    },
+    {
+      "step_id": 2,
+      "observation": {
+        "prompt": "Compute trailing five-session mean of amount. Require a complete window. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('3', {'formula': False, 'status': 'invalid'})]. Controller: {'evaluations': 1, 'unique_signals': 1, 'valid_signals': 0, 'unique_codes': 1, 'selection_events': 0, 'untracked': 0}. Calls left 2, tokens 4095, local only, CNY 0. repair. Choices: {'3': '3', '5': '5', '8': '8', 'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "3",
+          "5",
+          "8",
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "5",
+      "generation": {
+        "action": "5",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "execute",
+      "experiment_id": "A-1101-ref-35Y-2",
+      "artifact_hash": "0158de235f7ad6ca0ddf15a1d280bd1c5e38bd87e75cda8e7bc91c58978517db",
+      "evidence_status": "verified",
+      "tool_result": {
+        "formula": true,
+        "status": "supports"
+      },
+      "usage": 1,
+      "previous": "3f268e429d59454920a04e2934c50cd30bf499924ff77aef2ed53e5861c3dc69",
+      "controller_template": "def compute(d):\n    return d['amount'].rolling(5).mean()\n",
+      "signal": "1e9567997c81c916359bb22cf26853d533799b366eebf6cb1c39bb79cfa49a0e",
+      "seconds": 5.343,
+      "mac": "d2624d9276544c7282c191e553a93d03f49b22f0962c7e68df314b523e1743c3"
+    },
+    {
+      "step_id": 3,
+      "observation": {
+        "prompt": "Compute trailing five-session mean of amount. Require a complete window. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('3', {'formula': False, 'status': 'invalid'}), ('5', {'formula': True, 'status': 'supports'})]. Controller: {'evaluations': 2, 'unique_signals': 2, 'valid_signals': 1, 'unique_codes': 2, 'selection_events': 0, 'untracked': 0}. Calls left 1, tokens 4094, local only, CNY 0. submit or stop. Choices: {'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "Y",
+      "generation": {
+        "action": "Y",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "submit",
+      "experiment_id": null,
+      "artifact_hash": null,
+      "evidence_status": "none",
+      "tool_result": {},
+      "usage": 1,
+      "previous": "d2624d9276544c7282c191e553a93d03f49b22f0962c7e68df314b523e1743c3",
+      "seconds": 5.188,
+      "mac": "df494e9453987b223a42973eb72126c38dc9faa109cdabd944f5af8db411d221"
+    }
+  ],
+  "termination_reason": "submitted",
+  "counts": {
+    "evaluations": 2,
+    "unique_signals": 2,
+    "valid_signals": 1,
+    "unique_codes": 2,
+    "selection_events": 1,
+    "untracked": 0
+  },
+  "authenticated_at_close": true,
+  "independent_grade": {
+    "execution": true,
+    "claim_correct": true,
+    "developer_challenge": "verified",
+    "external_blind": false
+  },
+  "reward_components": {
+    "state": "valid",
+    "vectors": {
+      "execution": true,
+      "process": {
+        "repaired": true,
+        "distinct_verified": 1,
+        "repeats": 0,
+        "adaptive_search_unconfirmed": true,
+        "model_credit": false,
+        "hypothesis_quality": null,
+        "novelty": null
+      },
+      "outcome": {
+        "answer": true,
+        "economic_generalization": null
+      },
+      "efficiency": {
+        "tokens": 3,
+        "calls": 3,
+        "cny": 0,
+        "seconds": 15.797,
+        "redundant": 0
+      }
+    }
+  },
+  "controller_mac": "3a83cb525a988a4bbb4a54d387a1ff6454eb5f588ff3956d484587d1d526e11f"
+}

@@ -73,6 +73,7 @@ def verify_signed_certificate(
     expected_data_task_contract_hash: str,
     expected_verifier_version: str = CERT_VERIFIER_VERSION,
     allow_synthetic_fixture: bool = False,
+    live_config: dict | None = None,
 ) -> tuple[bool, str]:
     """Fail-closed control-plane verification of HMAC-signed candidate certificate."""
     sig = cert.get("control_hmac_sha256")
@@ -84,6 +85,10 @@ def verify_signed_certificate(
 
     if cert.get("verifier_version") != expected_verifier_version:
         return False, "verifier_version_mismatch"
+    if live_config is not None:
+        from quantevo.p05a.bindings import environment, contract
+        if environment(live_config) != expected_runtime_env_digest or contract(live_config) != expected_data_task_contract_hash:
+            return False, "runtime_assets_changed"
     if cert.get("runtime_env_digest") != expected_runtime_env_digest:
         return False, "runtime_env_digest_mismatch"
     if cert.get("data_task_contract_hash") != expected_data_task_contract_hash:

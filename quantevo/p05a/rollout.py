@@ -41,7 +41,12 @@ def run(py,dest):
                     proc.stdin.write(json.dumps(obs)+'\n')
                     proc.stdin.flush()
                     reply=json.loads(proc.stdout.readline())
-                obs=e.step(reply)
+                try:
+                    obs=e.step(reply)
+                except (OSError,subprocess.SubprocessError) as failure:
+                    e.reason='infrastructure'
+                    save(path,e.finish())
+                    raise RuntimeError('pair incomplete, preserve and retry in separate directory') from failure
             result=e.finish()
             save(path,result)
             print(eid,''.join(s['assistant_action'] for s in e.steps),result['reward_components']['state'],flush=True)

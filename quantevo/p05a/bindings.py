@@ -32,6 +32,7 @@ def environment(cfg):
         raise ValueError('parent drift')
     return fingerprint(dict(config=cfg,judge_image=IMAGE,parent=parent,all_parent=tree(AGENTS_H0,'*'),
          tests=tree(ROOT/'tests','*.py'),implementation=tree(ROOT/'quantevo','*.py'),
+         nova=tree(LAB_ROOT/'src/NovaHarness/novaharness','*.py'),
          contracts=tree(ROOT/'configs','*.json'),scope='paired-controlled-development-only'))
 
 
@@ -39,3 +40,10 @@ def contract(cfg):
     if not cfg['tasks']:
         raise ValueError('empty contract')
     return fingerprint(dict(cfg=cfg,visible=sha(LAB_ROOT/'p03/slice/panel.parquet'),long=sha(PANEL)))
+
+
+if __name__=='__main__':
+    from . import OUT,read,save
+    cfg=read(ROOT/'configs/p04d.json')
+    save(OUT/'bindings.json',dict(environment=environment(cfg),contract=contract(cfg),
+        purpose='fingerprints only, no candidate signed or admitted'))
