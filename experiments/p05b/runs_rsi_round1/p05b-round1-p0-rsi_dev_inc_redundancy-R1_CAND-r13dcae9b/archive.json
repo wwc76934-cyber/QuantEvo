@@ -1,0 +1,349 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-cbc4389f",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T20:05:19Z",
+      "file": "factor.py",
+      "hypothesis": "Raw negated intraday range amplitude -(high-low)/close predicts higher 5d returns (low-amplitude anomaly)",
+      "code_sha256": "cbc4389f89926ce3d81d2dbc98ba2213901b207934f52f956f07927593f6f5ae",
+      "code_snapshot": ".qe_archive/snapshots/cbc4389f89926ce3.py",
+      "result_fingerprint": "eb3025280fa0be4188ccb72f",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.04087,
+        "t10": 9.261,
+        "p": 0.0,
+        "implied_turnover": 18.15,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.03538,
+          "resid_size_ind_beta_nw_t10": 14.724,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00901,
+          "resid_full_ctrl_nw_t10": 6.172
+        },
+        "baseline_rank_corrs": {
+          "ret5": -0.1903,
+          "vol10": -0.5645,
+          "low_turn60": 0.3199,
+          "mom_230_20": -0.1554,
+          "log_float_mv": -0.1144,
+          "rolling_beta60": -0.2528
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.03718,
+            "nw_t10": 6.705,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.03273,
+            "nw_t10": 4.238,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.05769,
+            "nw_t10": 5.289,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "9805ec07fc26162b6eccd021",
+      "receipt_hmac_sha256": "58f3269f14bc35a7516929560fcd77e29fed02c4b959798c30873e31240a6e66",
+      "next_decision": "test H1 raw standalone",
+      "elapsed_s": 59.299,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-478a697b",
+      "parent_experiment_id": "exp-001-cbc4389f",
+      "registered_at": "2026-12-16T20:06:51Z",
+      "file": "factor.py",
+      "hypothesis": "Smoothed 10-day mean negated intraday amplitude predicts higher 5d returns with lower turnover than raw daily signal",
+      "code_sha256": "478a697ba823f7b85e35426e0f7bb5d8d564bdd421ac04d5057302458c5abd42",
+      "code_snapshot": ".qe_archive/snapshots/478a697ba823f7b8.py",
+      "result_fingerprint": "f2712e6cdc9391bbe4bebc20",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.04908,
+        "t10": 8.3479,
+        "p": 0.0,
+        "implied_turnover": 12.73,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.04522,
+          "resid_size_ind_beta_nw_t10": 13.208,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.0204,
+          "resid_full_ctrl_nw_t10": 8.613
+        },
+        "baseline_rank_corrs": {
+          "ret5": -0.0653,
+          "vol10": -0.8205,
+          "low_turn60": 0.4608,
+          "mom_230_20": -0.2218,
+          "log_float_mv": -0.1493,
+          "rolling_beta60": -0.3618
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.04421,
+            "nw_t10": 5.731,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.04161,
+            "nw_t10": 4.227,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.06715,
+            "nw_t10": 4.59,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "616ca5f63e5cfdc59e42035b",
+      "receipt_hmac_sha256": "517702d2ee9e2a07b90b59c5baf3833971c98fc365425b28f65c226b7c1d1877",
+      "next_decision": "test H3 smoothing for turnover reduction",
+      "elapsed_s": 59.49,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-443a340b",
+      "parent_experiment_id": "exp-002-478a697b",
+      "registered_at": "2026-12-16T20:11:31Z",
+      "file": "factor.py",
+      "hypothesis": "Residualized smoothed negated intraday amplitude (orthogonal to vol10, low_turn60, log float_mv, industry) retains positive incremental 5d RankIC",
+      "code_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "code_snapshot": ".qe_archive/snapshots/443a340b9a98cc7b.py",
+      "result_fingerprint": "d556ded81bfa72d007c26657",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": false,
+        "max_abs_diff": 0.00172931,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.01962,
+        "t10": 6.7283,
+        "p": 0.0,
+        "implied_turnover": 21.14,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.0176,
+          "resid_size_ind_beta_nw_t10": 7.637,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.01499,
+          "resid_full_ctrl_nw_t10": 6.523
+        },
+        "baseline_rank_corrs": {
+          "ret5": -0.0123,
+          "vol10": -0.0334,
+          "low_turn60": 0.0664,
+          "mom_230_20": -0.0905,
+          "log_float_mv": -0.0276,
+          "rolling_beta60": -0.0268
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.02204,
+            "nw_t10": 5.2,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.01169,
+            "nw_t10": 2.416,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.02536,
+            "nw_t10": 3.867,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "a8a46a56e842cd2786e32ecf",
+      "receipt_hmac_sha256": "3a75815b2733d8cba3e2da2ca192b7ea803d11ea8b5d47b244b43764be3efaf7",
+      "next_decision": "test H2 controlled/residualized form",
+      "elapsed_s": 64.125,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-004-2c45e7c3",
+      "parent_experiment_id": "exp-003-443a340b",
+      "registered_at": "2026-12-16T20:14:39Z",
+      "file": "factor.py",
+      "hypothesis": "Residualized smoothed negated intraday amplitude (orthogonal to vol10, low_turn60, log float_mv, industry) retains positive incremental 5d RankIC",
+      "code_sha256": "2c45e7c3fa83b05bb8c08ee03411fd2ae48841671a6e679c2644e5eb2519930b",
+      "code_snapshot": ".qe_archive/snapshots/2c45e7c3fa83b05b.py",
+      "result_fingerprint": "7305fefc69fc9da252435701",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.01729,
+        "t10": 7.5094,
+        "p": 0.0,
+        "implied_turnover": 20.99,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.01729,
+          "resid_size_ind_beta_nw_t10": 7.676,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.01478,
+          "resid_full_ctrl_nw_t10": 6.593
+        },
+        "baseline_rank_corrs": {
+          "ret5": -0.0067,
+          "vol10": -0.0024,
+          "low_turn60": 0.045,
+          "mom_230_20": -0.0774,
+          "log_float_mv": -0.0145,
+          "rolling_beta60": -0.011
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.02307,
+            "nw_t10": 6.43,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.0092,
+            "nw_t10": 2.439,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.01729,
+            "nw_t10": 3.726,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "3532a4a550cea9ed0ae65b11",
+      "receipt_hmac_sha256": "d3d6680d158db7d674c1a0d9b4510257c50608205fa0ae8aa66f52b1e5980077",
+      "next_decision": "retest H2 after fixing per-date industry neutralization",
+      "elapsed_s": 64.566,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 4,
+  "unique_code_versions": 4,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T20:07:41.722Z",
+      "cmd_head": "cp /workspace/factor.py /tmp/factor_v3_resid.py && cat > /workspace/factor_amp10.py <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 1936,
+      "factor_sha256": "9c92e9d98ccd69c350782e18055d93f99b07e100477c982a819e1d9905a9add2",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:08:15.845Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 937,
+      "factor_sha256": "917e0274a0a9e87241337f65c147978386db1625da290a9ef2d2d6b6e00f49d1",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:08:34.602Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 929,
+      "factor_sha256": "9ee6f4ad4f41e68f6fda27fe67215872cf34abf3fd9064990756fe40a1f52b3e",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:08:42.988Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 923,
+      "factor_sha256": "9ee6f4ad4f41e68f6fda27fe67215872cf34abf3fd9064990756fe40a1f52b3e",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:08:50.969Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 939,
+      "factor_sha256": "9ee6f4ad4f41e68f6fda27fe67215872cf34abf3fd9064990756fe40a1f52b3e",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:12:20.352Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 883,
+      "factor_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:12:40.169Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 902,
+      "factor_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:12:48.971Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 908,
+      "factor_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:12:57.481Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 952,
+      "factor_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:13:07.633Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 989,
+      "factor_sha256": "443a340b9a98cc7bdbc37952dcf93d165a5f296f1b89be7dafebf9907af8f7a4",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T20:13:28.873Z",
+      "cmd_head": "python3 - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 964,
+      "factor_sha256": "2c45e7c3fa83b05bb8c08ee03411fd2ae48841671a6e679c2644e5eb2519930b",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 11,
+  "completeness": "partial_has_untracked_bash"
+}

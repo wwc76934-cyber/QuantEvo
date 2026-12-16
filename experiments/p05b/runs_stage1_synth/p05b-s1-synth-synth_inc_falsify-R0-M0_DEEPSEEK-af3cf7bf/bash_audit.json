@@ -1,0 +1,83 @@
+[
+  {
+    "ts": "2026-12-16T16:02:18.354Z",
+    "cmd_head": "ls -la /workspace",
+    "ok": true,
+    "elapsed_ms": 21,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:03:35.298Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Raw 20-day volume surge (volume / 20d_avg_volume)\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3296,
+    "factor_sha256": "e7f60dea341c1dc7c587f618cbfad469f980bbce597cfbf349641eda9d2bb056",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:04:07.546Z",
+    "cmd_head": "cd /workspace && python3 /tools/kb_query.py \"volume surge factor\"",
+    "ok": true,
+    "elapsed_ms": 288,
+    "factor_sha256": "e7f60dea341c1dc7c587f618cbfad469f980bbce597cfbf349641eda9d2bb056",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:04:14.036Z",
+    "cmd_head": "cd /workspace && python3 /tools/kb_query.py \"volume\"",
+    "ok": true,
+    "elapsed_ms": 268,
+    "factor_sha256": "e7f60dea341c1dc7c587f618cbfad469f980bbce597cfbf349641eda9d2bb056",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:05:15.058Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Log volume surge normalized by 10-day volatility (log(volume/20d_avg)/vol10)\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3410,
+    "factor_sha256": "ba89144e8c5471a2231fe23269e424584ff70ac6962f689b7ba517f58f3abd7d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:07:35.978Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Residualized log volume surge after controlling for low_turn60 and vol10\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4039,
+    "factor_sha256": "cc5d35f1e0574196932435a00fac8bf10d7b2c1a5d96dd883722ea7dd2b87bfd",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:09:51.436Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Volume surge interacted with momentum sign (surge * sign(ret5))\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4464,
+    "factor_sha256": "c19c8940a1cc36e2ba48be37ff47040475e2b0b4dfeb83db340d232af6b00d52",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:11:21.451Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Z-score normalized volume surge (volume - 20d_mean)/20d_std\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4367,
+    "factor_sha256": "8118610da74c953dbad78c0a7f84f1c45c3ef9e433b43bfe559f317416e23726",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:13:46.858Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction -1 --label \"residualized_volume_surge_neg\"",
+    "ok": true,
+    "elapsed_ms": 542,
+    "factor_sha256": "cc5d35f1e0574196932435a00fac8bf10d7b2c1a5d96dd883722ea7dd2b87bfd",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

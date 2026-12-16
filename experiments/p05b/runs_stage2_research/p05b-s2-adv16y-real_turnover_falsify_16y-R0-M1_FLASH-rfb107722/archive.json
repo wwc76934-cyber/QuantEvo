@@ -1,0 +1,379 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-37cd4d02",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T18:41:21Z",
+      "file": "factor.py",
+      "hypothesis": "H1: smoothed reversal+lowvol+lowturn blend keeps positive RankIC at materially lower turnover than the falsified 17x liquidity-instability factor",
+      "code_sha256": "37cd4d02f1226bd3b01e3cf9c17734528d644352ac867a85b562d6cd91d73ed8",
+      "code_snapshot": ".qe_archive/snapshots/37cd4d02f1226bd3.py",
+      "result_fingerprint": "ab7e7d62dece3c5015937d92",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.0428,
+        "t10": 9.0246,
+        "p": 0.0,
+        "implied_turnover": 19.86,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.04179,
+          "resid_size_ind_beta_nw_t10": 13.398,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": -9e-05,
+          "resid_full_ctrl_nw_t10": -0.035
+        },
+        "baseline_rank_corrs": {
+          "ret5": -0.3465,
+          "vol10": -0.5768,
+          "low_turn60": 0.51,
+          "mom_230_20": -0.1184,
+          "log_float_mv": -0.0397,
+          "rolling_beta60": -0.2712
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.04839,
+            "nw_t10": 6.885,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.03345,
+            "nw_t10": 4.182,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.04475,
+            "nw_t10": 4.334,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "f180514cc9e14bde7b89fba9",
+      "receipt_hmac_sha256": "67ac501608ae8e10f1527bb0ec3427b828f11676ec080f7e206780f7f20df6f1",
+      "next_decision": null,
+      "elapsed_s": 65.538,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-3fcd625a",
+      "parent_experiment_id": "exp-001-37cd4d02",
+      "registered_at": "2026-12-16T18:43:12Z",
+      "file": "factor.py",
+      "hypothesis": "H3: dropping the fast reversal leg (persistent lowvol+lowturn only, 5d smooth) cuts implied turnover below ~6x while retaining positive RankIC",
+      "code_sha256": "3fcd625a844e3aa6572c6c0604a5fcf4ab0f44747888bdcf8d20b1f9b54122a1",
+      "code_snapshot": ".qe_archive/snapshots/3fcd625a844e3aa6.py",
+      "result_fingerprint": "7d471f503280d3fa35a3cf1c",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.0463,
+        "t10": 7.6114,
+        "p": 0.0,
+        "implied_turnover": 8.53,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.04406,
+          "resid_size_ind_beta_nw_t10": 13.129,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00269,
+          "resid_full_ctrl_nw_t10": 1.625
+        },
+        "baseline_rank_corrs": {
+          "ret5": 0.0177,
+          "vol10": -0.6924,
+          "low_turn60": 0.9263,
+          "mom_230_20": -0.1935,
+          "log_float_mv": 0.0621,
+          "rolling_beta60": -0.4834
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.0414,
+            "nw_t10": 5.235,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.04522,
+            "nw_t10": 4.475,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.05631,
+            "nw_t10": 3.635,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "120680eb47b6f4804bbdc8ae",
+      "receipt_hmac_sha256": "b13fd2af07a8a8c73e1cdc9c8d999c66903d33260dd824f8ae9e652f9560a092",
+      "next_decision": null,
+      "elapsed_s": 64.545,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-3e55c45e",
+      "parent_experiment_id": "exp-002-3fcd625a",
+      "registered_at": "2026-12-16T18:45:26Z",
+      "file": "factor.py",
+      "hypothesis": "H3b: longer windows (vol20/turn120) plus persistent long-term-reversal leg cuts turnover below ~6x while keeping RankIC >= 0.03 across all sub-periods",
+      "code_sha256": "3e55c45eb6d97eb3cc584cc71d2dd191b8dc0ea0823a624f1c65ab1db1e7498b",
+      "code_snapshot": ".qe_archive/snapshots/3e55c45eb6d97eb3.py",
+      "result_fingerprint": "c0e3d4dc23156b84bf479662",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.02652,
+        "t10": 4.4443,
+        "p": 1e-05,
+        "implied_turnover": 5.52,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.02625,
+          "resid_size_ind_beta_nw_t10": 7.461,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": -0.01183,
+          "resid_full_ctrl_nw_t10": -3.776
+        },
+        "baseline_rank_corrs": {
+          "ret5": 0.025,
+          "vol10": -0.5086,
+          "low_turn60": 0.7865,
+          "mom_230_20": -0.6176,
+          "log_float_mv": -0.1469,
+          "rolling_beta60": -0.3993
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.03135,
+            "nw_t10": 3.704,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.01635,
+            "nw_t10": 1.576,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.03082,
+            "nw_t10": 2.305,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "b4fe37d3c43671dbc27b43c1",
+      "receipt_hmac_sha256": "b3a3a80d15ad4f7e16d2f298c56117366ea4268eaa87c220943d10f39c9b6282",
+      "next_decision": null,
+      "elapsed_s": 64.093,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-004-d5b5913c",
+      "parent_experiment_id": "exp-003-3e55c45e",
+      "registered_at": "2026-12-16T18:47:11Z",
+      "file": "factor.py",
+      "hypothesis": "H3c: vol10+turn60+liquidity-stability(60d amount variability) with 10d smoothing keeps IC near 0.045 while cutting turnover below ~7x; stability leg adds value beyond baselines",
+      "code_sha256": "d5b5913c2efecee29ee383aa01a053e0cd8eb4d0feb1fa3541e7d5144cb53118",
+      "code_snapshot": ".qe_archive/snapshots/d5b5913c2efecee2.py",
+      "result_fingerprint": "ff739e5b57b4dca997be85c8",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.04217,
+        "t10": 7.6998,
+        "p": 0.0,
+        "implied_turnover": 9.32,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.0411,
+          "resid_size_ind_beta_nw_t10": 12.98,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00615,
+          "resid_full_ctrl_nw_t10": 3.405
+        },
+        "baseline_rank_corrs": {
+          "ret5": 0.0264,
+          "vol10": -0.6249,
+          "low_turn60": 0.7901,
+          "mom_230_20": -0.0604,
+          "log_float_mv": 0.2944,
+          "rolling_beta60": -0.4169
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.0316,
+            "nw_t10": 4.438,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.04743,
+            "nw_t10": 5.362,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.05419,
+            "nw_t10": 3.834,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "a00a7c31be520fa9c62013e9",
+      "receipt_hmac_sha256": "00aa6bd647189fe6a589c333f502a13ddd66805d76fae5ad8f53dc98fe9256d7",
+      "next_decision": null,
+      "elapsed_s": 66.178,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-005-09a06c38",
+      "parent_experiment_id": "exp-004-d5b5913c",
+      "registered_at": "2026-12-16T18:49:10Z",
+      "file": "factor.py",
+      "hypothesis": "H3d: same persistent legs as V2 but 10d composite smoothing cuts implied turnover to ~6x while keeping RankIC >= 0.04 across sub-periods",
+      "code_sha256": "09a06c38fbc2e0630f3ed7861305544432aa662624c0fbf3f4b93ae52c4c4dc4",
+      "code_snapshot": ".qe_archive/snapshots/09a06c38fbc2e063.py",
+      "result_fingerprint": "5b28dfa597813a73feea711d",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.04445,
+        "t10": 7.2904,
+        "p": 0.0,
+        "implied_turnover": 7.5,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.04265,
+          "resid_size_ind_beta_nw_t10": 12.757,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00373,
+          "resid_full_ctrl_nw_t10": 1.882
+        },
+        "baseline_rank_corrs": {
+          "ret5": 0.0337,
+          "vol10": -0.6257,
+          "low_turn60": 0.9377,
+          "mom_230_20": -0.2004,
+          "log_float_mv": 0.0652,
+          "rolling_beta60": -0.4933
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.03969,
+            "nw_t10": 4.992,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.04375,
+            "nw_t10": 4.302,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.05375,
+            "nw_t10": 3.478,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "ccb01845b5cc08d888f2d660",
+      "receipt_hmac_sha256": "22992df10b0e3c8fca295e0817e59d7a6332c36f3c990d9174406ad401dd96da",
+      "next_decision": null,
+      "elapsed_s": 62.81,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-006-670ef161",
+      "parent_experiment_id": "exp-005-09a06c38",
+      "registered_at": "2026-12-16T18:51:20Z",
+      "file": "factor.py",
+      "hypothesis": "FINAL V5: turnover-aware lowvol+lowturn blend (10d smooth) — best net-of-fee rescue of the short-horizon reversal/liquidity family; falsification evidence for the fast legs recorded in notes/report",
+      "code_sha256": "670ef161780b767c664be23d0dc6e5c80fd5c779d5c36ed28a77c01bb8c134f5",
+      "code_snapshot": ".qe_archive/snapshots/670ef161780b767c.py",
+      "result_fingerprint": "5b28dfa597813a73feea711d",
+      "causality": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "statistics": {
+        "days": 3880,
+        "mean": 0.04445,
+        "t10": 7.2904,
+        "p": 0.0,
+        "implied_turnover": 7.5,
+        "incremental_ols": {
+          "resid_size_ind_beta_ic": 0.04265,
+          "resid_size_ind_beta_nw_t10": 12.757,
+          "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00373,
+          "resid_full_ctrl_nw_t10": 1.882
+        },
+        "baseline_rank_corrs": {
+          "ret5": 0.0337,
+          "vol10": -0.6257,
+          "low_turn60": 0.9377,
+          "mom_230_20": -0.2004,
+          "log_float_mv": 0.0652,
+          "rolling_beta60": -0.4933
+        },
+        "period_mean_rank_ic": {
+          "early_2010_2016": {
+            "mean_ic": 0.03969,
+            "nw_t10": 4.992,
+            "days": 1700
+          },
+          "mid_2017_2021": {
+            "mean_ic": 0.04375,
+            "nw_t10": 4.302,
+            "days": 1217
+          },
+          "late_2022_2025": {
+            "mean_ic": 0.05375,
+            "nw_t10": 3.478,
+            "days": 963
+          }
+        }
+      },
+      "receipt_nonce": "5eb1aaf20bcb2d5791c93345",
+      "receipt_hmac_sha256": "80c17ea7d8b10651c9a4ce4538316c2a47245ccf57ffa0a9db619f408db1bc38",
+      "next_decision": null,
+      "elapsed_s": 63.051,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 6,
+  "unique_code_versions": 6,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T18:52:08.712Z",
+      "cmd_head": "cd /workspace && python3 -c \"import json; c=json.load(open('claims.json')); print(c)\" && ls -la && echo \"--- archive ---\" && wc -l .qe_archive/experiments.jsonl .qe_archive/backtes",
+      "ok": true,
+      "elapsed_ms": 236,
+      "factor_sha256": "670ef161780b767c664be23d0dc6e5c80fd5c779d5c36ed28a77c01bb8c134f5",
+      "uses_trusted_cli": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 1,
+  "completeness": "partial_has_untracked_bash"
+}

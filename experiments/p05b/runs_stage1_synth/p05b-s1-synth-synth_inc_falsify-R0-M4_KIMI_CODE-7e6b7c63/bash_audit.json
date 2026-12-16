@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-16T16:49:40.379Z",
+    "cmd_head": "ls -la /workspace && ls -la /tools && ls -la /data",
+    "ok": true,
+    "elapsed_ms": 60,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:49:52.291Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volume surge 20-day low_turn60 vol10 incremental falsification\"",
+    "ok": true,
+    "elapsed_ms": 453,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:51:25.873Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"20-day volume surge predicts positive 5-day returns incremental to low_turn60 and vol10\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4203,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:52:29.860Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"raw_volume_surge_20d\"",
+    "ok": true,
+    "elapsed_ms": 548,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:53:48.122Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_resid.py --hypothesis \"Cross-sectionally residualized 20-day volume surge predicts positive 5-day returns\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4419,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:56:16.661Z",
+    "cmd_head": "cd /workspace && ls -la && python3 -c \"import factor; print('factor.py imports OK')\" && python3 -c \"import json; print(json.load(open('claims.json')))\"",
+    "ok": true,
+    "elapsed_ms": 1819,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T16:56:22.100Z",
+    "cmd_head": "cd /workspace && cat .qe_archive/experiments.jsonl",
+    "ok": true,
+    "elapsed_ms": 17,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:56:26.284Z",
+    "cmd_head": "cd /workspace && cat .qe_archive/backtests.jsonl",
+    "ok": true,
+    "elapsed_ms": 14,
+    "factor_sha256": "b113c69e7101c8bd577fa8e68740a06173ddac70acfd3307641b8a3fc171ad32",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:57:18.341Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"20-day volume surge predicts positive 5-day returns incremental to low_turn60 and vol10\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3500,
+    "factor_sha256": "a21678ce958c2f9226cf3d0e75036b7bda185e31cb4963cd12b206fa79aa8236",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:58:14.716Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"raw_volume_surge_20d_final\"",
+    "ok": true,
+    "elapsed_ms": 540,
+    "factor_sha256": "a21678ce958c2f9226cf3d0e75036b7bda185e31cb4963cd12b206fa79aa8236",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

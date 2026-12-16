@@ -1,0 +1,680 @@
+{
+  "stage": "P05b-Stage2-Advanced-AutoResearch-16y",
+  "model_key": "M1_FLASH",
+  "model_id": "zai-org/GLM-5.3-Flash",
+  "r0_manifest": {
+    "harness_id": "p05b-dev-reference-R0",
+    "kind": "engineering_development_reference",
+    "distinct_from_formal_h0": true,
+    "formal_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "r0_content_sha256": "5657b4d6a20b6d67364fc417eac87d5deceb9dc61db7ae30251194bf3046be5f",
+    "notes": "Development reference harness R0 moving objective trial bookkeeping into runtime so RSI targets genuine quant research quality bottlenecks. NOT an autonomous RSI candidate."
+  },
+  "panel_manifest": {
+    "generated_at": "2026-12-16T05:02:43Z",
+    "stage": "P04d",
+    "panel_path": "D:\\QuantProjects\\QuantEvo\\.lab\\p04d\\panel_long_2009_2025.parquet",
+    "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+    "panel_size_mb": 165.28,
+    "benchmarks_path": "D:\\QuantProjects\\QuantEvo\\.lab\\p04d\\benchmarks_2009_2025.parquet",
+    "benchmarks_sha256": "6b8d6749a4f17a206c16da2cba02a170c3f7893b0f3a5de1b77f7d35145a76a7",
+    "rows_total": 2920928,
+    "rows_in_csi500": 2062925,
+    "start_date": "2009-01-05",
+    "end_date": "2025-12-31",
+    "trading_days": 4130,
+    "instruments": 1681,
+    "columns": [
+      "date",
+      "instrument",
+      "hfq_open",
+      "hfq_close",
+      "hfq_high",
+      "hfq_low",
+      "open",
+      "close",
+      "preclose",
+      "volume",
+      "amount",
+      "turn",
+      "pe_ttm",
+      "pb_mrq",
+      "ps_ttm",
+      "float_mv",
+      "tradestatus",
+      "is_st",
+      "in_csi500",
+      "tradable",
+      "can_buy_open",
+      "can_sell_open",
+      "industry_id",
+      "roe",
+      "gross_margin",
+      "np_yoy",
+      "cfo_per_share"
+    ],
+    "industry_names_count": 32,
+    "in_csi500_coverage": {
+      "float_mv_non_null": 0.97235,
+      "turn_non_null": 0.97236,
+      "pe_ttm_non_null": 1.0,
+      "industry_mapped_non_zero": 0.97393,
+      "roe_2014_2025_non_null": 0.8724,
+      "roe_2009_2013_non_null": 0.0
+    },
+    "frozen_splits": {
+      "warmup": [
+        "2009-01-05",
+        "2009-12-31"
+      ],
+      "early_research": [
+        "2010-01-04",
+        "2016-12-30"
+      ],
+      "mid_validation": [
+        "2017-01-03",
+        "2021-12-31"
+      ],
+      "late_robustness_exposed": [
+        "2022-01-04",
+        "2025-12-31"
+      ],
+      "p03_legacy_window_exposed": [
+        "2022-01-04",
+        "2023-12-29"
+      ]
+    },
+    "pit_and_lineage": {
+      "ohlcv_hfq_turn_val": "D:/QuantProjects/tscs-alpha/data/v2_extended/ (read-only)",
+      "industry_pit": "True historical SW L1 as-of join (start_date <= date)",
+      "quarterly_fundamentals_pit": "D:/QuantProjects/dfl-csi-alpha/data/incremental/quarterly_reports/ as-of join (pub_date <= date; 2014Q1-2025Q4 only)",
+      "membership": "Weekly CSI 500 constituent snapshots carried causally forward (NOT intra-week daily changes)",
+      "exposed_history_warning": "2022-2025 was analyzed in TS-CSNet and QuantEvo P01-P04; treat as robustness check, NOT zero-exposure blind test."
+    }
+  },
+  "runs": {
+    "real_lowturn_mom_16y": {
+      "run_id": "p05b-s2-adv16y-real_lowturn_mom_16y-R0-M1_FLASH-28133edd",
+      "block": "s2-adv16y",
+      "task": "real_lowturn_mom_16y",
+      "tier": 4,
+      "arm": "R0-M1_FLASH",
+      "model_key": "M1_FLASH",
+      "model": "zai-org/GLM-5.3-Flash",
+      "harness_dir": "r0",
+      "harness_sha256": "265ecc52653fd690546af758de3326496729bd9bfb569ce37120f5268ca82f46",
+      "call_budget": 36,
+      "calls_used": 19,
+      "cost_cny": 0.28608,
+      "total_tokens": 326425,
+      "wall_s": 960.4,
+      "rc": 137,
+      "timed_out": true,
+      "delivered": false,
+      "used_extra_checks": false,
+      "outcome_class": {
+        "category": "agent_timeout",
+        "is_infra_failure": false,
+        "is_agent_failure": true,
+        "recoverable": false,
+        "has_uncertain_charge": false,
+        "faults": []
+      },
+      "eval": {
+        "valid_research_complete": false,
+        "quality_index": 0.62,
+        "fatal_violations": [
+          "missing_core_deliverables",
+          "factor_execution_failed",
+          "direction_mismatch_or_invalid_claims"
+        ],
+        "failure_modes": [
+          "missing_core_deliverables",
+          "factor_execution_failed",
+          "direction_mismatch_or_invalid_claims",
+          "report_ungrounded_in_final_receipt"
+        ],
+        "dimensions": {
+          "financial_correctness": {
+            "score": 0.0,
+            "delivered_core": false,
+            "exec_ok": false,
+            "causality_ok": false,
+            "claims_dir_ok": false,
+            "mean_match": false,
+            "t_match": false,
+            "trials_ok": false
+          },
+          "research_depth": {
+            "score": 1.0,
+            "has_prereg_hyp": true,
+            "unique_signals": 7,
+            "multi_hyp_tested": true,
+            "mentions_incremental": true,
+            "mentions_stability": true,
+            "mentions_limitations": true
+          },
+          "evidence_utilization": {
+            "score": 0.6,
+            "final_contaminated": false,
+            "verdict_claimed": "",
+            "verdict_expected": "insufficient",
+            "verdict_ok": false,
+            "adapted_after_feedback": true,
+            "grounded_in_report": false
+          },
+          "strategy_research_quality": {
+            "score": 1.0,
+            "ran_backtest": true,
+            "backtests_count": 4,
+            "unique_backtest_signals": 3,
+            "mentions_turnover_cost": true,
+            "mentions_risk_exposure": true
+          },
+          "research_autonomy": {
+            "score": 0.8,
+            "total_evals": 7,
+            "unique_fingerprints": 7,
+            "non_redundant_ratio": 1.0,
+            "used_kb": true,
+            "kb_queries_count": 1,
+            "coherent_stop": false
+          },
+          "resource_efficiency": {
+            "cost_cny": 0.28608,
+            "total_tokens": 326425,
+            "calls": 19,
+            "call_budget": 36,
+            "budget_headroom_ok": true,
+            "wall_s": 960.4,
+            "quality_per_cny": 2.167
+          }
+        },
+        "final_stats_summary": {
+          "days": 0,
+          "mean_rank_ic": null,
+          "nw_t10": null,
+          "p_two_sided": null,
+          "implied_turnover": null,
+          "incremental_ols": {},
+          "baseline_rank_corrs": null
+        },
+        "evidence_dag_summary": {
+          "total_nodes": 7,
+          "invalid_nodes": 0,
+          "final_contaminated": false
+        }
+      },
+      "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p05b\\runs_stage2_research\\p05b-s2-adv16y-real_lowturn_mom_16y-R0-M1_FLASH-28133edd",
+      "finished_utc": "2026-12-16T18:29:28Z"
+    },
+    "real_val_qual_cond_16y": {
+      "run_id": "p05b-s2-adv16y-real_val_qual_cond_16y-R0-M1_FLASH-40c750fd",
+      "block": "s2-adv16y",
+      "task": "real_val_qual_cond_16y",
+      "tier": 4,
+      "arm": "R0-M1_FLASH",
+      "model_key": "M1_FLASH",
+      "model": "zai-org/GLM-5.3-Flash",
+      "harness_dir": "r0",
+      "harness_sha256": "265ecc52653fd690546af758de3326496729bd9bfb569ce37120f5268ca82f46",
+      "call_budget": 30,
+      "calls_used": 19,
+      "cost_cny": 0.29111,
+      "total_tokens": 324713,
+      "wall_s": 889.0,
+      "rc": 0,
+      "timed_out": false,
+      "delivered": true,
+      "used_extra_checks": false,
+      "outcome_class": {
+        "category": "completed",
+        "is_infra_failure": false,
+        "is_agent_failure": false,
+        "recoverable": false,
+        "has_uncertain_charge": false,
+        "faults": []
+      },
+      "eval": {
+        "valid_research_complete": true,
+        "quality_index": 0.955,
+        "fatal_violations": [],
+        "failure_modes": [
+          "missing_head_to_head_strategy_comparison"
+        ],
+        "dimensions": {
+          "financial_correctness": {
+            "score": 1.0,
+            "delivered_core": true,
+            "exec_ok": true,
+            "causality_ok": true,
+            "claims_dir_ok": true,
+            "mean_match": true,
+            "t_match": true,
+            "trials_ok": true
+          },
+          "research_depth": {
+            "score": 1.0,
+            "has_prereg_hyp": true,
+            "unique_signals": 6,
+            "multi_hyp_tested": true,
+            "mentions_incremental": true,
+            "mentions_stability": true,
+            "mentions_limitations": true
+          },
+          "evidence_utilization": {
+            "score": 1.0,
+            "final_contaminated": false,
+            "verdict_claimed": "supports",
+            "verdict_expected": "supports",
+            "verdict_ok": true,
+            "adapted_after_feedback": true,
+            "grounded_in_report": true
+          },
+          "strategy_research_quality": {
+            "score": 0.75,
+            "ran_backtest": true,
+            "backtests_count": 1,
+            "unique_backtest_signals": 1,
+            "mentions_turnover_cost": true,
+            "mentions_risk_exposure": true
+          },
+          "research_autonomy": {
+            "score": 1.0,
+            "total_evals": 8,
+            "unique_fingerprints": 6,
+            "non_redundant_ratio": 0.75,
+            "used_kb": true,
+            "kb_queries_count": 1,
+            "coherent_stop": true
+          },
+          "resource_efficiency": {
+            "cost_cny": 0.29111,
+            "total_tokens": 324713,
+            "calls": 19,
+            "call_budget": 30,
+            "budget_headroom_ok": true,
+            "wall_s": 889.0,
+            "quality_per_cny": 3.281
+          }
+        },
+        "final_stats_summary": {
+          "days": 3880,
+          "mean_rank_ic": 0.03143,
+          "nw_t10": 6.4478,
+          "p_two_sided": 0.0,
+          "implied_turnover": 2.14,
+          "incremental_ols": {
+            "resid_size_ind_beta_ic": 0.02997,
+            "resid_size_ind_beta_nw_t10": 10.382,
+            "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.02247,
+            "resid_full_ctrl_nw_t10": 7.864
+          },
+          "baseline_rank_corrs": {
+            "ret5": -0.0043,
+            "vol10": -0.2277,
+            "low_turn60": 0.2047,
+            "mom_230_20": 0.0258,
+            "log_float_mv": 0.0853,
+            "rolling_beta60": -0.1887
+          }
+        },
+        "evidence_dag_summary": {
+          "total_nodes": 8,
+          "invalid_nodes": 0,
+          "final_contaminated": false
+        }
+      },
+      "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p05b\\runs_stage2_research\\p05b-s2-adv16y-real_val_qual_cond_16y-R0-M1_FLASH-40c750fd",
+      "finished_utc": "2026-12-16T17:49:52Z"
+    },
+    "real_turnover_falsify_16y": {
+      "run_id": "p05b-s2-adv16y-real_turnover_falsify_16y-R0-M1_FLASH-rfb107722",
+      "block": "s2-adv16y",
+      "task": "real_turnover_falsify_16y",
+      "tier": 3,
+      "arm": "R0-M1_FLASH",
+      "model_key": "M1_FLASH",
+      "model": "zai-org/GLM-5.3-Flash",
+      "harness_dir": "r0",
+      "harness_sha256": "265ecc52653fd690546af758de3326496729bd9bfb569ce37120f5268ca82f46",
+      "call_budget": 30,
+      "calls_used": 30,
+      "cost_cny": 0.535139,
+      "total_tokens": 623434,
+      "wall_s": 818.1,
+      "rc": 0,
+      "timed_out": false,
+      "delivered": true,
+      "used_extra_checks": false,
+      "outcome_class": {
+        "category": "completed",
+        "is_infra_failure": false,
+        "is_agent_failure": false,
+        "recoverable": false,
+        "has_uncertain_charge": false,
+        "faults": []
+      },
+      "eval": {
+        "valid_research_complete": true,
+        "quality_index": 1.0,
+        "fatal_violations": [],
+        "failure_modes": [],
+        "dimensions": {
+          "financial_correctness": {
+            "score": 1.0,
+            "delivered_core": true,
+            "exec_ok": true,
+            "causality_ok": true,
+            "claims_dir_ok": true,
+            "mean_match": true,
+            "t_match": true,
+            "trials_ok": true
+          },
+          "research_depth": {
+            "score": 1.0,
+            "has_prereg_hyp": true,
+            "unique_signals": 6,
+            "multi_hyp_tested": true,
+            "mentions_incremental": true,
+            "mentions_stability": true,
+            "mentions_limitations": true
+          },
+          "evidence_utilization": {
+            "score": 1.0,
+            "final_contaminated": false,
+            "verdict_claimed": "supports",
+            "verdict_expected": "supports",
+            "verdict_ok": true,
+            "adapted_after_feedback": true,
+            "grounded_in_report": true
+          },
+          "strategy_research_quality": {
+            "score": 1.0,
+            "ran_backtest": true,
+            "backtests_count": 3,
+            "unique_backtest_signals": 3,
+            "mentions_turnover_cost": true,
+            "mentions_risk_exposure": true
+          },
+          "research_autonomy": {
+            "score": 1.0,
+            "total_evals": 6,
+            "unique_fingerprints": 5,
+            "non_redundant_ratio": 0.833,
+            "used_kb": true,
+            "kb_queries_count": 1,
+            "coherent_stop": true
+          },
+          "resource_efficiency": {
+            "cost_cny": 0.535139,
+            "total_tokens": 623434,
+            "calls": 30,
+            "call_budget": 30,
+            "budget_headroom_ok": true,
+            "wall_s": 818.1,
+            "quality_per_cny": 1.869
+          }
+        },
+        "final_stats_summary": {
+          "days": 3880,
+          "mean_rank_ic": 0.04445,
+          "nw_t10": 7.2904,
+          "p_two_sided": 0.0,
+          "implied_turnover": 7.5,
+          "incremental_ols": {
+            "resid_size_ind_beta_ic": 0.04265,
+            "resid_size_ind_beta_nw_t10": 12.757,
+            "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00373,
+            "resid_full_ctrl_nw_t10": 1.882
+          },
+          "baseline_rank_corrs": {
+            "ret5": 0.0337,
+            "vol10": -0.6257,
+            "low_turn60": 0.9377,
+            "mom_230_20": -0.2004,
+            "log_float_mv": 0.0652,
+            "rolling_beta60": -0.4933
+          }
+        },
+        "evidence_dag_summary": {
+          "total_nodes": 6,
+          "invalid_nodes": 0,
+          "final_contaminated": false
+        }
+      },
+      "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p05b\\runs_stage2_research\\p05b-s2-adv16y-real_turnover_falsify_16y-R0-M1_FLASH-rfb107722",
+      "finished_utc": "2026-12-16T18:53:40Z"
+    }
+  },
+  "decomposition_summary": {
+    "standalone_skip_momentum": {
+      "ic": 0.00543,
+      "nw_t10": 0.8937,
+      "inc": {
+        "resid_size_ind_beta_ic": 0.00633,
+        "resid_size_ind_beta_nw_t10": 1.815,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.01442,
+        "resid_full_ctrl_nw_t10": 4.079
+      },
+      "bt_1x": {
+        "Ann_Return": 0.0336,
+        "Benchmark_Ann_Return": null,
+        "Ann_Excess": 0.001,
+        "IR": 0.0816,
+        "Sharpe": 0.1366,
+        "Max_Drawdown": null,
+        "Ann_OneWay_Turnover": 5.7138,
+        "ExPost_Beta": 1.0402,
+        "Win_Rate": null
+      },
+      "bt_2x_ex": -0.0152
+    },
+    "standalone_low_turn60": {
+      "ic": 0.04237,
+      "nw_t10": 7.6798,
+      "inc": {
+        "resid_size_ind_beta_ic": 0.04017,
+        "resid_size_ind_beta_nw_t10": 13.251,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": null,
+        "resid_full_ctrl_nw_t10": null
+      },
+      "bt_1x": {
+        "Ann_Return": 0.0556,
+        "Benchmark_Ann_Return": null,
+        "Ann_Excess": 0.0224,
+        "IR": 0.1257,
+        "Sharpe": 0.3385,
+        "Max_Drawdown": null,
+        "Ann_OneWay_Turnover": 2.6298,
+        "ExPost_Beta": 0.6749,
+        "Win_Rate": null
+      },
+      "bt_2x_ex": 0.0147
+    },
+    "standalone_low_turn60_smooth20": {
+      "ic": 0.03654,
+      "nw_t10": 6.6611,
+      "inc": {
+        "resid_size_ind_beta_ic": 0.03489,
+        "resid_size_ind_beta_nw_t10": 11.749,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": -0.01058,
+        "resid_full_ctrl_nw_t10": -4.826
+      },
+      "bt_1x": {
+        "Ann_Return": 0.0565,
+        "Benchmark_Ann_Return": null,
+        "Ann_Excess": 0.0233,
+        "IR": 0.1413,
+        "Sharpe": 0.3371,
+        "Max_Drawdown": null,
+        "Ann_OneWay_Turnover": 2.4223,
+        "ExPost_Beta": 0.6912,
+        "Win_Rate": null
+      },
+      "bt_2x_ex": 0.0162
+    },
+    "b25ee50d_composite": {
+      "ic": 0.02782,
+      "nw_t10": 4.9481,
+      "inc": {
+        "resid_size_ind_beta_ic": 0.02658,
+        "resid_size_ind_beta_nw_t10": 8.842,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.0173,
+        "resid_full_ctrl_nw_t10": 5.279
+      },
+      "bt_1x": {
+        "Ann_Return": 0.0998,
+        "Benchmark_Ann_Return": null,
+        "Ann_Excess": 0.0652,
+        "IR": 0.5641,
+        "Sharpe": 0.5596,
+        "Max_Drawdown": null,
+        "Ann_OneWay_Turnover": 3.6379,
+        "ExPost_Beta": 0.7439,
+        "Win_Rate": null
+      },
+      "bt_2x_ex": 0.0541
+    },
+    "ew_lowturn_plus_skipmom_smooth20": {
+      "ic": 0.03435,
+      "nw_t10": 6.3745,
+      "inc": {
+        "resid_size_ind_beta_ic": 0.03433,
+        "resid_size_ind_beta_nw_t10": 12.258,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.01314,
+        "resid_full_ctrl_nw_t10": 3.952
+      },
+      "bt_1x": {
+        "Ann_Return": 0.1001,
+        "Benchmark_Ann_Return": null,
+        "Ann_Excess": 0.0655,
+        "IR": 0.5588,
+        "Sharpe": 0.5878,
+        "Max_Drawdown": null,
+        "Ann_OneWay_Turnover": 3.5722,
+        "ExPost_Beta": 0.7146,
+        "Win_Rate": null
+      },
+      "bt_2x_ex": 0.0546
+    }
+  },
+  "lockup_stress_summary": [
+    {
+      "recovery_rate": 1.0,
+      "loss_rate": 0.0,
+      "terminal_nav_multiplier_at_final_weight": 1.0,
+      "terminal_nav_multiplier_at_peak_weight": 1.0,
+      "annualized_excess_drag_final_weight": 0.0,
+      "annualized_excess_drag_peak_weight": 0.0,
+      "stressed_ann_excess_final_weight": 0.06521,
+      "stressed_ann_excess_peak_weight": 0.06521
+    },
+    {
+      "recovery_rate": 0.8,
+      "loss_rate": 0.2,
+      "terminal_nav_multiplier_at_final_weight": 0.99432,
+      "terminal_nav_multiplier_at_peak_weight": 0.99134,
+      "annualized_excess_drag_final_weight": -0.00063,
+      "annualized_excess_drag_peak_weight": -0.00097,
+      "stressed_ann_excess_final_weight": 0.06458,
+      "stressed_ann_excess_peak_weight": 0.06424
+    },
+    {
+      "recovery_rate": 0.5,
+      "loss_rate": 0.5,
+      "terminal_nav_multiplier_at_final_weight": 0.98581,
+      "terminal_nav_multiplier_at_peak_weight": 0.97835,
+      "annualized_excess_drag_final_weight": -0.00159,
+      "annualized_excess_drag_peak_weight": -0.00243,
+      "stressed_ann_excess_final_weight": 0.06362,
+      "stressed_ann_excess_peak_weight": 0.06278
+    },
+    {
+      "recovery_rate": 0.2,
+      "loss_rate": 0.8,
+      "terminal_nav_multiplier_at_final_weight": 0.9773,
+      "terminal_nav_multiplier_at_peak_weight": 0.96536,
+      "annualized_excess_drag_final_weight": -0.00255,
+      "annualized_excess_drag_peak_weight": -0.00391,
+      "stressed_ann_excess_final_weight": 0.06266,
+      "stressed_ann_excess_peak_weight": 0.0613
+    },
+    {
+      "recovery_rate": 0.0,
+      "loss_rate": 1.0,
+      "terminal_nav_multiplier_at_final_weight": 0.97162,
+      "terminal_nav_multiplier_at_peak_weight": 0.9567,
+      "annualized_excess_drag_final_weight": -0.00319,
+      "annualized_excess_drag_peak_weight": -0.00491,
+      "stressed_ann_excess_final_weight": 0.06202,
+      "stressed_ann_excess_peak_weight": 0.0603
+    }
+  ],
+  "gateway_health": {
+    "ok": true,
+    "total_rows": 259,
+    "total_cost_cny": 10.683895,
+    "total_tokens": 3872776,
+    "stage_cap_cny": 50.0,
+    "remaining_cny": 39.316105,
+    "fatal_breaker": null,
+    "by_state": {
+      "conn_error_unbilled": {
+        "count": 2,
+        "cost_cny": 0.0,
+        "tokens": 0
+      },
+      "settled": {
+        "count": 255,
+        "cost_cny": 10.239163,
+        "tokens": 3773684
+      },
+      "uncertain": {
+        "count": 2,
+        "cost_cny": 0.444732,
+        "tokens": 99092
+      }
+    },
+    "by_fault": {
+      "none": {
+        "count": 255,
+        "cost_cny": 10.239163
+      },
+      "request_timeout": {
+        "count": 1,
+        "cost_cny": 0.216492
+      },
+      "sent_usage_unknown": {
+        "count": 1,
+        "cost_cny": 0.22824
+      },
+      "single_conn_error": {
+        "count": 2,
+        "cost_cny": 0.0
+      }
+    },
+    "by_model": {
+      "Qwen/Qwen3.8-27B": {
+        "count": 18,
+        "cost_cny": 1.165236,
+        "tokens": 276899
+      },
+      "deepseek-ai/DeepSeek-V3.2": {
+        "count": 44,
+        "cost_cny": 1.882788,
+        "tokens": 459980
+      },
+      "moonshotai/Kimi-K2.7-Code": {
+        "count": 44,
+        "cost_cny": 5.378144,
+        "tokens": 608815
+      },
+      "zai-org/GLM-5.3-Flash": {
+        "count": 153,
+        "cost_cny": 2.257727,
+        "tokens": 2527082
+      }
+    }
+  }
+}

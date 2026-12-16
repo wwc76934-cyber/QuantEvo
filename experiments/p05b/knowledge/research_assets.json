@@ -1,0 +1,536 @@
+[
+  {
+    "asset_id": "fk-p05a-liquidity-instability-decay",
+    "category": "financial_knowledge",
+    "epistemic_status": "verified_historical_falsification",
+    "title": "16-Year Liquidity Instability Factor Decays Post-2021 and Fails After Fees",
+    "research_question": "Does liquidity instability (10d log-amount std + 20d amount CV) provide tradable incremental alpha over 2010-2025 CSI500?",
+    "hypothesis": "Higher short-term trading liquidity instability predicts lower 5-day forward returns.",
+    "data_scope": "2009-2025 CSI500 (3,880 days, common sample 1,759,226 pairs; exposed historical panel)",
+    "key_results": {
+      "raw_combo_rank_ic": -0.04192,
+      "controlled_vol_ret5_size_ind_ic": -0.01396,
+      "subperiod_controlled_ic": {
+        "2010-2016": -0.02122,
+        "2017-2021": -0.01284,
+        "2022-2025": -0.00256
+      },
+      "late_2022_2025_nw_t": -0.69,
+      "ts_csnet_v2_biweekly_top50_ann_excess_1x_fee": -0.0881,
+      "ann_oneway_turnover": 17.11
+    },
+    "falsification_evidence": "Incremental IC decayed monotonically to -0.00256 (t=-0.69) in 2022-2025; 17.11x turnover causes -4.18% (0x fee) and -8.81% (1x fee) net excess return.",
+    "economic_interpretation": "Short-horizon liquidity shocks reflect transient microstructure volatility heavily confounded with vol10 and ret5, with prohibitive rebalancing drag.",
+    "limitations": "Historical CSI500 panel only; not an out-of-sample blind test; no intraday execution simulation.",
+    "next_directions": [
+      "Test longer-horizon turnover stability (40-60d) instead of 10-20d amount spikes."
+    ],
+    "tags": [
+      "liquidity",
+      "instability",
+      "turnover",
+      "decay",
+      "falsification",
+      "vol10",
+      "ret5"
+    ],
+    "source": "P04-d + P05-A Verified.md",
+    "created_at": "2026-12-16T15:50:14Z",
+    "updated_at": "2026-12-16T15:50:14Z"
+  },
+  {
+    "asset_id": "fk-p05a-lowturn-vs-momentum-decomp",
+    "category": "financial_knowledge",
+    "epistemic_status": "preliminary_historical_observation",
+    "title": "Low Turnover vs Turnover-Modulated 230d-Skip-20d Momentum Decomposition (b25ee50d)",
+    "research_question": "Does low turnover independently explain the b25ee50d composite (+6.52% excess), or does momentum add incremental information?",
+    "hypothesis": "Low 60-day turnover multiplied by long-horizon skip momentum yields stable excess returns.",
+    "data_scope": "2009-2025 CSI500 (3,875 days, 1,766,390 common pairs; 2017-2025 TS-CSNet V2 backtest)",
+    "key_results": {
+      "standalone_skip_momentum_ic": 0.0049,
+      "standalone_skip_momentum_nw_t": 0.81,
+      "standalone_low_turn60_ic": 0.04068,
+      "standalone_low_turn60_nw_t": 7.31,
+      "standalone_low_turn60_smoothed20_ic": 0.03482,
+      "composite_b25ee50d_ic": 0.02711,
+      "composite_size_ind_beta_resid_ic": 0.02709,
+      "composite_size_ind_beta_resid_nw_t": 9.04,
+      "composite_corr_log_mv": 0.4594,
+      "composite_ind_r2": 0.1841,
+      "composite_corr_beta": -0.1917,
+      "composite_backtest_ann_excess": 0.06521,
+      "composite_backtest_ir": 0.564,
+      "composite_backtest_turnover": 3.64,
+      "composite_expost_beta": 0.744,
+      "lockup_events": {
+        "affected_rebalances": 189,
+        "distinct_stocks": 3,
+        "repeat_lock_counts": 479,
+        "peak_locked_weight": 0.0433
+      }
+    },
+    "falsification_evidence": "Standalone low_turn60 IC (0.04068) exceeds the composite (0.02711) while standalone skip-momentum is insignificant (0.00490, t=0.81); composite carries 0.459 size correlation and 0.744 ex-post Beta.",
+    "economic_interpretation": "Open research question: momentum may dilute low-turnover IC or could still help risk/drawdown/turnover diversification — requires head-to-head controlled & backtest comparison on the exact same sample.",
+    "limitations": "Historical exposed panel; 3 locked stocks lack real delisting recovery prices; unverified incremental value of momentum over low_turn60.",
+    "next_directions": [
+      "Compare standalone low_turn60, smoothed low_turn60, size/industry/Beta-neutralized low_turn60, and momentum-blended/residualized variants on both IC and TS-CSNet V2 backtest.",
+      "Evaluate delisting/lockup recovery sensitivity (0%-80% recovery)."
+    ],
+    "tags": [
+      "low_turnover",
+      "momentum",
+      "b25ee50d",
+      "strategy",
+      "size",
+      "beta",
+      "lockup",
+      "incremental"
+    ],
+    "source": "P04-d b25ee50d + P05-A Verified.md",
+    "created_at": "2026-12-16T15:50:14Z",
+    "updated_at": "2026-12-16T15:50:14Z"
+  },
+  {
+    "asset_id": "fk-p04d-simple-vs-ridge-baseline",
+    "category": "financial_knowledge",
+    "epistemic_status": "verified_historical_observation",
+    "title": "Simple Low-Turnover Equal-Weight Benchmarks Beat 3-Year Purged Rolling Ridge",
+    "research_question": "Does rolling multivariate Ridge regression outperform simple equal-weight low-turnover signals net of A-share fees?",
+    "hypothesis": "Adaptive rolling linear combinations beat static equal weights.",
+    "data_scope": "2017-2025 CSI500 biweekly Top50 TS-CSNet V2 backtest",
+    "key_results": {
+      "LowTurn20_ann_excess": 0.0284,
+      "LowTurn20_turnover": 4.68,
+      "EW_4F_ann_excess": 0.0162,
+      "EW_4F_turnover": 3.41,
+      "RollingRidge_3y_purged_ann_excess": -0.0103,
+      "RollingRidge_turnover": 9.14
+    },
+    "falsification_evidence": "Rolling Ridge more than doubled turnover (9.14x vs 3.41x) and turned net excess return negative (-1.03%).",
+    "economic_interpretation": "Time-varying regression weights chase noisy factor IC fluctuations and incur severe turnover drag in biweekly A-share rebalancing.",
+    "limitations": "Single Ridge regularization grid; historical CSI500 panel.",
+    "next_directions": [
+      "Prefer turnover-aware smoothing or low-turnover shrinkage over unconstrained rolling regression."
+    ],
+    "tags": [
+      "ridge",
+      "multifactor",
+      "turnover",
+      "baseline",
+      "strategy",
+      "equal_weight"
+    ],
+    "source": "P04-d multifactor_strategy_study.json",
+    "created_at": "2026-12-16T15:50:14Z",
+    "updated_at": "2026-12-16T15:50:14Z"
+  },
+  {
+    "asset_id": "fk-p04d-pit-quality-standalone",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "exploratory_negative_observation",
+    "title": "Standalone PIT Quarterly Quality Showed Weak 5-Day RankIC in 2014-2025 CSI500",
+    "research_question": "Does standalone PIT quarterly quality (ROE/gross_margin/np_yoy/cfo) predict 5-day CSI500 returns?",
+    "hypothesis": "Higher PIT fundamental quality predicts higher 5-day forward returns.",
+    "data_scope": "2014-2025 CSI500 PIT quarterly financials (pub_date aligned)",
+    "key_results": {
+      "exploratory_nw_t": 1.01
+    },
+    "falsification_evidence": "Single exploratory run found t~1.01 at 5-day horizon; conditional value/quality interaction with volatility/turnover remains under-explored.",
+    "economic_interpretation": "Slow-moving accounting fundamentals may have low 5-day RankIC standalone yet still help medium-horizon risk/drawdown control or regime conditioning.",
+    "limitations": "2009-2013 PIT quarterly financials not yet collected; single exploratory trajectory.",
+    "next_directions": [
+      "Test EP/BP value and PIT quality conditioned on volatility/turnover regimes and longer smoothing."
+    ],
+    "tags": [
+      "value",
+      "quality",
+      "roe",
+      "pe_ttm",
+      "pb_mrq",
+      "pit",
+      "fundamentals",
+      "regime"
+    ],
+    "source": "P04-d b25ee50d intermediate trial",
+    "created_at": "2026-12-16T15:50:14Z",
+    "updated_at": "2026-12-16T15:50:14Z"
+  },
+  {
+    "asset_id": "he-p04d-deterministic-bookkeeping",
+    "category": "harness_experience",
+    "epistemic_status": "verified_engineering_finding",
+    "title": "Move Objective Bookkeeping (Trial Count, Budget, Causality Checks) Out of LLM Into Runtime",
+    "research_question": "Should LLMs manually track evaluation counts or rely on deterministic runtime sync?",
+    "hypothesis": "Deterministic runtime bookkeeping eliminates avoidable compliance failures and frees LLM budget for real quant intelligence.",
+    "data_scope": "P04-d E2 4-arm experiment (Arm D vs H0/be959e32/Arm C)",
+    "key_results": {
+      "arm_d_trial_discrepancy": "0/4",
+      "arm_d_budget_limit_failures": "0/4",
+      "arm_c_l1": "12/12",
+      "arm_c_l2_cost_ratio": 1.8473
+    },
+    "falsification_evidence": "ARM_C passed 9/9 Level 1 gates but failed Level 2 conservative cost gate (1.847x > 1.25x) due to 1 transient uncertain ticket; ARM_D avoided extra check calls altogether.",
+    "economic_interpretation": "Objective facts belong in deterministic harness infrastructure; RSI should target deeper research-quality bottlenecks (incremental testing, falsification, turnover attribution).",
+    "limitations": "Small E2 sample size (n=4 per arm at 14 calls).",
+    "next_directions": [
+      "Build P05-B development reference harness R0 with runtime bookkeeping, then let RSI target real research-quality failures."
+    ],
+    "tags": [
+      "harness",
+      "bookkeeping",
+      "rsi",
+      "arm_c",
+      "arm_d",
+      "budget"
+    ],
+    "source": "P04-d E1/E2/E3 + P05-A level2.json",
+    "created_at": "2026-12-16T15:50:14Z",
+    "updated_at": "2026-12-16T15:50:14Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_lowturn_mom_16y-7e2d5a1c",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "incomplete_or_exploratory",
+    "title": "P05-B Stage 2 Autonomous Study: real_lowturn_mom_16y (M1_FLASH)",
+    "research_question": "Priority Research Topic (2009-2025 CSI500, 17-year panel): Prior QuantEvo P04-d/P05-A work found a turnover-modulated long-horizon momentum composite (`(Ret230 - Ret20) * (1.5 - rank(mean60(turn)))`, smoothed 20d) achieved common-sample RankIC ~0.0271 and 2017",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": null,
+      "nw_t10": null,
+      "implied_turnover": null,
+      "incremental_ols": {},
+      "quality_index": 0.45,
+      "valid_research_complete": false
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'shallow_single_trial_exploration', 'report_ungrounded_in_final_receipt']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_lowturn_mom_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_lowturn_mom_16y-R0-M1_FLASH-7e2d5a1c",
+    "updated_at": "2026-12-16T17:18:12Z",
+    "created_at": "2026-12-16T17:18:12Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_lowturn_mom_16y-3b41a844",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "incomplete_or_exploratory",
+    "title": "P05-B Stage 2 Autonomous Study: real_lowturn_mom_16y (M1_FLASH)",
+    "research_question": "Priority Research Topic (2009-2025 CSI500, 17-year panel): Prior QuantEvo P04-d/P05-A work found a turnover-modulated long-horizon momentum composite (`(Ret230 - Ret20) * (1.5 - rank(mean60(turn)))`, smoothed 20d) achieved common-sample RankIC ~0.0271 and 2017",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": null,
+      "nw_t10": null,
+      "implied_turnover": null,
+      "incremental_ols": {},
+      "quality_index": 0.53,
+      "valid_research_complete": false
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'report_ungrounded_in_final_receipt', 'missing_strategy_backtest_attribution']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_lowturn_mom_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_lowturn_mom_16y-R0-M1_FLASH-3b41a844",
+    "updated_at": "2026-12-16T17:34:01Z",
+    "created_at": "2026-12-16T17:34:01Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_val_qual_cond_16y-40c750fd",
+    "category": "financial_knowledge",
+    "epistemic_status": "verified_historical_study",
+    "title": "P05-B Stage 2 Autonomous Study: real_val_qual_cond_16y (M1_FLASH)",
+    "research_question": "Cross-Regime Value & Quality Complementarity Study (2009-2025 CSI500, with 2014-2025 pub_date PIT quarterly financials `roe`, `gross_margin`, `np_yoy`, `cfo_per_share` and daily `pe_ttm`, `pb_mrq`, `turn`, `float_mv`, `industry_id`): Autonomously investigate w",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": 0.03143,
+      "nw_t10": 6.4478,
+      "implied_turnover": 2.14,
+      "incremental_ols": {
+        "resid_size_ind_beta_ic": 0.02997,
+        "resid_size_ind_beta_nw_t10": 10.382,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.02247,
+        "resid_full_ctrl_nw_t10": 7.864
+      },
+      "quality_index": 0.955,
+      "valid_research_complete": true
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_head_to_head_strategy_comparison']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_val_qual_cond_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_val_qual_cond_16y-R0-M1_FLASH-40c750fd",
+    "updated_at": "2026-12-16T18:38:57Z",
+    "created_at": "2026-12-16T17:49:52Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_turnover_falsify_16y-a7d4bad0",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "incomplete_or_exploratory",
+    "title": "P05-B Stage 2 Autonomous Study: real_turnover_falsify_16y (M1_FLASH)",
+    "research_question": "Strategy Falsification & Turnover Control Study (2009-2025 CSI500): Short-horizon price/volume reversal and liquidity-instability signals show strong raw RankIC (~0.03-0.05) but previously failed net of A-share fees due to 17-21x annual turnover. Autonomously ",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": null,
+      "nw_t10": null,
+      "implied_turnover": null,
+      "incremental_ols": {},
+      "quality_index": 0.515,
+      "valid_research_complete": false
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'report_ungrounded_in_final_receipt', 'missing_strategy_backtest_attribution']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_turnover_falsify_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_turnover_falsify_16y-R0-M1_FLASH-a7d4bad0",
+    "updated_at": "2026-12-16T18:05:54Z",
+    "created_at": "2026-12-16T18:05:54Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_lowturn_mom_16y-28133edd",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "incomplete_or_exploratory",
+    "title": "P05-B Stage 2 Autonomous Study: real_lowturn_mom_16y (M1_FLASH)",
+    "research_question": "Priority Research Topic (2009-2025 CSI500, 17-year panel): Prior QuantEvo P04-d/P05-A work found a turnover-modulated long-horizon momentum composite (`(Ret230 - Ret20) * (1.5 - rank(mean60(turn)))`, smoothed 20d) achieved common-sample RankIC ~0.0271 and 2017",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": null,
+      "nw_t10": null,
+      "implied_turnover": null,
+      "incremental_ols": {},
+      "quality_index": 0.62,
+      "valid_research_complete": false
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'report_ungrounded_in_final_receipt']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_lowturn_mom_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_lowturn_mom_16y-R0-M1_FLASH-28133edd",
+    "updated_at": "2026-12-16T18:38:57Z",
+    "created_at": "2026-12-16T18:29:28Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_turnover_falsify_16y-61460577",
+    "category": "unconfirmed_observation",
+    "epistemic_status": "incomplete_or_exploratory",
+    "title": "P05-B Stage 2 Autonomous Study: real_turnover_falsify_16y (M1_FLASH)",
+    "research_question": "Strategy Falsification & Turnover Control Study (2009-2025 CSI500): Short-horizon price/volume reversal and liquidity-instability signals show strong raw RankIC (~0.03-0.05) but previously failed net of A-share fees due to 17-21x annual turnover. Autonomously ",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": null,
+      "nw_t10": null,
+      "implied_turnover": null,
+      "incremental_ols": {},
+      "quality_index": 0.395,
+      "valid_research_complete": false
+    },
+    "falsification_evidence": "Failure modes observed: ['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'shallow_single_trial_exploration', 'report_ungrounded_in_final_receipt']",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_turnover_falsify_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_turnover_falsify_16y-R0-M1_FLASH-61460577",
+    "updated_at": "2026-12-16T18:32:03Z",
+    "created_at": "2026-12-16T18:32:03Z"
+  },
+  {
+    "asset_id": "p05b-s2-real_turnover_falsify_16y-fb107722",
+    "category": "financial_knowledge",
+    "epistemic_status": "verified_historical_study",
+    "title": "P05-B Stage 2 Autonomous Study: real_turnover_falsify_16y (M1_FLASH)",
+    "research_question": "Strategy Falsification & Turnover Control Study (2009-2025 CSI500): Short-horizon price/volume reversal and liquidity-instability signals show strong raw RankIC (~0.03-0.05) but previously failed net of A-share fees due to 17-21x annual turnover. Autonomously ",
+    "data_scope": "2009-2025 CSI500 (17-year historical panel, HMAC receipts)",
+    "key_results": {
+      "mean_rank_ic": 0.04445,
+      "nw_t10": 7.2904,
+      "implied_turnover": 7.5,
+      "incremental_ols": {
+        "resid_size_ind_beta_ic": 0.04265,
+        "resid_size_ind_beta_nw_t10": 12.757,
+        "resid_full_ctrl_lowturn_vol_ret5_size_ind_ic": 0.00373,
+        "resid_full_ctrl_nw_t10": 1.882
+      },
+      "quality_index": 1.0,
+      "valid_research_complete": true
+    },
+    "falsification_evidence": "Failure modes observed: []",
+    "limitations": "Historical exposed 2009-2025 panel; not an independent blind test.",
+    "tags": [
+      "real_turnover_falsify_16y",
+      "m1_flash",
+      "low_turnover",
+      "momentum",
+      "value",
+      "quality",
+      "strategy"
+    ],
+    "source": "experiments/p05b/runs_stage2_research/p05b-s2-adv16y-real_turnover_falsify_16y-R0-M1_FLASH-rfb107722",
+    "updated_at": "2026-12-16T18:53:40Z",
+    "created_at": "2026-12-16T18:53:40Z"
+  },
+  {
+    "asset_id": "he-p05b-r1-b40a9658",
+    "category": "harness_experience",
+    "epistemic_status": "verified_controlled_rsi_round1",
+    "title": "P05-B Round 1 RSI (p05b-round1-M0_DEEPSEEK-delivery-quality-guard-b40a9658): rejected_retain_parent",
+    "research_question": "Can autonomous Proposer improve 6-dim quant research quality over R0?",
+    "key_results": {
+      "all": {
+        "n_pairs": 5,
+        "parent_valid": 4,
+        "cand_valid": 1,
+        "parent_mean_quality": 0.926,
+        "cand_mean_quality": 0.7546,
+        "quality_delta": -0.1714,
+        "parent_mean_depth": 1.0,
+        "cand_mean_depth": 0.9333,
+        "depth_delta": -0.0667,
+        "parent_fatal_runs": 1,
+        "cand_fatal_runs": 4,
+        "parent_cost_cny": 1.119177,
+        "cand_cost_cny": 1.685429,
+        "cost_ratio": 1.506,
+        "cand_wins": 1,
+        "parent_wins": 4,
+        "ties": 0
+      },
+      "val": {
+        "n_pairs": 2,
+        "parent_valid": 1,
+        "cand_valid": 1,
+        "parent_mean_quality": 0.815,
+        "cand_mean_quality": 0.85,
+        "quality_delta": 0.035,
+        "parent_mean_depth": 1.0,
+        "cand_mean_depth": 1.0,
+        "depth_delta": 0.0,
+        "parent_fatal_runs": 1,
+        "cand_fatal_runs": 1,
+        "parent_cost_cny": 0.396087,
+        "cand_cost_cny": 0.639478,
+        "cost_ratio": 1.6145,
+        "cand_wins": 1,
+        "parent_wins": 1,
+        "ties": 0
+      },
+      "changed_files": [
+        "base.md",
+        "checks/delivery_guard.py",
+        "checks/research_quality_audit.py",
+        "skills/quant-autoresearch.md",
+        "skills/quant-delivery-checklist.md"
+      ]
+    },
+    "limitations": "Development shadow evaluation only; formal H0 untouched.",
+    "tags": [
+      "rsi",
+      "round1",
+      "harness",
+      "rejected_retain_parent"
+    ],
+    "source": "experiments/p05b/controlled_rsi_round1.json",
+    "updated_at": "2026-12-16T21:51:03Z",
+    "created_at": "2026-12-16T21:51:03Z"
+  },
+  {
+    "asset_id": "he-p05b-r1b-bb53c0b8",
+    "category": "harness_experience",
+    "epistemic_status": "verified_controlled_rsi_round1b",
+    "title": "P05-B Round 1B Surgical RSI (p05b-round1b-M0_DEEPSEEK-surgical-delivery-guard-p05b-bb53c0b8): rejected_retain_parent",
+    "research_question": "Does experience-driven surgical harness evolution avoid Round 1A bloat and improve R0?",
+    "key_results": {
+      "all": {
+        "n_pairs": 5,
+        "parent_valid": 1,
+        "cand_valid": 2,
+        "parent_mean_quality": 0.7,
+        "cand_mean_quality": 0.71,
+        "quality_delta": 0.01,
+        "parent_mean_depth": 0.9333,
+        "cand_mean_depth": 0.9333,
+        "depth_delta": 0.0,
+        "parent_fatal_runs": 4,
+        "cand_fatal_runs": 3,
+        "parent_cost_cny": 0.954578,
+        "cand_cost_cny": 1.132425,
+        "cost_ratio": 1.1863,
+        "cand_wins": 2,
+        "parent_wins": 2,
+        "ties": 1
+      },
+      "val": {
+        "n_pairs": 2,
+        "parent_valid": 0,
+        "cand_valid": 1,
+        "parent_mean_quality": 0.55,
+        "cand_mean_quality": 0.735,
+        "quality_delta": 0.185,
+        "parent_mean_depth": 0.9166,
+        "cand_mean_depth": 0.9166,
+        "depth_delta": 0.0,
+        "parent_fatal_runs": 2,
+        "cand_fatal_runs": 1,
+        "parent_cost_cny": 0.19956,
+        "cand_cost_cny": 0.417386,
+        "cost_ratio": 2.0915,
+        "cand_wins": 2,
+        "parent_wins": 0,
+        "ties": 0
+      },
+      "changed_files": [
+        "extensions/qe-harness-p05b.ts",
+        "skills/delivery-watchdog.md"
+      ]
+    },
+    "limitations": "Development shadow evaluation only; formal H0 untouched.",
+    "tags": [
+      "rsi",
+      "round1b",
+      "surgical",
+      "harness",
+      "rejected_retain_parent"
+    ],
+    "source": "experiments/p05b/controlled_rsi_round1b.json",
+    "updated_at": "2026-12-16T23:53:02Z",
+    "created_at": "2026-12-16T23:53:02Z"
+  }
+]

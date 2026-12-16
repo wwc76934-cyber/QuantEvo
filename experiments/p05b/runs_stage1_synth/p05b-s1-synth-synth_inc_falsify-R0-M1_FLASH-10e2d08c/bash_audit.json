@@ -1,0 +1,74 @@
+[
+  {
+    "ts": "2026-12-16T15:51:21.610Z",
+    "cmd_head": "ls -la /workspace/ && echo \"---SCHEMA---\" && cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 52,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:51:22.245Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volume surge turnover\" 2>&1 | head -50; echo \"===2===\"; python3 /tools/kb_query.py \"low_turn60 vol10 incremental\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 687,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:51:59.470Z",
+    "cmd_head": "head -80 /evaluate.py; echo \"====\"; python3 /evaluate.py --help 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 280,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:52:28.610Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor.py --hypothesis \"H1: raw 20d volume surge (recent/prior turnover ratio) predicts higher 5d forward returns\" --direction 1 2>&1 |",
+    "ok": true,
+    "elapsed_ms": 4325,
+    "factor_sha256": "e3d2ede9700e8e2130650e80e0b57651f893a57b5ee053510e90f84fac5bf716",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:52:46.326Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_v2.py --hypothesis \"H2: 20d volume surge residualized vs turn60+vol10 retains incremental positive power for 5d returns\" --direc",
+    "ok": true,
+    "elapsed_ms": 3737,
+    "factor_sha256": "e3d2ede9700e8e2130650e80e0b57651f893a57b5ee053510e90f84fac5bf716",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:53:11.259Z",
+    "cmd_head": "cd /workspace && cp factor_v2.py factor.py && python3 /evaluate.py --hypothesis \"FINAL: 20d volume surge residualized vs turn60+vol10 (incremental test, assigned direction +1)\" --d",
+    "ok": true,
+    "elapsed_ms": 3890,
+    "factor_sha256": "38e686780f851e832aaaa67865ef1aa667fda1fe190808e3f84e58ed11ecf938",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:53:21.673Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"surge20_resid_v2_dir+1\" 2>&1 | tail -45",
+    "ok": true,
+    "elapsed_ms": 388,
+    "factor_sha256": "38e686780f851e832aaaa67865ef1aa667fda1fe190808e3f84e58ed11ecf938",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T15:54:14.759Z",
+    "cmd_head": "cd /workspace && ls -la notes.md factor.py claims.json report.md && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 1820,
+    "factor_sha256": "38e686780f851e832aaaa67865ef1aa667fda1fe190808e3f84e58ed11ecf938",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

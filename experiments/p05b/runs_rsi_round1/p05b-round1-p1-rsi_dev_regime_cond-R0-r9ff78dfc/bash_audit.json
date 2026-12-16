@@ -1,0 +1,110 @@
+[
+  {
+    "ts": "2026-12-16T20:29:02.463Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 20,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:29:02.728Z",
+    "cmd_head": "python3 /tools/kb_query.py \"RSI volatility regime momentum reversal\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 285,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:29:26.269Z",
+    "cmd_head": "ls /workspace/ /tools/ 2>&1; head -60 /evaluate.py 2>/dev/null; python3 --version; python3 -c \"import pandas, numpy; print(pandas.__version__, numpy.__version__)\"",
+    "ok": true,
+    "elapsed_ms": 882,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:29:54.783Z",
+    "cmd_head": "python3 /tools/backtest.py --help 2>&1 | head -30; grep -n \"add_argument\\|factor\" /tools/backtest.py | head -20",
+    "ok": true,
+    "elapsed_ms": 282,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:31:35.769Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v0_uncond.py --hypothesis \"Unconditional RSI(25)-deviation momentum baseline\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "elapsed_ms": 63227,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:33:03.033Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H2c: RSI-dev momentum in causal LOW-vol regime, reversal in causal HIGH-vol regime (252d rolling median, past-only)\" --direction 1 2>&1 | tail -5",
+    "ok": true,
+    "elapsed_ms": 64118,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:34:41.753Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v2_ratio.py --hypothesis \"Refined: RSI-dev reversal amplitude scaled by causal 252d vol-stress ratio (continuous)\" --direction 1 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 64161,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:36:26.864Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v3_horizon_switch.py --hypothesis \"H3: rank-changing causal regime conditioning - fast RSI-14 reversal in HIGH-vol, slow RSI-50 reversal in LOW-v",
+    "ok": true,
+    "elapsed_ms": 66110,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:37:45.197Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v4_gate.py --hypothesis \"H4: date-gated RSI-dev reversal, active only in causal HIGH-vol regimes\" --direction 1 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 48353,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:38:47.706Z",
+    "cmd_head": "python3 /tools/backtest.py --file factor_v2_ratio.py --direction 1 --label \"uncond_reversal_rsi25\" 2>&1 | tail -3; echo \"====\"; python3 /tools/backtest.py --file factor_v4_gate.py ",
+    "ok": true,
+    "elapsed_ms": 28582,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:39:13.410Z",
+    "cmd_head": "python3 /tools/backtest.py --file factor_v4_gate.py --direction 1 --label \"gated_highvol_reversal\" > /tmp/bt_gate.json 2>&1; python3 - <<'EOF'",
+    "ok": true,
+    "elapsed_ms": 13889,
+    "factor_sha256": "13aa05c6c845d5a04756109de1856ae5e25ed44a8921df45c15f8d204baa340c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:40:27.559Z",
+    "cmd_head": "cp /workspace/factor_v4_gate.py /workspace/factor.py && python3 /evaluate.py --hypothesis \"Final: causal HIGH-vol gated RSI(25)-dev reversal (252d past-only rolling median regime)\"",
+    "ok": true,
+    "elapsed_ms": 48428,
+    "factor_sha256": "415b3c679cdba21696df547dbfcfcc1ab05d3b45f1345eb6044c667c2977b801",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

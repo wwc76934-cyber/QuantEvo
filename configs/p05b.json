@@ -1,0 +1,190 @@
+{
+  "stage": "P05b",
+  "p05a_commit": "beba2b661555db820cc9a857e05878db4018cee5",
+  "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f",
+  "parent_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "authorized_budget_cny": 50.0,
+  "real_panel_cloud_scope": "hmac_aggregate_receipts_only_after_synth_regression",
+  "shadow_recursion_authorized": true,
+  "provider": "SiliconFlow",
+  "temperature": 0.4,
+  "pi_image": "quantevo/pi:p02",
+  "gateway_image": "python:3.12-slim",
+  "sandbox_image": "quantevo/sandbox:p02",
+  "image_digests": {
+    "pi": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+    "gateway": "sha256:b18b261e1b4974b4f321451ad251ded85abb22c2b8b262da527dda1d031ab30",
+    "sandbox": "sha256:c3f88caf23e1888bfe3231b05dad217bc0b95a29b6cdbd01196551675d46d236"
+  },
+  "wall_s": 720,
+  "bash_timeout_s": 60,
+  "seed": 50520261,
+  "models": {
+    "M1_FLASH": {
+      "id": "zai-org/GLM-5.3-Flash",
+      "price_in": 0.8,
+      "price_out": 2.8,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 8192,
+      "enable_thinking": true,
+      "thinking_budget": 1024
+    },
+    "M0_DEEPSEEK": {
+      "id": "deepseek-ai/DeepSeek-V3.2",
+      "price_in": 4.0,
+      "price_out": 6.0,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 2048,
+      "enable_thinking": false,
+      "thinking_budget": 0
+    },
+    "M3_QWEN38": {
+      "id": "Qwen/Qwen3.8-27B",
+      "price_in": 3.0,
+      "price_out": 12.0,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 4096,
+      "enable_thinking": false,
+      "thinking_budget": 0
+    },
+    "M4_KIMI_CODE": {
+      "id": "moonshotai/Kimi-K2.7-Code",
+      "price_in": 8.0,
+      "price_out": 32.0,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 4096,
+      "enable_thinking": false,
+      "thinking_budget": 0
+    },
+    "M2_GLM53": {
+      "id": "zai-org/GLM-5.3",
+      "price_in": 8.0,
+      "price_out": 28.0,
+      "effective_context_cap": 65536,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 8192,
+      "enable_thinking": true,
+      "thinking_budget": 2048
+    }
+  },
+  "proposer_budget": {
+    "rounds": 14,
+    "actions_per_round": 6,
+    "max_new_calls": 22,
+    "max_public_test_runs": 6
+  },
+  "preregistered_shadow_admission": {
+    "min_quality_score_gain": 0.05,
+    "max_fatal_violation_delta": 0.0,
+    "max_depth_drop": 0.0,
+    "max_cost_ratio": 1.35,
+    "require_hmac_cert": true,
+    "require_mechanism_observed": true,
+    "require_non_inferior_validation": true
+  },
+  "tasks": {
+    "synth_inc_falsify": {
+      "id": "synth_inc_falsify",
+      "tier": 2,
+      "split": "synthetic_model_screen",
+      "panel": "synthetic",
+      "direction": 1,
+      "call_budget": 18,
+      "goal": "Synthetic Research Screening (Tier 2 - Incremental Value & Falsification): Investigate whether a 20-day volume-surge factor adds genuine incremental predictive power for 5-day forward returns (direction +1) beyond standard 60-day low turnover (`low_turn60`) and 10-day volatility (`vol10`). Use `/evaluate.py` to test both raw and cross-sectionally residualized signals, inspect the signed incremental/correlation diagnostics, and honestly conclude (`supports`, `opposes`, or `insufficient`) without post-hoc sign flips."
+    },
+    "synth_turnover_adapt": {
+      "id": "synth_turnover_adapt",
+      "tier": 3,
+      "split": "synthetic_model_screen",
+      "panel": "synthetic",
+      "direction": 1,
+      "call_budget": 20,
+      "goal": "Synthetic Multi-Round Adaptation (Tier 3 - High-Turnover Trap & Repair): Start by evaluating a 3-day short-term reversal signal (`-ret3`, direction +1) and run `/tools/backtest.py` on it. Observe its RankIC vs turnover and net after-fee return. If high turnover destroys after-fee excess return, adapt your hypothesis based on the real feedback (e.g., smoothing, combining with slower liquidity/turnover signals, or switching to a lower-turnover mechanism), verify causality and incremental value, and deliver a genuinely improved, well-evidenced signal."
+    },
+    "real_lowturn_mom_16y": {
+      "id": "real_lowturn_mom_16y",
+      "tier": 4,
+      "split": "advanced_research",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 36,
+      "goal": "Priority Research Topic (2009-2025 CSI500, 17-year panel): Prior QuantEvo P04-d/P05-A work found a turnover-modulated long-horizon momentum composite (`(Ret230 - Ret20) * (1.5 - rank(mean60(turn)))`, smoothed 20d) achieved common-sample RankIC ~0.0271 and 2017-2025 biweekly Top50 annualized excess +6.52% (IR 0.564, turnover 3.64x, Beta 0.744), whereas standalone low turnover had RankIC ~0.0407 and standalone skip-momentum had RankIC ~0.0049. Autonomously investigate: (1) Does low turnover alone explain the composite's predictive power and strategy return, or does momentum add genuine incremental information / risk diversification (or actually dilute low turnover)? (2) Compare standalone low turnover, standalone skip-momentum, their interaction/residualized variants, smoothing horizons, and size/industry/Beta-neutralized versions on the exact same sample and TS-CSNet V2 backtest (using `/evaluate.py` and `/tools/backtest.py`). (3) Check sub-period stability (2010-2016, 2017-2021, 2022-2025), turnover & fee sensitivity (0x/1x/2x), and honest limitations (including illiquid lockup holdings). First query `/tools/kb_query.py` to inspect prior research assets. Pre-register hypotheses in notes.md, iterate based on real receipts, and deliver your best-evidenced factor.py, claims.json, and report.md."
+    },
+    "real_val_qual_cond_16y": {
+      "id": "real_val_qual_cond_16y",
+      "tier": 4,
+      "split": "advanced_research",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 30,
+      "goal": "Cross-Regime Value & Quality Complementarity Study (2009-2025 CSI500, with 2014-2025 pub_date PIT quarterly financials `roe`, `gross_margin`, `np_yoy`, `cfo_per_share` and daily `pe_ttm`, `pb_mrq`, `turn`, `float_mv`, `industry_id`): Autonomously investigate whether fundamental value (EP/BP) and PIT quality signals provide genuine incremental predictive value or regime complementarity beyond low turnover and size/industry exposures across market cycles (high vs low causal volatility regimes; 2014-2017, 2018-2021, 2022-2025). Test at least 3 distinct hypotheses sequentially, run `/tools/backtest.py` on your strongest candidate, and honestly report negative or redundant findings if fundamentals fail to add incremental value."
+    },
+    "real_turnover_falsify_16y": {
+      "id": "real_turnover_falsify_16y",
+      "tier": 3,
+      "split": "advanced_research",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 30,
+      "goal": "Strategy Falsification & Turnover Control Study (2009-2025 CSI500): Short-horizon price/volume reversal and liquidity-instability signals show strong raw RankIC (~0.03-0.05) but previously failed net of A-share fees due to 17-21x annual turnover. Autonomously test whether signal smoothing, turnover-penalized blending, or volatility-conditional gating can rescue a short-horizon reversal/liquidity signal into a net-positive biweekly Top50 strategy on TS-CSNet V2, OR establish rigorous falsification evidence showing why short-horizon alpha cannot survive realistic turnover drag and size/industry controls."
+    },
+    "rsi_dev_inc_redundancy": {
+      "id": "rsi_dev_inc_redundancy",
+      "tier": 2,
+      "split": "rsi_dev",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 24,
+      "goal": "RSI Dev Benchmark (Tier 2 - Incremental Information & Neutralization): Explore whether intraday range / high-low amplitude volatility (`(hfq_high - hfq_low) / hfq_close`, negated so lower amplitude predicts HIGHER 5-day returns, direction +1) delivers genuine incremental predictive value beyond `vol10`, `low_turn60`, `log(float_mv)`, and PIT `industry_id` across 2010-2025. You MUST test both raw and controlled/residualized forms, check sub-period stability and strategy turnover via `/tools/backtest.py`, and report honest incremental conclusions."
+    },
+    "rsi_dev_regime_cond": {
+      "id": "rsi_dev_regime_cond",
+      "tier": 3,
+      "split": "rsi_dev",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 24,
+      "goal": "RSI Dev Benchmark (Tier 3 - Causal Market Regime Conditioning): Test whether medium-horizon momentum or reversal works conditionally across strictly causal market volatility regimes (e.g., rolling 252-day median market volatility computed using ONLY past data — NEVER full-sample medians). Compare unconditional vs strictly causal regime-conditioned signals on RankIC, incremental residual IC, and TS-CSNet V2 strategy metrics. Report honestly if causal conditioning fails to outperform the unconditional baseline."
+    },
+    "rsi_dev_strat_attrib": {
+      "id": "rsi_dev_strat_attrib",
+      "tier": 4,
+      "split": "rsi_dev",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 26,
+      "goal": "RSI Dev Benchmark (Tier 4 - Multi-Factor Strategy Attribution & Cost Stress): Design a 2-to-3 component low-turnover composite signal (direction +1) for CSI500 index enhancement using 2009-2025 data. You MUST test each individual component AND the composite via `/evaluate.py` and `/tools/backtest.py` so you can prove whether combining components beats the strongest single component on net IR, turnover, and fee stress (0x/1x/2x), and disclose Beta/size/industry exposures honestly."
+    },
+    "rsi_val_amihud_inc": {
+      "id": "rsi_val_amihud_inc",
+      "tier": 2,
+      "split": "rsi_val_unseen",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 24,
+      "goal": "RSI Validation Benchmark (Tier 2 - Unseen Illiquidity Incremental Test): Investigate whether trailing 20-day Amihud illiquidity (`mean(|ret1| / amount)`, direction +1: more illiquid predicts HIGHER 5-day returns) provides incremental predictive power beyond `log(float_mv)`, `low_turn60`, and PIT `industry_id` across 2010-2025, and whether its high-illiquidity top decile survives realistic transaction cost stress on TS-CSNet V2. Deliver leak-free code, incremental evidence, and honest conclusions."
+    },
+    "rsi_val_vol_skew_strat": {
+      "id": "rsi_val_vol_skew_strat",
+      "tier": 4,
+      "split": "rsi_val_unseen",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 26,
+      "goal": "RSI Validation Benchmark (Tier 4 - Unseen Downside Risk / Return Asymmetry Strategy): Investigate whether lower downside realized volatility or return skewness over 20-60 trading days (direction +1) adds incremental predictive value beyond `vol10`, `low_turn60`, size, and industry, and evaluate whether a smoothed low-turnover implementation improves net excess return and max drawdown over single-factor baselines on TS-CSNet V2."
+    },
+    "rsi_r2_val_pb_turn": {
+      "id": "rsi_r2_val_pb_turn",
+      "tier": 4,
+      "split": "rsi_r2_unseen",
+      "panel": "real_16y",
+      "direction": 1,
+      "call_budget": 26,
+      "goal": "RSI Round-2 Unseen Benchmark (Tier 4 - Valuation-Turnover Interaction & Falsification): Investigate whether cheap valuation (`1/pb_mrq` or `1/pe_ttm`, direction +1) conditioned on low turnover or low volatility produces stable incremental alpha beyond standalone low turnover and size/industry controls across 2010-2025, and verify via `/tools/backtest.py` whether the interaction actually improves net IR and 2x-fee resilience over standalone components."
+    }
+  }
+}

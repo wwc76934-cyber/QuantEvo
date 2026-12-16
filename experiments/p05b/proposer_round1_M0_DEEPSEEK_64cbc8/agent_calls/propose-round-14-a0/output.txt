@@ -1,0 +1,17 @@
+{
+  "final": {
+    "candidate_id": "p05b-r1-delivery-grounding",
+    "title": "Delivery Grounding & Research Quality Audit",
+    "target_failure_mode": "missing_core_deliverables, report_ungrounded_in_final_receipt, missing_strategy_backtest_attribution, missing_turnover_and_cost_analysis, missing_head_to_head_strategy_comparison",
+    "source_evidence": ["p05b-round1-f1-cc2573e3", "p05b-round1-f2-3fce9894"],
+    "mechanism_hypothesis": "Agent fails to produce complete, grounded deliverables because it lacks explicit, actionable verification steps and a clear checklist that connects archived receipts to final report. The harness will now enforce a pre‑submission audit that (1) verifies all core files exist and are valid, (2) ensures claims match archived experiments, (3) checks report mentions specific receipt metrics, (4) recommends head‑to‑head comparison and turnover analysis when evidence exists, and (5) warns of shallow single‑trial exploration. This will be triggered by a mandatory `python3 /checks/delivery_guard.py` call in the final steps.",
+    "trials_semantics_note": "Trials count is already runtime‑synced via `.qe_archive/experiments.jsonl`. This change does not alter trial counting; it adds verification that the synced count matches claims.json and that the report references those experiments.",
+    "difference_from_prior_rounds": "R0 already syncs trials; this adds a proactive quality‑audit tool that checks for grounding, head‑to‑head comparisons, turnover analysis, and sub‑period stability—addressing the recurring failure modes observed in dev runs (empty final answers, missing deliverables, ungrounded reports). It consolidates all checks into one script and a clear checklist skill, avoiding the bloat of multiple separate files.",
+    "expected_metrics": ["research_depth", "evidence_utilization", "strategy_research_quality", "research_autonomy"],
+    "potential_side_effects": ["Slight overhead from running the audit script (negligible). May cause agent to spend extra steps fixing inconsistencies, potentially reducing time for exploration—but this is intentional to improve grounding."],
+    "dependencies": ["base.md", "checks/delivery_guard.py", "skills/quant-delivery-checklist.md"],
+    "required_validation_tasks": ["rsi_dev_regime_cond", "rsi_dev_strat_attrib", "real_lowturn_mom_16y"],
+    "rejection_and_rollback_conditions": "If the audit script causes >10% increase in invalid runs (quality_index < 0.5) due to new blocking errors (e.g., script crashes, false‑positive failures) or if it does not reduce the incidence of 'missing_core_deliverables' and 'report_ungrounded_in_final_receipt' by at least 50% across the three validation tasks, revert changes and consider a softer prompt‑only reminder.",
+    "estimated_experiment_cost_cny": 1.0
+  }
+}

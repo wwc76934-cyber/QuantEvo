@@ -1,0 +1,146 @@
+[
+  {
+    "ts": "2026-12-16T23:27:42.887Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 24,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:27:43.166Z",
+    "cmd_head": "python3 /tools/kb_query.py \"downside volatility skewness\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 302,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:27:46.998Z",
+    "cmd_head": "python3 /tools/kb_query.py \"skewness lottery idiosyncratic\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 289,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:27:47.012Z",
+    "cmd_head": "python3 /tools/kb_query.py \"vol10 low_turn60 low volatility\" 2>&1 | head -80",
+    "ok": true,
+    "elapsed_ms": 303,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:28:15.060Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -30; echo ---; python3 /tools/backtest.py --help 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 505,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:29:34.637Z",
+    "cmd_head": "python3 /evaluate.py --file variants/dvol40_neg.py --hypothesis \"Lower downside semideviation 40d predicts higher 5d returns\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 59762,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:30:43.124Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew40_neg.py --hypothesis \"Lower realized return skewness 40d predicts higher 5d returns beyond vol controls\" --direction 1 2>&1 | tail -40",
+    "ok": false,
+    "elapsed_ms": 60064,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:31:47.470Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew40_neg.py --hypothesis \"Lower realized return skewness 40d predicts higher 5d returns beyond vol controls\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 60344,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:34:49.047Z",
+    "cmd_head": "for v in skew20_neg skew60_neg skew40_neg_smooth20; do echo \"=== $v ===\"; python3 /evaluate.py --file variants/$v.py --hypothesis \"Skewness variant $v: lower skew predicts higher 5",
+    "ok": false,
+    "elapsed_ms": 150027,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:36:26.817Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew20_neg.py --hypothesis \"Skewness variant: -skew_20d predicts higher 5d returns\" --direction 1 2>/dev/null | grep '^{' ",
+    "ok": true,
+    "elapsed_ms": 89164,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:36:26.943Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew60_neg.py --hypothesis \"Skewness variant: -skew_60d predicts higher 5d returns\" --direction 1 2>/dev/null | grep '^{'",
+    "ok": true,
+    "elapsed_ms": 89289,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:37:33.813Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew20_neg.py --hypothesis \"Skewness variant: -skew_20d predicts higher 5d returns\" --direction 1 > /tmp/ev_skew20.txt 2>&1; echo \"exit=$?\"; wc",
+    "ok": true,
+    "elapsed_ms": 60516,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:39:17.437Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew60_neg.py --hypothesis \"Skewness variant: -skew_60d predicts higher 5d returns\" --direction 1 > /tmp/ev_skew60.txt 2>&1; echo done",
+    "ok": true,
+    "elapsed_ms": 85166,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:39:17.824Z",
+    "cmd_head": "python3 /evaluate.py --file variants/skew40_neg_smooth20.py --hypothesis \"Smoothed -skew_40d (20d EMA) to cut turnover\" --direction 1 > /tmp/ev_smooth.txt 2>&1; echo done",
+    "ok": true,
+    "elapsed_ms": 85552,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:39:23.559Z",
+    "cmd_head": "for f in /tmp/ev_skew60.txt /tmp/ev_smooth.txt; do echo \"=== $f ===\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 181,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T23:39:27.570Z",
+    "cmd_head": "wc -c /tmp/ev_skew60.txt /tmp/ev_smooth.txt; head -c 400 /tmp/ev_skew60.txt; echo; echo ---; head -c 400 /tmp/ev_smooth.txt",
+    "ok": true,
+    "elapsed_ms": 15,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  }
+]

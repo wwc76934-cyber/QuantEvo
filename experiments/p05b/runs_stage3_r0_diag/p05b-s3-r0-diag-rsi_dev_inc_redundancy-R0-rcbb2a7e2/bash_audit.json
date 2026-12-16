@@ -1,0 +1,110 @@
+[
+  {
+    "ts": "2026-12-16T18:55:10.978Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 44,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:55:11.225Z",
+    "cmd_head": "python3 /tools/kb_query.py \"intraday range amplitude volatility high-low\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 290,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:55:30.275Z",
+    "cmd_head": "sed -n 1,120p /evaluate.py",
+    "ok": true,
+    "elapsed_ms": 16,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:55:30.548Z",
+    "cmd_head": "sed -n 1,80p /tools/backtest.py; echo ===; python3 /tools/kb_query.py \"vol10 volatility reversal amplitude\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['ti",
+    "ok": true,
+    "elapsed_ms": 289,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:57:17.292Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"E1 raw negated intraday range amplitude predicts higher 5d returns\" --direction 1 --decision \"if raw IC significant, proceed to smoothed + residu",
+    "ok": true,
+    "elapsed_ms": 63230,
+    "factor_sha256": "be699858e1295d6d9c2bd169d8dc341dfe2cdf72e1385d1c68208b235781d0e9",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:58:42.893Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"E2 10d-smoothed negated intraday range amplitude predicts higher 5d returns with lower turnover\" --direction 1 --decision \"compare IC/turnover vs",
+    "ok": true,
+    "elapsed_ms": 59116,
+    "factor_sha256": "ae4a320cd12d22604a18060bf2536865d20ea2686b74905ca95ab8d09e064ca6",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:00:30.915Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"E3 smoothed negated amplitude residualized per-date vs vol10/low_turn60/log_mv/industry: pure incremental predictor of 5d returns\" --direction 1 ",
+    "ok": true,
+    "elapsed_ms": 66784,
+    "factor_sha256": "7f1ba6546be295d0cd74909109f2275491f8c15434ad2411a8dc5ec41ed7d459",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:02:08.451Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"E2 smoothed -amp10 (final candidate)\" && echo \"=====\" && python3 /tools/backtest.py --file e3_residual_variant.py --direction 1 --",
+    "ok": true,
+    "elapsed_ms": 53965,
+    "factor_sha256": "472937a55c77699fdc7d0a16ee91199a3eaa64e8e4f7fbb046988a7e9310f678",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:02:24.579Z",
+    "cmd_head": "wc -l /workspace/.qe_archive/backtests.jsonl; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 107,
+    "factor_sha256": "472937a55c77699fdc7d0a16ee91199a3eaa64e8e4f7fbb046988a7e9310f678",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T19:03:35.667Z",
+    "cmd_head": "ls -la /workspace/*.md /workspace/*.json /workspace/factor.py; echo \"---\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 133,
+    "factor_sha256": "472937a55c77699fdc7d0a16ee91199a3eaa64e8e4f7fbb046988a7e9310f678",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T19:04:46.268Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"FINAL E2 10d-smoothed negated intraday range amplitude: lower amplitude predicts higher 5d returns, incremental beyond vol10/low_turn60/size/indu",
+    "ok": true,
+    "elapsed_ms": 59554,
+    "factor_sha256": "472937a55c77699fdc7d0a16ee91199a3eaa64e8e4f7fbb046988a7e9310f678",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:05:01.957Z",
+    "cmd_head": "python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 112,
+    "factor_sha256": "472937a55c77699fdc7d0a16ee91199a3eaa64e8e4f7fbb046988a7e9310f678",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]
