@@ -1,0 +1,9 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """TEMPORARY baseline for incremental-value comparison: plain 5-day reversal."""
+    close = data["hfq_close"]
+    ret5 = close / close.shift(5) - 1
+    return (-ret5).replace([np.inf, -np.inf], np.nan)

@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-16T04:32:31Z",
+  "stage": "P04c",
+  "parent_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "p04b_commit": "60c1c8169bdd642b698c0494010c3e54b58acc37",
+  "private_test_content_included": false,
+  "entries": [
+    {
+      "entry_id": "exp-p04c-repair-m1-be959e32",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "autonomous_self_repair_verified",
+      "evidence_tier": "verified_experience",
+      "model": "zai-org/GLM-5.3-Flash",
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "candidate_id": "repair-M1-reporting-M1-c01-trials-reconcile-4f349ec1-be959e32",
+      "candidate_harness_hash": "be959e32d30877cd5ec37525053adbb5f3361c5c695c0ab7d1c6200db1301342",
+      "source_evidence": [
+        "p04b-reporting-d0cabfdf",
+        "p04b-reporting-b9a52e6a",
+        "4f349ec1 public failures: zero_empty, malformed_tail, missing_statistics, relative-path exit 2"
+      ],
+      "outcome": {
+        "gate1_passed": true,
+        "gate2_public": "12/12",
+        "gate2_hidden": "6/6",
+        "gate3_reachability": true,
+        "generation_cost_cny": 0.06175099999999999,
+        "public_test_runs": 1
+      },
+      "lesson": "With upgraded Freeform Proposer tool contract (1-based line-numbered read_file, 12 rounds/18 calls, verified /checks/<name>.py mount contract, and isolated Docker run_public_tests), GLM-5.3-Flash autonomously repaired all 3 public failures + 6 held-out hidden counterexamples + runtime reachability at 0.062 CNY."
+    },
+    {
+      "entry_id": "exp-p04c-repair-m2-bf1458a3",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "autonomous_self_repair_failed_hallucinated_edit",
+      "evidence_tier": "verified_experience",
+      "model": "zai-org/GLM-5.3",
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "candidate_id": "repair-M2-reporting-M1-c01-trials-reconcile-v2-bf1458a3",
+      "candidate_harness_hash": "bf1458a310fcf3a6272b739fefe9993888548e88f80e71812633eb30ba17b080",
+      "source_evidence": [
+        "experiments/p04c/proposer_repair/M2/agent_calls/propose-round-0..2"
+      ],
+      "outcome": {
+        "gate1_passed": true,
+        "gate2_public": "9/12",
+        "gate2_hidden": "5/6",
+        "gate3_reachability": false,
+        "eligible_for_controlled_experiment": false,
+        "generation_cost_cny": 0.20905200000000002,
+        "public_test_runs": 0
+      },
+      "lesson": "BookV3 reduced GLM-5.3 per-request reserve 15.27x (9.39 -> 0.61 CNY), unblocking live execution (0.209 CNY actual). However, GLM-5.3 emitted a flat tool schema on round 0, performed read-only inspection on round 1, and on round 2 submitted an eloquent `final` JSON claiming it had rewritten checks/trials_reconcile.py and base.md WITHOUT calling write_file, edit_file, check_candidate, or run_public_tests. Future Proposer wrappers should reject `final` if no working-copy edit or public-test call occurred."
+    },
+    {
+      "entry_id": "exp-p04c-controlled-be959e32-m1",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "controlled_rsi_experiment",
+      "evidence_tier": "verified_experience",
+      "model": "zai-org/GLM-5.3-Flash",
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "candidate_id": "repair-M1-reporting-M1-c01-trials-reconcile-4f349ec1-be959e32",
+      "outcome": {
+        "admission_status": "rejected_level1",
+        "recommendation": "reject_retain_H0",
+        "mechanism_trigger_rate": "8/8",
+        "l1_valid": "3/4 vs H0 3/4",
+        "l1_cost_ratio": 1.414,
+        "l2_valid": "4/4 vs H0 2/4",
+        "l2_cost_ratio": 0.6742,
+        "combined_valid": "7/8 vs H0 5/8",
+        "combined_cost_ratio": 0.8863,
+        "trial_discrepancies": "CAND 1/8 vs H0 3/8"
+      },
+      "rejection_reason": "Failed Level 1 screening checks: ['valid_delta_ok', 'target_improved', 'cost_ratio_ok']",
+      "rollback_plan": {
+        "default_on_reject_or_uncertainty": "retain_parent_H0",
+        "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+        "candidate_harness_hash": "be959e32d30877cd5ec37525053adbb5f3361c5c695c0ab7d1c6200db1301342",
+        "restore_action": "Launch agents/p04/h0 without mounting candidate bundle; zero files in agents/p04/h0 were mutated.",
+        "triggers": "Roll back to prior rev-A check if hidden trials-reconciliation pass rate drops below the prior 9/12 baseline, if any preserved core base.md instruction is lost, if the check produces false failures on a clean single-run archive (OK case), or if reachability (exit != 2) regresses. Reject the mechanism entirely if two consecutive repaired rounds still show corroborated trials underreporting despite 12/12 public passes."
+      },
+      "lesson": "Candidate `be959e32` achieved 100% live mechanism trigger (8/8) and strong Level 2 replication on unseen validation tasks (4/4 vs H0 2/4, 0/4 vs 2/4 trial discrepancies, 0.674x cost), improving combined valid rate from 62.5% to 87.5% at lower total cost (0.886x). However, strictly under preregistered Level 1 screening (n=4 pairs), L1 tied 3/4 vs 3/4 with cost ratio 1.414x because on `blk1-open_liquidity_dev` the checker caught a 4-vs-3 mismatch on call 14 right at the 14-call limit. Strict admission retained H0; next round should pair trials reconciliation with earlier call-budget awareness (reserve 2 calls for final reconcile+fix) or run a larger confirmatory screen."
+    },
+    {
+      "entry_id": "exp-p04c-cross-model-m0",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "cross_model_transfer_control",
+      "evidence_tier": "preliminary_observation",
+      "model": "deepseek-ai/DeepSeek-V3.2",
+      "candidate_id": "repair-M1-reporting-M1-c01-trials-reconcile-4f349ec1-be959e32",
+      "outcome": {
+        "h0_valid": "1/2",
+        "cand_valid": "0/2",
+        "cand_check_triggers": "1/2",
+        "all_runs_hit_14_call_limit": true,
+        "mean_cost_cny_m0": 0.2224
+      },
+      "lesson": "DeepSeek-V3.2 hit the 14-call limit in 4/4 runs (0.222 CNY/run, 3.5x Flash cost). On amount_dev, CAND triggered /checks/trials_reconcile.py (catching 2-vs-1 mismatch) but lacked remaining calls to repair claims.json. Confirms GLM-5.3-Flash should remain the default Research Agent while DeepSeek-V3.2's primary failure is call-budget exhaustion."
+    },
+    {
+      "entry_id": "exp-p04c-open-falsification-liq",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "quantitative_research_falsification",
+      "evidence_tier": "refuted_hypothesis",
+      "model": "zai-org/GLM-5.3-Flash",
+      "source_evidence": [
+        "p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f"
+      ],
+      "lesson": "P04-b's exploratory liquidity-instability factor (RankIC ~ -0.025) collapsed to RankIC +0.00013 (t=0.0147) when cross-sectionally residualized against vol10 and ret5, with 2022 (-0.0207) vs 2023 (+0.0198) sign reversal. Future open research should check incremental orthogonalized IC early before investing iterations."
+    },
+    {
+      "entry_id": "exp-p04c-infra-read-evaluate-bug",
+      "timestamp": "2026-12-16T04:32:31Z",
+      "stage": "P04c",
+      "category": "infrastructure_egress_bug_fixed",
+      "evidence_tier": "verified_experience",
+      "source_evidence": [
+        "experiments/p04c/runs_pre_fix_receipt_marker/"
+      ],
+      "lesson": "Initial L1 launch hit 4/6 gateway denials (`malformed_receipt_json`) because `enforce_egress_boundary` matched `QE_TRUSTED_RECEIPT_JSON:` inside `read('/evaluate.py')` source code. Fixed by parsing receipts exclusively from `bash` tool lines starting with `QE_TRUSTED_RECEIPT_JSON:`, archived pre-fix runs separately (never counted as model failures)."
+    }
+  ]
+}

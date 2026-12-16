@@ -1,0 +1,36 @@
+import pandas as pd
+
+
+def compute(data):
+    """Trial 4 (H4): market-regime-gated 5-day reversal.
+
+    mkt_ret_t  = cross-sectional mean of daily returns (equal weight)
+    mvol20_t   = std of mkt_ret over trailing 20 days (known at close t)
+    high regime: mvol20_t > trailing 120-day median of mvol20 (causal)
+
+    signal_t = -ret5_t on high-vol regime days, NaN otherwise.
+    Rationale: Trial 1 diagnostics showed plain reversal IC is positive on
+    high market-vol days (0.0245) and negative on low-vol days (-0.0056),
+    while stock-level vol/liquidity interactions (Trials 2-3) failed.
+    Daily RankIC is invariant to per-day scaling, so gating (which removes
+    low-regime days) is the direct operationalization of "reversal is
+    conditional on a market volatility regime". Direction +1.
+    """
+    close = data["hfq_close"]
+    ret1 = close.pct_change(fill_method=None)
+    ret5 = close / close.shift(5) - 1.0
+
+    mkt_ret = ret1.mean(axis=1)
+    mvol20 = mkt_ret.rolling(20, min_periods=10).std()
+    regime_hi = mvol20 > mvol20.rolling(120, min_periods=60).median()
+
+    sig = (-ret5).where(regime_hi)
+
+    tradable = data.get("tradable")
+    if tradable is not None:
+        sig = sig.where(tradable.fillna(0) > 0)
+
+    sig = sig.astype(float)
+    assert list(sig.index) == list(close.index)
+    assert list(sig.columns) == list(close.columns)
+    return sig

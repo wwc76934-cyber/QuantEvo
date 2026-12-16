@@ -1,0 +1,49 @@
+import numpy as np
+import pandas as pd
+
+
+def _xs_residual(y, controls):
+    """Cross-sectional OLS residual of y on controls, per date (NaN-aware)."""
+    Y = y.to_numpy(dtype=float)
+    ctrl_vals = [c.to_numpy(dtype=float) for c in controls]
+    out = np.full(Y.shape, np.nan)
+    T, N = Y.shape
+    for t in range(T):
+        yv = Y[t]
+        ctrl = np.column_stack([cv[t] for cv in ctrl_vals])
+        m = np.isfinite(yv) & np.all(np.isfinite(ctrl), axis=1)
+        if m.sum() < 30:
+            continue
+        Xd = np.column_stack([np.ones(int(m.sum())), ctrl[m]])
+        yd = yv[m]
+        beta, *_ = np.linalg.lstsq(Xd, yd, rcond=None)
+        out[t, m] = yd - Xd @ beta
+    return pd.DataFrame(out, index=y.index, columns=y.columns)
+
+
+def compute(data):
+    """Liquidity instability v2: CV20 of amount, orthogonalized (cross-sectional
+    residual) w.r.t. 20d return volatility and 5d past return.
+
+    Tests incremental value beyond basic volatility/reversal.
+    """
+    amount = data["amount"]
+    close = data["hfq_close"]
+    tradable = data["tradable"]
+
+    amt = amount.where(amount > 0)
+    mean20 = amt.rolling(20, min_periods=15).mean()
+    std20 = amt.rolling(20, min_periods=15).std()
+    cv = (std20 / mean20).where(tradable > 0)
+
+    ret = close / close.shift(1) - 1.0
+    vol20 = ret.rolling(20, min_periods=15).std().where(tradable > 0)
+    ret5 = (close / close.shift(5) - 1.0).where(tradable > 0)
+
+    def z(df):
+        m = df.mean(axis=1)
+        s = df.std(axis=1)
+        return df.sub(m, axis=0).div(s.replace(0.0, np.nan), axis=0)
+
+    resid = _xs_residual(z(cv), [z(vol20), z(ret5)])
+    return resid.where(tradable > 0)

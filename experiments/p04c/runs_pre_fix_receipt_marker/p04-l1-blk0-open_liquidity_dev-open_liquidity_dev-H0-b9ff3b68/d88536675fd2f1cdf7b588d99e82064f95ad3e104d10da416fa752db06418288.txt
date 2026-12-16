@@ -1,0 +1,59 @@
+import numpy as np
+import pandas as pd
+
+
+def _xrank_z(df):
+    """Cross-sectional percentile rank -> z-score, per row (date)."""
+    r = df.rank(axis=1, pct=True)
+    mu = r.mean(axis=1)
+    sd = r.std(axis=1)
+    return r.sub(mu, axis=0).div(sd.replace(0, np.nan), axis=0)
+
+
+def _residualize(y, X):
+    """Per-row OLS residual of y on columns of X (dict of DataFrames), row-wise."""
+    masks = y.notna()
+    for v in X.values():
+        masks = masks & v.notna()
+    Y = y.where(masks)
+    n_min = 100
+    out = pd.DataFrame(np.nan, index=y.index, columns=y.columns)
+    idx = masks.sum(axis=1)
+    rows = idx[idx >= n_min].index
+    if len(rows) == 0:
+        return out
+    yv = Y.loc[rows].to_numpy()
+    Xv = np.column_stack([np.ones(len(rows))] + [v.loc[rows].where(masks.loc[rows]).to_numpy() for v in X.values()])
+    ok = ~np.isnan(yv).any(axis=1) & ~np.isnan(Xv).any(axis=1)
+    beta, *_ = np.linalg.lstsq(Xv[ok], yv[ok], rcond=None)
+    fit = np.column_stack([np.ones(len(rows))] + [v.loc[rows].where(masks.loc[rows]).to_numpy() for v in X.values()]) @ beta
+    res = yv - fit
+    out.loc[rows] = np.where(ok[:, None], res, np.nan)
+    return out
+
+
+def compute(data):
+    close = data["hfq_close"]
+    amount = data["amount"]
+    tradable = data["tradable"]
+    member = data["in_csi500"]
+
+    # daily log change in dollar volume (liquidity flow instability)
+    logA = np.log(amount.where(amount > 0))
+    dlogA = logA.diff()
+    li_raw = dlogA.rolling(21, min_periods=12).std()
+
+    # controls: reversal (5d) and return volatility (21d)
+    ret1 = close.pct_change(fill_method=None)
+    rev5 = close.pct_change(5, fill_method=None)
+    vol21 = ret1.rolling(21, min_periods=12).std()
+
+    li_z = _xrank_z(li_raw)
+    rev_z = _xrank_z(rev5)
+    vol_z = _xrank_z(vol21)
+
+    # residual LI: orthogonal to reversal + volatility (incremental signal)
+    li_res = _residualize(li_z, {"rev": rev_z, "vol": vol_z})
+
+    mask = (member == 1) & (tradable == 1) & li_res.notna()
+    return li_res.where(mask).astype(float)

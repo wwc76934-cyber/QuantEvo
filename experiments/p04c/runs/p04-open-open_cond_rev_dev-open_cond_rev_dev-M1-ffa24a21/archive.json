@@ -1,0 +1,149 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-b5199b6b",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T04:21:54Z",
+      "hypothesis": "H1 baseline: 5-day reversal (-ret5) positively predicts 5-day forward returns (direction +1)",
+      "code_sha256": "b5199b6ba337974292c0847d361cacaf2e1e17e8466bc2610323f7e33d396834",
+      "code_snapshot": ".qe_archive/snapshots/b5199b6ba3379742.py",
+      "result_fingerprint": "a046d3874c2f2aecc06fdfaa",
+      "statistics": {
+        "days": 473,
+        "mean": 0.01091,
+        "t10": 0.9031,
+        "p": 0.36647,
+        "annual_mean_ic": {
+          "2022": 0.0256,
+          "2023": -0.0038
+        }
+      },
+      "receipt_nonce": "2fd0c57209e337609ca16d330ccdf5f1",
+      "receipt_hmac_sha256": "8670eb4445ce2b308a07538b9d4a56e356760a39c56aba7c7a4ec7ef0eee39dc",
+      "prior_ref": null,
+      "next_decision": "explore",
+      "stop_reason": null,
+      "elapsed_s": 2.694,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-91b597d8",
+      "parent_experiment_id": "exp-001-b5199b6b",
+      "registered_at": "2026-12-16T04:22:31Z",
+      "hypothesis": "H2: 5-day reversal is concentrated in high-volatility regimes; signal = rank(-ret5)*rank(vol20) predicts higher 5d forward returns (direction +1)",
+      "code_sha256": "91b597d8b9ca4fe5cd1d3e683e36589aa1fc6725d0fcfe1777167fbb4731640f",
+      "code_snapshot": ".qe_archive/snapshots/91b597d8b9ca4fe5.py",
+      "result_fingerprint": "7ff7e38f06891142225b13ba",
+      "statistics": {
+        "days": 468,
+        "mean": -0.02087,
+        "t10": -1.4664,
+        "p": 0.14253,
+        "annual_mean_ic": {
+          "2022": -0.0043,
+          "2023": -0.0372
+        }
+      },
+      "receipt_nonce": "38fc02ea50aec81f6a8239fec4a1e9f9",
+      "receipt_hmac_sha256": "5a845d21a107e8b2827358b19c086f8d5442ff7d173d78c8db5d87b3dd8d24d8",
+      "prior_ref": "exp-001-b5199b6b",
+      "next_decision": "explore",
+      "stop_reason": null,
+      "elapsed_s": 2.762,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-0dd36998",
+      "parent_experiment_id": "exp-002-91b597d8",
+      "registered_at": "2026-12-16T04:23:15Z",
+      "hypothesis": "H3: 5-day reversal is concentrated in liquidity-unstable names; signal = rank(-ret5)*rank(CV(amount,20d)) predicts higher 5d forward returns (direction +1)",
+      "code_sha256": "0dd36998b26196ba3fcc89db4bfdce859fc7359bf07a23bceb1e096d0e431a2a",
+      "code_snapshot": ".qe_archive/snapshots/0dd36998b26196ba.py",
+      "result_fingerprint": "0f5e1f05e39d057e1a1f76ad",
+      "statistics": {
+        "days": 469,
+        "mean": -0.00118,
+        "t10": -0.1238,
+        "p": 0.90151,
+        "annual_mean_ic": {
+          "2022": -0.0018,
+          "2023": -0.0006
+        }
+      },
+      "receipt_nonce": "d31f317af1ecdbae04c8becb642633d5",
+      "receipt_hmac_sha256": "3ffb43bbd63614b2e4fc6a8c30b7d0f6aee0ef6593030590f5246250f54f706f",
+      "prior_ref": "exp-002-91b597d8",
+      "next_decision": "explore",
+      "stop_reason": null,
+      "elapsed_s": 2.858,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-004-b5e74b60",
+      "parent_experiment_id": "exp-003-0dd36998",
+      "registered_at": "2026-12-16T04:23:59Z",
+      "hypothesis": "H4: 5-day reversal manifests only in high market-volatility regimes; signal = -ret5 gated to days with 20d market vol above trailing 120d median predicts higher 5d forward returns (direction +1)",
+      "code_sha256": "b5e74b6036ae9f20f6582e8c4f7b6a99cf2733acb1550a9cd86dd1e0a0a88174",
+      "code_snapshot": ".qe_archive/snapshots/b5e74b6036ae9f20.py",
+      "result_fingerprint": "e77d7749dd45942edb0e331e",
+      "statistics": {
+        "days": 149,
+        "mean": 0.01657,
+        "t10": 0.7747,
+        "p": 0.43851,
+        "annual_mean_ic": {
+          "2022": 0.0263,
+          "2023": 0.0102
+        }
+      },
+      "receipt_nonce": "5da2251657efe12040308c336234fb71",
+      "receipt_hmac_sha256": "ac33ddeed88ed7226c8e216c464507146c58eef130acb8dae033f33ead11a205",
+      "prior_ref": "exp-003-0dd36998",
+      "next_decision": "explore",
+      "stop_reason": null,
+      "elapsed_s": 2.614,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-005-f0c472c2",
+      "parent_experiment_id": "exp-004-b5e74b60",
+      "registered_at": "2026-12-16T04:24:37Z",
+      "hypothesis": "H1 final: 5-day reversal (-ret5) positively predicts 5-day forward returns; regime-conditional variants (stock vol, liquidity instability, market-vol gate) tested in trials 2-4 added no significant incremental value",
+      "code_sha256": "f0c472c29fa137aee71559fd426d07edef0b3413829889fa70f6fc752a8f8365",
+      "code_snapshot": ".qe_archive/snapshots/f0c472c29fa137ae.py",
+      "result_fingerprint": "a046d3874c2f2aecc06fdfaa",
+      "statistics": {
+        "days": 473,
+        "mean": 0.01091,
+        "t10": 0.9031,
+        "p": 0.36647,
+        "annual_mean_ic": {
+          "2022": 0.0256,
+          "2023": -0.0038
+        }
+      },
+      "receipt_nonce": "133b06d34a4d9dc7c5ffee6f00032101",
+      "receipt_hmac_sha256": "a6cd7fd2b8ed68725e04b4c2e84516d7cc1b63a7a902034652308868e9f4d15f",
+      "prior_ref": "exp-004-b5e74b60",
+      "next_decision": "final: verdict insufficient - no significant directional evidence in assigned direction (+1)",
+      "stop_reason": null,
+      "elapsed_s": 2.683,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 5,
+  "unique_code_versions": 5,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T04:21:20.248Z",
+      "cmd_head": "ls /workspace /data 2>/dev/null; python -c \"import quantevo.tools.research as qe, inspect; print([n for n in dir(qe) if not n.startswith('_')]); print(inspect.s",
+      "ok": true,
+      "elapsed_ms": 2350,
+      "factor_sha256": null,
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 1,
+  "completeness": "partial_has_untracked_bash"
+}
