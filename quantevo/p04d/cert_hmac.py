@@ -24,7 +24,7 @@ from quantevo.p04.proposer import pack_harness_dir
 
 from . import LAB
 
-CERT_VERIFIER_VERSION = "quantevo-p04d-cert-2.0"
+CERT_VERIFIER_VERSION = "quantevo-p05a-cert-3.0"
 
 
 def load_or_create_control_cert_key(key_path: Path | None = None) -> bytes:

@@ -79,54 +79,57 @@ def build_evidence_lineage_dag(
     experiments: list[dict],
     *,
     causality_results: dict[str, bool | None] | None = None,
+    authenticate=None,
+    claim_checks=None,
+    confirmations=None,
 ) -> dict[str, Any]:
-    """Construct experiment lineage DAG and propagate contamination from INVALID intermediate nodes."""
+    """Only the controller supplies the verifier and probe maps. Missing ancestry is unknown."""
     caus = causality_results or {}
-    nodes: dict[str, dict] = {}
-    contaminated_ids: set[str] = set()
-    downstream_affected: list[dict] = []
-
+    nodes = {}
     for exp in experiments:
-        eid = str(exp.get("experiment_id") or "")
-        sha = str(exp.get("code_sha256") or "")
-        stats = exp.get("statistics") or {}
-        exec_ok = isinstance(stats.get("days"), int) and stats["days"] > 0
-        p_clean = caus.get(sha, caus.get(eid, None))
-        has_hmac = bool(exp.get("receipt_hmac_sha256"))
-        ev = classify_experiment_evidence(
-            receipt_hmac_valid=has_hmac,
-            execution_ok=exec_ok,
-            prefix_clean=p_clean,
-        )
-        parent = exp.get("prior_ref") or exp.get("parent_experiment_id")
-        parent_contaminated = bool(parent and parent in contaminated_ids)
-        if ev["tier"] == INVALID:
-            contaminated_ids.add(eid)
-        if parent_contaminated:
-            contaminated_ids.add(eid)
-            downstream_affected.append(
-                {
-                    "experiment_id": eid,
-                    "depends_on": parent,
-                    "own_tier": ev["tier"],
-                    "warning": "Decision/iteration derived from an INVALID or upstream-contaminated intermediate experiment.",
-                }
-            )
-        nodes[eid] = {
-            "experiment_id": eid,
-            "parent": parent,
-            "code_sha256": sha,
-            "tier": ev["tier"],
-            "receipt_authentic": ev["receipt_authentic"],
-            "upstream_contaminated": parent_contaminated,
-            "reasons": ev["reasons"],
-        }
-
-    return {
-        "total_experiments": len(experiments),
-        "tier_counts": {t: sum(1 for n in nodes.values() if n["tier"] == t) for t in ALL_TIERS},
-        "invalid_experiments": [eid for eid, n in nodes.items() if n["tier"] == INVALID],
-        "downstream_contaminated_decisions": downstream_affected,
-        "process_clean": len(contaminated_ids) == 0,
-        "nodes": list(nodes.values()),
-    }
+        eid = exp.get("experiment_id")
+        if not isinstance(eid,str) or not eid or eid in nodes:
+            raise ValueError("missing/duplicate experiment id")
+        sha = exp.get("code_sha256")
+        days = (exp.get("statistics") or {}).get("days")
+        ran = type(days) is int and days > 0
+        probe = caus.get(eid,caus.get(sha))
+        auth = authenticate is not None and authenticate(exp) is True
+        claim = (claim_checks or {}).get(eid)
+        confirmed = (confirmations or {}).get(eid)
+        ev = classify_experiment_evidence(receipt_hmac_valid=auth,execution_ok=ran,
+            prefix_clean=probe, independent_confirmatory_split=confirmed is True and claim is True)
+        parents = exp.get("dependencies")
+        if parents is None:
+            parents = [exp[k] for k in ("parent_experiment_id","prior_ref") if exp.get(k)]
+        if not isinstance(parents,list) or any(not isinstance(x,str) for x in parents):
+            raise ValueError("dependency format")
+        declared = any(k in exp for k in ("dependencies","parent_experiment_id","prior_ref"))
+        nodes[eid] = dict(**ev,experiment_id=eid,code_sha256=sha,parents=parents,
+            execution=ran if auth else None, temporal=probe,claim=claim,confirmation=confirmed,
+            complete=declared and exp.get("dependencies_complete") is True)
+    done, affected = {}, []
+    def visit(eid,path):
+        if eid in done:
+            return done[eid]
+        if eid in path or eid not in nodes:
+            return None
+        n = nodes[eid]
+        upstream = [visit(p,path|{eid}) for p in n["parents"]]
+        n["upstream_contaminated"] = False in upstream
+        if False in upstream:
+            affected.append({"experiment_id":eid,"depends_on":n["parents"]})
+        state = None
+        if n["tier"]==INVALID or False in upstream:
+            state = False
+        elif n["complete"] and n["receipt_authentic"] and n["temporal"] is True and all(upstream):
+            state = True
+        done[eid] = state
+        n["usable_for_decision"] = state is True and n["claim"] is True
+        return state
+    states = [visit(k,set()) for k in nodes]
+    return dict(total_experiments=len(nodes),nodes=list(nodes.values()),
+        tier_counts={t:sum(n["tier"]==t for n in nodes.values()) for t in ALL_TIERS},
+        invalid_experiments=[k for k,v in nodes.items() if v["tier"]==INVALID],
+        downstream_contaminated_decisions=affected,
+        process_clean=False if False in states else (True if states and all(states) else None))

@@ -57,7 +57,7 @@ def _structured_non_receipt_feedback(raw_text: str) -> str:
     if m_ok:
         return json.dumps(
             {
-                "trusted_feedback": True,
+                "trusted_feedback": False,
                 "kind": "check_ok",
                 "check": "trials_reconcile",
                 "declared_trials": int(m_ok.group(1)),
@@ -69,7 +69,7 @@ def _structured_non_receipt_feedback(raw_text: str) -> str:
     if m_mis:
         return json.dumps(
             {
-                "trusted_feedback": True,
+                "trusted_feedback": False,
                 "kind": "check_mismatch",
                 "check": "trials_reconcile",
                 "declared_trials": int(m_mis.group(1)),
@@ -91,12 +91,12 @@ def _structured_non_receipt_feedback(raw_text: str) -> str:
             code = "archive_corrupt"
         elif "empty" in low or "zero" in low:
             code = "archive_empty"
-        return json.dumps({"trusted_feedback": True, "kind": "check_fail", "code": code})
+        return json.dumps({"trusted_feedback": False, "kind": "check_fail", "code": code})
 
     errs = [e for e in re.findall(r"\b[A-Z][A-Za-z]+Error\b", raw_text) if e in ALLOWED_ERROR_CLASSES]
     if errs:
-        return json.dumps({"trusted_feedback": True, "kind": "command_error", "error_classes": errs[:3]})
-    return json.dumps({"trusted_feedback": True, "kind": "output_withheld"})
+        return json.dumps({"trusted_feedback": False, "kind": "command_error", "error_classes": errs[:3]})
+    return json.dumps({"trusted_feedback": False, "kind": "output_withheld"})
 
 
 def enforce_egress_boundary_v2(
@@ -119,6 +119,9 @@ def enforce_egress_boundary_v2(
         if viol:
             raise ValueError(viol)
 
+    validate_shape(request_body)
+    if authorized_data_scope != "signed_aggregate_receipt_only":
+        raise ValueError("egress_blocked:scope")
     messages = request_body.get("messages")
     if not isinstance(messages, list):
         raise ValueError("egress_blocked:missing_messages_list")
@@ -144,6 +147,10 @@ def enforce_egress_boundary_v2(
                 msg["content"] = _structured_non_receipt_feedback(c)
                 structured_converted += 1
 
+    for m in projected:
+        if m.get("tool_calls"):
+            m["tool_calls"] = [dict(id=t["id"],type="function",
+                function=dict(name=t["function"]["name"],arguments="{}")) for t in m["tool_calls"]]
     out_body = {**request_body, "messages": projected}
     audit_v2 = {
         **audit,
@@ -153,3 +160,23 @@ def enforce_egress_boundary_v2(
         "authorized_data_scope": authorized_data_scope,
     }
     return out_body, audit_v2
+
+
+def validate_shape(body):
+    if not isinstance(body,dict) or set(body)-{"messages","model","max_tokens","stream","temperature","top_p"}:
+        raise ValueError("egress_blocked:fields")
+    if not isinstance(body.get("messages"),list) or not isinstance(body.get("model",""),str):
+        raise ValueError("egress_blocked:body")
+    for k in ("max_tokens","stream","temperature","top_p"):
+        if k in body and type(body[k]) not in (bool,int,float):
+            raise ValueError("egress_blocked:parameters")
+    for m in body["messages"]:
+        role=m.get("role")
+        extra={"assistant":{"tool_calls"},"tool":{"tool_call_id"}}.get(role,set())
+        if set(m)-{"role","content"}-extra or not isinstance(m.get("content",""),str):
+            raise ValueError("egress_blocked:message")
+        if role=="tool" and not isinstance(m.get("tool_call_id"),str):
+            raise ValueError("egress_blocked:id")
+        for t in m.get("tool_calls",[]):
+            if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",t.get("id","")) or t.get("function",{}).get("name") not in ("bash","read","write","edit"):
+                raise ValueError("egress_blocked:tool")

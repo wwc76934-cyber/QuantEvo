@@ -90,23 +90,13 @@ def _normalize_actions(raw_acts: list) -> list[dict]:
 
 
 def _runtime_env_digest(cfg: dict) -> str:
-    payload = {
-        "pi_image": cfg["pi_image"],
-        "gateway_image": cfg["gateway_image"],
-        "sandbox_image": cfg["sandbox_image"],
-        "nova_pin": cfg["nova_pin"],
-    }
-    import hashlib
-
-    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+    from quantevo.p05a.bindings import environment
+    return environment(cfg)
 
 
 def _contract_digest(cfg: dict) -> str:
-    import hashlib
-
-    return hashlib.sha256(
-        json.dumps({"stage": cfg["stage"], "parent_h0_hash": cfg["parent_h0_hash"], "tasks": sorted(cfg["tasks"].keys())}, sort_keys=True).encode("utf-8")
-    ).hexdigest()
+    from quantevo.p05a.bindings import contract
+    return contract(cfg)
 
 
 def run_gated_proposer_d(
@@ -563,7 +553,10 @@ def run_stage2a_diagnosis_and_gated_proposer(*, budget_cny: float = 40.0, models
 
     # Also HMAC-sign `be959e32` under P04-d control-plane certificate so it is certified on equal footing!
     be_dir = ROOT / "experiments" / "p04c" / "candidates" / BE959E32_ID
-    be_raw_cert = read(ROOT / "experiments" / "p04c" / "certificates" / f"{BE959E32_ID}.json")
+    be_raw_cert = verify_candidate_three_gates(
+        be_dir, premise_verified=True, model_key="M1", tasks=["amount_dev", "open_liquidity_dev"],
+        run_pi_reachability=True, is_synthetic_test_fixture=False,
+    )
     be_signed = sign_candidate_certificate(
         be_raw_cert,
         secret_key=cert_key,

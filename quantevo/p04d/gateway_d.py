@@ -34,23 +34,11 @@ def _egress_v2_messages(
     now: float | None = None,
     seen_nonces: dict | None = None,
 ) -> tuple[list[dict], dict]:
-    proj, audit = _orig_egress(
-        messages,
-        receipt_secret_key=receipt_secret_key,
-        run_id=run_id,
-        task_id=task_id,
-        allow_synthetic_ids=allow_synthetic_ids,
-        now=now,
-        seen_nonces=seen_nonces,
-    )
-    converted = 0
-    for msg in proj:
-        if msg.get("role") == "tool":
-            c = str(msg.get("content") or "")
-            if c.startswith("OK:") or c.startswith("FAIL:"):
-                msg["content"] = _structured_non_receipt_feedback(c)
-                converted += 1
-    return proj, {**audit, "egress_version": "p04d-egress-v2", "structured_feedback_converted": converted}
+    from .egress_v2 import enforce_egress_boundary_v2
+    body, audit = enforce_egress_boundary_v2(
+        {"messages":messages},receipt_secret_key=receipt_secret_key,run_id=run_id,
+        task_id=task_id,allow_synthetic_ids=allow_synthetic_ids,now=now,seen_nonces=seen_nonces)
+    return body["messages"], audit
 
 
 class GatewayRuntimeD(GatewayRuntimeC):
@@ -103,6 +91,11 @@ def make_handler_d(rt: GatewayRuntimeD):
                     req_obj = json.loads(raw_body.decode("utf-8"))
                 except Exception:
                     return self._send(400, {"error": {"message": "invalid_json_body"}})
+                from .egress_v2 import validate_shape
+                try:
+                    validate_shape(req_obj)
+                except (TypeError, ValueError, AttributeError):
+                    return self._send(400, {"error":{"message":"request_scope"}})
                 if isinstance(req_obj, dict):
                     for k, v in req_obj.items():
                         if k == "messages":

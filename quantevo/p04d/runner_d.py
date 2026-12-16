@@ -478,7 +478,7 @@ def run_confirmatory_rsi_phases(
                     "validation_schedule": [list(x) for x in l2_sched],
                     "mechanism_observed": e1_data["cand_check_triggers"] > 0,
                     "target_improved": l1_c_tf < l1_h0_tf,
-                    "validation_mechanism": any(r.get("used_check") for r in c_e3),
+                    "validation_mechanism_observed": bool(c_e3) and all(r.get("used_check") for r in c_e3),
                 }
                 admission = evaluate_two_level_admission(
                     candidate_record=eval_rec,
@@ -515,36 +515,22 @@ _LONG_WIDE_COLS = [
 ]
 
 
-def ensure_long_wide_cache(panel_df: pd.DataFrame) -> tuple[Path, pd.DatetimeIndex, list[str]]:
-    """Build or load pre-pivoted float32 `.npz` cache so Docker worker_p04d_long finishes in ~1-2s."""
-    cache_p = LAB / "wide_cache_2009_2025.npz"
-    if cache_p.is_file():
-        z = np.load(cache_p, allow_pickle=False)
-        return cache_p, pd.to_datetime(z["dates"]), [str(c) for c in z["codes"].tolist()]
-    LAB.mkdir(parents=True, exist_ok=True)
-    ref = p03_judge.wide(panel_df, "hfq_close").sort_index()
-    arrays: dict[str, np.ndarray] = {
-        "dates": ref.index.asi8,
-        "codes": np.asarray([str(c) for c in ref.columns], dtype="<U16"),
-    }
-    for col in _LONG_WIDE_COLS:
-        if col in panel_df.columns:
-            w = panel_df.pivot(index="date", columns="instrument", values=col).reindex(index=ref.index, columns=ref.columns)
-            arrays[col] = w.to_numpy(dtype=np.float64 if col == "float_mv" else np.float32)
-    np.savez(cache_p, **arrays)
-    return cache_p, ref.index, [str(c) for c in ref.columns]
+def ensure_long_wide_cache(panel_df, *, fields=None, snapshot='development', perturbation='baseline'):
+    from quantevo.p05a.slices import physical
+    if fields is None:
+        fields=[k for k in _LONG_WIDE_COLS if k in panel_df.columns]
+    return physical(panel_df,fields,snapshot=snapshot,perturbation=perturbation)
 
 
-def worker_p04d_long(code: bytes, p: pd.DataFrame) -> pd.DataFrame:
-    """Isolated Docker worker for the 17-year multi-dimensional panel using pre-pivoted read-only cache."""
+def worker_p04d_long(code: bytes, p: pd.DataFrame, **scope) -> pd.DataFrame:
+    """The sole data mount is a materialized, scoped panel. No host fallback."""
     import tempfile
     import threading
-
-    cache_p, all_dates, all_codes = ensure_long_wide_cache(p)
-    max_dt = pd.to_datetime(p["date"]).max()
-    n_rows = int((all_dates <= max_dt).sum())
-    idx = all_dates[:n_rows]
-    size = n_rows * len(all_codes) * 8
+    if not code or len(code)>60000:
+        raise ValueError('invalid code length')
+    cache_p, idx, all_codes = ensure_long_wide_cache(p,**scope)
+    n_rows=len(idx)
+    size=n_rows*len(all_codes)*8
 
     tmp_root = LAB / "tmp"
     tmp_root.mkdir(parents=True, exist_ok=True)
@@ -558,7 +544,6 @@ def worker_p04d_long(code: bytes, p: pd.DataFrame) -> pd.DataFrame:
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "128",
             "--memory", "4g", "--memory-swap", "4g", "--cpus", "2",
             "--tmpfs", "/tmp:size=64m", "--log-driver", "none",
-            "-e", f"QE_PREFIX_ROWS={n_rows}",
             "-e", "OPENBLAS_NUM_THREADS=2",
             "-e", "OMP_NUM_THREADS=2",
             "-v", f"{wd / 'factor.py'}:/candidate.py:ro",

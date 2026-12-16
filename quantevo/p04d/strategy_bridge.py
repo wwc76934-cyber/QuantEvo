@@ -88,6 +88,7 @@ def run_minimal_strategy_backtest(
     sell_fee_after_stamp_cut: float = 0.0015,
     max_single_weight: float = 0.05,
     panel=None,
+    observer=None,
 ) -> dict[str, Any]:
     """Run a realistic long-only Top-K equal-weight strategy via TS-CSNet V2's backtest engine."""
     cfg_mod, _, bt_mod = _load_tscs_v2_modules()
@@ -123,6 +124,8 @@ def run_minimal_strategy_backtest(
 
     ic_stats = evaluate_signal_ic_v2(p, oos_scores, rebal_indices, top_k=top_k)
     bt_strat = run_v2_backtest(name, p, _topk_weight_fn, cfg)
+    if observer is not None:
+        observer(p,bt_strat)
     bt_ew = run_v2_backtest("CSI500_EqualWeight_Baseline", p, make_equal_weight_fn(), cfg)
 
     return {
