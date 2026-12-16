@@ -1,0 +1,392 @@
+{
+  "generated_at": "2026-12-16T04:58:06Z",
+  "stage": "P04d",
+  "no_external_downloads_performed": true,
+  "sufficient_existing_data_for_p04d": true,
+  "total_assets_inventoried": 6,
+  "usable_long_horizon_span": {
+    "daily_price_vol_turn_val_industry": "2009-01-05 to 2025-12-31 (4,130 trading days, 1,681 CSI500 stocks; 2009 warmup + 2010-2025 = 16 research years)",
+    "pit_quarterly_fundamentals": "2014Q1 to 2025Q4 (48 quarters, pub_date 100% populated)",
+    "holdout_2026_available": "2026-01-09 to 2026-12-08 (47 weekly snapshots)"
+  },
+  "assets": [
+    {
+      "asset_id": "TSCS-V2-EXT-NPZ-2009-2025",
+      "source_project": "TS-CSNet (tscs-alpha)",
+      "local_path": "D:\\QuantProjects\\tscs-alpha\\outputs\\v2_research\\b_extended\\panel_extended_2009_2025.npz",
+      "provider": "BaoStock + EastMoney/SW reference (locally archived in TS-CSNet)",
+      "format": "npz",
+      "size_mb": 337.22,
+      "start_date": "2009-01-05",
+      "end_date": "2025-12-31",
+      "trading_days": 4130,
+      "signal_weeks": 869,
+      "universe": "CSI 500 historical dynamic constituents (1681 unique stocks, 500/snapshot)",
+      "fields": [
+        "signal_dates",
+        "exec_dates",
+        "label_end_dates",
+        "signal_cal_idx",
+        "exec_cal_idx",
+        "label_end_cal_idx",
+        "member_idx",
+        "valid_mask",
+        "sig_eligible",
+        "label_valid",
+        "X_seq",
+        "X_stat",
+        "X_tab",
+        "y_raw",
+        "y_norm",
+        "y_rank",
+        "raw_float_mv",
+        "trailing_amt_20d",
+        "industry_id",
+        "industry_names",
+        "cal_dates",
+        "stock_codes",
+        "hfq_open",
+        "hfq_close",
+        "can_buy_open",
+        "can_sell_open",
+        "last_active_cal_idx",
+        "bench_h00905",
+        "bench_000905"
+      ],
+      "adjustment_method": "Post-adjusted (HFQ) open/close; strict open-only can_buy_open/can_sell_open with historical A-share board limits (STAR 20% from 2019-07-22, ChiNext 20% from 2020-08-24, Main ST 5%)",
+      "pit_availability": "Daily OHLCV/HFQ/tradability strictly <=t; weekly constituent membership snapshots (869 Friday dates, NOT exact intra-week daily changes); PIT Shenwan L1 industry (start_date <= t); daily float_mv & trailing 20d amount",
+      "missing_rate": {
+        "float_mv_missing_in_valid_mask": 0.01378,
+        "industry_unmapped_in_valid_mask": 0.0,
+        "bench_h00905_missing": 0.0,
+        "bench_000905_missing": 0.0
+      },
+      "duplicate_records": 0,
+      "version_hash": "511ed42f2a606aba76ccb2a5e23764bc08ddb85b88059dbfdf7e61387f103127",
+      "known_quality_issues": [
+        "17 of 1,681 stocks (1.01%) lack Shenwan L1 mapping and map to UNKNOWN bucket.",
+        "Weekly membership snapshots (Friday cadence) do not capture intra-week ad-hoc index replacements.",
+        "2022-2025 interval was previously analyzed in TS-CSNet & QuantEvo P01-P04 and is NOT an unexposed blind test."
+      ],
+      "licensing_and_egress": "Local offline research unrestricted; cloud API egress restricted to HMAC-signed aggregate statistics receipts only (provider redistribution/training rights unconfirmed).",
+      "supported_tasks": [
+        "long_horizon_factor_research_2010_2025",
+        "regime_analysis",
+        "risk_neutralization_size_industry",
+        "minimal_strategy_backtest_with_H00905"
+      ]
+    },
+    {
+      "asset_id": "TSCS-V2-EXT-DAILY-2009-2025",
+      "source_project": "TS-CSNet (tscs-alpha)",
+      "local_path": "D:\\QuantProjects\\tscs-alpha\\data\\v2_extended",
+      "provider": "BaoStock (bars_raw, bars_hfq, valuations, members) + SW historical industry + CSIndex benchmarks",
+      "format": "parquet_directory",
+      "size_mb": 473.53,
+      "start_date": "2009-01-05",
+      "end_date": "2025-12-31",
+      "trading_days": 4130,
+      "universe": "CSI 500 historical constituents (1681 raw, 1681 hfq, 1681 valuation files; 869 weekly member snapshots)",
+      "fields": {
+        "bars_raw": [
+          "date",
+          "code",
+          "open",
+          "close",
+          "high",
+          "low",
+          "preclose",
+          "volume",
+          "amount",
+          "turn",
+          "change_amt",
+          "pct_chg",
+          "tradestatus",
+          "is_st"
+        ],
+        "bars_hfq": [
+          "date",
+          "code",
+          "open",
+          "close",
+          "high",
+          "low",
+          "volume",
+          "amount",
+          "turn",
+          "change_amt",
+          "pct_chg"
+        ],
+        "valuations": [
+          "date",
+          "code",
+          "pe_ttm",
+          "pb_mrq",
+          "ps_ttm",
+          "float_mv"
+        ],
+        "reference_industry_pit": [
+          "code",
+          "industry",
+          "industry_code",
+          "start_date"
+        ],
+        "benchmarks": [
+          "000905.parquet (price index)",
+          "H00905.parquet (total return index)"
+        ]
+      },
+      "adjustment_method": "Both raw unadjusted and post-adjusted (HFQ) daily OHLC available; implicit adj_factor = hfq_close / raw_close",
+      "pit_availability": {
+        "ohlcv_turn_valuations": "Daily close PIT (<=t)",
+        "industry_map_pit": "True historical PIT Shenwan L1 (12429 rows, 2019 distinct effective dates from 1990-01-01 to 2026-11-20, 3774/5859 stocks with transitions)",
+        "members": "Weekly snapshot cadence (870 snapshots); NOT exact intra-week daily membership",
+        "csindex_latest_weights": "NON-PIT (pit_historical=False, single 2026-11-30 snapshot; strictly forbidden for historical backtests)"
+      },
+      "missing_rate": {
+        "audit_warnings_count": 3
+      },
+      "duplicate_records": 0,
+      "version_hash": "55690337bf2bc0360a20819541441e7469e75952e01f01c46acbf23b8e906297",
+      "known_quality_issues": [
+        "3 stocks had minor raw vs hfq row-count alignment warnings logged in bars_audit_warnings.csv.",
+        "No exact daily historical CSI 500 index constituent weights (only weekly 500-stock binary membership).",
+        "2009-2013 lacks quarterly financial statement pub_date records in local projects (valuations PE/PB/PS/float_mv are present)."
+      ],
+      "licensing_and_egress": "Local read-only reuse authorized; raw security rows must never be transmitted to external model APIs.",
+      "supported_tasks": [
+        "daily_long_horizon_panel_build_2009_2025",
+        "valuation_turnover_liquidity_factors",
+        "size_industry_neutralization"
+      ]
+    },
+    {
+      "asset_id": "TSCS-V2-HOLDOUT-2026",
+      "source_project": "TS-CSNet (tscs-alpha)",
+      "local_path": "D:\\QuantProjects\\tscs-alpha\\outputs\\v2_research\\holdout_2026\\panel_holdout_2026.npz",
+      "provider": "BaoStock / EastMoney (TS-CSNet 2026 holdout)",
+      "format": "npz",
+      "size_mb": 17.17,
+      "start_date": "2026-01-09",
+      "end_date": "2026-12-08",
+      "trading_days": 468,
+      "signal_weeks": 47,
+      "universe": "CSI 500 2026 constituents (553 unique stocks)",
+      "fields": [
+        "signal_dates",
+        "exec_dates",
+        "label_end_dates",
+        "signal_cal_idx",
+        "exec_cal_idx",
+        "label_end_cal_idx",
+        "member_idx",
+        "valid_mask",
+        "sig_eligible",
+        "label_valid",
+        "X_seq",
+        "X_stat",
+        "X_tab",
+        "y_raw",
+        "y_norm",
+        "y_rank",
+        "raw_float_mv",
+        "trailing_amt_20d",
+        "industry_id",
+        "industry_names",
+        "cal_dates",
+        "stock_codes",
+        "hfq_open",
+        "hfq_close",
+        "can_buy_open",
+        "can_sell_open",
+        "last_active_cal_idx",
+        "bench_h00905",
+        "bench_000905"
+      ],
+      "adjustment_method": "Same V2 HFQ & open-only tradability contract",
+      "pit_availability": "Weekly 2026 snapshots (47 weeks); reserved as late holdout (note: already touched in TS-CSNet project, not strictly zero-exposure globally)",
+      "missing_rate": {
+        "bench_h00905_missing": 0.0
+      },
+      "duplicate_records": 0,
+      "version_hash": "1277b0ebdc5d5299375da4bfff83fe83389c7d08bed4a7a01295e8c2eb055a2c",
+      "known_quality_issues": [
+        "Only 47 weekly snapshots (short sample); last 2 weeks have label_end_cal_idx=-1."
+      ],
+      "licensing_and_egress": "Local holdout evaluation only; keep segregated from development tuning.",
+      "supported_tasks": [
+        "out_of_period_2026_check"
+      ]
+    },
+    {
+      "asset_id": "CSI500-ALPHA-DAILY-2014-2025",
+      "source_project": "csi500-alpha",
+      "local_path": "D:\\QuantProjects\\csi500-alpha\\data\\processed\\daily_bars_csi500_dev.parquet",
+      "provider": "BaoStock (consolidated in csi500-alpha)",
+      "format": "parquet",
+      "size_mb": 177.98,
+      "start_date": "2014-06-03",
+      "end_date": "2025-12-31",
+      "trading_days": 2820,
+      "universe": "CSI 500 historical constituents 2014-2025 (1323 unique stocks, 1930039 rows)",
+      "fields": [
+        "date",
+        "code",
+        "raw_open",
+        "raw_close",
+        "raw_high",
+        "raw_low",
+        "preclose",
+        "volume",
+        "amount",
+        "turn",
+        "change_amt",
+        "pct_chg",
+        "tradestatus",
+        "is_st",
+        "hfq_open",
+        "hfq_close",
+        "hfq_high",
+        "hfq_low",
+        "pe_ttm",
+        "pb_mrq",
+        "float_mv",
+        "raw_preclose",
+        "open_tradable",
+        "close_ok",
+        "bar_ok",
+        "prev_amount"
+      ],
+      "adjustment_method": "Both raw and HFQ OHLC consolidated; includes open_tradable, close_ok, bar_ok flags",
+      "pit_availability": "Daily close PIT (2014-06-03 to 2025-12-31)",
+      "missing_rate": {
+        "hfq_close": 0.0,
+        "amount": 0.00042,
+        "turn": 0.0275,
+        "float_mv": 0.02751,
+        "pe_ttm": 0.0,
+        "pb_mrq": 1e-05
+      },
+      "duplicate_records": 0,
+      "version_hash": "01b756a983e39336ac17f56a6410da5d3bdd7d3516b365ebe905223bc2032a57",
+      "known_quality_issues": [
+        "Starts 2014-06-03 (does not cover 2009-2013); subset of TSCS-V2-EXT-DAILY-2009-2025."
+      ],
+      "licensing_and_egress": "Local read-only reuse; same cloud egress restriction.",
+      "supported_tasks": [
+        "fast_daily_factor_research_2014_2025"
+      ]
+    },
+    {
+      "asset_id": "DFL-PIT-QUARTERLY-2014-2025",
+      "source_project": "CSI-DFL (dfl-csi-alpha)",
+      "local_path": "D:\\QuantProjects\\dfl-csi-alpha\\data\\incremental\\quarterly_reports",
+      "provider": "EastMoney / BaoStock quarterly financial filings",
+      "format": "parquet_directory",
+      "size_mb": 13.68,
+      "start_date": "20140331",
+      "end_date": "20251231",
+      "trading_days": null,
+      "quarterly_periods": 48,
+      "universe": "Full A-share quarterly filings (11660 unique codes, 353064 rows)",
+      "fields": [
+        "code",
+        "report_date",
+        "pub_date",
+        "roe",
+        "gross_margin",
+        "np_yoy",
+        "cfo_per_share",
+        "eps",
+        "em_industry"
+      ],
+      "adjustment_method": "As-reported financial ratios & EPS keyed by (code, report_date, pub_date)",
+      "pit_availability": "Explicit announcement date `pub_date` 100.0% non-null (2014-04-23 to 2026-11-23); MUST join strictly with pub_date <= signal_date (note: restatement revisions not separately versioned).",
+      "missing_rate": {
+        "pub_date": 0.0,
+        "roe": 0.02973,
+        "gross_margin": 0.0256,
+        "np_yoy": 0.06969,
+        "cfo_per_share": 0.04043,
+        "eps": 0.01461
+      },
+      "duplicate_records": 0,
+      "version_hash": "ffe3195c3d9187245c0abda7d335236d71f99379f8d29dba46158c93a4f4f479",
+      "known_quality_issues": [
+        "Covers 2014Q1-2025Q4 only; 2009Q1-2013Q4 quarterly fundamentals are missing (optional gap).",
+        "Does not separate later accounting restatements from initial filing snapshots; treat as announcement-dated PIT with restatement caveat."
+      ],
+      "licensing_and_egress": "Local read-only PIT joins only; raw rows never sent to external APIs.",
+      "supported_tasks": [
+        "fundamental_quality_growth_factors_2014_2025",
+        "multi_factor_incremental_value"
+      ]
+    },
+    {
+      "asset_id": "QUANTEVO-P03-SLICE-2022-2023",
+      "source_project": "QuantEvo (P03)",
+      "local_path": "D:\\QuantProjects\\QuantEvo\\.lab\\p03\\slice\\panel.parquet",
+      "provider": "Derived from csi500-alpha",
+      "format": "parquet",
+      "size_mb": 7.29,
+      "start_date": "2022-01-04",
+      "end_date": "2023-12-29",
+      "trading_days": 484,
+      "universe": "CSI 500 2022-2023 (729 stocks)",
+      "fields": [
+        "date",
+        "instrument",
+        "hfq_open",
+        "hfq_close",
+        "volume",
+        "amount",
+        "tradable",
+        "in_csi500"
+      ],
+      "adjustment_method": "HFQ open/close",
+      "pit_availability": "2022-2023 member-only OHLCV+amount+tradable; lacks float_mv, turn, valuation, industry, fundamentals; ALREADY EXPOSED across P01-P04c",
+      "missing_rate": {
+        "date": 0.0,
+        "instrument": 0.0,
+        "hfq_open": 0.00114,
+        "hfq_close": 0.00114,
+        "volume": 0.00114,
+        "amount": 0.00114,
+        "tradable": 0.0,
+        "in_csi500": 0.0
+      },
+      "duplicate_records": 0,
+      "version_hash": "0155e8c898e1eede6c06ac6469dc5b959d08a8f41004b808d93bdda346a4c349",
+      "known_quality_issues": [
+        "Short 2-year horizon; lacks size/industry/valuation/fundamental/limit-up-down fields; exposed in P01-P04c."
+      ],
+      "licensing_and_egress": "Authorized for signed aggregate receipt experiments in P04-c (Option 2).",
+      "supported_tasks": [
+        "rsi_benchmark_continuity_comparison"
+      ]
+    }
+  ],
+  "remaining_gaps": [
+    {
+      "gap_id": "GAP-01",
+      "priority": "optional_enhancement",
+      "description": "2009Q1-2013Q4 PIT quarterly financial statements (ROE, gross margin, NP YoY, CFO/share, EPS with pub_date)",
+      "current_coverage": "2014Q1-2025Q4 (12 full years) ALREADY available locally in DFL-PIT-QUARTERLY-2014-2025; 2009-2013 has daily PE_TTM/PB_MRQ/PS_TTM/float_mv + OHLCV + turnover + PIT SW industry.",
+      "blocks_p04d_core_goals": false
+    },
+    {
+      "gap_id": "GAP-02",
+      "priority": "optional_commercial_upgrade",
+      "description": "Exact historical daily CSI 500 constituent weights & exact intra-week membership change dates",
+      "current_coverage": "870 weekly CSI 500 binary membership snapshots (2009-2025) + H00905 total-return & 000905 price indices ALREADY available locally; `csindex_latest_weights.parquet` is non-PIT single snapshot and strictly excluded from historical backtests.",
+      "blocks_p04d_core_goals": false
+    },
+    {
+      "gap_id": "GAP-03",
+      "priority": "governance_not_download",
+      "description": "Upstream data provider license clarification for external cloud LLM processing & independent custodian execution for private synthetic test volume (`qe-p03-private-synthetic`)",
+      "current_coverage": "Local offline & signed-receipt aggregate stats workflows operate cleanly; external cloud API use of long-horizon raw data remains strictly behind HMAC aggregate receipts pending explicit owner scope.",
+      "blocks_p04d_core_goals": false
+    }
+  ]
+}

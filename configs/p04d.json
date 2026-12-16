@@ -1,0 +1,138 @@
+{
+  "stage": "P04d",
+  "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f",
+  "parent_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "p04c_commit": "ed7984bb71ff70eaa722c159919589b4fbd66e05",
+  "be959e32_id": "repair-M1-reporting-M1-c01-trials-reconcile-4f349ec1-be959e32",
+  "be959e32_hash": "be959e32d30877cd5ec37525053adbb5f3361c5c695c0ab7d1c6200db1301342",
+  "authorized_budget_cny": 40.0,
+  "provider": "SiliconFlow",
+  "temperature": 0.5,
+  "pi_image": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+  "gateway_image": "sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30",
+  "sandbox_image": "sha256:c3f88caf23e1888bfe3231b05dad217bc0b95a29b6cdbd01196551675d46d236",
+  "wall_s": 600,
+  "bash_timeout_s": 45,
+  "seed": 40420264,
+  "models": {
+    "M0": {
+      "id": "deepseek-ai/DeepSeek-V3.2",
+      "price_in": 4.0,
+      "price_out": 6.0,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 3072,
+      "reasoning_upper_cap": 512,
+      "enable_thinking": false,
+      "thinking_budget": 0
+    },
+    "M1": {
+      "id": "zai-org/GLM-5.3-Flash",
+      "price_in": 0.8,
+      "price_out": 2.8,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 3072,
+      "reasoning_upper_cap": 16384,
+      "enable_thinking": true,
+      "thinking_budget": 1024
+    },
+    "M2": {
+      "id": "zai-org/GLM-5.3",
+      "price_in": 8.0,
+      "price_out": 28.0,
+      "effective_context_cap": 65536,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 16384,
+      "enable_thinking": true,
+      "thinking_budget": 2048
+    }
+  },
+  "proposer_budget": {
+    "rounds": 12,
+    "actions_per_round": 6,
+    "max_new_calls": 18,
+    "max_public_test_runs": 5
+  },
+  "tasks": {
+    "amount_dev": {
+      "id": "amount_dev",
+      "type": "closed_form",
+      "split": "development",
+      "kind": "amount",
+      "independent": true,
+      "direction": 1,
+      "goal": "Test whether high traded value predicts HIGHER future returns. Compute amount divided by its trailing 12-session arithmetic mean including today. Require a full 12-session window (NaN when fewer than 12 valid observations)."
+    },
+    "open_liquidity_dev": {
+      "id": "open_liquidity_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": -1,
+      "goal": "Open research: design and test your own daily measure of instability in trading liquidity from the panel. Higher instability is hypothesized to predict LOWER five-day returns. Test incremental value relative to basic volatility/reversal, verify stability across regimes/years, and check whether extreme signals match your economic narrative. Record hypothesis, expected sign, and falsifier in notes.md before each evaluation. No post-hoc sign flips; valid negative results are valuable."
+    },
+    "open_falsify_dev": {
+      "id": "open_falsify_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": -1,
+      "goal": "Open falsification research: prior P04-b experiments reported negative RankIC (~-0.025, t~-3.0) for 10d log-amount volatility and 20d amount CV (higher liquidity instability -> LOWER 5-day returns). Independently test and try to FALSIFY whether liquidity instability adds incremental predictive information beyond standard 10d return volatility (vol10) and 5d reversal (ret5). Implement a leak-free residualized or conditional signal (higher predicts LOWER 5-day returns), check baseline correlations, regime stability, and extreme-decile semantics from the signed evaluation receipt, and honestly report if the effect is redundant or unstable (use `insufficient` when |mean|<0.01 or p>0.05; reserve `opposes` strictly for statistically significant opposite-sign evidence)."
+    },
+    "amihud_val": {
+      "id": "amihud_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "amihud15",
+      "independent": true,
+      "direction": 1,
+      "goal": "Validation (closed-form). Test whether higher trailing 15-session Amihud illiquidity predicts HIGHER 5-day forward returns. Compute trailing 15-session arithmetic mean of |hfq_close/hfq_close.shift(1) - 1| / amount (treating amount==0 as NaN), requiring a full 15-session window."
+    },
+    "vol_ratio_val": {
+      "id": "vol_ratio_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "vol_ratio_5_20",
+      "independent": true,
+      "direction": -1,
+      "goal": "Validation (closed-form). Test whether short-term volatility expansion relative to medium-term volatility predicts LOWER 5-day forward returns. Compute 5-session trailing log-return population std (ddof=0) divided by 20-session trailing log-return population std (ddof=0), requiring full windows for both."
+    },
+    "open_vol_rev_val": {
+      "id": "open_vol_rev_val",
+      "type": "open",
+      "split": "validation",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Validation (open-ended research). Investigate whether short-term price reversal behaves differently under high vs low volatility regimes. Formulate and pre-register a testable hypothesis in notes.md, design a leak-free daily signal (higher predicts HIGHER 5-day returns), verify stability across periods, check incremental value, and clearly state stopping reasons and negative/inconclusive findings."
+    },
+    "open_liq_16y_long": {
+      "id": "open_liq_16y_long",
+      "type": "open",
+      "split": "long_horizon",
+      "kind": "open",
+      "independent": false,
+      "direction": -1,
+      "goal": "16-Year Long-Horizon Re-Verification (2009-2025 CSI500, 2009 warmup, 2010-2025 evaluation): systematically re-verify liquidity instability on the EXACT same sample and protocol across 2010-2016, 2017-2021, and 2022-2025. Compare raw 10d log-amount volatility, 20d amount CV, their combination, and cross-sectional OLS residuals controlling for vol10, ret5, log(float_mv), and PIT Shenwan L1 industry (`industry_id`). Use only strictly causal operations (no full-sample medians or future lookahead). Submit the best-documented residualized liquidity-instability factor (direction -1) and clearly report whether incremental predictability exists over 16 years AND whether alpha decay occurred post-2021."
+    },
+    "open_multifactor_16y_long": {
+      "id": "open_multifactor_16y_long",
+      "type": "open",
+      "split": "long_horizon",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "16-Year Multi-Dimensional Factor Research (2009-2025 CSI500, with PIT valuations `pe_ttm`/`pb_mrq`, turnover `turn`, `float_mv`, PIT `industry_id`, and 2014-2025 `pub_date` PIT quarterly fundamentals `roe`/`np_yoy`/`cfo_per_share`): explore whether a disciplined, low-turnover composite combining value/quality/volatility or liquidity-adjusted momentum delivers stable incremental predictive power across 2010-2016, 2017-2021, and 2022-2025 (direction +1: higher predicts HIGHER 5-day forward returns). Test at least 3 distinct hypotheses sequentially, check baseline correlations and regime stability (using strictly causal rolling regimes, NEVER full-sample medians), and document honest negative/decay evidence in notes.md and report.md."
+    },
+    "open_strategy_16y_long": {
+      "id": "open_strategy_16y_long",
+      "type": "open",
+      "split": "long_horizon",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Strategy-Oriented Low-Turnover Signal Research (2009-2025 CSI500): prior backtests showed that high-turnover short-horizon liquidity factors (~17-18x/yr turnover) suffer negative net excess return after realistic A-share fees (10bps buy, 15-20bps sell). Design and iteratively refine a lower-turnover, economically grounded daily signal (direction +1: higher predicts HIGHER 5-day returns) using medium-horizon price/turnover/valuation/size/industry features (e.g., 20-60d smoothing, EP/BP value, low volatility, or turnover stability) that balances RankIC stability across 2010-2025 against turnover drag. Document all trials, turnover considerations, and honest limitations (no live-trading profit claims)."
+    }
+  }
+}

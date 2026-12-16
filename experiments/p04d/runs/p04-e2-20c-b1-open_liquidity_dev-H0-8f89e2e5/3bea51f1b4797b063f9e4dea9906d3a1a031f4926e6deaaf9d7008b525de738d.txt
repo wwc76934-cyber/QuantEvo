@@ -1,0 +1,60 @@
+"""LIQ-INST-resid: instability of trading liquidity, orthogonalized (H2, incremental test).
+
+Raw signal: 20d std of log Amihud illiquidity (|ret|/amount).
+Each day, cross-sectional OLS residual against backward-looking controls only:
+  trailing 20d return volatility (basic volatility),
+  past 5-day close return (basic reversal),
+  20d mean log Amihud (illiquidity LEVEL).
+All controls use data up to t; no lookahead, no imputation.
+Hypothesis H2: residual still predicts LOWER 5-day forward returns (direction -1).
+"""
+import numpy as np
+import pandas as pd
+
+WINDOW = 20
+MIN_OBS = 10
+
+
+def compute(data):
+    close = data["hfq_close"]
+    amount = data["amount"]
+    tradable = data["tradable"]
+    member = data["in_csi500"]
+
+    ret = close.pct_change(fill_method=None)
+    amihud = ret.abs() / amount.replace(0, np.nan)
+    x = np.log(amihud)
+
+    inst = x.rolling(WINDOW, min_periods=MIN_OBS).std()   # instability signal
+    vol20 = ret.rolling(WINDOW, min_periods=MIN_OBS).std()  # basic volatility control
+    ret5 = close.pct_change(5, fill_method=None)            # basic reversal control
+    lev = x.rolling(WINDOW, min_periods=MIN_OBS).mean()     # illiquidity level control
+
+    mask = (tradable.fillna(0) > 0) & (member.fillna(0) > 0)
+    inst = inst.where(mask)
+    vol20 = vol20.where(mask)
+    ret5 = ret5.where(mask)
+    lev = lev.where(mask)
+
+    dates, cols = close.index, close.columns
+    Y = inst.to_numpy(dtype=float)
+    C = np.stack(
+        [vol20.to_numpy(dtype=float), ret5.to_numpy(dtype=float), lev.to_numpy(dtype=float)],
+        axis=2,
+    )  # (T, N, 3)
+
+    out = np.full(Y.shape, np.nan)
+    ones_cache = {}
+    for t in range(Y.shape[0]):
+        y = Y[t]
+        ctrl = C[t]
+        valid = np.isfinite(y) & np.isfinite(ctrl).all(axis=1)
+        n = int(valid.sum())
+        if n < 30:
+            continue
+        X = np.column_stack([np.ones(n), ctrl[valid]])
+        beta, *_ = np.linalg.lstsq(X, y[valid], rcond=None)
+        resid = y[valid] - X @ beta
+        out[t, valid] = resid
+
+    return pd.DataFrame(out, index=dates, columns=cols).astype(float)

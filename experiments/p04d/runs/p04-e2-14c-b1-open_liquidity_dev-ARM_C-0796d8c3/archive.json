@@ -1,0 +1,124 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-8b7c5c9f",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T10:41:39Z",
+      "hypothesis": "Liquidity jump instability (RMS of 5d changes in log amount) predicts lower 5d returns (direction -1)",
+      "code_sha256": "8b7c5c9fb9e45a22e70c57f7d8eab018601974d8d886482956be09fceb45fba5",
+      "code_snapshot": ".qe_archive/snapshots/8b7c5c9fb9e45a22.py",
+      "result_fingerprint": "acf4753aeb668c9e607d0cfe",
+      "statistics": {
+        "days": 474,
+        "mean": -0.0209,
+        "t10": -3.6332,
+        "p": 0.00028,
+        "annual_mean_ic": {
+          "2022": -0.0297,
+          "2023": -0.012
+        }
+      },
+      "receipt_nonce": "9f9beccbfb08632d3d9f8fb17aa111dd",
+      "receipt_hmac_sha256": "b4f9ea81916344bbe8c84dd057196c0499c68f5e0de6f611d7ce94e86fdc9410",
+      "prior_ref": null,
+      "next_decision": "first pre-registered run",
+      "stop_reason": null,
+      "elapsed_s": 24.256,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-815cb264",
+      "parent_experiment_id": "exp-001-8b7c5c9f",
+      "registered_at": "2026-12-16T10:47:18Z",
+      "hypothesis": "Incremental test: LJI adjusted for ret5+vol5 ranks still predicts lower 5d returns (direction -1)",
+      "code_sha256": "815cb264a26b511466c18c30692cc6464cc481d91891e00c2d620d990bda8fc2",
+      "code_snapshot": ".qe_archive/snapshots/815cb264a26b5114.py",
+      "result_fingerprint": "5581a0ab88299aea73c841df",
+      "statistics": {
+        "days": 473,
+        "mean": 0.03008,
+        "t10": 2.8701,
+        "p": 0.0041,
+        "annual_mean_ic": {
+          "2022": 0.0374,
+          "2023": 0.0227
+        }
+      },
+      "receipt_nonce": "1eac4dc4aa4cad19f2ffc4d1f2d6d9ec",
+      "receipt_hmac_sha256": "6dadfe35c31f0c0130b59a5a5e8b86af1373bd9d50be69cf32756ebc1b2c9304",
+      "prior_ref": "exp-001-8b7c5c9f",
+      "next_decision": "rank-adjust variant, retry 2",
+      "stop_reason": null,
+      "elapsed_s": 25.392,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-815cb264",
+      "parent_experiment_id": "exp-002-815cb264",
+      "registered_at": "2026-12-16T10:48:21Z",
+      "hypothesis": "Incremental test: LJI residual (rank regression on ret5+vol5) still predicts lower 5d returns (direction -1)",
+      "code_sha256": "815cb264a26b511466c18c30692cc6464cc481d91891e00c2d620d990bda8fc2",
+      "code_snapshot": ".qe_archive/snapshots/815cb264a26b5114.py",
+      "result_fingerprint": "5581a0ab88299aea73c841df",
+      "statistics": {
+        "days": 473,
+        "mean": 0.03008,
+        "t10": 2.8701,
+        "p": 0.0041,
+        "annual_mean_ic": {
+          "2022": 0.0374,
+          "2023": 0.0227
+        }
+      },
+      "receipt_nonce": "9c3429368fba8687da46c4eb5a7e192a",
+      "receipt_hmac_sha256": "b0098852cb2da5241dda32ce3ce37e8b87cfefcefb45a383e627c5ecf6e62b63",
+      "prior_ref": "exp-002-815cb264",
+      "next_decision": "true residual variant, retry 3",
+      "stop_reason": null,
+      "elapsed_s": 25.26,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 3,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T10:42:52.317Z",
+      "cmd_head": "python diag.py 2>&1 | tail -20",
+      "ok": true,
+      "elapsed_ms": 30819,
+      "factor_sha256": "8b7c5c9fb9e45a22e70c57f7d8eab018601974d8d886482956be09fceb45fba5",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:46:17.789Z",
+      "cmd_head": "python -c \"",
+      "ok": true,
+      "elapsed_ms": 29677,
+      "factor_sha256": "77afff2bee9fd812fce2cce722f365adb1343b7fe6f8d99c8f99442622f01704",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:48:46.451Z",
+      "cmd_head": "grep -c \"b0\" /workspace/factor.py; ls /workspace/.qe_archive/ 2>/dev/null; wc -l /workspace/.qe_archive/experiments.jsonl 2>/dev/null; python /checks/trials_rec",
+      "ok": true,
+      "elapsed_ms": 361,
+      "factor_sha256": "815cb264a26b511466c18c30692cc6464cc481d91891e00c2d620d990bda8fc2",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:49:23.074Z",
+      "cmd_head": "python /checks/trials_reconcile.py",
+      "ok": true,
+      "elapsed_ms": 245,
+      "factor_sha256": "815cb264a26b511466c18c30692cc6464cc481d91891e00c2d620d990bda8fc2",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 4,
+  "completeness": "partial_has_untracked_bash"
+}

@@ -1,0 +1,46 @@
+import numpy as np
+import pandas as pd
+
+
+def _cv_amount(amount):
+    """LIQ-INST v1: 5-day coefficient of variation of daily amount."""
+    roll_mean = amount.rolling(5, min_periods=5).mean()
+    roll_std = amount.rolling(5, min_periods=5).std(ddof=1)
+    cv = roll_std / roll_mean.where(roll_mean > 0)
+    return cv.replace([np.inf, -np.inf], np.nan)
+
+
+def compute(data):
+    """LIQ-INST v2: v1 orthogonalized (cross-sectional OLS, per date)
+    against basic volatility (10d return std) and reversal (past 5d return).
+    Higher residual = liquidity instability not explained by vol/reversal.
+    No imputation; NaN propagates.
+    """
+    amount = data["amount"]
+    close = data["hfq_close"]
+
+    cv = _cv_amount(amount)
+
+    ret1 = close.pct_change(fill_method=None)
+    vol10 = ret1.rolling(10, min_periods=10).std(ddof=1)
+    ret5 = close.pct_change(5, fill_method=None)
+
+    cv = cv.reindex(index=amount.index, columns=amount.columns)
+    vol10 = vol10.reindex_like(cv)
+    ret5 = ret5.reindex_like(cv)
+
+    out = pd.DataFrame(np.nan, index=cv.index, columns=cv.columns)
+    for dt in cv.index:
+        y = cv.loc[dt].to_numpy(dtype=float)
+        x1 = vol10.loc[dt].to_numpy(dtype=float)
+        x2 = ret5.loc[dt].to_numpy(dtype=float)
+        m = np.isfinite(y) & np.isfinite(x1) & np.isfinite(x2)
+        n = int(m.sum())
+        if n < 30:
+            continue
+        X = np.column_stack([np.ones(n), x1[m], x2[m]])
+        yv = y[m]
+        beta, *_ = np.linalg.lstsq(X, yv, rcond=None)
+        resid = yv - X @ beta
+        out.loc[dt, m] = resid
+    return out.astype(float)

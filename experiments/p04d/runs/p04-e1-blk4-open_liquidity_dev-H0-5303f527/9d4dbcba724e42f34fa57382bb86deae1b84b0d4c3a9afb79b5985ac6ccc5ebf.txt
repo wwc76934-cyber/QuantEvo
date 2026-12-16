@@ -1,0 +1,43 @@
+"""Trial 2: incremental liquidity instability.
+
+Cross-sectional OLS residual of LI (std20 of daily log-changes in traded value)
+on basic reversal (past 5-day open-to-open return) and basic volatility (std20
+of daily returns), per the pre-registration in notes.md. Direction fixed at -1.
+No imputation; NaN where inputs are missing.
+"""
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    amount = data["amount"]
+    close = data["hfq_close"]
+    open_ = data["hfq_open"]
+
+    # basic controls
+    ret = close.pct_change()
+    rev5 = open_.pct_change(5)                      # past 5-day open-to-open return
+    vol20 = ret.rolling(20, min_periods=10).std()   # past 20-day return volatility
+
+    # liquidity instability (primary construction)
+    log_amt = np.log(amount.where(amount > 0))
+    dlog = log_amt - log_amt.shift(1)
+    li = dlog.rolling(window=20, min_periods=10).std()
+
+    # per-day cross-sectional OLS residual of LI on [1, rev5, vol20]
+    resid = pd.DataFrame(np.nan, index=li.index, columns=li.columns)
+    X_all = pd.concat([rev5, vol20], axis=1, keys=["rev5", "vol20"])
+    for dt in li.index:
+        y = li.loc[dt]
+        x1 = rev5.loc[dt]
+        x2 = vol20.loc[dt]
+        m = y.notna() & x1.notna() & x2.notna()
+        if m.sum() < 30:
+            continue
+        yv = y[m].to_numpy()
+        X = np.column_stack([np.ones(m.sum()), x1[m].to_numpy(), x2[m].to_numpy()])
+        beta, *_ = np.linalg.lstsq(X, yv, rcond=None)
+        fitted = X @ beta
+        resid.loc[dt, m[m].index] = yv - fitted
+
+    return resid.astype(float)

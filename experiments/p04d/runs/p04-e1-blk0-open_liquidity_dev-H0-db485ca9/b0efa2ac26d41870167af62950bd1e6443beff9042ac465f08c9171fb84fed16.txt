@@ -1,0 +1,15 @@
+"""Robustness variant of LIQ-INST: single component only —
+coefficient of variation of daily traded value over trailing 20 days."""
+import pandas as pd
+
+
+def compute(data):
+    amt = data["amount"].where(data["amount"] > 0)
+    m = amt.rolling(20, min_periods=12).mean()
+    s = amt.rolling(20, min_periods=12).std()
+    f = (s / m).rank(axis=1, pct=True)
+
+    tradable = data["tradable"].astype(float).fillna(0.0) > 0
+    member = data["in_csi500"].astype(float).fillna(0.0) > 0
+    f = f.where(tradable & member)
+    return f.astype(float)

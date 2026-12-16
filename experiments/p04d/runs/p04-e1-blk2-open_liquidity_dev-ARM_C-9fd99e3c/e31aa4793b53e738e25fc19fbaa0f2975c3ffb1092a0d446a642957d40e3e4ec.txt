@@ -1,0 +1,44 @@
+import numpy as np
+import pandas as pd
+
+WINDOW = 20
+MIN_OBS = 10
+
+
+def compute(data):
+    """Incremental test: LI residual after cross-sectional orthogonalization
+    on basic volatility (20d std of daily returns) and reversal (past 5d
+    return). Residual keeps only the liquidity-instability component."""
+    amount = data["amount"]
+    tradable = data["tradable"]
+    close = data["hfq_close"]
+
+    amt = amount.where(amount > 0)
+    log_amt = np.log(amt)
+    dlog = log_amt - log_amt.shift(1)
+    if tradable is not None:
+        dlog = dlog.where(tradable.astype(float) > 0)
+    li = dlog.rolling(WINDOW, min_periods=MIN_OBS).std()
+    if tradable is not None:
+        li = li.where(tradable.astype(float) > 0)
+
+    ret = close.pct_change(fill_method=None)
+    vol20 = ret.rolling(20, min_periods=10).std()
+    rev5 = close.pct_change(5, fill_method=None)
+
+    out = li.copy() * np.nan
+    li_v = li.values
+    v1 = vol20.values
+    v2 = rev5.values
+    for t in range(li.shape[0]):
+        y = li_v[t]
+        ok = np.isfinite(y) & np.isfinite(v1[t]) & np.isfinite(v2[t])
+        if ok.sum() < 50:
+            continue
+        M = np.column_stack([np.ones(ok.sum()), v1[t][ok], v2[t][ok]])
+        beta, *_ = np.linalg.lstsq(M, y[ok], rcond=None)
+        resid = y[ok] - M @ beta
+        row = np.full(y.shape, np.nan)
+        row[ok] = resid
+        out.iloc[t] = row
+    return out.astype(float)

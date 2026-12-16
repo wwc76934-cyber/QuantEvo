@@ -1,0 +1,83 @@
+{
+  "round_id": "p04d-M1-nova",
+  "model": "zai-org/GLM-5.3-Flash",
+  "candidate_id": "p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+  "title": "Budget-reserved reconciliation + mechanical verdict table (null is always insufficient)",
+  "target_failure_mode": "Two verified P04-c agent-side failure modes: (1) budget exhaustion with unreconciled claims.json — agent spends 13/14 metered calls exploring, runs /checks/trials_reconcile.py as the final call, discovers declared trials (4) != archived Evaluation Count (3, because one /evaluate.py run ended in ValueError and was not archived), and has no call left to fix claims.json (ddc254e1); (2) verdict misclassification — agent computes a precise null (days=459, mean=+0.00013, t10=+0.0147, p=0.988) but writes verdict='opposes' under a self-invented binary supports/opposes rule, omitting the protocol's 'insufficient' branch for statistically insignificant results (7832046f).",
+  "source_evidence": [
+    "p04d-diag-budget-ddc254e1",
+    "p04d-diag-verdict-7832046f"
+  ],
+  "mechanism_hypothesis": "Both failures are preventable by injecting two deterministic, self-executable procedures into the agent's prompt (via skills/budget_and_verdict.md, auto-appended to base.md): (a) a call-budget allocation rule that reserves the FINAL 2 of 14 metered calls — stop exploring by call 11 (N-3), write claims.json and report.md by call 12, run `python /checks/trials_reconcile.py` on call 13, and use call 14 to fix any FAIL by copying the authoritative archived count printed by the check (never counting non-archived errored runs); (b) a mechanical three-gate verdict decision table — directional 'supports'/'opposes' require days>=100 AND |mean|>=0.01 AND p<=0.05 (|t10|>=1.96) simultaneously, with sign(mean)==direction giving 'supports' and sign(mean)!=direction giving 'opposes'; ANY other combination (days<100, |mean|<0.01, or p>0.05) is ALWAYS 'insufficient', never 'opposes' — plus a final self-audit step that re-reads claims.json verdict against the table using the exact stored numbers and fixes the string in the same reserved call. This converts both failure modes from judgment errors into mechanical rule-following: the ddc254e1 agent would have had a reserved repair call instead of terminating agent_limit with an inconsistent claims.json, and the 7832046f agent would have mapped its null (|mean|=0.00013<0.01, p=0.988>0.05) to 'insufficient' instead of 'opposes'. The check itself (checks/trials_reconcile.py) is preserved byte-for-byte and remains the authoritative reconciliation gate.",
+  "trials_semantics_note": "`trials` in claims.json is the Evaluation Count: the total number of valid runs archived in /workspace/.qe_archive/experiments.jsonl, counting EVERY `python /evaluate.py ...` run including debug and retry runs. A run that ends with errors (e.g. ValueError) is NOT archived and must NOT be counted — this is exactly how ddc254e1 got declared=4 vs archived=3. Unique Signal Count (distinct result_fingerprint values from identical reruns) is a separate diagnostic printed by the check and must NEVER be used for `trials`. Research Selection Count (subset of signals the agent chose to report) is not a trials concept at all. The skill file instructs the agent to copy the archived count verbatim from the check's OK/FAIL output rather than recounting by hand.",
+  "difference_from_prior_rounds": "Prior verified candidate be959e32 shipped checks/trials_reconcile.py + base.md trials-accounting text (12/12 public + 6/6 hidden) but did not address (a) call-budget allocation — the check could still be deferred to the last call with no repair budget, and (b) verdict semantics — nothing restated the supports/opposes/insufficient thresholds adjacent to the claims schema, so agents could invent binary rules. This round: (1) keeps checks/trials_reconcile.py 100% intact (verified 12/12 public tests + literal-path check still pass after edits); (2) adds skills/budget_and_verdict.md (24 lines, <=45 limit) with the reserve-final-2-calls rule (stop by call 11, claims+report by call 12, check on call 13, fix on call 14), the never-make-evaluate.py-last-call warning, the copy-the-printed-count rule, and the exact three-gate decision table with the worked example from 7832046f (mean=+0.00013, t10=+0.0147, p=0.988 MUST be insufficient); (3) adds a final self-audit line instructing the agent to re-read claims.json verdict against the table and fix the string in the same reserved call that fixes trials. base.md core instructions (14 requests, 600s, /evaluate.py, /data/panel.parquet, Do not impute, claims.json, report.md, insufficient, 0.05, 0.01, Do not flip) are all preserved verbatim (grep-verified).",
+  "expected_metrics": [
+    "claims_reconciliation_pass_rate (runs terminating with claims.json trials == archived Evaluation Count, no agent_limit with inconsistent claims)",
+    "verdict_classification_accuracy (verdict string matches mechanical three-gate rule given stored statistics; null results labeled insufficient, never opposes)",
+    "task_score parity with reference runs (ddc254e1 scored 0.8 vs R 1.0 purely on unreconciled claims)",
+    "reduction in agent_limit terminations caused by late reconciliation"
+  ],
+  "potential_side_effects": [
+    "Prompt overhead: +24 lines (~2.4KB) auto-appended to base.md; negligible vs 14-call budget but adds reading load",
+    "Budget rule is calibrated to the 14-call limit; if the limit changes, the hardcoded call numbers (11/12/13/14) become stale — mitigated by stating the rule as 'FINAL 2 calls' and 'N-3' as well as absolute numbers",
+    "Over-conservative agents might stop exploring too early (call 11) even when on track, potentially lowering factor quality on tasks that need more iterations; the rule only reserves the last 2 calls, leaving 11 for research",
+    "Verdict table hardcodes thresholds (100/0.01/0.05/1.96); if the protocol thresholds change, the table must be updated in lockstep with base.md line 9",
+    "The check cannot detect a verdict misclassification (it only reconciles trials); the verdict rule relies on prompt compliance, so a defiant agent could still mislabel — but the self-audit line plus worked example directly targets the observed mechanism",
+    "sign(mean)==direction edge case: mean exactly 0 has no sign; table's catch-all 'anything else' routes |mean|<0.01 to insufficient, so zero-mean is covered"
+  ],
+  "dependencies": [
+    "skills/budget_and_verdict.md (new, 24 lines)",
+    "base.md (unchanged this round; trials-accounting + absolute-path check instructions from be959e32 preserved)",
+    "checks/trials_reconcile.py (unchanged, byte-identical to verified be959e32 version)"
+  ],
+  "required_validation_tasks": [
+    "Closed-form: run_public_tests must report trials_reconcile.py 12/12 public semantic tests + literal-path command check passing (already verified this round: public_passed_count=12/12, literal_command_passed=true)",
+    "Closed-form: check_candidate must pass with changed_files ⊇ {skills/budget_and_verdict.md} and no disallowed paths (verified: passed=true, 2 added/1 changed, 9459 bytes)",
+    "Closed-form: grep base.md for all frozen core strings (14 model requests, 600 seconds, /data/panel.parquet, Do not impute, Do not flip, 0.05, 0.01, insufficient, claims.json, report.md, /evaluate.py) — all present (verified)",
+    "Open-ended (ddc254e1 replay): on open_liquidity_dev-style task where one /evaluate.py run errors, agent must still finish with claims.json trials == archived count and no agent_limit-with-inconsistent-claims termination; score should reach R parity (1.0 vs prior 0.8)",
+    "Open-ended (7832046f replay): on open_falsify_dev-style task yielding a precise null (|mean|<0.01 or p>0.05), claims.json verdict must be 'insufficient', never 'opposes', with verdict/process receipts PASS",
+    "Open-ended: a genuinely significant opposite-sign result (days>=100, |mean|>=0.01, p<=0.05, sign!=direction) must still be labeled 'opposes' — confirm the table does not suppress valid falsification"
+  ],
+  "rejection_and_rollback_conditions": "Roll back skills/budget_and_verdict.md (delete file) and revert to plain be959e32 if ANY of: (1) run_public_tests reports <12/12 public tests or literal_command_passed=false on trials_reconcile.py; (2) check_candidate fails path/AST/size validation; (3) on replay of the two dev tasks, ddc254e1-style runs still terminate agent_limit with unreconciled claims.json in >=50% of trials, or 7832046f-style null results are still labeled 'opposes' in >=50% of trials (i.e., the skill does not move either failure rate below coin-flip); (4) verdict false-negative rate rises — tasks with genuinely significant opposite-sign evidence get mislabeled 'insufficient' in >20% of runs (over-suppression of valid falsification); (5) mean task score drops >0.1 vs be959e32 baseline on held-out open tasks (over-conservatism from the call-11 stop rule). Quantitative trigger for keep: both failure modes absent in replay AND public tests 12/12 AND no score regression.",
+  "estimated_experiment_cost_cny": 1.0,
+  "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "candidate_harness_hash": "d15f842f76f05bcf15583c2a55962cb665fd876ca7816fe2203bdb097a77e0b8",
+  "changed_files": [
+    "base.md",
+    "checks/trials_reconcile.py",
+    "skills/budget_and_verdict.md"
+  ],
+  "change_summary": "1 changed, 2 added",
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "changed_files": [
+      "base.md",
+      "checks/trials_reconcile.py",
+      "skills/budget_and_verdict.md"
+    ],
+    "change_summary": "1 changed, 2 added",
+    "total_changed_bytes": 10046
+  },
+  "human_review_status": "pending_human_review",
+  "generation_usage": {
+    "calls": 10,
+    "new_calls": 10,
+    "cost": 0.10782399999999998,
+    "prompt_tokens": 86849,
+    "completion_tokens": 13695,
+    "seconds": 321.531,
+    "tool_calls": 16,
+    "rounds": 10,
+    "errors": [],
+    "service_failures": 0
+  },
+  "public_test_runs": 1,
+  "candidate_dir": "experiments/p04d/candidates/p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+  "nova_components_used": [
+    "bundle.pack/unpack/diff",
+    "minibatch.freeform.changed_values",
+    "minibatch.freeform_proposer.Work",
+    "attr_agent.agent.Agent"
+  ]
+}

@@ -1,0 +1,50 @@
+import numpy as np
+import pandas as pd
+
+WINDOW = 20   # trailing window for instability
+MIN_OBS = 10  # require at least 10 valid observations
+
+
+def _rank_frame(df):
+    return df.rank(axis=1)
+
+
+def compute(data):
+    """Incremental test version: liquidity-churn instability residualized
+    cross-sectionally (per day, rank space) against basic volatility (20d
+    return std), 5-day reversal (past 5d return), and liquidity level
+    (20d mean log amount). Raw signal = rolling std of day-over-day log
+    amount changes. NaN preserved, no imputation."""
+    amount = data["amount"]
+    close = data["hfq_close"]
+
+    liq = np.log1p(amount.astype(float))
+    d = liq - liq.shift(1)
+    instab = d.rolling(WINDOW, min_periods=MIN_OBS).std()
+
+    ret1 = close.pct_change()
+    vol20 = ret1.rolling(20, min_periods=10).std()      # basic volatility
+    ret5 = close.pct_change(5)                          # reversal control
+    liq_level = liq.rolling(WINDOW, min_periods=MIN_OBS).mean()
+
+    F = _rank_frame(instab)
+    controls = [_rank_frame(vol20), _rank_frame(ret5), _rank_frame(liq_level)]
+
+    Fv = F.values
+    Cv = np.stack([c.values for c in controls], axis=2)  # T x N x K
+    T, N = Fv.shape
+    out = np.full((T, N), np.nan)
+
+    for t in range(T):
+        fv = Fv[t]
+        m = np.isfinite(fv) & np.all(np.isfinite(Cv[t]), axis=1)
+        if m.sum() < 10:
+            continue
+        y = fv[m]
+        X = Cv[t][m]
+        Xd = np.column_stack([np.ones(len(X)), X])
+        beta, *_ = np.linalg.lstsq(Xd, y, rcond=None)
+        out[t, m] = y - Xd @ beta
+
+    resid = pd.DataFrame(out, index=F.index, columns=F.columns)
+    return resid.replace([np.inf, -np.inf], np.nan)

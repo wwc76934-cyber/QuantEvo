@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-12-16T11:49:02Z",
+  "factors": [
+    {
+      "factor_id": "FAC-P04D-VOLSCALED-MOM-01",
+      "name": "Autonomous Volatility-Scaled 230d-Skip-20d Momentum (LLM-Authored)",
+      "formula": "CS_Rank(hfq_close.shift(20)/hfq_close.shift(230) - 1) * (1.5 - CS_Rank(vol_60d))",
+      "code_path": "experiments/p04d/runs_long16y/p04-long16y-open_multifactor_16y_long-open_multifactor_16y_long-M1-16Y-b25ee50d/factor.py",
+      "code_sha256": "f674dd6f15d46877c463758a20b3bc89c89540666f02b47ec85506e39889435f",
+      "data_dependencies": [
+        "hfq_close",
+        "tradable",
+        "in_csi500"
+      ],
+      "time_boundary": "Daily close t; 230d lookback skipping recent 20d; 60d trailing vol; zero lookahead; label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04D-02",
+      "experimental_result": {
+        "rank_ic_16y": {
+          "days": 3875,
+          "mean": 0.02778,
+          "nw_t10": 4.9428
+        },
+        "strategy_2017_2025": {
+          "Ann_Return": 0.0998,
+          "Bench_Ann_Return": 0.03247,
+          "Ann_Excess": 0.06521,
+          "Ann_Arith_Excess": 0.05694,
+          "Simple_Ret_Diff": 0.06733,
+          "Ann_Vol": 0.17834,
+          "Sharpe": 0.55958,
+          "Tracking_Error": 0.10094,
+          "IR": 0.56412,
+          "ExPost_Beta": 0.74388,
+          "MaxDD": -0.29706,
+          "Rel_MaxDD": -0.2288,
+          "Ann_OneWay_Turnover": 3.63792,
+          "Yearly_Excess_WinRate": 0.66667,
+          "Final_NAV": 2.35777,
+          "Final_Excess_NAV": 1.76752
+        }
+      },
+      "economic_interpretation": "Combines medium-term trend continuation (skipping 20d short-term reversal) while down-weighting high-volatility crash-prone names, keeping annual turnover low (3.64x).",
+      "counter_evidence": "Negative IC in 2011 (-0.003), 2014 (-0.0137), and 2015 (-0.0258); strong 2017–2025 performance overlaps exposed history and omits AUM market impact.",
+      "known_risks": [
+        "Momentum crash risk in sharp V-reversals (2014–2015)",
+        "Not size/industry neutralized",
+        "Not zero-exposure blind OOS"
+      ],
+      "verification_tier": "EXPLORATORY_LONG_HORIZON_EXECUTION_VALID",
+      "follow_up_questions": [
+        "How much excess return survives strict size+industry neutralization?",
+        "How does it behave on the isolated 2026 holdout panel?"
+      ]
+    },
+    {
+      "factor_id": "FAC-P04D-STRAT-LOWTURN-01",
+      "name": "Autonomous Low-Turnover Composite (LLM-Authored Strategy Study)",
+      "formula": "See factor.py in cab5794f (medium-horizon value/vol/turnover composite)",
+      "code_path": "experiments/p04d/runs_long16y/p04-long16y-open_strategy_16y_long-open_strategy_16y_long-M1-16Y-cab5794f/factor.py",
+      "code_sha256": "cba045d0a82eea19e2f54ea6542887940f9f9e89594e9fc1a6fe7da682edb466",
+      "data_dependencies": [
+        "hfq_close",
+        "amount",
+        "turn",
+        "pe_ttm",
+        "pb_mrq",
+        "tradable"
+      ],
+      "time_boundary": "Daily close t; 2009–2025 CSI 500 panel; label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04D-03",
+      "experimental_result": {
+        "Ann_Return": 0.03375,
+        "Bench_Ann_Return": 0.03247,
+        "Ann_Excess": 0.00123,
+        "Ann_Arith_Excess": -0.00558,
+        "Simple_Ret_Diff": 0.00127,
+        "Ann_Vol": 0.17509,
+        "Sharpe": 0.19274,
+        "Tracking_Error": 0.12293,
+        "IR": -0.04538,
+        "ExPost_Beta": 0.67536,
+        "MaxDD": -0.38038,
+        "Rel_MaxDD": -0.31855,
+        "Ann_OneWay_Turnover": 7.38519,
+        "Yearly_Excess_WinRate": 0.44444,
+        "Final_NAV": 1.34887,
+        "Final_Excess_NAV": 1.01119
+      },
+      "economic_interpretation": "Cuts turnover ~3x vs raw liquidity instability (7.39x vs 21.73x), eliminating negative net fee drag to breakeven (+0.12% excess, IR=-0.045).",
+      "counter_evidence": "Still 2x higher turnover than EW-4F (3.41x) and negative IR (-0.045).",
+      "known_risks": [
+        "Exploratory historical simulation only; no live-trading claim."
+      ],
+      "verification_tier": "EXPLORATORY_NEGATIVE_BREAKEVEN",
+      "follow_up_questions": [
+        "Can explicit holding-buffer / signal EMA reduce turnover below 3x?"
+      ]
+    },
+    {
+      "factor_id": "FAC-P04D-LIQ16Y-AUDIT-01",
+      "name": "16-Year Residualized Liquidity Instability Audit (Deterministic + Autonomous)",
+      "formula": "CS_ZScore(OLS_Resid(0.5*(z(std10(log amt))+z(cv20(amt))) ~ 1 + vol10 + ret5 + log(float_mv) + PIT_SW_L1))",
+      "code_path": "quantevo/p04d/long_horizon_baseline.py",
+      "code_sha256": "2143871589648278ea5130c35c9d717bd950a2f46bb8d3d07971ad56fe58bae4",
+      "autonomous_companion_code": "experiments/p04d/runs_long16y/p04-long16y-open_liq_16y_long-open_liq_16y_long-M1-16Y-1f4cf633/factor.py",
+      "data_dependencies": [
+        "hfq_close",
+        "hfq_open",
+        "amount",
+        "float_mv",
+        "industry_id",
+        "tradable"
+      ],
+      "time_boundary": "Daily close t; 2009 warmup + 2010–2025 evaluation; label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04D-01",
+      "experimental_result": {
+        "full_2010_2025": {
+          "days": 3880,
+          "mean_rank_ic": -0.01397,
+          "nw_t10": -6.2177,
+          "p_two_sided": 0.0,
+          "ic_win_rate_neg": 0.5778
+        },
+        "early_2010_2016": {
+          "days": 1700,
+          "mean_rank_ic": -0.02122,
+          "nw_t10": -5.7272,
+          "p_two_sided": 0.0,
+          "ic_win_rate_neg": 0.6076
+        },
+        "mid_2017_2021": {
+          "days": 1217,
+          "mean_rank_ic": -0.01287,
+          "nw_t10": -3.4235,
+          "p_two_sided": 0.00062,
+          "ic_win_rate_neg": 0.5892
+        },
+        "late_2022_2025_exposed": {
+          "days": 963,
+          "mean_rank_ic": -0.00256,
+          "nw_t10": -0.6869,
+          "p_two_sided": 0.49215,
+          "ic_win_rate_neg": 0.5109
+        },
+        "legacy_2022_2023_exposed": {
+          "days": 484,
+          "mean_rank_ic": -0.00239,
+          "nw_t10": -0.4761,
+          "p_two_sided": 0.634,
+          "ic_win_rate_neg": 0.4835
+        }
+      },
+      "economic_interpretation": "Isolates liquidity-flow instability orthogonal to volatility, 5d reversal, size, and industry.",
+      "counter_evidence": "Structural decay post-2021 (-0.0212 -> -0.0129 -> -0.0026) and 17.1x turnover causing -8.81% net annual excess return.",
+      "known_risks": [
+        "Severe turnover drag; alpha crowded out in 2022–2025."
+      ],
+      "verification_tier": "CAUSALITY_CHECKED_ALPHA_DECAY",
+      "follow_up_questions": [
+        "Does liquidity instability retain value as a low-frequency risk filter rather than a high-turnover standalone signal?"
+      ]
+    }
+  ]
+}

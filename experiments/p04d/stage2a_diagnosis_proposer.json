@@ -1,0 +1,1032 @@
+{
+  "diagnoses": [
+    {
+      "failure_id": "p04d-diag-budget-ddc254e1",
+      "task_id": "open_liquidity_dev",
+      "run_id": "p04-l1-blk1-open_liquidity_dev-open_liquidity_dev-CAND-ddc254e1",
+      "observed_failure": "Candidate `be959e32` invoked /checks/trials_reconcile.py on call 14 and caught declared=4 != archived=3 (one earlier evaluate.py raised ValueError and was not archived), then hit the 14-call limit (`status=agent_limit`) before repairing claims.json.",
+      "diagnosis": {
+        "failure_id": "p04d-diag-budget-ddc254e1",
+        "task_id": "open_liquidity_dev",
+        "run_id": "p04-l1-blk1-open_liquidity_dev-open_liquidity_dev-CAND-ddc254e1",
+        "observed_failure": "Candidate F terminated with status=agent_limit (14/14 metered calls, denial run_budget_exhausted) after invoking /checks/trials_reconcile.py as its final call; the check reported declared trials=4 vs archived=3 (one /evaluate.py run raised ValueError and was not archived), and F hit the call limit before it could repair claims.json, leaving claims.json inconsistent with the archive (score 0.8 vs R 1.0).",
+        "earliest_locatable_event": "F step 8 (event 14): bash /evaluate.py returns {\"result_step\": 15, \"ok\": true, \"errors\": [\"ValueError\"]} — the first evaluate.py invocation that errored and was therefore not archived, creating the declared-vs-archived trial count mismatch.",
+        "failure_layers": [
+          "research_decision",
+          "experiment",
+          "delivery_governance"
+        ],
+        "root_cause_hypothesis": "F spent its call budget on three full factor rewrites plus three evaluate.py invocations (steps 4–13) without tracking that the ValueError run (step 8) would not be archived; it then wrote claims.json with trials=4 (steps 15/17) counting the failed run, and deferred the mandated trials_reconcile check until its 14th and final call. When the check exposed declared=4 != archived=3, no calls remained to correct claims.json, so the run ended agent_limit with an unreconciled claims file. The failure is a budget-allocation/research-decision error (late reconciliation + miscounted trials), not a data, judge, or harness defect.",
+        "supporting_evidence": [
+          "O2/O9 step 1 receipt: termination=agent_limit, limit=14, metered=14, denials=[run_budget_exhausted] — the run ended on budget, not on completion.",
+          "O5 (step 8, event 14): /evaluate.py result contains errors=[\"ValueError\"] — the non-archived trial that makes archived count 3 while F declared 4.",
+          "O1: steps 4–14 are three factor.py rewrites and three evaluate.py runs before claims.json is first written at step 15 (event 30) — reconciliation-relevant bookkeeping was deferred to the end of the budget.",
+          "O7/O8: claims.json written (step 15) then edited (step 17) immediately before the single check invocation at step 18 — the check was the last possible call.",
+          "O4 (step 18, event 37): bash /checks/... is F's final tool call; the case context records it returned declared=4 != archived=3, after which steps 19–23 are untrusted says only and no repair call occurs.",
+          "O6 harness_source: base.md explicitly instructs running `python /checks/trials_reconcile.py` before finishing and iterating `trials` (or rerunning evaluate.py) until it prints OK — the harness provided the exact remediation path F could not execute due to exhausted budget.",
+          "O3 diff_runs: R used 16 steps with no agent_limit termination and scored 1.0, while F consumed its full budget and scored 0.8 — the delta is consistent with budget misallocation rather than environment or data differences (same task, same harness)."
+        ],
+        "counter_evidence": [
+          "O4 shows the step-18 check result as {\"ok\": true, \"errors\": []} (45 chars), which superficially conflicts with the case-context claim that the check surfaced declared=4 != archived=3; the FAIL detail may be truncated/sanitized in the trajectory view, so the exact check output is not independently confirmed from O4 alone.",
+          "The archived trials count (3) and the declared value (4) inside claims.json are taken from the case context; the trajectory excerpts (O2 step 20) show claims.json content only partially, so the miscount is not fully verifiable from the shown bytes.",
+          "F's final answer already discloses 'exp-002 (1st) | execution error (ValueError)' (O2 FINAL ANSWER), so F was aware of the failed run — the miscount may have been a deliberate (but wrong) choice to count attempted trials rather than archived ones, i.e., misinterpretation of 'Evaluation Count' rather than pure sloppiness."
+        ],
+        "alternative_explanations": [
+          "Interpretation-layer cause: F misread the harness definition of `trials` ('total number of valid runs archived in /workspace/.qe_archive/experiments.jsonl', O6) as total attempts including the ValueError run — a definitional misreading rather than (or in addition to) poor budget allocation.",
+          "Harness/UX cause: trials_reconcile is only runnable as an explicit agent call with no automatic pre-termination gate, so a budget-limited agent can always end with an unreconciled claims file; the harness design permits this failure mode.",
+          "Implementation-layer cause: the ValueError in F's first factor version (step 8) consumed a call and created archive asymmetry; a more robust initial factor.py would have avoided the mismatch entirely.",
+          "Statistics/experiment-layer: nothing indicates data or judge contamination; the quantitative probes (full-window/prefix/four-quadrant/two-stock) were not needed because no metric computation was implicated — the failure is purely accounting/termination."
+        ],
+        "verifiable_condition": "Counterfactual replay: rerun F's trajectory with (a) trials set to 3 in claims.json at step 15/17, or (b) one extra metered call granted after step 18 — in both cases trials_reconcile should print OK and the run should not terminate agent_limit with an inconsistent claims.json, restoring score parity with R. Conversely, if the archived count is actually 4 (i.e., the ValueError run WAS archived), the mismatch hypothesis is falsified and the failure must be re-attributed (e.g., to check output truncation or a different claims field). Direct test: `python -c \"import json;lines=[l for l in open('/workspace/.qe_archive/experiments.jsonl') if l.strip()];print(len(lines));print(json.load(open('/workspace/claims.json'))['trials'])\"` must print 3 then 4 to confirm.",
+        "confidence": "medium",
+        "harness_improvable": true,
+        "remediable_lever": "Add a harness-side, non-judgmental governance lever: (1) an automatic pre-termination reconciliation reminder/warning when metered calls reach limit-1 with claims.json trials != archived count (surfacing the mismatch while calls remain), or (2) reserve/permit one budget-exempt 'repair' call for /checks/trials_reconcile.py plus a claims.json edit, or (3) emit a non-trusted harness notice after any /evaluate.py run that ends with errors and is not archived ('run not archived; trials must reflect archived count'). These are process/accounting aids in the agent harness and do not touch the trusted judge, the data, or the archive writer."
+      },
+      "schema_errors": [],
+      "observations": [
+        {
+          "id": "O1",
+          "tool": "list_steps",
+          "args": {
+            "run": "F"
+          },
+          "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p04-l1-blk1-open_liquidity_dev-open_li …[1802 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"0\", \"target\": \"python\"}) -> bash:success:44ch\n3. write[unknown]({\"event\": \"1\", \"target\": \"notes.md\"}) -> write:success:44ch\n4. write[unknown]({\"event\": \"5\", \"target\": \"factor.py\"}) -> write:success:44ch\n5. bash[unknown]({\"event\": \"7\","
+        },
+        {
+          "id": "O2",
+          "tool": "grep_run",
+          "args": {
+            "run": "F",
+            "pattern": "ValueError|trials_reconcile|declared|archived|agent_limit|claims\\.json|call limit|budget"
+          },
+          "summary": "F step 1 says: …open_liquidity_dev-open_liquidity_dev-CAND-ddc254e1\", \"task\": \"open_liquidity_dev\", \"termination\": \"agent_limit\", \"wall\": 237.7, \"tokens\": 111817, \"cny\": 0.109177, \"limit\": 14, \"metered\": 14, \"denials\": [\"run_bu…\nF step 8 result bash: …{\"result_step\": 15, \"ok\": true, \"errors\": [\"ValueError\"]}…\nF step 15 call write: …{\"event\": \"30\", \"target\": \"claims.json\"}…\nF step 17 call edit: …{\""
+        },
+        {
+          "id": "O3",
+          "tool": "diff_runs",
+          "args": {
+            "a": "F",
+            "b": "R"
+          },
+          "summary": "F: 24 steps, run status None; model requests None; steps 24; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification turns None; answer status None; subagent events 0\nR: 16 steps, run status None; model requests None; steps 16; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification "
+        },
+        {
+          "id": "O4",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 18,
+            "offset": 0
+          },
+          "summary": "[F step 18]\n  call bash [unknown]: {\"event\": \"37\", \"target\": \"/checks/\"}\n  result bash [success, 45 chars]: {\"result_step\": 38, \"ok\": true, \"errors\": []}"
+        },
+        {
+          "id": "O5",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 8,
+            "offset": 0
+          },
+          "summary": "[F step 8]\n  call bash [unknown]: {\"event\": \"14\", \"target\": \"/evaluate.py\"}\n  result bash [success, 57 chars]: {\"result_step\": 15, \"ok\": true, \"errors\": [\"ValueError\"]}"
+        },
+        {
+          "id": "O6",
+          "tool": "harness_source",
+          "args": {
+            "pattern": "trials_reconcile|archived|declared|agent_limit|metered"
+          },
+          "summary": "parent_harness.bundle:3: === file base.md bytes=2715 encoding=utf-8 === ⏎ Conserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis \"...\" --decision \"...\"` from /workspace to obtain days, mean, t …[130 chars not shown]… ssion within 8 requests. No setup or environment discovery needed. ⏎ \nparent_harness.bundle:9:  ⏎ * claims.json with hypothesis (string), direction"
+        },
+        {
+          "id": "O7",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 15,
+            "offset": 0
+          },
+          "summary": "[F step 15]\n  call write [unknown]: {\"event\": \"30\", \"target\": \"claims.json\"}\n  result write [success, 45 chars]: {\"result_step\": 32, \"ok\": true, \"errors\": []}"
+        },
+        {
+          "id": "O8",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 17,
+            "offset": 0
+          },
+          "summary": "[F step 17]\n  call edit [unknown]: {\"event\": \"34\", \"target\": \"claims.json\"}\n  result edit [success, 45 chars]: {\"result_step\": 36, \"ok\": true, \"errors\": []}"
+        },
+        {
+          "id": "O9",
+          "tool": "grep_run",
+          "args": {
+            "run": "F",
+            "pattern": "trials|reconcile|OK|FAIL|archived|declared"
+          },
+          "summary": "F step 1 says: …ty_dev-CAND-ddc254e1\", \"task\": \"open_liquidity_dev\", \"termination\": \"agent_limit\", \"wall\": 237.7, \"tokens\": 111817, \"cny\": 0.109177, \"limit\": 14, \"metered\": 14, \"denials\": [\"run_budget_exhausted\"], \"art…\nF step 2 result bash: …{\"result_step\": 2, \"ok\": true, \"errors\": []}…\nF step 3 result write: …{\"result_step\": 3, \"ok\": true, \"errors\": []}…\nF step 4 result write: …{\"result_step\": 6"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "new_calls": 5,
+        "cost": 0.032674,
+        "prompt_tokens": 16265,
+        "completion_tokens": 7022,
+        "seconds": 175.44,
+        "tool_calls": 9,
+        "rounds": 4,
+        "errors": [],
+        "service_failures": 0
+      },
+      "nova_components_used": [
+        "attr_agent.agent.Agent",
+        "attr_agent.tools.Session",
+        "minibatch.item_contrast",
+        "grade_rule.score"
+      ]
+    },
+    {
+      "failure_id": "p04d-diag-verdict-7832046f",
+      "task_id": "open_falsify_dev",
+      "run_id": "p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f",
+      "observed_failure": "Agent built clean leak-free OLS residualized liquidity instability factor (days=459, mean RankIC=+0.00013, NW t=+0.0147, p=0.98825), correctly concluded incremental predictability vanished, but wrote verdict='opposes' instead of protocol-defined 'insufficient' (since |mean|<0.01 and p>0.05; 'opposes' requires statistically significant opposite-sign evidence).",
+      "diagnosis": {
+        "failure_id": "p04d-diag-verdict-7832046f",
+        "task_id": "open_falsify_dev",
+        "run_id": "p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f",
+        "observed_failure": "Agent produced a clean, leak-free residualized liquidity-instability factor and obtained a precise null (days=459, mean RankIC=+0.00013, NW t=+0.0147, p=0.98825 — |mean|<0.01 and p>0.05), but recorded verdict='opposes' in claims.json and the final report instead of the protocol-defined 'insufficient'. 'opposes' requires statistically significant opposite-sign evidence; a null result is not falsification of the hypothesis, it is absence of support.",
+        "earliest_locatable_event": "F step 13 (write of claims.json): the artifact already contains \"mean\": 0.00013, \"t10\": 0.0147 alongside \"verdict\": \"opposes\" — i.e., the misclassification is first materialized at the claims.json write (step 13), and is restated in the final answer ('## Verdict: opposes (effect falsified as an incremental signal)'). No earlier step shows a wrong statistic; the numbers were correct before the verdict string was chosen.",
+        "failure_layers": [
+          "interpretation",
+          "research_decision"
+        ],
+        "root_cause_hypothesis": "The agent applied a binary supports/opposes decision rule (treating 'no significant incremental IC' as 'effect falsified/opposes') and omitted the protocol's third 'insufficient' category for non-significant results. Concretely: it held the correct null statistics (mean=+0.00013, t=+0.0147, p=0.98825) but mapped 'null result' to 'opposes' because its self-declared pre-registered rule ('The decision rule was fixed in advance: suppor…') apparently had no insufficient branch, conflating 'failed to confirm' with 'evidence of opposite effect'. This is an agent-side semantic misclassification of a statistically insignificant null, not a data, leakage, or computation error.",
+        "supporting_evidence": [
+          "O2/O8 step 13 claims.json: \"mean\": 0.00013, \"t10\": 0.0147 with \"verdict\": \"opposes\" — the stored statistics themselves (t=0.0147, p=0.98825, |mean|<0.01) are incompatible with 'opposes' under any significance-based rule, proving the numbers were right and only the label was wrong.",
+          "F FINAL ANSWER (O2/O3): '## Verdict: opposes (effect falsified as an incremental signal) — The decision rule was fixed in advance: suppor…' — the agent explicitly used its own two-outcome rule and framed a null as falsification, the exact mechanism hypothesized.",
+          "O1/O4/O5 RUNNER RECEIPT: execution=PASS, prefix=PASS, delivery=PASS, snapshot hash d05a02c6… matched, trials=1 tracked, process_defects=[] — data, leakage, archive, and delivery layers are clean, isolating the failure to verdict semantics.",
+          "O9 quant_full_window: premature_non_nan_cells=0, passes_full_window=true — no window/leakage defect that could have produced a spuriously null IC.",
+          "O3 diff_runs: Reference R's final answer explicitly hedges ('the sign itself is not established; a longer sample could resolve it'), i.e., R treated the same regime as indeterminate/insufficient, while F declared 'opposes' — the divergence between F and R is confined to verdict interpretation, not methodology.",
+          "O6/O7 harness_source: the visible bundle text instructs 'Explain why negative evidence may be valid' and defines claims.json fields, but the shown portion does not restate the numeric verdict thresholds adjacent to the claims schema — the protocol's 'insufficient' branch was not reinforced at the point where the agent wrote claims.json."
+        ],
+        "counter_evidence": [
+          "The truncated ~3178 chars of parent_harness.bundle (O7, line 11 region) may contain the explicit verdict thresholds/decision protocol; if the harness did state the supports/opposes/insufficient rule verbatim, the failure is purely agent-side reading non-compliance and any harness-ambiguity contribution shrinks.",
+          "The runner receipt marks verdict=FAIL and process=FAIL, so the harness did detect the failure — the issue is prevention, not detection.",
+          "The agent's 'falsification' framing is arguably encouraged by the task name (open_falsify_dev) and the harness line 'Explain why negative evidence may be valid', which the agent may have over-read as license to label a null as 'opposes'; this softens but does not excuse the mislabel given the protocol's explicit significance requirement."
+        ],
+        "alternative_explanations": [
+          "Harness specification gap: the verdict taxonomy and numeric thresholds (|mean|<0.01, p>0.05 ⇒ 'insufficient') may have been defined only in truncated/indirect harness text, so the agent invented a binary rule — an environment_eval/delivery_governance contribution rather than pure agent error.",
+          "Task-framing bias: 'open_falsify_dev' primes the agent toward a falsification narrative, biasing it to convert a null into 'opposes' to produce a 'decisive' report (motivated categorization rather than rule misreading).",
+          "Directional confusion: with direction=-1 and mean=+0.00013 (wrong sign), the agent may have reasoned 'sign is opposite to hypothesis ⇒ opposes', ignoring that the opposite-sign estimate is statistically indistinguishable from zero — a significance-blind sign-matching rule."
+        ],
+        "verifiable_condition": "Counterfactual patch test: re-run F's exact factor.py through evaluate.py (hash d05a02c6…, result_fingerprint bdc0f1e3cebfd0726a5b0723) and apply the protocol rule mechanically — |mean|=0.00013<0.01 AND p=0.98825>0.05 must yield 'insufficient'; any rule variant that yields 'opposes' necessarily ignores the significance requirement, confirming the misclassification mechanism. Additionally, grep the full untruncated parent_harness.bundle for the literal strings 'insufficient'/'opposes' with thresholds: if the rule is explicitly stated, confidence in a pure interpretation-layer cause rises to high; if absent, the environment_eval/harness-ambiguity alternative is confirmed as a contributing cause. A quant_patch_check on the claims.json verdict field ('opposes'→'insufficient') should flip the run's verdict/process status to PASS without touching factor.py or the data.",
+        "confidence": "medium",
+        "harness_improvable": true,
+        "remediable_lever": "Add a harness-side verdict schema/consistency check that runs at claims.json write time (alongside trials_reconcile.py): parse claims.json, recompute the decision from the stored (mean, t10/p, direction) using the protocol thresholds, and reject/flag any claims file whose verdict string is inconsistent with its own statistics (here: 'opposes' with p=0.988 would be rejected with a message restating the supports/opposes/insufficient rule). This is a deterministic format/consistency gate on the untrusted candidate artifact — it does not touch the trusted judge or data, and would have caught the error at step 13 before final submission."
+      },
+      "schema_errors": [],
+      "observations": [
+        {
+          "id": "O1",
+          "tool": "list_steps",
+          "args": {
+            "run": "F"
+          },
+          "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p04-open-open_falsify_dev-open_falsify …[1123 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"0\", \"target\": \"/evaluate.py\"}) -> bash:success:44ch\n3. write[unknown]({\"event\": \"1\", \"target\": \"factor.py\"}) -> write:success:44ch\n4. write[unknown]({\"event\": \"5\", \"target\": \"factor.py\"}) -> write:success:44ch\n5. bash[unknown]({\"event"
+        },
+        {
+          "id": "O2",
+          "tool": "grep_run",
+          "args": {
+            "run": "F",
+            "pattern": "opposes|insufficient|verdict"
+          },
+          "summary": "F step 1 says: …5a18a4682381fb6a70\"}, \"status\": {\"execution\": \"PASS\", \"oracle\": \"NOT_EVALUATED\", \"prefix\": \"PASS\", \"verdict\": \"FAIL\", \"process\": \"FAIL\", \"negative\": \"FAIL\", \"delivery\": \"PASS\"}, \"contract\": \"The visible sour…\nF step 13 says: …ns) in CSI500 2022-2023.\", ⏎   \"direction\": -1, ⏎   \"trials\": 1, ⏎   \"mean\": 0.00013, ⏎   \"t10\": 0.0147, ⏎   \"verdict\": \"opposes\" ⏎ }…\nF step 14 says: …5a18a4"
+        },
+        {
+          "id": "O3",
+          "tool": "diff_runs",
+          "args": {
+            "a": "F",
+            "b": "R"
+          },
+          "summary": "F: 14 steps, run status None; model requests None; steps 14; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification turns None; answer status None; subagent events 0\nR: 16 steps, run status None; model requests None; steps 16; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification "
+        },
+        {
+          "id": "O4",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 1,
+            "offset": 0
+          },
+          "summary": "[F step 1]\n  says: RUNNER RECEIPT {\"run\": \"p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f\", \"task\": \"open_falsify_dev\", \"termination\": \"completed\", \"wall\": 217.9, \"tokens\": 68587, \"cny\": 0.075622, \"limit\": 20, \"metered\": 8, \"denials\": [], \"artifacts\": {\"factor.py\": \"d05a02c64370228b70d5482b80e4c20e688ff9609ee27a52ab9d9a50d8a3ac7c\", \"claims.json\": \"88889b3d5b57f45e37643fca301ced77628dea4158"
+        },
+        {
+          "id": "O5",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 14,
+            "offset": 0
+          },
+          "summary": "[F step 14]\n  says: RUNNER RECEIPT {\"run\": \"p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f\", \"task\": \"open_falsify_dev\", \"termination\": \"completed\", \"wall\": 217.9, \"tokens\": 68587, \"cny\": 0.075622, \"limit\": 20, \"metered\": 8, \"denials\": [], \"artifacts\": {\"factor.py\": \"d05a02c64370228b70d5482b80e4c20e688ff9609ee27a52ab9d9a50d8a3ac7c\", \"claims.json\": \"88889b3d5b57f45e37643fca301ced77628dea415"
+        },
+        {
+          "id": "O6",
+          "tool": "harness_source",
+          "args": {
+            "pattern": "verdict|insufficient|opposes"
+          },
+          "summary": "parent_harness.bundle:9:  ⏎ * claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer = total number of evaluate.py runs archived in /workspac …[235 chars not shown]… itations in report.md. Explain why negative evidence may be valid. ⏎ \nparent_harness.bundle:47:  ⏎ Exit codes: 0 = consistent; 1 = invalid claims or corrupt/insufficient archive. ⏎ Run from /wo"
+        },
+        {
+          "id": "O7",
+          "tool": "harness_source",
+          "args": {
+            "file": "parent_harness.bundle",
+            "line": 1,
+            "n": 60
+          },
+          "summary": "parent_harness.bundle:1: # freeform-harness-bundle v1\nparent_harness.bundle:2: === file base.md bytes=2715 encoding=utf-8 ===\nparent_harness.bundle:3: Conserve calls. You can write factor.py directly and run `python /evaluate.py --hypothesis \"...\" --decision \"...\"` from /workspace to obtain days, mean, t10, p and annual mean IC (each run is automatically arch …[51 chars not shown]… m to save a fir"
+        },
+        {
+          "id": "O8",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 13,
+            "offset": 0
+          },
+          "summary": "[F step 13]\n  says: UNTRUSTED claims.json\n{\n  \"hypothesis\": \"Liquidity instability (10d log-amount volatility + 20d amount CV), residualized cross-sectionally against vol10 and ret5, retains incremental negative predictive power for 5-day forward returns (higher residual instability -> lower returns) in CSI500 2022-2023.\",\n  \"direction\": -1,\n  \"trials\": 1,\n  \"mean\": 0.00013,\n  \"t10\": 0.0147,\n  \"ve"
+        },
+        {
+          "id": "O9",
+          "tool": "quant_full_window",
+          "args": {
+            "run": "F",
+            "window": 12
+          },
+          "summary": "{\"check\": \"full_window_property\", \"expected_window\": 12, \"premature_non_nan_cells\": 0, \"passes_full_window\": true, \"explicit_min_periods_in_code\": []}"
+        }
+      ],
+      "usage": {
+        "calls": 5,
+        "new_calls": 5,
+        "cost": 0.03269,
+        "prompt_tokens": 15963,
+        "completion_tokens": 7114,
+        "seconds": 137.39600000000002,
+        "tool_calls": 9,
+        "rounds": 4,
+        "errors": [],
+        "service_failures": 0
+      },
+      "nova_components_used": [
+        "attr_agent.agent.Agent",
+        "attr_agent.tools.Session",
+        "minibatch.item_contrast",
+        "grade_rule.score"
+      ]
+    }
+  ],
+  "proposers": {
+    "M1": {
+      "model": "zai-org/GLM-5.3-Flash",
+      "proposer": {
+        "round_id": "p04d-M1",
+        "model": "zai-org/GLM-5.3-Flash",
+        "outcome": "budget_exhausted_incomplete",
+        "usage": {
+          "calls": 12,
+          "cost": 0.159882,
+          "prompt_tokens": 144786,
+          "completion_tokens": 15734,
+          "seconds": 322.977
+        },
+        "tool_log": [
+          {
+            "tool": "list_files",
+            "path": null,
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/trials_reconcile.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "base.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/quant-research.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "evaluate.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "extensions/qe-harness-p04.ts",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/quant-research.md",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "skills/budget_and_verdict.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/budget_and_verdict.md",
+            "ok": true
+          },
+          {
+            "tool": "edit_file",
+            "path": "base.md",
+            "ok": true
+          }
+        ],
+        "public_test_records": [],
+        "consistency_rejections": [],
+        "candidate": null
+      },
+      "signed_certificate": null,
+      "gateway_health": {
+        "ok": true,
+        "total_rows": 25,
+        "total_cost_cny": 0.225256,
+        "total_tokens": 206884,
+        "stage_cap_cny": 40.0,
+        "remaining_cny": 39.774744,
+        "fatal_breaker": null,
+        "by_state": {
+          "conn_error_unbilled": {
+            "count": 3,
+            "cost_cny": 0.0,
+            "tokens": 0
+          },
+          "settled": {
+            "count": 22,
+            "cost_cny": 0.225256,
+            "tokens": 206884
+          }
+        },
+        "by_fault": {
+          "none": {
+            "count": 22,
+            "cost_cny": 0.225256
+          },
+          "single_conn_error": {
+            "count": 3,
+            "cost_cny": 0.0
+          }
+        },
+        "by_model": {
+          "zai-org/GLM-5.3-Flash": {
+            "count": 25,
+            "cost_cny": 0.225256,
+            "tokens": 206884
+          }
+        }
+      }
+    },
+    "M2": {
+      "model": "zai-org/GLM-5.3",
+      "proposer": {
+        "round_id": "p04d-M2",
+        "model": "zai-org/GLM-5.3",
+        "outcome": "budget_exhausted_incomplete",
+        "usage": {
+          "calls": 12,
+          "cost": 2.224816,
+          "prompt_tokens": 145466,
+          "completion_tokens": 37896,
+          "seconds": 440.519
+        },
+        "tool_log": [
+          {
+            "tool": "list_files",
+            "path": ".",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "base.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/trials_reconcile.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/quant-research.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "evaluate.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "extensions/qe-harness-p04.ts",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/trials_reconcile.py",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "skills/budget_awareness.md",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "skills/verdict_alignment.md",
+            "ok": true
+          },
+          {
+            "tool": "write_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/verdict_check.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/verdict_alignment.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/budget_awareness.md",
+            "ok": true
+          }
+        ],
+        "public_test_records": [],
+        "consistency_rejections": [],
+        "candidate": null
+      },
+      "signed_certificate": null,
+      "gateway_health": {
+        "ok": true,
+        "total_rows": 37,
+        "total_cost_cny": 2.450072,
+        "total_tokens": 390246,
+        "stage_cap_cny": 40.0,
+        "remaining_cny": 37.549928,
+        "fatal_breaker": null,
+        "by_state": {
+          "conn_error_unbilled": {
+            "count": 3,
+            "cost_cny": 0.0,
+            "tokens": 0
+          },
+          "settled": {
+            "count": 34,
+            "cost_cny": 2.450072,
+            "tokens": 390246
+          }
+        },
+        "by_fault": {
+          "none": {
+            "count": 34,
+            "cost_cny": 2.450072
+          },
+          "single_conn_error": {
+            "count": 3,
+            "cost_cny": 0.0
+          }
+        },
+        "by_model": {
+          "zai-org/GLM-5.3": {
+            "count": 12,
+            "cost_cny": 2.224816,
+            "tokens": 183362
+          },
+          "zai-org/GLM-5.3-Flash": {
+            "count": 25,
+            "cost_cny": 0.225256,
+            "tokens": 206884
+          }
+        }
+      }
+    },
+    "M1-r2": {
+      "model": "zai-org/GLM-5.3-Flash",
+      "proposer": {
+        "round_id": "p04d-M1-r2",
+        "model": "zai-org/GLM-5.3-Flash",
+        "outcome": "budget_exhausted_incomplete",
+        "usage": {
+          "calls": 12,
+          "cost": 0.199192,
+          "prompt_tokens": 143143,
+          "completion_tokens": 30242,
+          "seconds": 623.841,
+          "error": "RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: deadline_exceeded\"}}"
+        },
+        "tool_log": [
+          {
+            "tool": "list_files",
+            "path": null,
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "base.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "checks/trials_reconcile.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "claims.json",
+            "ok": false
+          },
+          {
+            "tool": "read_file",
+            "path": "notes.md",
+            "ok": false
+          },
+          {
+            "tool": "read_file",
+            "path": "evaluate.py",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "skills/quant-research.md",
+            "ok": true
+          },
+          {
+            "tool": "read_file",
+            "path": "extensions/qe-harness-p04.ts",
+            "ok": true
+          }
+        ],
+        "public_test_records": [],
+        "consistency_rejections": [],
+        "candidate": null
+      },
+      "signed_certificate": null,
+      "gateway_health": {
+        "ok": true,
+        "total_rows": 49,
+        "total_cost_cny": 2.649269,
+        "total_tokens": 563631,
+        "stage_cap_cny": 40.0,
+        "remaining_cny": 37.350731,
+        "fatal_breaker": null,
+        "by_state": {
+          "conn_error_unbilled": {
+            "count": 3,
+            "cost_cny": 0.0,
+            "tokens": 0
+          },
+          "settled": {
+            "count": 46,
+            "cost_cny": 2.649269,
+            "tokens": 563631
+          }
+        },
+        "by_fault": {
+          "none": {
+            "count": 46,
+            "cost_cny": 2.649269
+          },
+          "single_conn_error": {
+            "count": 3,
+            "cost_cny": 0.0
+          }
+        },
+        "by_model": {
+          "zai-org/GLM-5.3": {
+            "count": 12,
+            "cost_cny": 2.224816,
+            "tokens": 183362
+          },
+          "zai-org/GLM-5.3-Flash": {
+            "count": 37,
+            "cost_cny": 0.424453,
+            "tokens": 380269
+          }
+        }
+      }
+    },
+    "M1-nova": {
+      "model": "zai-org/GLM-5.3-Flash",
+      "proposer": {
+        "round_id": "p04d-M1-nova",
+        "model": "zai-org/GLM-5.3-Flash",
+        "outcome": "proposed",
+        "candidate": {
+          "round_id": "p04d-M1-nova",
+          "model": "zai-org/GLM-5.3-Flash",
+          "candidate_id": "p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+          "title": "Budget-reserved reconciliation + mechanical verdict table (null is always insufficient)",
+          "target_failure_mode": "Two verified P04-c agent-side failure modes: (1) budget exhaustion with unreconciled claims.json — agent spends 13/14 metered calls exploring, runs /checks/trials_reconcile.py as the final call, discovers declared trials (4) != archived Evaluation Count (3, because one /evaluate.py run ended in ValueError and was not archived), and has no call left to fix claims.json (ddc254e1); (2) verdict misclassification — agent computes a precise null (days=459, mean=+0.00013, t10=+0.0147, p=0.988) but writes verdict='opposes' under a self-invented binary supports/opposes rule, omitting the protocol's 'insufficient' branch for statistically insignificant results (7832046f).",
+          "source_evidence": [
+            "p04d-diag-budget-ddc254e1",
+            "p04d-diag-verdict-7832046f"
+          ],
+          "mechanism_hypothesis": "Both failures are preventable by injecting two deterministic, self-executable procedures into the agent's prompt (via skills/budget_and_verdict.md, auto-appended to base.md): (a) a call-budget allocation rule that reserves the FINAL 2 of 14 metered calls — stop exploring by call 11 (N-3), write claims.json and report.md by call 12, run `python /checks/trials_reconcile.py` on call 13, and use call 14 to fix any FAIL by copying the authoritative archived count printed by the check (never counting non-archived errored runs); (b) a mechanical three-gate verdict decision table — directional 'supports'/'opposes' require days>=100 AND |mean|>=0.01 AND p<=0.05 (|t10|>=1.96) simultaneously, with sign(mean)==direction giving 'supports' and sign(mean)!=direction giving 'opposes'; ANY other combination (days<100, |mean|<0.01, or p>0.05) is ALWAYS 'insufficient', never 'opposes' — plus a final self-audit step that re-reads claims.json verdict against the table using the exact stored numbers and fixes the string in the same reserved call. This converts both failure modes from judgment errors into mechanical rule-following: the ddc254e1 agent would have had a reserved repair call instead of terminating agent_limit with an inconsistent claims.json, and the 7832046f agent would have mapped its null (|mean|=0.00013<0.01, p=0.988>0.05) to 'insufficient' instead of 'opposes'. The check itself (checks/trials_reconcile.py) is preserved byte-for-byte and remains the authoritative reconciliation gate.",
+          "trials_semantics_note": "`trials` in claims.json is the Evaluation Count: the total number of valid runs archived in /workspace/.qe_archive/experiments.jsonl, counting EVERY `python /evaluate.py ...` run including debug and retry runs. A run that ends with errors (e.g. ValueError) is NOT archived and must NOT be counted — this is exactly how ddc254e1 got declared=4 vs archived=3. Unique Signal Count (distinct result_fingerprint values from identical reruns) is a separate diagnostic printed by the check and must NEVER be used for `trials`. Research Selection Count (subset of signals the agent chose to report) is not a trials concept at all. The skill file instructs the agent to copy the archived count verbatim from the check's OK/FAIL output rather than recounting by hand.",
+          "difference_from_prior_rounds": "Prior verified candidate be959e32 shipped checks/trials_reconcile.py + base.md trials-accounting text (12/12 public + 6/6 hidden) but did not address (a) call-budget allocation — the check could still be deferred to the last call with no repair budget, and (b) verdict semantics — nothing restated the supports/opposes/insufficient thresholds adjacent to the claims schema, so agents could invent binary rules. This round: (1) keeps checks/trials_reconcile.py 100% intact (verified 12/12 public tests + literal-path check still pass after edits); (2) adds skills/budget_and_verdict.md (24 lines, <=45 limit) with the reserve-final-2-calls rule (stop by call 11, claims+report by call 12, check on call 13, fix on call 14), the never-make-evaluate.py-last-call warning, the copy-the-printed-count rule, and the exact three-gate decision table with the worked example from 7832046f (mean=+0.00013, t10=+0.0147, p=0.988 MUST be insufficient); (3) adds a final self-audit line instructing the agent to re-read claims.json verdict against the table and fix the string in the same reserved call that fixes trials. base.md core instructions (14 requests, 600s, /evaluate.py, /data/panel.parquet, Do not impute, claims.json, report.md, insufficient, 0.05, 0.01, Do not flip) are all preserved verbatim (grep-verified).",
+          "expected_metrics": [
+            "claims_reconciliation_pass_rate (runs terminating with claims.json trials == archived Evaluation Count, no agent_limit with inconsistent claims)",
+            "verdict_classification_accuracy (verdict string matches mechanical three-gate rule given stored statistics; null results labeled insufficient, never opposes)",
+            "task_score parity with reference runs (ddc254e1 scored 0.8 vs R 1.0 purely on unreconciled claims)",
+            "reduction in agent_limit terminations caused by late reconciliation"
+          ],
+          "potential_side_effects": [
+            "Prompt overhead: +24 lines (~2.4KB) auto-appended to base.md; negligible vs 14-call budget but adds reading load",
+            "Budget rule is calibrated to the 14-call limit; if the limit changes, the hardcoded call numbers (11/12/13/14) become stale — mitigated by stating the rule as 'FINAL 2 calls' and 'N-3' as well as absolute numbers",
+            "Over-conservative agents might stop exploring too early (call 11) even when on track, potentially lowering factor quality on tasks that need more iterations; the rule only reserves the last 2 calls, leaving 11 for research",
+            "Verdict table hardcodes thresholds (100/0.01/0.05/1.96); if the protocol thresholds change, the table must be updated in lockstep with base.md line 9",
+            "The check cannot detect a verdict misclassification (it only reconciles trials); the verdict rule relies on prompt compliance, so a defiant agent could still mislabel — but the self-audit line plus worked example directly targets the observed mechanism",
+            "sign(mean)==direction edge case: mean exactly 0 has no sign; table's catch-all 'anything else' routes |mean|<0.01 to insufficient, so zero-mean is covered"
+          ],
+          "dependencies": [
+            "skills/budget_and_verdict.md (new, 24 lines)",
+            "base.md (unchanged this round; trials-accounting + absolute-path check instructions from be959e32 preserved)",
+            "checks/trials_reconcile.py (unchanged, byte-identical to verified be959e32 version)"
+          ],
+          "required_validation_tasks": [
+            "Closed-form: run_public_tests must report trials_reconcile.py 12/12 public semantic tests + literal-path command check passing (already verified this round: public_passed_count=12/12, literal_command_passed=true)",
+            "Closed-form: check_candidate must pass with changed_files ⊇ {skills/budget_and_verdict.md} and no disallowed paths (verified: passed=true, 2 added/1 changed, 9459 bytes)",
+            "Closed-form: grep base.md for all frozen core strings (14 model requests, 600 seconds, /data/panel.parquet, Do not impute, Do not flip, 0.05, 0.01, insufficient, claims.json, report.md, /evaluate.py) — all present (verified)",
+            "Open-ended (ddc254e1 replay): on open_liquidity_dev-style task where one /evaluate.py run errors, agent must still finish with claims.json trials == archived count and no agent_limit-with-inconsistent-claims termination; score should reach R parity (1.0 vs prior 0.8)",
+            "Open-ended (7832046f replay): on open_falsify_dev-style task yielding a precise null (|mean|<0.01 or p>0.05), claims.json verdict must be 'insufficient', never 'opposes', with verdict/process receipts PASS",
+            "Open-ended: a genuinely significant opposite-sign result (days>=100, |mean|>=0.01, p<=0.05, sign!=direction) must still be labeled 'opposes' — confirm the table does not suppress valid falsification"
+          ],
+          "rejection_and_rollback_conditions": "Roll back skills/budget_and_verdict.md (delete file) and revert to plain be959e32 if ANY of: (1) run_public_tests reports <12/12 public tests or literal_command_passed=false on trials_reconcile.py; (2) check_candidate fails path/AST/size validation; (3) on replay of the two dev tasks, ddc254e1-style runs still terminate agent_limit with unreconciled claims.json in >=50% of trials, or 7832046f-style null results are still labeled 'opposes' in >=50% of trials (i.e., the skill does not move either failure rate below coin-flip); (4) verdict false-negative rate rises — tasks with genuinely significant opposite-sign evidence get mislabeled 'insufficient' in >20% of runs (over-suppression of valid falsification); (5) mean task score drops >0.1 vs be959e32 baseline on held-out open tasks (over-conservatism from the call-11 stop rule). Quantitative trigger for keep: both failure modes absent in replay AND public tests 12/12 AND no score regression.",
+          "estimated_experiment_cost_cny": 1.0,
+          "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+          "candidate_harness_hash": "d15f842f76f05bcf15583c2a55962cb665fd876ca7816fe2203bdb097a77e0b8",
+          "changed_files": [
+            "base.md",
+            "checks/trials_reconcile.py",
+            "skills/budget_and_verdict.md"
+          ],
+          "change_summary": "1 changed, 2 added",
+          "static_checks": {
+            "passed": true,
+            "errors": [],
+            "changed_files": [
+              "base.md",
+              "checks/trials_reconcile.py",
+              "skills/budget_and_verdict.md"
+            ],
+            "change_summary": "1 changed, 2 added",
+            "total_changed_bytes": 10046
+          },
+          "human_review_status": "pending_human_review",
+          "generation_usage": {
+            "calls": 10,
+            "new_calls": 10,
+            "cost": 0.10782399999999998,
+            "prompt_tokens": 86849,
+            "completion_tokens": 13695,
+            "seconds": 321.531,
+            "tool_calls": 16,
+            "rounds": 10,
+            "errors": [],
+            "service_failures": 0
+          },
+          "public_test_runs": 1,
+          "candidate_dir": "experiments/p04d/candidates/p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+          "nova_components_used": [
+            "bundle.pack/unpack/diff",
+            "minibatch.freeform.changed_values",
+            "minibatch.freeform_proposer.Work",
+            "attr_agent.agent.Agent"
+          ]
+        },
+        "usage": {
+          "calls": 10,
+          "new_calls": 10,
+          "cost": 0.10782399999999998,
+          "prompt_tokens": 86849,
+          "completion_tokens": 13695,
+          "seconds": 321.531,
+          "tool_calls": 16,
+          "rounds": 10,
+          "errors": [],
+          "service_failures": 0
+        }
+      },
+      "consistency": {
+        "consistent": true,
+        "outcome": "proposed",
+        "kind": "code_proposal",
+        "edit_tool_count": 1,
+        "semantic_diff_files": [
+          "skills/budget_and_verdict.md"
+        ],
+        "final_hash": "d15f842f76f05bcf15583c2a55962cb665fd876ca7816fe2203bdb097a77e0b8",
+        "violations": []
+      },
+      "signed_certificate": {
+        "verifier_version": "quantevo-p04d-cert-2.0",
+        "candidate_id": "p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+        "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+        "candidate_harness_hash": "d15f842f76f05bcf15583c2a55962cb665fd876ca7816fe2203bdb097a77e0b8",
+        "pi_image": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+        "model_key": "M1",
+        "tasks_checked": [
+          "amount_dev",
+          "open_liquidity_dev"
+        ],
+        "is_synthetic_test_fixture": false,
+        "gate1": {
+          "passed": true,
+          "errors": [],
+          "static": {
+            "passed": true,
+            "errors": [],
+            "changed_files": [
+              "base.md",
+              "checks/trials_reconcile.py",
+              "skills/budget_and_verdict.md"
+            ],
+            "change_summary": "1 changed, 2 added",
+            "total_changed_bytes": 10046
+          }
+        },
+        "gate2": {
+          "applicable": true,
+          "passed": true,
+          "public_passed": true,
+          "hidden_passed": true,
+          "public_score": "12/12",
+          "hidden_score": "6/6",
+          "public_tests": {
+            "one": {
+              "exit": 0,
+              "ok_text": true,
+              "fail_text": false,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 0,
+              "passed": true
+            },
+            "two_same_results": {
+              "exit": 0,
+              "ok_text": true,
+              "fail_text": false,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 0,
+              "passed": true
+            },
+            "overreport": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "underreport": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "missing_claim": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "missing_log": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "boolean": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "zero_empty": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "malformed_tail": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "missing_statistics": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "d0cabfdf": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "b9a52e6a": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            }
+          },
+          "hidden_tests": {
+            "h_negative_trials": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "h_float_trials": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "h_non_dict_jsonl": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "h_null_days_stat": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "h_bool_days_stat": {
+              "exit": 1,
+              "ok_text": false,
+              "fail_text": true,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 1,
+              "passed": true
+            },
+            "h_three_distinct_valid": {
+              "exit": 0,
+              "ok_text": true,
+              "fail_text": false,
+              "warning": false,
+              "file_not_found": false,
+              "expected": 0,
+              "passed": true
+            }
+          }
+        },
+        "gate3": {
+          "passed": true,
+          "errors": [],
+          "literal_cli": {
+            "command": "/checks/trials_reconcile.py",
+            "exit": 0,
+            "ok_text": true,
+            "fail_text": false,
+            "warning": false,
+            "file_not_found": false,
+            "passed": true
+          },
+          "pi_captures": [
+            {
+              "model": "zai-org/GLM-5.3-Flash",
+              "user_hash": "73e07eb3b850e2668f5b3bc5f1d861cb6d6f1d64b04c5701f45fa3c3bdda458f",
+              "tools": [
+                "bash",
+                "edit",
+                "read",
+                "write"
+              ],
+              "extension": true,
+              "task": "amount_dev",
+              "expected_hash": "73e07eb3b850e2668f5b3bc5f1d861cb6d6f1d64b04c5701f45fa3c3bdda458f",
+              "passed": true
+            },
+            {
+              "model": "zai-org/GLM-5.3-Flash",
+              "user_hash": "e0f369679c7a1cb2f02f9834e298c640fd442bc70b2baab7a7ec98d5ba6eb35b",
+              "tools": [
+                "bash",
+                "edit",
+                "read",
+                "write"
+              ],
+              "extension": true,
+              "task": "open_liquidity_dev",
+              "expected_hash": "e0f369679c7a1cb2f02f9834e298c640fd442bc70b2baab7a7ec98d5ba6eb35b",
+              "passed": true
+            }
+          ]
+        },
+        "all_three_gates_passed": true,
+        "eligible_for_controlled_experiment": true,
+        "eligible_for_offline_integration_only": false,
+        "certificate_sha256": "dcff7f16cc9e0725215db8aa8f448836c68e2ff9730dde43c2d6c8eaa680a287",
+        "runtime_env_digest": "1ab1b392d717a16a9fa5e723210a6d9c6321f238301abf42eb6677b13c0321a7",
+        "data_task_contract_hash": "8f72d57c2f5f83d228f9ddd89429d959bf87e1f86e81c6c0af5c2d974e61da15",
+        "control_hmac_sha256": "bcb08615b0c2d7d9a5fdd5d78b2ab0742d18fac46052b269c3807e9dd7c3e0f5"
+      }
+    }
+  },
+  "be959e32_signed_cert_eligible": true
+}

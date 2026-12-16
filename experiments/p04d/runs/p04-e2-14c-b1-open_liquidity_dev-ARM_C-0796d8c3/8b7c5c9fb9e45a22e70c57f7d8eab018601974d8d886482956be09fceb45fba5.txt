@@ -1,0 +1,25 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """Liquidity Jump Instability (LJI).
+
+    RMS of day-over-day changes in log(amount) over the past 5 days.
+    High value = erratic trading liquidity. Output: dates x instruments,
+    NaN where amount is missing (no imputation).
+    """
+    amount = data["amount"]
+    log_a = np.log(amount.where(amount > 0))
+    d = log_a - log_a.shift(1)
+
+    # rolling RMS of diffs over 5-day window (5 diffs incl. current), min 4 valid
+    def rms(win):
+        v = win.to_numpy(dtype=float)
+        v = v[np.isfinite(v)]
+        if v.size < 4:
+            return np.nan
+        return float(np.sqrt(np.mean(v * v)))
+
+    lji = d.rolling(5, min_periods=4).apply(rms, raw=False)
+    return lji

@@ -1,0 +1,162 @@
+{
+  "generated_at": "2026-12-16T11:49:02Z",
+  "hypotheses": [
+    {
+      "hypothesis_id": "HYP-P04D-01",
+      "title": "16-Year Same-Sample Liquidity Instability Incremental Value & Structural Alpha Decay (2010–2025)",
+      "assigned_direction": -1,
+      "data_version": "panel_long_2009_2025.parquet (SHA-256 d7b0290e...)",
+      "protocol": "Same-formula/same-sample daily Spearman RankIC (5d open-to-open) + TS-CSNet V2 backtest (2017–2025 vs H00905)",
+      "observed_evidence": {
+        "combo_raw_16y": {
+          "days": 3880,
+          "mean_rank_ic": -0.04236,
+          "nw_t10": -13.4549,
+          "p_two_sided": 0.0,
+          "ic_win_rate_neg": 0.6747
+        },
+        "resid_full_16y": {
+          "days": 3880,
+          "mean_rank_ic": -0.01397,
+          "nw_t10": -6.2177,
+          "p_two_sided": 0.0,
+          "ic_win_rate_neg": 0.5778
+        },
+        "resid_full_early_2010_2016": {
+          "days": 1700,
+          "mean_rank_ic": -0.02122,
+          "nw_t10": -5.7272,
+          "p_two_sided": 0.0,
+          "ic_win_rate_neg": 0.6076
+        },
+        "resid_full_mid_2017_2021": {
+          "days": 1217,
+          "mean_rank_ic": -0.01287,
+          "nw_t10": -3.4235,
+          "p_two_sided": 0.00062,
+          "ic_win_rate_neg": 0.5892
+        },
+        "resid_full_late_2022_2025": {
+          "days": 963,
+          "mean_rank_ic": -0.00256,
+          "nw_t10": -0.6869,
+          "p_two_sided": 0.49215,
+          "ic_win_rate_neg": 0.5109
+        },
+        "strategy_net_excess_raw": -0.01628,
+        "strategy_net_excess_neutralized": -0.08807
+      },
+      "status": "verified_long_horizon_alpha_decay_and_turnover_drag",
+      "conclusion": "Revises P04-c's 2-year conclusion: over 16 years (2010–2025), liquidity instability residualized on vol10, ret5, log(float_mv), and PIT SW L1 industry had genuine incremental negative RankIC (-0.01397, NW t=-6.22), but decayed monotonically from -0.02122 (2010–2016) -> -0.01287 (2017–2021) -> -0.00256 (2022–2025). Under realistic 2017–2025 execution (17–18x annual turnover), net excess return is strongly negative."
+    },
+    {
+      "hypothesis_id": "HYP-P04D-02",
+      "title": "Autonomous 16-Year Multi-Factor Exploration: Quality-Only Refutation vs Volatility-Scaled Momentum",
+      "assigned_direction": 1,
+      "data_version": "panel_long_2009_2025.parquet (4,130d x 1,681 stocks; 2014–2025 PIT quarterly financials)",
+      "test_run_id": "p04-long16y-open_multifactor_16y_long-open_multifactor_16y_long-M1-16Y-b25ee50d",
+      "observed_evidence": {
+        "H1_val_qual_lowvol_ic": {
+          "days": 4065,
+          "mean_rank_ic": 0.03412,
+          "nw_t10": 5.1676
+        },
+        "H2_pit_quality_only_ic": {
+          "days": 2765,
+          "mean_rank_ic": 0.00451,
+          "nw_t10": 1.0134,
+          "p": 0.3109
+        },
+        "H3_vol_scaled_momentum_ic": {
+          "days": 3875,
+          "mean_rank_ic": 0.02778,
+          "nw_t10": 4.9428
+        },
+        "H3_strategy_backtest_2017_2025": {
+          "Ann_Return": 0.0998,
+          "Bench_Ann_Return": 0.03247,
+          "Ann_Excess": 0.06521,
+          "Ann_Arith_Excess": 0.05694,
+          "Simple_Ret_Diff": 0.06733,
+          "Ann_Vol": 0.17834,
+          "Sharpe": 0.55958,
+          "Tracking_Error": 0.10094,
+          "IR": 0.56412,
+          "ExPost_Beta": 0.74388,
+          "MaxDD": -0.29706,
+          "Rel_MaxDD": -0.2288,
+          "Ann_OneWay_Turnover": 3.63792,
+          "Yearly_Excess_WinRate": 0.66667,
+          "Final_NAV": 2.35777,
+          "Final_Excess_NAV": 1.76752
+        }
+      },
+      "status": "exploratory_historical_positive_with_exposed_window_caveat",
+      "conclusion": "Autonomous GLM-5.3-Flash verified that standalone PIT quality (roe/np_yoy/cfo) is weak (t=1.01), then constructed a low-turnover (3.64x/yr) volatility-scaled 230d-skip-20d momentum signal delivering +6.52% annualized excess return (IR=+0.564) vs H00905 over 2017–2025. Caveat: 2022–2025 is previously exposed history, linear cost model omits large-AUM impact, and this is NOT a live-trading claim."
+    },
+    {
+      "hypothesis_id": "HYP-P04D-03",
+      "title": "Simple Low-Turnover Multi-Factor Equal-Weight vs Purged Rolling Ridge (2017–2025 Minimal Strategy Study)",
+      "assigned_direction": 1,
+      "data_version": "panel_long_2009_2025.parquet + TS-CSNet V2 panel_extended_2009_2025.npz",
+      "observed_evidence": {
+        "low_turn20_single": {
+          "Ann_Return": 0.06176,
+          "Bench_Ann_Return": 0.03247,
+          "Ann_Excess": 0.02837,
+          "Ann_Arith_Excess": 0.02002,
+          "Simple_Ret_Diff": 0.02929,
+          "Ann_Vol": 0.16859,
+          "Sharpe": 0.36634,
+          "Tracking_Error": 0.10607,
+          "IR": 0.1887,
+          "ExPost_Beta": 0.6937,
+          "MaxDD": -0.36518,
+          "Rel_MaxDD": -0.25204,
+          "Ann_OneWay_Turnover": 4.68414,
+          "Yearly_Excess_WinRate": 0.55556,
+          "Final_NAV": 1.71659,
+          "Final_Excess_NAV": 1.28685
+        },
+        "ew_4f_low_turnover": {
+          "Ann_Return": 0.04915,
+          "Bench_Ann_Return": 0.03247,
+          "Ann_Excess": 0.01615,
+          "Ann_Arith_Excess": 0.00853,
+          "Simple_Ret_Diff": 0.01667,
+          "Ann_Vol": 0.17125,
+          "Sharpe": 0.28697,
+          "Tracking_Error": 0.12822,
+          "IR": 0.06655,
+          "ExPost_Beta": 0.6454,
+          "MaxDD": -0.35531,
+          "Rel_MaxDD": -0.34199,
+          "Ann_OneWay_Turnover": 3.40949,
+          "Yearly_Excess_WinRate": 0.55556,
+          "Final_NAV": 1.54122,
+          "Final_Excess_NAV": 1.15539
+        },
+        "rolling_ridge_6f_purged": {
+          "Ann_Return": 0.0218,
+          "Bench_Ann_Return": 0.03247,
+          "Ann_Excess": -0.01034,
+          "Ann_Arith_Excess": -0.0137,
+          "Simple_Ret_Diff": -0.01067,
+          "Ann_Vol": 0.19407,
+          "Sharpe": 0.11232,
+          "Tracking_Error": 0.10617,
+          "IR": -0.129,
+          "ExPost_Beta": 0.79774,
+          "MaxDD": -0.40935,
+          "Rel_MaxDD": -0.29526,
+          "Ann_OneWay_Turnover": 9.14218,
+          "Yearly_Excess_WinRate": 0.44444,
+          "Final_NAV": 1.21462,
+          "Final_Excess_NAV": 0.91055
+        }
+      },
+      "status": "verified_local_deterministic_baseline",
+      "conclusion": "Simple low-turnover signals (LowTurn20: +2.84% excess, 4.68x turnover; EW-4F: +1.62% excess, 3.41x turnover) outperformed 3y rolling purged Ridge (-1.03% excess, 9.14x turnover), showing rolling estimation turnover can erase linear multi-factor RankIC gains."
+    }
+  ]
+}

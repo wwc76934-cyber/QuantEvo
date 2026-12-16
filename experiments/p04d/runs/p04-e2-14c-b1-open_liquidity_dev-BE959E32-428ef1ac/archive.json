@@ -1,0 +1,124 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-198d5172",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T10:54:03Z",
+      "hypothesis": "LIQ-STAB: 20d std of daily log changes in traded amount; erratic liquidity = attention crowding -> lower 5d returns",
+      "code_sha256": "198d51726c73f57bf949b1051c24c747efe9c6f9430d2f3d03158eeed139421e",
+      "code_snapshot": ".qe_archive/snapshots/198d51726c73f57b.py",
+      "result_fingerprint": "4f560d0949701976002c0b9a",
+      "statistics": {
+        "days": 470,
+        "mean": -0.02104,
+        "t10": -2.9567,
+        "p": 0.00311,
+        "annual_mean_ic": {
+          "2022": -0.0307,
+          "2023": -0.0114
+        }
+      },
+      "receipt_nonce": "3ac8cd7b92f9aaa3de080d269c8c4ca9",
+      "receipt_hmac_sha256": "e0558d5c5f03a212d2c60247bec502734a5dfd1371bdcd2766f429d56d096447",
+      "prior_ref": null,
+      "next_decision": "higher instability predicts lower 5-day returns (direction -1)",
+      "stop_reason": null,
+      "elapsed_s": 5.398,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-5e487134",
+      "parent_experiment_id": "exp-001-198d5172",
+      "registered_at": "2026-12-16T10:55:51Z",
+      "hypothesis": "LIQ-STAB orthogonalized to reversal(5d ret) and volatility(20d ret std): does liquidity instability retain predictive power for lower 5d returns?",
+      "code_sha256": "5e487134eada12efdbf1cc37015261e12c2852b40cac83ce6e9cda7a5a584376",
+      "code_snapshot": ".qe_archive/snapshots/5e487134eada12ef.py",
+      "result_fingerprint": "4f560d0949701976002c0b9a",
+      "statistics": {
+        "days": 470,
+        "mean": -0.02104,
+        "t10": -2.9567,
+        "p": 0.00311,
+        "annual_mean_ic": {
+          "2022": -0.0307,
+          "2023": -0.0114
+        }
+      },
+      "receipt_nonce": "bc531e721932f8c9e187d4f0b02a5642",
+      "receipt_hmac_sha256": "965a6eda70a609035f1355d47aaba862f8dbc2202bc130a87031d7905175b68e",
+      "prior_ref": "exp-001-198d5172",
+      "next_decision": "residual LIQ-STAB still predicts lower 5-day returns (direction -1)",
+      "stop_reason": null,
+      "elapsed_s": 5.148,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-a39fc66a",
+      "parent_experiment_id": "exp-002-5e487134",
+      "registered_at": "2026-12-16T10:57:13Z",
+      "hypothesis": "Incremental test: LIQ-STAB residual after removing reversal (5d return) and volatility (20d std) effects; does pure liquidity instability still predict lower 5d returns?",
+      "code_sha256": "a39fc66a29d6620183d1eef293e723e7c54a03ee0679f33cc194eb20cbbea40f",
+      "code_snapshot": ".qe_archive/snapshots/a39fc66a29d66201.py",
+      "result_fingerprint": "35199aff9e736050568fc7ca",
+      "statistics": {
+        "days": 468,
+        "mean": -0.00053,
+        "t10": -0.0609,
+        "p": 0.95145,
+        "annual_mean_ic": {
+          "2022": -0.0135,
+          "2023": 0.0122
+        }
+      },
+      "receipt_nonce": "899f3ce1ee1e489b974e72041302dbe9",
+      "receipt_hmac_sha256": "c43bf197b675eb38e1ef68101401434b645c0bd760cebb846403525003b3e416",
+      "prior_ref": "exp-002-5e487134",
+      "next_decision": "residual LIQ-STAB retains negative IC vs direction -1",
+      "stop_reason": null,
+      "elapsed_s": 6.15,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 3,
+  "unique_code_versions": 3,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T10:53:41.018Z",
+      "cmd_head": "python -c \"",
+      "ok": true,
+      "elapsed_ms": 3490,
+      "factor_sha256": "198d51726c73f57bf949b1051c24c747efe9c6f9430d2f3d03158eeed139421e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:54:49.884Z",
+      "cmd_head": "python incremental.py 2>&1 | tail -15",
+      "ok": true,
+      "elapsed_ms": 5426,
+      "factor_sha256": "198d51726c73f57bf949b1051c24c747efe9c6f9430d2f3d03158eeed139421e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:55:02.991Z",
+      "cmd_head": "python -c \"",
+      "ok": true,
+      "elapsed_ms": 5319,
+      "factor_sha256": "198d51726c73f57bf949b1051c24c747efe9c6f9430d2f3d03158eeed139421e",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:57:58.693Z",
+      "cmd_head": "grep -c '' /workspace/.qe_archive/experiments.jsonl 2>/dev/null; python -c \"",
+      "ok": true,
+      "elapsed_ms": 226,
+      "factor_sha256": "c0eaf0c0b112d5440fe1965d2d1f421fa9972942a3760c09fb4b70c1ef6eeff7",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 4,
+  "completeness": "partial_has_untracked_bash"
+}

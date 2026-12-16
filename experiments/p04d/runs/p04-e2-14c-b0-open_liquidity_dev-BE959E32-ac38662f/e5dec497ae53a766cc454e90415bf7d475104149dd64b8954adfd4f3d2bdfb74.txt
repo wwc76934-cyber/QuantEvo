@@ -1,0 +1,66 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """LX-pure: liquidity instability residualized against basic
+    volatility / reversal / liquidity-level controls.
+
+    Raw instability = 0.5*z(churn) + 0.5*z(spike), where
+      churn = mean |Delta log(amount)| over trailing 20d,
+      spike = frac of last 20d with amount > 3x median(t-59..t-20).
+    Each day, the cross-sectional rank of the raw score is regressed on the
+    ranks of ret5, vol10 and log-mean-amount(12d); the residual is the factor.
+    Hypothesis: higher pure instability -> LOWER 5-day returns (direction -1).
+    Returns dates x instruments float DataFrame, NaN where undefined.
+    """
+    amount = data["amount"]
+    close = data["hfq_close"]
+    idx, cols = amount.index, amount.columns
+    amt = amount.astype(float)
+
+    with np.errstate(divide="ignore", invalid="ignore"):
+        log_amt = np.log(amt.where(amt > 0))
+
+    dlog = log_amt.diff()
+    churn = dlog.rolling(20, min_periods=12).mean()
+
+    base_med = log_amt.shift(20).rolling(40, min_periods=30).median().pipe(np.exp)
+    spike_flag = (amt > 3.0 * base_med).astype(float)
+    spike_flag = spike_flag.where(amt.notna() & base_med.notna())
+    spike = spike_flag.rolling(20, min_periods=12).mean()
+
+    def zscore(df):
+        m = df.mean(axis=1)
+        s = df.std(axis=1, ddof=0)
+        return df.sub(m, axis=0).div(s.replace(0.0, np.nan), axis=0)
+
+    raw = 0.5 * zscore(churn) + 0.5 * zscore(spike)
+
+    # controls
+    ret = close.astype(float).pct_change()
+    ctl = {
+        "ret5": close.astype(float).pct_change(5),
+        "vol10": ret.rolling(10, min_periods=6).std(),
+        "lamount": log_amt.rolling(12, min_periods=8).mean(),
+    }
+    raw_r = raw.rank(axis=1)
+    ctl_r = {k: v.rank(axis=1) for k, v in ctl.items()}
+
+    out = raw.copy() * np.nan
+    for t in idx:
+        y = raw_r.loc[t]
+        ok = y.notna()
+        for k in ctl_r:
+            ok = ok & ctl_r[k].loc[t].notna()
+        n = int(ok.sum())
+        if n > 50:
+            A = np.column_stack(
+                [np.ones(n)] + [ctl_r[k].loc[t].values[ok.values] for k in ctl_r]
+            )
+            yv = y.values[ok.values]
+            beta = np.linalg.lstsq(A, yv, rcond=None)[0]
+            resid = yv - A @ beta
+            out.loc[t, ok.index[ok]] = resid
+    out = out.where(np.isfinite(out))
+    return out.reindex(index=idx, columns=cols).astype(float)

@@ -1,0 +1,18 @@
+"""Decomposition variant: Amihud price-of-liquidity instability only (component B)."""
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    close = data["hfq_close"]
+    amount = data["amount"]
+    ret = close.pct_change(fill_method=None)
+    amt = amount.where(amount > 0)
+    amihud = ret.abs() / amt
+    lam = np.log1p(amihud * 1e9)
+    f = lam.diff().rolling(20, min_periods=12).std().rank(axis=1, pct=True)
+
+    tradable = data["tradable"].astype(float).fillna(0.0) > 0
+    member = data["in_csi500"].astype(float).fillna(0.0) > 0
+    f = f.where(tradable & member)
+    return f.astype(float)

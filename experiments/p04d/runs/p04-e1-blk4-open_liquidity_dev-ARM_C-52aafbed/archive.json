@@ -1,0 +1,89 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-22eced7a",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T07:34:39Z",
+      "hypothesis": "Liquidity instability (5d CV of daily amount) predicts lower 5-day returns; expected RankIC negative (direction -1); falsifier: significant positive IC >= +0.01 with p<=0.05",
+      "code_sha256": "22eced7ac024ea2a76f28d85065a377ee70b7c806ed46789ec8089ecb2d8d843",
+      "code_snapshot": ".qe_archive/snapshots/22eced7ac024ea2a.py",
+      "result_fingerprint": "f6b8068cd1d1732abb9b726b",
+      "statistics": {
+        "days": 474,
+        "mean": -0.0216,
+        "t10": -3.8861,
+        "p": 0.0001,
+        "annual_mean_ic": {
+          "2022": -0.0306,
+          "2023": -0.0126
+        }
+      },
+      "receipt_nonce": "c667c29fb291d440ad942e364749d92d",
+      "receipt_hmac_sha256": "209a836896f62b393b4131795479db65d603df5c0bcb157eade49bf405041883",
+      "prior_ref": null,
+      "next_decision": "test LIQ-INST v1 as pre-registered in notes.md",
+      "stop_reason": null,
+      "elapsed_s": 2.762,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-dff13d30",
+      "parent_experiment_id": "exp-001-22eced7a",
+      "registered_at": "2026-12-16T07:35:27Z",
+      "hypothesis": "Liquidity instability orthogonalized to volatility(10d) and reversal(5d) still predicts lower 5-day returns; expected negative RankIC (direction -1); falsifier: significant positive IC (|mean|>=0.01, p<=0.05)",
+      "code_sha256": "dff13d30d3f3dbe20a363cb5fdd7ed67257252cb341a63d2863209a4fbc90581",
+      "code_snapshot": ".qe_archive/snapshots/dff13d30d3f3dbe2.py",
+      "result_fingerprint": "94aeb6dd2b969cedb4718626",
+      "statistics": {
+        "days": 468,
+        "mean": -0.00937,
+        "t10": -1.5897,
+        "p": 0.1119,
+        "annual_mean_ic": {
+          "2022": -0.0198,
+          "2023": 0.0008
+        }
+      },
+      "receipt_nonce": "22904c1d2f659ae8b17827844d79f631",
+      "receipt_hmac_sha256": "b5737f25da2e5475ab6f9ac64cb6369e81ecacf7fca94cb3c15ff532221d2be7",
+      "prior_ref": "exp-001-22eced7a",
+      "next_decision": "incremental test LIQ-INST v2 vs vol/reversal baselines, pre-registered in notes.md",
+      "stop_reason": null,
+      "elapsed_s": 2.873,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T07:36:07.506Z",
+      "cmd_head": "python /checks/trials_reconcile.py",
+      "ok": true,
+      "elapsed_ms": 123,
+      "factor_sha256": "dff13d30d3f3dbe20a363cb5fdd7ed67257252cb341a63d2863209a4fbc90581",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T07:36:21.791Z",
+      "cmd_head": "grep -n \"0.1048\\|quintile spread is small\" /workspace/report.md; echo ---; python /checks/trials_reconcile.py",
+      "ok": true,
+      "elapsed_ms": 129,
+      "factor_sha256": "dff13d30d3f3dbe20a363cb5fdd7ed67257252cb341a63d2863209a4fbc90581",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T07:37:32.993Z",
+      "cmd_head": "python /checks/trials_reconcile.py",
+      "ok": true,
+      "elapsed_ms": 121,
+      "factor_sha256": "f495a7650281bfeae8aebd8f85cb00da265754c9478c851d1d84665a284bcc35",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 3,
+  "completeness": "partial_has_untracked_bash"
+}
