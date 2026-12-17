@@ -21,8 +21,9 @@ def signals(data):
     turn = data['turn'].rolling(60,min_periods=40).mean()
     q = 1.5 - turn.rank(axis=1,pct=True)
     m = ((c/c.shift(230)-1.0)-(c/c.shift(20)-1.0)).rank(axis=1,pct=True)
-    ret = c.pct_change(fill_method=None)
-    market = ret.where(member).mean(axis=1)
+    ret = c.astype('float64').pct_change(fill_method=None)
+    # Reduce compact member vectors, independent of all-NaN future columns.
+    market = ret.where(member).apply(lambda row: row.dropna().mean(), axis=1)
     beta = ret.rolling(60,min_periods=40).cov(market).div(market.rolling(60,min_periods=40).var(),axis=0)
     amount = data['amount'].rolling(20,min_periods=15).mean()
     mv = data['float_mv']
