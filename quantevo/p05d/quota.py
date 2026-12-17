@@ -34,7 +34,7 @@ def bind(db_path,run,task,cap,*,family=None,original=None):
 
 
 def reconcile(db_path,run):
-    with closing(sqlite3.connect(f'file:{Path(db_path).as_posix()}?mode=ro',uri=True)) as db:
+    with closing(sqlite3.connect(Path(db_path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
         n,c,t,u=db.execute("""SELECT count(*),coalesce(sum(cost),0),coalesce(sum(tokens),0),
             coalesce(sum(state IN ('uncertain','reserved','pending')),0) FROM calls WHERE run=?""",(run,)).fetchone()
         return dict(attempts=n,conservative_cny=c/1e6,tokens_reserved_or_used=t,uncertain_or_open=u)

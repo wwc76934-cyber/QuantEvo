@@ -67,6 +67,7 @@ def retrospective():
         code=d/'factor.py'
         sha=digest(code) if code.is_file() else None
         matches=bool(sha and rec.get('factor_code_sha256')==sha)
+        prefix_match=bool(sha and rec.get('factor_code_sha256')==sha[:16])
         bt=next((b for b in reversed(bts) if b.get('code_sha256')==sha),None)
         vals=fields(rec,bt)
         report=(d/'report.md').read_text('utf8',errors='replace') if (d/'report.md').exists() else ''
@@ -81,7 +82,7 @@ def retrospective():
             valid=run['eval']['valid_research_complete'],cost=run['cost_cny'],max_wait=max(lat,default=None),
             tool_s=sum((x.get('elapsed_ms') or 0)/1000 for x in rt),experiments=len(exp),
             unique_signals=len({e['result_fingerprint'] for e in exp if e.get('result_fingerprint')}),
-            final_sha_match=matches,loose_hits=old_hits,labelled_exact=hits,
+            final_sha_match=matches,legacy_prefix_match=prefix_match,loose_hits=old_hits,labelled_exact=hits,
             v3_grade='unknown_authentication',notes_order=None,verified_memory=None,
             fatal=bool(run['eval']['fatal_violations']),v2_grounded=dims.get('evidence_utilization',{}).get('grounded_in_report'))
     save(OUT/'regrade.json',rows)

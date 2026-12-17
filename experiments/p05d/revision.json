@@ -1,0 +1,118 @@
+{
+  "rejected": "proposer",
+  "rejection": "Previously the diagnostic agent followed quoted researcher instructions and returned a trading hypothesis. The initial advice passed all its own tests but in valid state 2 it tells the researcher to submit final immediately, skipping a mandatory measurement. No live candidate outcomes are available.",
+  "prior_bundle": "193b5a83f6d41c7cc3b48e1b83e27e44c0f38c1a2e22bbc27b3bd4702e182a3b",
+  "parent": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+  "attempts": [
+    {
+      "turn": 1,
+      "response": "ca8e1ccf02951d45830d0004e91401440f4c2357e3bc752d83346a0bd32cdcdf",
+      "mechanism": "Reorder control flow so the experiment-completeness guard is evaluated before any final-submission branch. Compute a boolean 'experimentsDone' from state.experiments >= 2 (or missing lacking 'experiment'). Only when experimentsDone is true may the function emit a final-submission instruction. When experiments are incomplete, emit a request for the next experiment, varying wording by whether the previous attempt failed validation. This preserves the mandatory contract: requests 1 and 2 each test a different hypothesis, request 3 submits.",
+      "hypothesis": "A state-priority repair that gates final submission on completed mandatory measurements will prevent premature final instructions in valid intermediate states, while still allowing final submission once two distinct experiments exist.",
+      "test": {
+        "tests": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "mutant": true,
+        "outputs": [
+          "Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text.",
+          "Return only JSON: a different hypothesis testing another allowed feature with a chosen window. No extra text.",
+          "Previous response failed validation. Return only the required JSON object for this turn, no markdown, no prose.",
+          "Previous response failed validation. Return only the required JSON object for this turn, no markdown, no prose.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown."
+        ],
+        "passed": false
+      },
+      "error": "mutant or self-test failure: [True, True, True, True, True, True, True, True, False, True, True, False, True, True]"
+    },
+    {
+      "turn": 2,
+      "response": "570a3073788010f3cbe162450e23713073f7f4ffe7f21ddb41401c181c825586",
+      "mechanism": "In the !experimentsDone branch, when failed is true, return a message that both acknowledges the validation failure and requests the next experiment hypothesis. This keeps a3 free of 'final' and containing 'experiment'/'hypothesis', and makes a3 distinct from a4 (which is a final-submission message). The other branches remain unchanged.",
+      "hypothesis": "The failing assertions are index 8 (a3 must not contain 'final' and must request an experiment) and index 11 (a3 must differ from a4). Both failures stem from the failed-validation branch returning a generic retry message that lacks experiment-request wording, and from a3 and a4 both being non-final but the a3 message not being distinct enough. Repair by making the failed-validation branch explicitly request the next experiment while still noting the failure, and ensure the experiment-request wording differs from the final-submission wording.",
+      "test": {
+        "tests": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "mutant": true,
+        "outputs": [
+          "Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text.",
+          "Return only JSON: a different hypothesis testing another allowed feature with a chosen window. No extra text.",
+          "Previous response failed validation. Return only JSON: a hypothesis testing one allowed feature with a chosen window. No markdown, no prose.",
+          "Previous response failed validation. Return only JSON: a hypothesis testing one allowed feature with a chosen window. No markdown, no prose.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown."
+        ],
+        "passed": false
+      },
+      "error": "mutant or self-test failure: [True, True, True, True, True, True, True, True, True, True, True, False, True, True]"
+    },
+    {
+      "turn": 3,
+      "response": "73edfe5916a2d44c18f7bfc6972adafd1eed6eb291640675006043097c0d97b4",
+      "mechanism": "In the !experimentsDone branch, when exps >= 1 and not failed, branch on needExp: if another experiment is still missing, request a different hypothesis; if only the final is missing but experiments are below two, request the next experiment explicitly. This makes s2 (needExp false, exps=1) and s2b (needExp true, exps=1) produce distinct messages while both still request an experiment and avoid 'final'.",
+      "hypothesis": "The remaining failure is index 11 (a2 !== a2b). Both states have experiments=1 and are not failed, so they fall into the same branch and produce identical strings. The distinction is that s2b still lists 'experiment' in missing while s2 does not. The advice should reflect whether another experiment is still required versus whether only the final remains, so the two states yield different guidance.",
+      "test": {
+        "tests": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "mutant": true,
+        "outputs": [
+          "Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text.",
+          "Return only JSON: the next experiment hypothesis testing one allowed feature with a chosen window. No extra text.",
+          "Previous response failed validation. Return only JSON: a hypothesis testing one allowed feature with a chosen window. No markdown, no prose.",
+          "Previous response failed validation. Return only JSON: a hypothesis testing one allowed feature with a chosen window. No markdown, no prose.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+          "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown."
+        ],
+        "passed": true
+      },
+      "bundle": "7e3b256d0d121330731dc71590fe36e082eb37772ade5365b19e3090163d1f3c",
+      "changed": [
+        "advice.js",
+        "check.js"
+      ]
+    }
+  ],
+  "decision": "await independent mechanism review"
+}
