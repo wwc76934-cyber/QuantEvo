@@ -1,0 +1,122 @@
+[
+  {
+    "ts": "2026-12-17T06:10:28.880Z",
+    "cmd_head": "ls -la /workspace/ && cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 92,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:10:29.658Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volatility regime momentum skip\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 866,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:10:54.204Z",
+    "cmd_head": "sed -n 1,80p /evaluate.py; echo ===; ls /tools; echo ===; sed -n 1,60p /tools/backtest.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 39,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:11:39.769Z",
+    "cmd_head": "mkdir -p /workspace && cd /workspace && cat > notes.md <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 84,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:14:19.472Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_v0_uncond.py --hypothesis \"unconditional skip-mom 120/20 baseline\" --direction 1 2>&1 | tail -30; echo ================; python3 /eva",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 150034,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:16:21.625Z",
+    "cmd_head": "cd /workspace && for v in v0_uncond v1_gate_low v2_gate_high v3_blend; do nohup python3 /evaluate.py --file f_$v.py --hypothesis \"$v\" --direction 1 > eval_$v.log 2>&1 & done; sleep",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 100020,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:17:17.179Z",
+    "cmd_head": "cd /workspace && sleep 45; for f in eval_*.log; do echo \"== $f\"; grep -E '\"(mean_rank_ic|nw_t10|p_value|implied_turnover|resid|causal|verdict|days|quality)\"' \"$f\" | head -20; done;",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 45078,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:17:23.442Z",
+    "cmd_head": "cd /workspace && ps aux | grep -c evaluate; ls -la eval_*.log; cat eval_v0_uncond.log; cat .qe_archive/experiments.jsonl 2>/dev/null | head -2",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 99,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:17:42.065Z",
+    "cmd_head": "cd /workspace && sed -n 80,140p /evaluate.py; echo ==V1==; cat eval_v1_gate_low.log; echo ==V3==; cat eval_v3_blend.log",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 48,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T06:18:23.097Z",
+    "cmd_head": "cd /workspace && python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 279,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T06:20:24.242Z",
+    "cmd_head": "cd /workspace && sleep 110; for f in rc_*.log; do echo \"== $f\"; python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 111133,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T06:21:05.824Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 217,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-17T05:07:59.486Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 24,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:07:59.748Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility value book-to-price\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 287,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:08:06.916Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value bp book-to-price composite combination\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 631,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:08:06.934Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility vol60 realized volatility\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 651,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:08:39.342Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -30; echo ---; python3 /tools/backtest.py --help 2>&1 | head -30; echo ---; ls /workspace",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 536,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:12:44.837Z",
+    "cmd_head": "cd /workspace && \\",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 150013,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:15:13.270Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_lv60.py --hypothesis \"Standalone LV60=-vol60 low-vol leg positive RankIC\" --direction 1 2>&1 | tail -40; echo \"=====COMBO=====\";",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 133512,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:16:35.492Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_combo.py --hypothesis \"Composite 0.5 BP + 0.5 LV60 beats both standalone legs\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 72457,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:17:46.013Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_bp.py --direction 1 --label \"bp_standalone\" > /tmp/bt_bp.json 2>&1; python3 /tools/backtest.py --file factor_lv60.py --dir",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 49270,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

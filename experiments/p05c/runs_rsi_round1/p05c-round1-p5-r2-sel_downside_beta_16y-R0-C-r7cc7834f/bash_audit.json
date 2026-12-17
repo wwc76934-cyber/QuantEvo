@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-17T04:46:18.892Z",
+    "cmd_head": "cat /data/schema.json; echo ---; ls -la /workspace",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 30,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:46:19.404Z",
+    "cmd_head": "python3 /tools/kb_query.py \"downside semi-volatility\" ; python3 /tools/kb_query.py \"vol10 low_turn60\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 540,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:46:38.897Z",
+    "cmd_head": "python3 /tools/kb_query.py \"vol10 volatility\" 2>&1 | head -50; echo ====; python3 /tools/kb_query.py \"low_turn60 turnover\" 2>&1 | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 548,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:48:10.694Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility (negated std of negative daily returns) predicts higher 5d returns, raw\" --direction 1",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60092,
+    "factor_sha256": "6c83d448641f90d16106080a271fd879da3825dffe809727c34ec848e6c544c4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:49:46.484Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility (negated std of negative daily returns) predicts higher 5d returns, raw\" --direction 1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90371,
+    "factor_sha256": "6c83d448641f90d16106080a271fd879da3825dffe809727c34ec848e6c544c4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:51:13.402Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility (negated std of negative daily returns) predicts higher 5d returns, raw\" --direction 1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 74527,
+    "factor_sha256": "6c83d448641f90d16106080a271fd879da3825dffe809727c34ec848e6c544c4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:53:09.696Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility (negated), industry/size-neutralized, predicts higher 5d returns\" --direction 1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 73612,
+    "factor_sha256": "8292eac43e9b46814dbc73df0d5fea28bad171a6e753b9d25be1b2ea1f5c0283",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:53:37.051Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"downside_semivol60_neg_ind_size_neutralized\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 15168,
+    "factor_sha256": "8292eac43e9b46814dbc73df0d5fea28bad171a6e753b9d25be1b2ea1f5c0283",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:54:55.360Z",
+    "cmd_head": "ls -la /workspace && python3 -c \"import json; c=json.load(open('/workspace/claims.json')); print(c)\" && python3 -c \"import factor, pandas as pd; print('factor.py imports OK, comput",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1274,
+    "factor_sha256": "8292eac43e9b46814dbc73df0d5fea28bad171a6e753b9d25be1b2ea1f5c0283",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

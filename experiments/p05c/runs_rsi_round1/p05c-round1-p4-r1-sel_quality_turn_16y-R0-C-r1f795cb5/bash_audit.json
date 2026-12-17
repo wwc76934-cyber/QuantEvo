@@ -1,0 +1,102 @@
+[
+  {
+    "ts": "2026-12-17T04:31:21.205Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 29,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:31:21.534Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low_turn60 turnover quality roe gross_margin cfo\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 352,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:34:26.351Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"PIT quality blend (0.3) added to low_turn60 improves 5d predictability vs standalone low-turnover\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 8510,
+    "factor_sha256": "6e9766e531300165ea6342047f46eecbb8598714cafe7b46d1a8aa0e83f6b627",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:37:16.230Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"PIT quality blend (0.3) added to low_turn60 improves 5d predictability vs standalone low-turnover\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 74305,
+    "factor_sha256": "8120dfbfba483a257198ac6e6c3d1f8ec57f62f65de36862ae6cc2ea740723d6",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:39:18.714Z",
+    "cmd_head": "cd /workspace && cp factor.py factor_composite_v1.py && cat > factor.py << 'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 36,
+    "factor_sha256": "a51710abd1e7c40c75ed9e68f97b86081f3817ca5b2db8ac9d0f4e8d187bf85b",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:39:56.433Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"baseline_low_turn60\" 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 31168,
+    "factor_sha256": "a51710abd1e7c40c75ed9e68f97b86081f3817ca5b2db8ac9d0f4e8d187bf85b",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:40:50.114Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Standalone low_turn60 baseline (direction +1) for head-to-head vs quality composite\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 84850,
+    "factor_sha256": "a51710abd1e7c40c75ed9e68f97b86081f3817ca5b2db8ac9d0f4e8d187bf85b",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:41:36.108Z",
+    "cmd_head": "cd /workspace && cp factor_composite_v1.py factor.py && python3 /tools/backtest.py --direction 1 --label \"composite_v1_lt0.7_q0.3\" 2>&1 | python3 -c \"import json,sys; r=json.load(s",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 16276,
+    "factor_sha256": "8120dfbfba483a257198ac6e6c3d1f8ec57f62f65de36862ae6cc2ea740723d6",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:43:33.485Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"composite_v1_lt0.7_q0.3\" > bt_composite_v1.txt 2>&1; grep -o '\"fee_1x\":{[^}]*}' bt_composite_v1.txt | head -1; gr",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14747,
+    "factor_sha256": "8120dfbfba483a257198ac6e6c3d1f8ec57f62f65de36862ae6cc2ea740723d6",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:43:40.582Z",
+    "cmd_head": "cd /workspace && grep -oE '\"(Ann_Return|Ann_Excess|IR|Sharpe|Max_Drawdown|Ann_OneWay_Turnover|ExPost_Beta|fee_0x_ann_excess|fee_2x_ann_excess|fee_2x_ir)\": ?[-0-9.nul]+' bt_composit",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 15,
+    "factor_sha256": "8120dfbfba483a257198ac6e6c3d1f8ec57f62f65de36862ae6cc2ea740723d6",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  }
+]

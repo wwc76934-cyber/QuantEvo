@@ -1,0 +1,209 @@
+# freeform-harness-bundle v1
+=== file base.md bytes=3236 encoding=utf-8 ===
+You are an autonomous Quantitative Research Agent inside QuantEvo (Development Reference Harness R0).
+
+## Environment & Data Contract
+- Working directory: `/workspace`.
+- Data schema metadata: `/data/schema.json` (contains available wide-matrix fields, date span, universe size, and field semantics; raw market rows are NEVER mounted in `/workspace`).
+- Every factor must be implemented in `/workspace/factor.py` exposing `compute(d: dict[str, pd.DataFrame]) -> pd.DataFrame` where `d[col]` is a `dates x stocks` DataFrame (`hfq_open`, `hfq_close`, `hfq_high`, `hfq_low`, `volume`, `amount`, `turn`, `pe_ttm`, `pb_mrq`, `ps_ttm`, `float_mv`, `tradable`, `in_csi500`, `industry_id`, `roe`, `gross_margin`, `np_yoy`, `cfo_per_share`).
+- Strictly causal rules: NO future shifts (`shift(-k)`), NO full-sample normalization/medians/quantiles, NO lookahead across dates. Always mask to valid active universe (`in_csi500 == 1` & `tradable == 1`) or return clean NaN for inactive cells.
+
+## Trusted Research Tools
+1. Factor Evaluation + Causality + Incremental Value:
+   `python3 /evaluate.py --hypothesis "<short hypothesis>" --direction <1|-1>`
+   Returns an HMAC-signed receipt containing RankIC, Newey-West t(10), p-value, sub-period/annual IC, causal volatility regimes, baseline correlations (`ret5`, `vol10`, `low_turn60`, `mom_230_20`, `log_float_mv`, `rolling_beta60`), cross-sectional OLS residual IC, implied turnover, and physical prefix causality check.
+2. Strategy Backtest + Cost Stress (0x / 1x / 2x fees):
+   `python3 /tools/backtest.py --direction <1|-1> --label "<variant>"`
+   Runs the trusted strategy backtest (TS-CSNet V2 biweekly Top-50 on 2017-2025 real panel, or biweekly Top-20 on synthetic panel) and returns an HMAC-signed strategy receipt (Ann_Excess, IR, Turnover, Max_Drawdown, ExPost_Beta, 0x/1x/2x fee stress).
+3. Persistent Knowledge Base Query:
+   `python3 /tools/kb_query.py "<keywords>"`
+   Retrieves prior QuantEvo verified findings, falsifications, and limitations so you do not blindly repeat refuted ideas.
+
+## Required Deliverables in `/workspace`
+1. `notes.md`: Pre-registered hypotheses, experimental log, and explicit decision rationale between iterations.
+2. `factor.py`: Your final best-evidenced causal factor implementation (`compute(d)`).
+3. `claims.json`: Valid JSON object with keys:
+   `{"hypothesis": str, "direction": 1|-1, "trials": int, "mean": float, "t10": float, "verdict": "supports"|"opposes"|"insufficient"}`
+   - Objective `trials` is automatically synchronized by the runtime to your valid archived `/evaluate.py` runs.
+   - `mean` and `t10` MUST match the exact signed `/evaluate.py` receipt of your final `factor.py`.
+   - Verdict contract: `supports` requires `days >= 100`, `direction * mean >= 0.01`, and `p <= 0.05` (or strong incremental evidence consistent with hypothesis); `opposes` requires statistically significant OPPOSITE-sign evidence (`direction * mean <= -0.01` and `p <= 0.05`); otherwise use `insufficient`.
+4. `report.md`: Concise, evidence-backed quantitative research report covering hypothesis, exact receipt metrics, incremental/control results, strategy & turnover attribution, sub-period stability, and honest limitations.
+
+=== file extensions/qe-harness-p05b.ts bytes=6684 encoding=utf-8 ===
+/**
+ * QuantEvo P05-B Development Reference Harness R0 Pi Extension:
+ * - Bounded bash timeout + wall-clock & archived experiment telemetry.
+ * - Deterministic runtime sync of objective `claims.json["trials"]` from `.qe_archive/experiments.jsonl`.
+ * - Tracks `/evaluate.py`, `/tools/backtest.py`, `/tools/kb_query.py`, and `/checks/` cleanly.
+ */
+import { createBashTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DEFAULT_S = Number(process.env.QE_BASH_TIMEOUT_S ?? "60");
+const BUDGET_S = Number(process.env.QE_WALL_BUDGET_S ?? "720");
+const CALL_BUDGET = Number(process.env.QE_CALL_BUDGET ?? "24");
+const T0 = Date.now();
+let toolTurns = 0;
+
+function countJsonl(path: string, requireStats: boolean): number {
+	if (!existsSync(path)) return 0;
+	let n = 0;
+	for (const ln of readFileSync(path, "utf8").split(/\r?\n/)) {
+		if (!ln.trim()) continue;
+		try {
+			const obj = JSON.parse(ln);
+			if (!requireStats || (obj?.statistics && typeof obj.statistics.days === "number" && obj.statistics.days > 0)) {
+				n += 1;
+			}
+		} catch {}
+	}
+	return n;
+}
+
+function syncObjectiveTrials(): void {
+	try {
+		const cwd = process.cwd();
+		const claimsPath = join(cwd, "claims.json");
+		const logPath = join(cwd, ".qe_archive", "experiments.jsonl");
+		if (!existsSync(claimsPath) || !existsSync(logPath)) return;
+		const validCount = countJsonl(logPath, true);
+		if (validCount <= 0) return;
+		const claims = JSON.parse(readFileSync(claimsPath, "utf8"));
+		if (claims && typeof claims === "object" && claims.trials !== validCount) {
+			claims.trials = validCount;
+			claims._runtime_trials_synced = true;
+			writeFileSync(claimsPath, JSON.stringify(claims, null, 2) + "\n", "utf8");
+		}
+	} catch {}
+}
+
+function auditBash(cmd: string, ok: boolean, elapsedMs: number) {
+	try {
+		const cwd = process.cwd();
+		const dir = join(cwd, ".qe_archive");
+		const snaps = join(dir, "snapshots");
+		mkdirSync(snaps, { recursive: true });
+		let factorSha: string | null = null;
+		const fpath = join(cwd, "factor.py");
+		if (existsSync(fpath)) {
+			const buf = readFileSync(fpath);
+			factorSha = createHash("sha256").update(buf).digest("hex");
+			const snap = join(snaps, `${factorSha.slice(0, 16)}.py`);
+			if (!existsSync(snap)) writeFileSync(snap, buf);
+		}
+		const usesTrusted = /\/evaluate\.py\b|\/tools\/backtest\.py\b|\/tools\/kb_query\.py\b|\/checks\//.test(cmd);
+		const runsPython = /\bpython3?\b/.test(cmd);
+		const rec = {
+			ts: new Date().toISOString(),
+			cmd_head: cmd.split("\n")[0].slice(0, 180),
+			ok,
+			elapsed_ms: elapsedMs,
+			factor_sha256: factorSha,
+			uses_trusted_cli: usesTrusted,
+			untracked_python_exec: runsPython && !usesTrusted,
+		};
+		appendFileSync(join(dir, "bash_audit.jsonl"), JSON.stringify(rec) + "\n", "utf8");
+	} catch {}
+}
+
+/**
+ * Pre-execution guard (MUST run synchronously BEFORE base.execute() and
+ * OUTSIDE any swallowing try/catch). Blocks commands that would byte-truncate
+ * a QE_TRUSTED_RECEIPT_JSON receipt via `head -c` / `tail -c` / `cut -c`,
+ * which otherwise produces egress_blocked:malformed_receipt_json.
+ */
+function assertNoReceiptTruncation(cmd: string): void {
+	const lower = cmd.toLowerCase();
+	const usesByteTruncation =
+		lower.includes("head -c") ||
+		lower.includes("tail -c") ||
+		lower.includes("cut -c") ||
+		(/\b(head|tail|cut)\b/.test(lower) && /(^|\s)-c\b/.test(lower));
+	if (!usesByteTruncation) return;
+	if (lower.includes("qe_trusted_receipt_json") || lower.includes("/tmp/e.json")) {
+		throw new Error(
+			"BLOCKED: refusing to truncate receipt (head -c / tail -c / cut -c against QE_TRUSTED_RECEIPT_JSON). " +
+				"Byte-truncating the receipt causes egress_blocked:malformed_receipt_json. " +
+				"Use `cat` or `python -m json.tool` to inspect the receipt instead.",
+		);
+	}
+}
+
+export default function (pi: ExtensionAPI) {
+	const base = createBashTool(process.cwd());
+	pi.on("tool_result", async () => {
+		toolTurns += 1;
+		syncObjectiveTrials();
+	});
+	pi.registerTool({
+		...base,
+		description: `${base.description} Commands without a timeout are stopped after ${DEFAULT_S} seconds.`,
+		async execute(id, params, signal, onUpdate, ctx) {
+			const p = params as { command?: string; timeout?: number };
+			const requested = p.timeout;
+			const timeout = requested ? Math.min(requested, DEFAULT_S * 2.5) : DEFAULT_S;
+			const note = () => {
+				const cwd = process.cwd();
+				const usedMin = Math.round((Date.now() - T0) / 60000);
+				const evals = countJsonl(join(cwd, ".qe_archive", "experiments.jsonl"), true);
+				const bts = countJsonl(join(cwd, ".qe_archive", "backtests.jsonl"), false);
+				return `\n[harness-r0] wall: ${usedMin}/${Math.round(BUDGET_S / 60)}m | tool_steps: ${toolTurns} (call_budget=${CALL_BUDGET}) | evals: ${evals} | backtests: ${bts}`;
+			};
+			const start = Date.now();
+			// Pre-execution truncation guard: BLOCK dangerous commands BEFORE they
+			// run. Deliberately placed OUTSIDE the try/catch so the Error is thrown
+			// (not swallowed) and the command never executes. Normal commands are
+			// unaffected and continue to work after a block.
+			assertNoReceiptTruncation(p.command ?? "");
+			try {
+				const r = await base.execute(id, { ...params, timeout }, signal, onUpdate, ctx);
+				auditBash(p.command ?? "", true, Date.now() - start);
+				syncObjectiveTrials();
+				r.content = [...r.content, { type: "text", text: note() }];
+				// Urgent delivery warning if wall clock >= 65% and core deliverables missing
+				const usedS = (Date.now() - T0) / 1000;
+				if (usedS >= BUDGET_S * 0.65 || toolTurns >= CALL_BUDGET - 4) {
+					const cwd = process.cwd();
+					const missing = [];
+					if (!existsSync(join(cwd, "factor.py"))) missing.push("factor.py");
+					if (!existsSync(join(cwd, "claims.json"))) missing.push("claims.json");
+					if (!existsSync(join(cwd, "report.md"))) missing.push("report.md");
+					if (missing.length > 0) {
+						r.content.push({ type: "text", text: `\n[URGENT] Wall ${Math.round(usedS/60)}/${Math.round(BUDGET_S/60)}m, tool turns ${toolTurns}/${CALL_BUDGET}. MISSING: ${missing.join(", ")}. Save deliverables NOW!` });
+					}
+				}
+				return r;
+			} catch (e) {
+				auditBash(p.command ?? "", false, Date.now() - start);
+				const msg = e instanceof Error ? e.message : String(e);
+				throw new Error(msg.startsWith("timeout") ? `Command stopped after ${timeout}s.${note()}` : `${msg}${note()}`);
+			}
+		},
+	});
+}
+
+=== file manifest.json bytes=498 encoding=utf-8 ===
+{
+  "harness_id": "p05b-dev-reference-R0",
+  "kind": "engineering_development_reference",
+  "distinct_from_formal_h0": true,
+  "formal_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "r0_content_sha256": "5657b4d6a20b6d67364fc417eac87d5deceb9dc61db7ae30251194bf3046be5f",
+  "notes": "Development reference harness R0 moving objective trial bookkeeping into runtime so RSI targets genuine quant research quality bottlenecks. NOT an autonomous RSI candidate."
+}
+=== file skills/delivery-watchdog.md bytes=576 encoding=utf-8 ===
+# Delivery Watchdog Skill (P05‑B)
+- NEVER pipe `/evaluate.py > /tmp/e.json` then `head -c 300 /tmp/e.json` — that truncates QE_TRUSTED_RECEIPT_JSON and causes `egress_blocked:malformed_receipt_json`. Use `python /evaluate.py ...` directly; the receipt is printed to stdout.
+- If you need to inspect a receipt file, use `cat` or `python -m json.tool` — never `head -c` or `tail -c`.
+- Monitor wall clock: after ~8 minutes, ensure `factor.py`, `claims.json`, `report.md` are saved. If missing with <4 calls left, prioritize saving deliverables over further exploration.
+=== file skills/quant-autoresearch.md bytes=728 encoding=utf-8 ===
+# Quantitative AutoResearch Baseline Skill (R0)
+- Think like a skeptical quantitative researcher, not a single-metric optimizer.
+- Always inspect `/data/schema.json` or query `/tools/kb_query.py` early when helpful.
+- Record each hypothesis in `notes.md` BEFORE evaluating it with `/evaluate.py`.
+- Use the real signed receipt feedback to decide your next step: refine, control/residualize, falsify, or switch mechanisms.
+- Never flip the assigned direction post-hoc; honest negative or `insufficient` verdicts are valuable scientific outcomes.
+- Reserve your final 2-3 model calls to verify that `factor.py`, `claims.json`, `notes.md`, and `report.md` are all saved, consistent, and backed by your final signed receipt.
+

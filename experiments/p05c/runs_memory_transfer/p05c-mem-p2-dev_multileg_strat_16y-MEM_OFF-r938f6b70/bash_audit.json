@@ -1,0 +1,102 @@
+[
+  {
+    "ts": "2026-12-17T10:25:52.927Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 29,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:25:53.192Z",
+    "cmd_head": "python3 /tools/kb_query.py \"CSI500 low turnover reversal composite\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 293,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:26:24.452Z",
+    "cmd_head": "python3 /tools/kb_query.py \"momentum reversal volatility anomaly\" 2>&1 | tail -5; python3 /tools/kb_query.py \"turnover\" 2>&1 | tail -5",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 709,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:29:25.208Z",
+    "cmd_head": "FACTOR_LEG=turnover python3 /evaluate.py --hypothesis \"turnover cooling (log turn5/turn120, relative attention decay) predicts +5d returns in CSI500\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 63868,
+    "factor_sha256": "1ae5a4730bf9c82bd49a96c800164352e86378b86d85bb67024de0a1c2f03cec",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:30:52.895Z",
+    "cmd_head": "FACTOR_LEG=momentum python3 /evaluate.py --hypothesis \"6-1 momentum (close t-20/t-130) predicts +5d returns in CSI500\" --direction 1 2>&1 | tail -1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 67943,
+    "factor_sha256": "1ae5a4730bf9c82bd49a96c800164352e86378b86d85bb67024de0a1c2f03cec",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:32:21.703Z",
+    "cmd_head": "sed -i 's/os.environ.get(\"FACTOR_LEG\", \"composite\")/os.environ.get(\"FACTOR_LEG\", \"momentum\")/' /workspace/factor.py && FACTOR_LEG=momentum python3 /evaluate.py --hypothesis \"6-1 mo",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 63166,
+    "factor_sha256": "30c2367799946ef025189e4f71e2865ea78721c01d8bf90c8afb4fa544af1cc9",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:34:01.356Z",
+    "cmd_head": "sed -i 's/os.environ.get(\"FACTOR_LEG\", \"momentum\")/os.environ.get(\"FACTOR_LEG\", \"lowvol\")/' /workspace/factor.py && python3 /evaluate.py --hypothesis \"low 20d volatility (-vol20) p",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 66081,
+    "factor_sha256": "c32e4e7dddc387cea394e06dad4e7f1ec76fb8ffbee541182b74a673196cc8e9",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:35:40.375Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"2-leg composite (turnover cooling + low-vol), equal-weight z, CSI500 direction +1\" --direction 1 2>&1 | tail -1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 61808,
+    "factor_sha256": "e873ffc9bc9fd16b93cae01a36c9a9ab42f036794f69a52852034af2a226c31b",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:36:57.236Z",
+    "cmd_head": "sed -i 's/os.environ.get(\"FACTOR_LEG\", \"composite\")/os.environ.get(\"FACTOR_LEG\", \"composite3\")/' /workspace/factor.py && python3 /evaluate.py --hypothesis \"3-leg composite (turnove",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 62386,
+    "factor_sha256": "c555e7f116744d4f31a266ed654a8f3ab3adc0344c6e3d87ead10eb2a17f1787",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T10:38:26.723Z",
+    "cmd_head": "grep -n \"FACTOR_LEG\\|composite\" /workspace/factor.py | head; echo ---; grep -n \"environ\\|import factor\\|compute(\" /evaluate.py | head -20",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 21,
+    "factor_sha256": "c555e7f116744d4f31a266ed654a8f3ab3adc0344c6e3d87ead10eb2a17f1787",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T09:06:59.338Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 24,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:06:59.825Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volatility regime momentum skip momentum causal\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 512,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:07:22.425Z",
+    "cmd_head": "ls -la /workspace/ 2>/dev/null; echo ---; ls /tools/ 2>/dev/null; echo ---; head -100 /evaluate.py 2>/dev/null; echo ---; python3 -c \"import pandas, numpy; print(pandas.__version__",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1142,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:09:55.904Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_v1_gate.py --hypothesis \"V1 hard causal 252d vol-regime gate on skip-mom 20/120 (direction +1)\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 52339,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:10:03.585Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_v0_uncond.py --hypothesis \"V0 unconditional skip-mom 20/120 baseline (direction +1)\" --direction 1 2>&1 | tail -40",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60021,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:12:27.205Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_v1_gate.py --hypothesis \"V1 hard causal 252d vol-regime gate on skip-mom 20/120 (direction +1)\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 63924,
+    "factor_sha256": "7ec0828e179da4ff8057f9763c95142bbf3f91cd4dc614da1836f6d7318dd547",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:12:40.004Z",
+    "cmd_head": "cd /workspace && cp f_v0_uncond.py factor.py && python3 /evaluate.py --file f_v0_uncond.py --hypothesis \"V0 unconditional skip-mom 20/120 baseline (direction +1)\" --direction 1 2>&",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 76726,
+    "factor_sha256": "7ec0828e179da4ff8057f9763c95142bbf3f91cd4dc614da1836f6d7318dd547",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:13:54.397Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"V0_uncond_skipmom20_120\" 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 39856,
+    "factor_sha256": "7ec0828e179da4ff8057f9763c95142bbf3f91cd4dc614da1836f6d7318dd547",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:14:38.971Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_v2_soft.py --hypothesis \"V2 soft causal vol-percentile blend on skip-mom 20/120 (direction +1)\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 84430,
+    "factor_sha256": "7ec0828e179da4ff8057f9763c95142bbf3f91cd4dc614da1836f6d7318dd547",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:16:35.391Z",
+    "cmd_head": "cd /workspace && cp f_v2_soft.py factor.py && python3 /tools/backtest.py --direction 1 --label \"V2_soft_causal_vol_blend\" 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdin)",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 17156,
+    "factor_sha256": "438cb192c134ccb40d73b722db5eafbf0e2113ed144011f8974476f8b8809854",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:18:21.486Z",
+    "cmd_head": "cd /workspace && ls -la notes.md factor.py claims.json report.md && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 128,
+    "factor_sha256": "438cb192c134ccb40d73b722db5eafbf0e2113ed144011f8974476f8b8809854",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

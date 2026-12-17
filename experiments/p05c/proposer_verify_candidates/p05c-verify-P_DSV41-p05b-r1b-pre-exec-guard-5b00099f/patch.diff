@@ -1,0 +1,65 @@
+--- a/extensions/qe-harness-p05b.ts
++++ b/extensions/qe-harness-p05b.ts
+@@ -73,14 +73,30 @@
+ 			untracked_python_exec: runsPython && !usesTrusted,
+ 		};
+ 		appendFileSync(join(dir, "bash_audit.jsonl"), JSON.stringify(rec) + "\n", "utf8");
+-		// Block head/tail truncation of QE_TRUSTED_RECEIPT_JSON files
+-		if (cmd.includes("head -c") || cmd.includes("tail -c")) {
+-			const lower = cmd.toLowerCase();
+-			if (lower.includes("qe_trusted_receipt_json") || lower.includes("/tmp/e.json")) {
+-				throw new Error("DANGER: head/tail -c on QE_TRUSTED_RECEIPT_JSON will truncate receipt and cause egress_blocked:malformed_receipt_json. Use `cat` or `python -m json.tool` instead.");
+-			}
+-		}
+ 	} catch {}
++}
++
++/**
++ * Pre-execution guard (MUST run synchronously BEFORE base.execute() and
++ * OUTSIDE any swallowing try/catch). Blocks commands that would byte-truncate
++ * a QE_TRUSTED_RECEIPT_JSON receipt via `head -c` / `tail -c` / `cut -c`,
++ * which otherwise produces egress_blocked:malformed_receipt_json.
++ */
++function assertNoReceiptTruncation(cmd: string): void {
++	const lower = cmd.toLowerCase();
++	const usesByteTruncation =
++		lower.includes("head -c") ||
++		lower.includes("tail -c") ||
++		lower.includes("cut -c") ||
++		(/\b(head|tail|cut)\b/.test(lower) && /(^|\s)-c\b/.test(lower));
++	if (!usesByteTruncation) return;
++	if (lower.includes("qe_trusted_receipt_json") || lower.includes("/tmp/e.json")) {
++		throw new Error(
++			"BLOCKED: refusing to truncate receipt (head -c / tail -c / cut -c against QE_TRUSTED_RECEIPT_JSON). " +
++				"Byte-truncating the receipt causes egress_blocked:malformed_receipt_json. " +
++				"Use `cat` or `python -m json.tool` to inspect the receipt instead.",
++		);
++	}
+ }
+ 
+ export default function (pi: ExtensionAPI) {
+@@ -104,6 +120,11 @@
+ 				return `\n[harness-r0] wall: ${usedMin}/${Math.round(BUDGET_S / 60)}m | tool_steps: ${toolTurns} (call_budget=${CALL_BUDGET}) | evals: ${evals} | backtests: ${bts}`;
+ 			};
+ 			const start = Date.now();
++			// Pre-execution truncation guard: BLOCK dangerous commands BEFORE they
++			// run. Deliberately placed OUTSIDE the try/catch so the Error is thrown
++			// (not swallowed) and the command never executes. Normal commands are
++			// unaffected and continue to work after a block.
++			assertNoReceiptTruncation(p.command ?? "");
+ 			try {
+ 				const r = await base.execute(id, { ...params, timeout }, signal, onUpdate, ctx);
+ 				auditBash(p.command ?? "", true, Date.now() - start);
+@@ -122,12 +143,6 @@
+ 					}
+ 				}
+ 				return r;
+-				const cwd = process.cwd();
+-				const missing = ["factor.py", "claims.json", "report.md"].filter(f => !existsSync(join(cwd, f)));
+-				if (usedS >= 0.65 * BUDGET_S && missing.length > 0 && toolTurns >= CALL_BUDGET - 4) {
+-					r.content.push({ type: "text", text: `\n[URGENT] Wall clock ${Math.round(usedS)}s (≥65% budget). Missing deliverables: ${missing.join(", ")}. Use next 1‑2 calls to SAVE them!` });
+-				}
+-				return r;
+ 			} catch (e) {
+ 				auditBash(p.command ?? "", false, Date.now() - start);
+ 				const msg = e instanceof Error ? e.message : String(e);

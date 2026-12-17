@@ -1,0 +1,132 @@
+[
+  {
+    "ts": "2026-12-17T04:17:20.333Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 24,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:17:20.619Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility book-to-price value CSI500\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 310,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:20:25.292Z",
+    "cmd_head": "FACTOR_VARIANT=lowvol python3 /evaluate.py --hypothesis \"Standalone low-vol: rank of -60d realized volatility, CSI500 16y\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90530,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:20:25.320Z",
+    "cmd_head": "FACTOR_VARIANT=value python3 /evaluate.py --hypothesis \"Standalone value: rank of book-to-price 1/pb_mrq, CSI500 16y\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90566,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:20:25.343Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"Composite: 50/50 rank of 1/pb_mrq and -60d realized vol, CSI500 16y\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90588,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:22:03.703Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"Composite: 50/50 rank of 1/pb_mrq and -60d realized vol, CSI500 16y\" --direction 1 2>&1 | tail -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90422,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:23:01.630Z",
+    "cmd_head": "curl -s -o /dev/null -w \"%{http_code}\\n\" --max-time 10 http://qe-gateway:8080/health 2>&1; sleep 45; echo \"waited\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 45018,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:23:06.664Z",
+    "cmd_head": "python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 278,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T04:24:17.442Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"Composite: 50/50 rank of 1/pb_mrq and -60d realized vol, CSI500 16y\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 64077,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:25:38.841Z",
+    "cmd_head": "FACTOR_VARIANT=value python3 /evaluate.py --hypothesis \"Standalone value: rank of book-to-price 1/pb_mrq, CSI500 16y\" --direction 1 2>&1 | tail -5",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 71042,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:27:18.796Z",
+    "cmd_head": "python3 /evaluate.py --file factor_value.py --hypothesis \"Standalone value: rank of book-to-price 1/pb_mrq, CSI500 16y\" --direction 1 2>&1 | tail -3",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 74771,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:29:38.932Z",
+    "cmd_head": "python3 /evaluate.py --file factor_lowvol.py --hypothesis \"Standalone low-vol: rank of -60d realized volatility, CSI500 16y\" --direction 1 2>&1 | tail -3",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 89274,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:29:57.686Z",
+    "cmd_head": "python3 /tools/backtest.py --help 2>&1 | head -30; echo ---; head -60 /tools/backtest.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 254,
+    "factor_sha256": "e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

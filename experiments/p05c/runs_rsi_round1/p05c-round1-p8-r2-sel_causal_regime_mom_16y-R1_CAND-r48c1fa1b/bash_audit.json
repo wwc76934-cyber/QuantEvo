@@ -1,0 +1,72 @@
+[
+  {
+    "ts": "2026-12-17T05:27:11.712Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 34,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:27:12.235Z",
+    "cmd_head": "python3 /tools/kb_query.py \"momentum volatility regime\" 2>&1 | head -60; echo \"===\"; python3 /tools/kb_query.py \"skip momentum causal gating\" 2>&1 | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 556,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:29:44.156Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H1 unconditional skip-momentum close.shift(20)/close.shift(120)-1, direction +1, no regime gating\" --direction 1 2>&1 | tail -40",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60067,
+    "factor_sha256": "9976ad5f41db185f60330b4e8e8b1cb3547cf3221b9a0941ffcbf7485c76d15d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:33:09.581Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H1 unconditional skip-momentum close.shift(20)/close.shift(120)-1, direction +1, no regime gating\" --direction 1 2>&1 | tail -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 73669,
+    "factor_sha256": "9976ad5f41db185f60330b4e8e8b1cb3547cf3221b9a0941ffcbf7485c76d15d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:34:57.133Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H2 skip-mom 120-20 hard-gated by strictly causal 252d market-vol regime (active only in low-vol, expanding-median threshold)\" --direction 1 2>&1 ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 9959,
+    "factor_sha256": "880a4ca71eca649fcc33a4e0777fb16a8a07078bb8d3f7487ee370c40ca2e709",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:36:03.318Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H2 skip-mom 120-20 hard-gated by strictly causal 252d market-vol regime (active only in low-vol, expanding-median threshold)\" --direction 1 2>&1 ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 20098,
+    "factor_sha256": "f031edf4de32d17198b293f52b4eea6e4cd99ebbc185103fe4a44871138caf36",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:36:57.662Z",
+    "cmd_head": "cd /tmp && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1129,
+    "factor_sha256": "f031edf4de32d17198b293f52b4eea6e4cd99ebbc185103fe4a44871138caf36",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

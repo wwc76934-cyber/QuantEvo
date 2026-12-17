@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T09:19:50.749Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 22,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:19:51.048Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volatility regime momentum skip\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 320,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:22:35.800Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"unconditional 100d skip-20 momentum baseline (V0)\" --direction 1 2>&1 | tail -60",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60066,
+    "factor_sha256": "64052b2ad52e1bb9b37ec96781a0cdfb9440915401b88af9e85225c7bd2fb9fd",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:23:48.651Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"unconditional 100d skip-20 momentum baseline (V0)\" --direction 1 2>&1 | tail -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 64890,
+    "factor_sha256": "64052b2ad52e1bb9b37ec96781a0cdfb9440915401b88af9e85225c7bd2fb9fd",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:24:21.910Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"causal 252d vol-regime gated skip-momentum: mom x 1{vol_lag<trailing median} (V1)\" --direction 1 2>&1 | tail -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 11881,
+    "factor_sha256": "e6ec90a3d2cff6cbc2840ffdce4288956d477c080f71c4d62291c46041faea07",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:26:01.658Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"causal 252d vol-regime gated skip-momentum: mom x 1{vol_lag<trailing median} (V1)\" --direction 1 2>&1 | tail -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 75992,
+    "factor_sha256": "54012629af49a90b9f0fa67daf73600e279720a6fd5bd7bf40d80b976d1eec39",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:27:33.107Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"causal blended skip-momentum: mom x smooth weight decreasing in 252d causal mkt vol (V2)\" --direction 1 2>&1 | tail -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 71653,
+    "factor_sha256": "575a112f5fdd4fcf10578b8ee06e754c9af495cf27ed307741b9b046317fa3a8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:28:06.034Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 925,
+    "factor_sha256": "575a112f5fdd4fcf10578b8ee06e754c9af495cf27ed307741b9b046317fa3a8",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T09:29:28.773Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V2_causal_regime_blend\" 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14623,
+    "factor_sha256": "575a112f5fdd4fcf10578b8ee06e754c9af495cf27ed307741b9b046317fa3a8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:30:19.153Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V0_unconditional_baseline\" 2>&1 | grep -o '\"fee_1x\": {[^}]*}\\|\"fee_0x_ann_excess\": [^,]*\\|\"fee_2x_ann_excess\": [^,]*\\|\"fee_2x_ir\":",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 27521,
+    "factor_sha256": "d109d45a185071f855f1461ba141c96b34e29f9536c377f14c0c7bf0c03b940b",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:31:24.785Z",
+    "cmd_head": "cd /workspace && ls -la notes.md factor.py claims.json report.md && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 980,
+    "factor_sha256": "575a112f5fdd4fcf10578b8ee06e754c9af495cf27ed307741b9b046317fa3a8",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

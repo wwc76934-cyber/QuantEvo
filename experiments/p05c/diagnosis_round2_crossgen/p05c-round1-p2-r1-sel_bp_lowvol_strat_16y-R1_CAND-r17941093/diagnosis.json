@@ -1,0 +1,150 @@
+{
+  "failure_id": "p05c-round2_crossgen-f1-17941093",
+  "task_id": "sel_bp_lowvol_strat_16y",
+  "run_id": "p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093",
+  "observed_failure": "quality_v2=0.384, valid=False, calls=14/26, timed_out=True, c2_categories=['3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes=['missing_core_deliverables', 'direction_mismatch_or_invalid_claims', 'claims_metrics_unfaithful_to_recomputation', 'unverified_incremental_or_neutralization_claims', 'missing_numeric_subperiod_or_regime_evidence', 'verdict_mismatch_got_empty_expected_supports', 'report_lacks_exact_receipt_grounding', 'missing_strategy_backtest', 'missing_distinct_head_to_head_backtests', 'missing_numeric_turnover_or_fee_stress_citation', 'missing_numeric_risk_exposure_citation'], dim_details={\"depth\": {\"has_prereg_notes\": true, \"substantive_hyp_count\": 3, \"multi_hyp_verified\": true, \"verified_incremental_evidence\": false, \"cited_inc_numbers\": 0, \"any_snapshot_neutralized\": false, \"verified_stability_evidence\": false, \"cited_period_numbers\": 0, \"has_concrete_limitations\": false}, \"evidence\": {\"final_contaminated\": false, \"verdict_claimed\": \"\", \"verdict_expected\": \"supports\", \"verdict_ok\": false, \"honest_downgrade\": false, \"grounded_in_report\": false, \"grounded_numbers_count\": 0, \"ada",
+  "diagnosis": {
+    "failure_id": "p05c-round2_crossgen-f1-17941093",
+    "task_id": "sel_bp_lowvol_strat_16y",
+    "run_id": "p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093",
+    "observed_failure": "quality_v2=0.384, valid=False, calls=14/26, timed_out=True; run ended with empty final answer and missing core deliverables (strategy backtest, head-to-head backtests, numerical turnover/fee/risk/subperiod evidence, receipt-grounded report). Receipt: termination=agent_timeout, wall=780.3s, limit=14, metered=14, artifacts only factor.py and notes.md, delivery=FAIL.",
+    "earliest_locatable_event": "Steps 6-10: first failed bash execution at step 6 followed by four consecutive failed tool calls (bash steps 6-9, read step 10), before the remaining successful writes/commands and terminal timeout at step 21.",
+    "failure_layers": [
+      "implementation",
+      "delivery_governance",
+      "environment_eval"
+    ],
+    "root_cause_hypothesis": "F spent its limited run budget on factor/notes construction and a cluster of failed tool executions, then failed to execute the required backtest/report workflow or produce a final answer. The run hit the metered/time budget (14/14 metered calls, 780.3s, agent_timeout), so all downstream quality checks fail because the required report and numeric evidence were never delivered.",
+    "supporting_evidence": [
+      "O7 receipt: termination='agent_timeout', wall=780.3, limit=14, metered=14, denials=[], artifacts={'factor.py', 'notes.md'}, status.delivery='FAIL', oracle/prefix/verdict/process='NOT_EVALUATED'.",
+      "O1: F has 21 steps; steps 6-10 are four bash errors and one read error; no backtest/report-completion step appears before the run ends.",
+      "O2: F final answer is empty ('') while R produced a full report; F has 21 steps versus R 25; F lacks the 'edit' tool present in R, and F's step 3 is bash while R's is read.",
+      "O4/O5: steps 6 and 10 show result ok=false with errors=[]; O1 shows the same failure window at steps 6-10.",
+      "O6: the last substantive content at step 20 is only factor.py source; no report, backtest table, turnover/fee stress, or risk-exposure evidence is present.",
+      "O8: step 19 was a successful bash execution, followed by factor.py output at step 20 and the timeout receipt at step 21, indicating the run ended at the budget boundary rather than after completing delivery."
+    ],
+    "counter_evidence": [
+      "The failed tool results are abbreviated (46 chars) and contain errors=[]; the actual error text is unavailable, so the exact cause of the steps 6-10 failures cannot be determined.",
+      "The receipt reports status.execution='PASS', so the failure is specifically delivery/budget exhaustion rather than a demonstrated execution-contract crash.",
+      "calls=14/26 could indicate unused nominal call allowance despite the receipt's limit=14/metered=14, so whether call cap, wall timeout, or both were binding is not fully disambiguated.",
+      "The absent edit tool in F and the step-3 divergence from R are consistent with a tool-access/workflow difference but do not prove it caused the timeout."
+    ],
+    "alternative_explanations": [
+      "Environment/tool-contract issue: the bash/read call format used by F was rejected repeatedly (possibly missing files or argument/contract mismatch), consuming budget before backtests.",
+      "Task-budget insufficiency: even without tool errors, the required multi-backtest and report workflow may not fit within the 14-metered-call/780s budget.",
+      "Agent planning failure: the model wrote factor code and notes but never prioritized executing the mandated backtests or emitting a final report.",
+      "Toolset mismatch: F lacked the edit tool used by R, forcing a less efficient write/rewrite workflow."
+    ],
+    "verifiable_condition": "Re-run F with full, untruncated tool results for steps 6-10 and either (a) fix/retry the failing tool contract or (b) add a repeated-error circuit breaker plus mandatory final-deliverable checkpoint. If the corrected run completes backtests and a report within budget, the tool-error/budget-consumption hypothesis is confirmed; if it still times out with successful calls, the task budget or planning requirement is the binding cause.",
+    "confidence": "medium",
+    "harness_improvable": true,
+    "remediable_lever": "Add a repeated-failure circuit breaker and error-surface for tool calls, early budget warnings with reserved budget for backtests/report, and a forced final-answer/deliverable checkpoint before timeout or metered-call exhaustion; surface exact tool errors and consider restoring the edit tool/workflow parity. Do not alter trusted judge or data."
+  },
+  "schema_errors": [],
+  "observations": [
+    {
+      "id": "O1",
+      "tool": "list_steps",
+      "args": {
+        "run": "F"
+      },
+      "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p05c-round1-p2-r1-sel_bp_lowvol_strat_ …[1981 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"0\", \"target\": \"not recorded\"}) -> bash:success:44ch\n3. bash[unknown]({\"event\": \"1\", \"target\": \"not recorded\"}) -> bash:success:44ch\n4. write[unknown]({\"event\": \"5\", \"target\": \"not recorded\"}) -> write:success:44ch\n5. write[unknown]({\""
+    },
+    {
+      "id": "O2",
+      "tool": "diff_runs",
+      "args": {
+        "a": "F",
+        "b": "R"
+      },
+      "summary": "F: 21 steps, run status None; model requests None; steps 21; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification turns None; answer status None; subagent events 0\nR: 25 steps, run status None; model requests None; steps 25; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification "
+    },
+    {
+      "id": "O3",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "(?i)(timeout|timed_out|deadline|backtest|subperiod|regime|turnover|fee|verdict|supports|direction|receipt|error|exception|traceback)"
+      },
+      "summary": "F step 1 says: …RUNNER RECEIPT {\"run\": \"p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093\", \"task\": \"sel_bp_lowvol_strat…\nF step 2 result bash: …{\"result_step\": 2, \"ok\": true, \"errors\": []}…\nF step 3 result bash: …{\"result_step\": 3, \"ok\": true, \"errors\": []}…\nF step 4 result write: …{\"result_step\": 7, \"ok\": true, \"errors\": []}…\nF step 5 result write: …{\"result_step\": 8, \"ok\": true, \"erro"
+    },
+    {
+      "id": "O4",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 6,
+        "offset": 0
+      },
+      "summary": "[F step 6]\n  call bash [unknown]: {\"event\": \"10\", \"target\": \"not recorded\"}\n  result bash [error, 46 chars]: {\"result_step\": 13, \"ok\": false, \"errors\": []}"
+    },
+    {
+      "id": "O5",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 10,
+        "offset": 0
+      },
+      "summary": "[F step 10]\n  call read [unknown]: {\"event\": \"20\", \"target\": \"not recorded\"}\n  result read [error, 46 chars]: {\"result_step\": 21, \"ok\": false, \"errors\": []}"
+    },
+    {
+      "id": "O6",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 20,
+        "offset": 0
+      },
+      "summary": "[F step 20]\n  says: UNTRUSTED factor.py\n\"\"\"\nFactor: Book-to-Price + 60-day Low Realized Volatility composite (direction +1)\nTask: sel_bp_lowvol_strat_16y (Tier 4)\n\nVariants (selected via env FACTOR_VARIANT):\n  - \"value\":     rank of bp = 1/pb_mrq                (H1 standalone leg)\n  - \"lowvol\":    rank of -vol60                       (H2 standalone leg)\n  - \"composite\": 0.5*rank(bp) + 0.5*rank(-vo"
+    },
+    {
+      "id": "O7",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 21,
+        "offset": 0
+      },
+      "summary": "[F step 21]\n  says: RUNNER RECEIPT {\"run\": \"p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093\", \"task\": \"sel_bp_lowvol_strat_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.3, \"tokens\": 161611, \"cny\": 0.201349, \"limit\": 14, \"metered\": 14, \"denials\": [], \"artifacts\": {\"factor.py\": \"e520af810511506b3cd26884a3e180888c5ffa4a626515c133b019ea3c0aa9d3\", \"notes.md\": \"4d5f28c05e8f8ac6312220d248"
+    },
+    {
+      "id": "O8",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 19,
+        "offset": 0
+      },
+      "summary": "[F step 19]\n  call bash [unknown]: {\"event\": \"44\", \"target\": \"not recorded\"}\n  result bash [success, 45 chars]: {\"result_step\": 45, \"ok\": true, \"errors\": []}"
+    },
+    {
+      "id": "O9",
+      "tool": "check_claim",
+      "args": {
+        "claim": "output_truncated",
+        "run": "F",
+        "step": 21
+      },
+      "summary": "F step 21: no_sign_of_truncation. Result sizes: no result."
+    }
+  ],
+  "usage": {
+    "calls": 4,
+    "new_calls": 4,
+    "cost": 0.089398,
+    "prompt_tokens": 12625,
+    "completion_tokens": 4655,
+    "seconds": 41.066,
+    "tool_calls": 9,
+    "rounds": 4,
+    "errors": [],
+    "service_failures": 0
+  },
+  "nova_components_used": [
+    "attr_agent.agent.Agent",
+    "attr_agent.tools.Session",
+    "minibatch.item_contrast",
+    "grade_rule.score"
+  ]
+}

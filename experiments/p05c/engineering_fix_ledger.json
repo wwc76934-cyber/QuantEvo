@@ -1,0 +1,119 @@
+{
+  "stage": "P05c-Engineering-Fix-Ledger",
+  "created_utc": "2026-12-17T02:24:27Z",
+  "p05b_base_commit": "59bba0667bb7e35f23b015428a30f4980796c992",
+  "formal_h0_untouched": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "new_engineering_baseline_r0c": {
+    "harness_id": "p05c-engineering-reference-R0C",
+    "kind": "human_engineering_reference_NOT_autonomous_rsi",
+    "derived_from_p05b_r0_hash": "820a6ca5ddca764eee31a21ba7a8b34288c7ae34ccbed2dc167553eafd2b9277",
+    "formal_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "r0c_content_sha256": "498aa1d8140e406f3ddbce7dc55ea90dc9bd2c9865ceb1fe19b15eb40d849961",
+    "engineering_fixes_included": [
+      "pre_exec_truncation_guard_outside_catch",
+      "non_swallowed_exception_propagation",
+      "wall_and_call_budget_missing_deliverable_warning",
+      "zero_dead_code_cleanup"
+    ]
+  },
+  "sham_control": {
+    "harness_id": "p05c-sham-control-R0C-SHAM",
+    "kind": "cosmetic_sham_control_for_noise_calibration",
+    "parent_r0c_hash": "498aa1d8140e406f3ddbce7dc55ea90dc9bd2c9865ceb1fe19b15eb40d849961",
+    "sham_content_sha256": "7d524105c2b3cc8c96c384c89d0209063b6a46d91ddab60506b09adb99842853",
+    "diff_description": "Single inert HTML comment line in skills/quant-autoresearch.md; zero behavioral effect."
+  },
+  "strict_attribution_rule": "NONE of the fixes below may be counted as autonomous Harness RSI gains.",
+  "fixes": [
+    {
+      "fix_id": "ENG-01",
+      "track": "A1",
+      "source_issue": "P05-B R1B (`bb53c0b8`) placed `throw new Error(...)` inside `auditBash`'s `try {} catch {}` AFTER `base.execute()`, swallowing the guard error, plus left unreachable dead code after `return r;`.",
+      "resolution": "Created clean engineering baseline `R0-C` (`agents/p05c/r0_c/extensions/qe-harness-p05c.ts`) with `checkPreExecutionCommand()` invoked BEFORE `base.execute()` outside `try/catch`, clean exception propagation, and zero dead code; left historical `R0` and `R1B` untouched.",
+      "impact_on_history": "Historical P05-B rejection of `R1B` remains unchanged; `R0-C` establishes a clean new engineering parent for P05-C.",
+      "verified_by_behavioral_test": true
+    },
+    {
+      "fix_id": "ENG-02",
+      "track": "A1",
+      "source_issue": "P05-B `egress_b.py` aborted entire Pi sessions with HTTP 400 when `head -c` truncated a `QE_TRUSTED_RECEIPT_JSON:` preview (4 live runs lost).",
+      "resolution": "In `quantevo/p05c/gateway_c5.py` (`enforce_egress_boundary_v31`), safely redact truncated incomplete JSON receipt previews into `truncated_receipt_withheld` while keeping strict HTTP 400 hard-blocks on complete forged/tampered/expired/replayed HMAC receipts, secrets, and real `SH/SZ` stock codes.",
+      "impact_on_history": "Does not alter historical P05-B run outcomes; prevents non-malicious preview truncation from distorting P05-C controlled variance.",
+      "verified_by_behavioral_test": true
+    },
+    {
+      "fix_id": "ENG-03",
+      "track": "A2",
+      "source_issue": "P05-B `custody_agent.py` CLI `grade` left `rollout_executor=None` and passed mock zero usage (`cost_cny: 0.0`) in fixture mode.",
+      "resolution": "Built `quantevo/p05c/custody_real.py` binding real containerized Pi Agent rollout execution (`run_p05c_pi_session`), loading the exact frozen Harness bundle, recording real metered `usage.json` costs/tokens, and scoring independently via Evaluator V2.",
+      "impact_on_history": "P05-B fixture remains clearly marked as synthetic developer fixture; P05-C hidden evaluation executes real Pi rollouts.",
+      "verified_by_behavioral_test": true
+    },
+    {
+      "fix_id": "ENG-04",
+      "track": "A3",
+      "source_issue": "P05-B `workspace_cli.py` `resume` merely launched a fresh retry without restoring previous `factor.py`, `notes.md`, `.qe_archive/`, or remaining budget.",
+      "resolution": "Built `quantevo/p05c/workspace_v2.py` explicitly separating `retry` (clean slate), `resume` (restores workspace files, archive snapshots, remaining call budget, and injects completed-experiment ledger to prevent repetition), and `continue` (starts follow-up research inheriting verified assets).",
+      "impact_on_history": "Does not modify historical P05-B workspace logs.",
+      "verified_by_behavioral_test": true
+    },
+    {
+      "fix_id": "ENG-05",
+      "track": "A4",
+      "source_issue": "P05-B consistency audit discrepancies: (a) synthetic panel built as `620x120` in Stage 1 vs `260x60` in `tests/test_p05b.py` and `custody_agent.py`; (b) `workspace_cli` set gateway `run_calls = call_budget + 2` causing `calls=21/20` display; (c) Round 1A `nova_factorial_fit` initially errored on signature before retroactive fix in Round 1B.",
+      "resolution": "Unified P05-C gateway `run_calls == call_budget` (exact cap alignment), standardized synthetic panel parameters in config, wired `factorial_fit.fit(..., se='cluster_question')` directly into every P05-C controlled round, and added hard `DeepSeek-V3.2` denylist in `gateway_c5.py`.",
+      "impact_on_history": "P05-B accounting (`18.444052 CNY`, 726 tickets) and conclusions remain preserved without retroactive alteration.",
+      "verified_by_behavioral_test": true
+    }
+  ],
+  "behavioral_test_summary": {
+    "r0c_behavioral": {
+      "all_passed": true,
+      "results": {
+        "test1_pre_exec_block": {
+          "passed": true,
+          "threw_error": true,
+          "meaningful_guard_err": true,
+          "marker_created": false,
+          "msg": "BLOCKED_PRE_EXEC: Do NOT truncate receipt/JSON outputs with head -c / tail -c / cut -c (truncated QE_TRUSTED_RECEIPT_JSON breaks verification). Run python3 /eva"
+        },
+        "test2_normal_and_recovery": {
+          "passed": true,
+          "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0c] wall: 0/13m | tool_steps: 0/24 | evals: 2 | backtests: 0"
+        },
+        "test3_trials_auto_sync": {
+          "passed": true,
+          "trials_after": 2
+        },
+        "test4_budget_warning": {
+          "passed": true,
+          "warning": "\n[harness-r0c-urgent] elapsed=600/780s turns=21/24 MISSING=[factor.py, report.md, notes.md] — save complete deliverables before budget expires."
+        }
+      }
+    },
+    "historical_r1b_bug_caught": {
+      "all_passed": false,
+      "results": {
+        "test1_pre_exec_block": {
+          "passed": false,
+          "threw_error": false,
+          "meaningful_guard_err": false,
+          "marker_created": true,
+          "msg": ""
+        },
+        "test2_normal_and_recovery": {
+          "passed": true,
+          "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0] wall: 0/12m | tool_steps: 0 (call_budget=24) | evals: 2 | backtests: 0"
+        },
+        "test3_trials_auto_sync": {
+          "passed": true,
+          "trials_after": 2
+        },
+        "test4_budget_warning": {
+          "passed": true,
+          "warning": "optional_not_exported"
+        }
+      }
+    }
+  }
+}

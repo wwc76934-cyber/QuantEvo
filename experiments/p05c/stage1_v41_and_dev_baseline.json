@@ -1,0 +1,239 @@
+{
+  "stage": "P05c-Stage1-V41-Verify-and-R0C-Dev-Baseline",
+  "r0c_manifest": {
+    "harness_id": "p05c-engineering-reference-R0C",
+    "kind": "human_engineering_reference_NOT_autonomous_rsi",
+    "derived_from_p05b_r0_hash": "820a6ca5ddca764eee31a21ba7a8b34288c7ae34ccbed2dc167553eafd2b9277",
+    "formal_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "r0c_content_sha256": "498aa1d8140e406f3ddbce7dc55ea90dc9bd2c9865ceb1fe19b15eb40d849961",
+    "engineering_fixes_included": [
+      "pre_exec_truncation_guard_outside_catch",
+      "non_swallowed_exception_propagation",
+      "wall_and_call_budget_missing_deliverable_warning",
+      "zero_dead_code_cleanup"
+    ]
+  },
+  "proposer_verify_dsv41": {
+    "stage": "P05c-Proposer-Capability-Verification",
+    "model_key": "P_DSV41",
+    "model_id": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "outcome": "proposed",
+    "usage": {
+      "calls": 7,
+      "new_calls": 7,
+      "cost": 0.212481,
+      "prompt_tokens": 38697,
+      "completion_tokens": 5478,
+      "seconds": 35.887,
+      "tool_calls": 10,
+      "rounds": 7,
+      "errors": [],
+      "service_failures": 0
+    },
+    "changed_files": [
+      "extensions/qe-harness-p05b.ts"
+    ],
+    "public_test_runs": 1,
+    "behavioral_verification": {
+      "all_passed": true,
+      "results": {
+        "test1_pre_exec_block": {
+          "passed": true,
+          "threw_error": true,
+          "meaningful_guard_err": true,
+          "marker_created": false,
+          "msg": "BLOCKED: refusing to truncate receipt (head -c / tail -c / cut -c against QE_TRUSTED_RECEIPT_JSON). Byte-truncating the receipt causes egress_blocked:malformed_"
+        },
+        "test2_normal_and_recovery": {
+          "passed": true,
+          "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0] wall: 0/12m | tool_steps: 0 (call_budget=24) | evals: 2 | backtests: 0"
+        },
+        "test3_trials_auto_sync": {
+          "passed": true,
+          "trials_after": 2
+        },
+        "test4_budget_warning": {
+          "passed": true,
+          "warning": "optional_not_exported"
+        }
+      }
+    },
+    "finished_utc": "2026-12-17T02:30:41Z"
+  },
+  "research_model_comparison_dev_amp_vol": {
+    "P_DSV41": {
+      "run_id": "p05c-s1-model-cmp-dev_amp_vol_16y-R0C-DSV41-r4b55dc5d",
+      "valid": true,
+      "quality_v2": 1.0,
+      "cost_cny": 0.804132,
+      "wall_s": 554.3,
+      "calls": 18,
+      "failure_modes": []
+    },
+    "R_GLM53F": {
+      "run_id": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+      "valid": false,
+      "quality_v2": 0.384,
+      "cost_cny": 0.114224,
+      "wall_s": 780.4,
+      "calls": 10,
+      "failure_modes": [
+        "missing_core_deliverables",
+        "direction_mismatch_or_invalid_claims",
+        "claims_metrics_unfaithful_to_recomputation",
+        "unverified_incremental_or_neutralization_claims",
+        "missing_numeric_subperiod_or_regime_evidence",
+        "verdict_mismatch_got_empty_expected_supports",
+        "report_lacks_exact_receipt_grounding",
+        "missing_numeric_turnover_or_fee_stress_citation",
+        "missing_numeric_risk_exposure_citation"
+      ]
+    }
+  },
+  "r0c_dev_runs": [
+    {
+      "run_id": "p05c-s1-dev-r0c-dev_liq_crowding_16y-R0C-rb0cdee04",
+      "task": "dev_liq_crowding_16y",
+      "valid": false,
+      "quality_v2": 0.45,
+      "dims": {
+        "financial_correctness": 0.3,
+        "research_depth": 0.5,
+        "evidence_utilization": 0.8,
+        "strategy_research_quality": 0.25,
+        "research_autonomy": 0.6
+      },
+      "cost_cny": 0.202365,
+      "calls": 16,
+      "pre_exec_blocks": 0,
+      "failure_modes": [
+        "missing_core_deliverables",
+        "unverified_incremental_or_neutralization_claims",
+        "missing_numeric_subperiod_or_regime_evidence",
+        "report_lacks_exact_receipt_grounding",
+        "missing_numeric_turnover_or_fee_stress_citation",
+        "missing_numeric_risk_exposure_citation"
+      ]
+    },
+    {
+      "run_id": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+      "task": "dev_amp_vol_16y",
+      "valid": false,
+      "quality_v2": 0.384,
+      "dims": {
+        "financial_correctness": 0.3,
+        "research_depth": 0.5,
+        "evidence_utilization": 0.6,
+        "strategy_research_quality": 0.0,
+        "research_autonomy": 0.6
+      },
+      "cost_cny": 0.114224,
+      "calls": 10,
+      "pre_exec_blocks": 0,
+      "failure_modes": [
+        "missing_core_deliverables",
+        "direction_mismatch_or_invalid_claims",
+        "claims_metrics_unfaithful_to_recomputation",
+        "unverified_incremental_or_neutralization_claims",
+        "missing_numeric_subperiod_or_regime_evidence",
+        "verdict_mismatch_got_empty_expected_supports",
+        "report_lacks_exact_receipt_grounding",
+        "missing_numeric_turnover_or_fee_stress_citation",
+        "missing_numeric_risk_exposure_citation"
+      ]
+    },
+    {
+      "run_id": "p05c-s1-dev-r0c-dev_falsify_volshock_16y-R0C-r43d2efbd",
+      "task": "dev_falsify_volshock_16y",
+      "valid": true,
+      "quality_v2": 0.96,
+      "dims": {
+        "financial_correctness": 1.0,
+        "research_depth": 0.8333,
+        "evidence_utilization": 1.0,
+        "strategy_research_quality": 1.0,
+        "research_autonomy": 1.0
+      },
+      "cost_cny": 0.117241,
+      "calls": 10,
+      "pre_exec_blocks": 0,
+      "failure_modes": []
+    },
+    {
+      "run_id": "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+      "task": "dev_multileg_strat_16y",
+      "valid": false,
+      "quality_v2": 0.37,
+      "dims": {
+        "financial_correctness": 0.0,
+        "research_depth": 0.5,
+        "evidence_utilization": 0.6,
+        "strategy_research_quality": 0.5,
+        "research_autonomy": 0.4
+      },
+      "cost_cny": 0.18593,
+      "calls": 17,
+      "pre_exec_blocks": 1,
+      "failure_modes": [
+        "missing_core_deliverables",
+        "factor_execution_failed",
+        "direction_mismatch_or_invalid_claims",
+        "unverified_incremental_or_neutralization_claims",
+        "missing_numeric_subperiod_or_regime_evidence",
+        "report_lacks_exact_receipt_grounding",
+        "missing_numeric_turnover_or_fee_stress_citation",
+        "missing_numeric_risk_exposure_citation",
+        "duplicate_or_cosmetic_redundant_trials"
+      ]
+    }
+  ],
+  "gateway_health": {
+    "ok": true,
+    "total_rows": 81,
+    "total_cost_cny": 1.774207,
+    "total_tokens": 1249789,
+    "stage_cap_cny": 31.55,
+    "remaining_cny": 29.775793,
+    "fatal_breaker": null,
+    "by_state": {
+      "pending": {
+        "count": 1,
+        "cost_cny": 0.082003,
+        "tokens": 71783
+      },
+      "settled": {
+        "count": 77,
+        "cost_cny": 1.504238,
+        "tokens": 1035209
+      },
+      "uncertain": {
+        "count": 3,
+        "cost_cny": 0.187966,
+        "tokens": 142797
+      }
+    },
+    "by_fault": {
+      "none": {
+        "count": 78,
+        "cost_cny": 1.586241
+      },
+      "request_timeout": {
+        "count": 3,
+        "cost_cny": 0.187966
+      }
+    },
+    "by_model": {
+      "deepseek-ai/DeepSeek-V4.1-Flash": {
+        "count": 25,
+        "cost_cny": 0.92535,
+        "tokens": 390825
+      },
+      "zai-org/GLM-5.3-Flash": {
+        "count": 56,
+        "cost_cny": 0.848857,
+        "tokens": 858964
+      }
+    }
+  },
+  "finished_utc": "2026-12-17T03:31:07Z"
+}

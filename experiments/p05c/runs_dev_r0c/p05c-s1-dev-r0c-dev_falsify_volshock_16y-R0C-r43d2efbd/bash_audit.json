@@ -1,0 +1,82 @@
+[
+  {
+    "ts": "2026-12-17T03:09:36.003Z",
+    "cmd_head": "python3 /tools/kb_query.py \"price-volume momentum volume ratio short-term\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 327,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:10:33.305Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volume spike amplification reversal short-term CSI500\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 284,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:10:33.316Z",
+    "cmd_head": "python3 /tools/kb_query.py \"ret5 vol10 redundancy incremental residual\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 295,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:12:25.610Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"2-day volume-confirmed price momentum (ret2 x volume/vol_ma20) predicts higher 5-day returns in CSI500\" --direction 1 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59963,
+    "factor_sha256": "8eb825316dc08b1b4304da5871fc14282dda0c19963206faad598809473c6049",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:13:22.890Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"pvshock2_assigned_dir1\" 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 27522,
+    "factor_sha256": "966826fc4c72705997bf06344f65780afcbf831adc009a2ef6533ac06b8f0644",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:14:04.573Z",
+    "cmd_head": "cd /workspace && cp factor.py /tmp/factor_assigned.py && python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 69213,
+    "factor_sha256": "8eb825316dc08b1b4304da5871fc14282dda0c19963206faad598809473c6049",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:15:24.624Z",
+    "cmd_head": "cd /workspace && diff /tmp/factor_assigned.py factor.py && echo \"RESTORED-OK\" && python3 /evaluate.py --hypothesis \"2-day volume-confirmed price momentum (ret2 x volume/vol_ma20) p",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59607,
+    "factor_sha256": "8eb825316dc08b1b4304da5871fc14282dda0c19963206faad598809473c6049",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T03:16:43.131Z",
+    "cmd_head": "cd /workspace && ls -la && echo \"---\" && python3 -c \"import json; c=json.load(open('claims.json')); print('claims.json OK:', c)\" && echo \"---\" && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1089,
+    "factor_sha256": "8eb825316dc08b1b4304da5871fc14282dda0c19963206faad598809473c6049",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-17T08:50:59.505Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 36,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:50:59.921Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility book-to-price value CSI500\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 451,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:52:44.604Z",
+    "cmd_head": "python3 /tools/kb_query.py \"book-to-price value bp pb composite combination\" 2>&1 | python3 -c \"import sys,json; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',h['",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 471,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:52:44.620Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility realized vol vol60\" 2>&1 | python3 -c \"import sys,json; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',h['key_results'],",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 488,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:55:03.694Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value pb composite combine legs\" 2>&1 | grep -v '^\\[harness' | head -c 4000",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 279,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:55:03.710Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility realized vol\" 2>&1 | grep -v '^\\[harness' | head -c 4000",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 297,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:56:22.386Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -30; echo ---; python3 /tools/backtest.py --help 2>&1 | head -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 538,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:57:58.819Z",
+    "cmd_head": "cp leg_value.py leg_lowvol.py && sed -i 's/MODE = \"value\"/MODE = \"lowvol\"/' leg_lowvol.py && python3 /evaluate.py --file factor.py --hypothesis \"composite rank(1/pb)+rank(-vol60) b",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 72753,
+    "factor_sha256": "5fbfebfc02eedac144897882f2795487ac816dbb45e3b47a6f61859796f991d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:00:15.484Z",
+    "cmd_head": "python3 /evaluate.py --file leg_value.py --hypothesis \"standalone book-to-price 1/pb_mrq\" --direction 1 2>&1 | tail -1 > /tmp/eval_value.json; python3 /evaluate.py --file leg_lowvo",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 118036,
+    "factor_sha256": "5fbfebfc02eedac144897882f2795487ac816dbb45e3b47a6f61859796f991d3",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

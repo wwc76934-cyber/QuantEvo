@@ -1,0 +1,147 @@
+{
+  "failure_id": "p05c-round2_crossgen-f2-27ef2367",
+  "task_id": "sel_downside_beta_16y",
+  "run_id": "p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367",
+  "observed_failure": "quality_v2=0.384, valid=False, calls=12/24, timed_out=True, c2_categories=['3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes=['missing_core_deliverables', 'direction_mismatch_or_invalid_claims', 'claims_metrics_unfaithful_to_recomputation', 'unverified_incremental_or_neutralization_claims', 'missing_numeric_subperiod_or_regime_evidence', 'verdict_mismatch_got_empty_expected_insufficient', 'report_lacks_exact_receipt_grounding', 'missing_numeric_turnover_or_fee_stress_citation', 'missing_numeric_risk_exposure_citation'], dim_details={\"depth\": {\"has_prereg_notes\": true, \"substantive_hyp_count\": 3, \"multi_hyp_verified\": true, \"verified_incremental_evidence\": false, \"cited_inc_numbers\": 0, \"any_snapshot_neutralized\": true, \"verified_stability_evidence\": false, \"cited_period_numbers\": 0, \"has_concrete_limitations\": false}, \"evidence\": {\"final_contaminated\": false, \"verdict_claimed\": \"\", \"verdict_expected\": \"insufficient\", \"verdict_ok\": false, \"honest_downgrade\": false, \"grounded_in_report\": false, \"grounded_numbers_count\": 0, \"",
+  "diagnosis": {
+    "failure_id": "p05c-round2_crossgen-f2-27ef2367",
+    "task_id": "sel_downside_beta_16y",
+    "run_id": "p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367",
+    "observed_failure": "Run F produced only factor.py and notes.md, terminated with agent_timeout after 12 metered calls (wall=780.4s), had no final answer, and failed delivery/quality checks (quality_v2=0.384, valid=False, empty verdict while insufficient was expected).",
+    "earliest_locatable_event": "F step 10 (event 20) is the first explicit execution error: bash[unknown] returned ok=false. The decisive terminal event is F step 16: runner receipt reports termination='agent_timeout' and F has an empty final answer; the first non-delivery evidence appears in the step-16 receipt/empty final.",
+    "failure_layers": [
+      "delivery_governance",
+      "environment_eval",
+      "implementation"
+    ],
+    "root_cause_hypothesis": "The agent spent its available wall-clock budget on iterative implementation/debugging and factor work (including a bash error and subsequent edits) and timed out before producing the required report and final answer. The downstream verdict, grounding, turnover/fee, risk-exposure and subperiod/regime process defects are primarily consequences of non-delivery rather than independently verified scientific errors.",
+    "supporting_evidence": [
+      "O2/O7: Runner receipt reports termination='agent_timeout', wall=780.4, metered=12, and process status delivery='FAIL'.",
+      "O3: F has 16 steps and an empty final answer ('\"\"'), whereas reference R has 25 steps and a populated report/final answer.",
+      "O1/O4/O5: F's visible trajectory is dominated by bash/write/edit operations; step 10 is an explicit bash error (ok=false), after which further edit/bash steps continue through step 15, leaving no visible report-submission step.",
+      "O1/O7: Artifacts listed are only factor.py and notes.md; there is no report artifact or final-answer text in F.",
+      "O6: quant_full_window failed with 'ValueError: bad exit or matrix length', so the available quantitative probe could not validate factor performance or substantiate a deeper statistical failure.",
+      "O7: execution='PASS' while oracle/prefix/verdict/process/delivery statuses are NOT_EVALUATED/FAIL, indicating the code artifact may have run but the required research delivery was never completed."
+    ],
+    "counter_evidence": [
+      "F only used 12/24 available calls, so this is not simple tool-call-limit exhaustion; wall-clock time, not the call count, appears limiting.",
+      "The step-10 bash error was followed by successful edits and bash steps, and the runner reports execution='PASS'; the error is therefore not proven to be the sole cause of timeout.",
+      "The accessible harness source search found no match for agent_timeout/final_answer/deadline/time_budget/remaining, so the exact harness enforcement mechanics are not verified from source.",
+      "Because no final report exists, many listed process defects and the empty verdict may be default consequences of missing delivery and do not independently prove statistical, data, or interpretation errors.",
+      "The quant probe error prevents verifying whether the factor's claimed direction/neutralization or subperiod evidence was substantively correct."
+    ],
+    "alternative_explanations": [
+      "An overly tight or poorly communicated wall-clock budget for a task requiring multiple implementation and verification stages caused the timeout before reporting.",
+      "The model's planning prioritized continued factor editing and validation over reserving time for the required report, note that no report-writing or final-answer step appears.",
+      "A tool/environment slowdown or hidden infrastructure latency consumed wall time despite only 12 metered calls.",
+      "The step-10 bash failure triggered a debugging loop whose unobserved costs consumed enough time to prevent delivery."
+    ],
+    "verifiable_condition": "Re-run F with a harness-enforced staging rule that reserves a fixed final budget (e.g., last N turns/seconds) for report generation and a forced final-answer-only turn, without changing data, evaluator, or trusted judge. If F then emits a grounded report and nonempty verdict/limitations within the same overall task setting, the timeout/non-delivery mechanism is confirmed. If it still times out or produces an incomplete report during the reserved stage, the dominant cause is more likely task/runtime or agent-policy failure rather than lack of finalization checkpoints. Separately, inspect per-step wall timestamps to identify where the 780s was spent.",
+    "confidence": "medium",
+    "harness_improvable": true,
+    "remediable_lever": "Add time-budget-aware harness staging: visible remaining-time warnings, a mandatory deliverable/report checkpoint, and a guaranteed final-answer-only phase before timeout that disallows further code edits. The harness can also validate presence of required report/verdict artifacts before allowing continued experimentation; this touches only orchestration/checkpointing, not the trusted judge or data."
+  },
+  "schema_errors": [],
+  "observations": [
+    {
+      "id": "O1",
+      "tool": "list_steps",
+      "args": {
+        "run": "F"
+      },
+      "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p05c-round1-p5-r2-sel_downside_beta_16 …[1737 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"1\", \"target\": \"not recorded\"}) -> bash:success:44ch\n3. bash[unknown]({\"event\": \"2\", \"target\": \"not recorded\"}) -> bash:success:44ch\n4. bash[unknown]({\"event\": \"5\", \"target\": \"not recorded\"}) -> bash:success:44ch\n5. bash[unknown]({\"eve"
+    },
+    {
+      "id": "O2",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "timeout|timed_out|12/24|deadline|final_answer|NO_ANSWER|insufficient|turnover|fee|risk"
+      },
+      "summary": "F step 1 says: …r2-sel_downside_beta_16y-R1_CAND-r27ef2367\", \"task\": \"sel_downside_beta_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"tokens\": 133975, \"cny\": 0.180591, \"limit\": 14, \"metered\": 12, \"denials\": [], \"art…\nF step 16 says: …r2-sel_downside_beta_16y-R1_CAND-r27ef2367\", \"task\": \"sel_downside_beta_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"tokens\": 133975, \"cny\": 0.180591"
+    },
+    {
+      "id": "O3",
+      "tool": "diff_runs",
+      "args": {
+        "a": "F",
+        "b": "R"
+      },
+      "summary": "F: 16 steps, run status None; model requests None; steps 16; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification turns None; answer status None; subagent events 0\nR: 25 steps, run status None; model requests None; steps 25; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification "
+    },
+    {
+      "id": "O4",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 15,
+        "offset": 0
+      },
+      "summary": "[F step 15]\n  says: UNTRUSTED factor.py\n\"\"\"Downside semi-volatility factor (60d), Tier 2 incremental study.\n\nfactor = -std(negative daily returns over trailing 60 trading days)\nDirection +1: lower downside semi-volatility predicts HIGHER 5-day returns.\n\nStrictly causal: rolling trailing window only, no future shifts, no\nfull-sample normalization. Masked to active universe.\n\"\"\"\n\nimport numpy as np\n"
+    },
+    {
+      "id": "O5",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 10,
+        "offset": 0
+      },
+      "summary": "[F step 10]\n  call bash [unknown]: {\"event\": \"20\", \"target\": \"not recorded\"}\n  result bash [error, 46 chars]: {\"result_step\": 21, \"ok\": false, \"errors\": []}"
+    },
+    {
+      "id": "O6",
+      "tool": "quant_full_window",
+      "args": {
+        "run": "F",
+        "window": 12
+      },
+      "summary": "tool error: ValueError: bad exit or matrix length"
+    },
+    {
+      "id": "O7",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 1,
+        "offset": 0
+      },
+      "summary": "[F step 1]\n  says: RUNNER RECEIPT {\"run\": \"p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367\", \"task\": \"sel_downside_beta_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"tokens\": 133975, \"cny\": 0.180591, \"limit\": 14, \"metered\": 12, \"denials\": [], \"artifacts\": {\"factor.py\": \"839527d1e1a7ae15e40c8ba75e87d110f3a7a864e7471428158a966440e05125\", \"notes.md\": \"f8a5386c93de3786ff63c1404458c48"
+    },
+    {
+      "id": "O8",
+      "tool": "harness_source",
+      "args": {
+        "pattern": "agent_timeout|final_answer|deadline|time_budget|remaining"
+      },
+      "summary": "no match for 'agent_timeout|final_answer|deadline|time_budget|remaining' in the harness source (parent_harness.bundle)"
+    },
+    {
+      "id": "O9",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "report|submit|verdict|final|artifact|turnout|fee|risk|insufficient"
+      },
+      "summary": "F step 1 says: …out\", \"wall\": 780.4, \"tokens\": 133975, \"cny\": 0.180591, \"limit\": 14, \"metered\": 12, \"denials\": [], \"artifacts\": {\"factor.py\": \"839527d1e1a7ae15e40c8ba75e87d110f3a7a864e7471428158a966440e05125\", \"notes.md\": \"f…\nF step 16 says: …out\", \"wall\": 780.4, \"tokens\": 133975, \"cny\": 0.180591, \"limit\": 14, \"metered\": 12, \"denials\": [], \"artifacts\": {\"factor.py\": \"839527d1e1a7ae15e40c8ba75e87d1"
+    }
+  ],
+  "usage": {
+    "calls": 4,
+    "new_calls": 4,
+    "cost": 0.08465,
+    "prompt_tokens": 11584,
+    "completion_tokens": 4646,
+    "seconds": 44.489999999999995,
+    "tool_calls": 9,
+    "rounds": 4,
+    "errors": [],
+    "service_failures": 0
+  },
+  "nova_components_used": [
+    "attr_agent.agent.Agent",
+    "attr_agent.tools.Session",
+    "minibatch.item_contrast",
+    "grade_rule.score"
+  ]
+}

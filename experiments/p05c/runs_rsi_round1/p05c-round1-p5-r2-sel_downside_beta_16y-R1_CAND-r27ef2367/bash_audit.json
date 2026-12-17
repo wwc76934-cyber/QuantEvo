@@ -1,0 +1,82 @@
+[
+  {
+    "ts": "2026-12-17T04:32:10.575Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 22,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:32:11.087Z",
+    "cmd_head": "python3 /tools/kb_query.py \"downside semi-volatility\" 2>&1; echo \"---\"; python3 /tools/kb_query.py \"volatility vol10\" 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 534,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:32:21.341Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility anomaly idiosyncratic\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 288,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:32:21.362Z",
+    "cmd_head": "python3 /tools/kb_query.py \"vol10 low_turn60 control\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 309,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:36:13.595Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility (std of negative daily returns, negated) predicts higher 5d returns, raw\" --direction 1 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59646,
+    "factor_sha256": "3043260bf6a54ae13d78be1be1cdd8376f097592c9ce47ce4da44929e5dea470",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:40:30.130Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility, industry+size neutralized per-date, predicts higher 5d returns\" --direction 1 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90405,
+    "factor_sha256": "08acc884e7a655443ddde77813ee93faf396cebcad607d52e74415c452d3f42a",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:42:28.595Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"lower 60d downside semi-volatility, industry+size neutralized per-date, predicts higher 5d returns\" --direction 1 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 68618,
+    "factor_sha256": "792d5690cbb4011c7948afb5710692ccf64634c0ffc011d35a78b9325e95a8de",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:44:50.209Z",
+    "cmd_head": "sed -i 's/ORTHOGONALIZE_VOL10 = False/ORTHOGONALIZE_VOL10 = True/' factor.py && python3 /evaluate.py --hypothesis \"downside semivol 60d, size+industry neutralized, orthogonalized t",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 70704,
+    "factor_sha256": "839527d1e1a7ae15e40c8ba75e87d110f3a7a864e7471428158a966440e05125",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

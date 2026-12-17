@@ -1,0 +1,41 @@
+{
+  "final": {
+    "failure_id": "p05c-round1-f1-16186ef2",
+    "task_id": "dev_multileg_strat_16y",
+    "run_id": "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+    "observed_failure": "quality_v2=0.37, valid=False, calls=17/26, timed_out=True; termination=agent_timeout at wall=780.3; status execution/oracle/prefix/verdict/process/negative=NOT_EVALUATED and delivery=FAIL; no factor file was registered for F. Receipt lists missing_core_deliverables, factor_execution_failed, direction_mismatch_or_invalid_claims, unverified evidence, missing numeric risk/turnover/subperiod evidence, report grounding defects, and duplicate/cosmetic redundant trials.",
+    "earliest_locatable_event": "F step 4 (bash event 4, result_step 6), the first non-ok bash result after successful steps 2-3; the run later ended by timeout without a registered factor.",
+    "failure_layers": [
+      "implementation",
+      "experiment",
+      "research_decision",
+      "delivery_governance"
+    ],
+    "root_cause_hypothesis": "The agent repeatedly issued commands that failed under the execution/tool contract and consumed its finite time/call budget on exploratory or redundant trials without materializing and registering the required factor deliverable. Consequently the run timed out before evaluation, leaving no registered factor file and no grounded final report.",
+    "supporting_evidence": [
+      "O1: steps 4, 5, 8, 11, 14 and 15 returned bash errors, showing repeated execution failures before eventual timeout.",
+      "O1/O7: steps 2-3 succeeded initially, so the first observable regression in execution was step 4 rather than a complete absence of tool access.",
+      "O2 and O3: quant_full_window and quant_prefix_check both returned {'error': 'no factor file registered for F'}, independently confirming that the core executable artifact was absent at run end.",
+      "O4/O6: step 1 and final step 21 receipts report termination='agent_timeout', execution='NOT_EVALUATED', delivery='FAIL', and factor_execution_failed.",
+      "O8: a write succeeded at step 7, but the final quant probes show no factor was registered, indicating that at most an unchecked/intermediate artifact was written or it was not in the required contract location.",
+      "Observed metrics: calls=17/26, timed_out=True, valid=False; receipt reports duplicate_or_cosmetic_redundant_trials and missing_core_deliverables."
+    ],
+    "counter_evidence": [
+      "The receipt's archive_claims include exp-005 and exp-006 code/result fingerprints, so some experiments were executed despite the final missing-factor error.",
+      "Several later bash calls succeeded and one write succeeded, which is inconsistent with a total inability to execute tools.",
+      "Call arguments are rendered as 'not recorded' and results are largely generic JSON wrappers, so the exact failing commands and whether failures share one contract error cannot be verified.",
+      "The receipt says the visible source is '/data/panel.parquet via qe.wide' and no task-specific CSV is required; there is no direct evidence of missing input data."
+    ],
+    "alternative_explanations": [
+      "The harness time/call budget was too tight for the task, causing timeout independently of the agent's strategy.",
+      "The agent used an incorrect qe.wide/factor registration path or schema and produced a factor outside the location inspected by quantitative probes.",
+      "Repeated command failures were caused by an environment/tool-contract mismatch rather than agent implementation error.",
+      "Excessive exploration or redundant trials consumed the budget, but the exact point at which this became decisive is not recoverable from the redacted call arguments.",
+      "Trajectory capture loss ('event'/'target not recorded') masks the true earliest causal event."
+    ],
+    "verifiable_condition": "Inspect raw harness logs for F events 4, 5, 7, 8 and 11 to recover exact commands and exit errors, then replay the same task with (a) a mandatory minimal factor-registration smoke test immediately after data access and (b) the same budget. If the corrected/replayed run registers a factor and produces evaluable metrics before timeout, the missing-registration/budget-sequencing hypothesis is confirmed; if the raw errors persist or the environment is unavailable, the environment/tool-contract alternative is favored.",
+    "confidence": "low",
+    "harness_improvable": true,
+    "remediable_lever": "Add a preflight contract validator and mandatory early smoke gate requiring the agent to write/register a minimal valid factor and pass qe.wide checks before broader experimentation; enforce an explicit remaining-budget checkpoint that forces production and reporting of the best registered artifact; capture exact bash commands and full non-generic errors. None of these require changing the trusted judge or data."
+  }
+}
