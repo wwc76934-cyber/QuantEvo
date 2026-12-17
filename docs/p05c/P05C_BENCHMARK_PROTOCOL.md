@@ -1,6 +1,6 @@
 # QuantEvo P05-C — 基准划分、防污染与受控实验协议 (`P05C_BENCHMARK_PROTOCOL.md`)
 
-- **配置文件**：[configs/p05c.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/configs/p05c.json)
+- **配置文件**：[configs/p05c.json](../../configs/p05c.json)
 - **金融面板**：复用 P04-d/P05-A/P05-B 经核验的 2009–2025 CSI500 16 年真实 PIT 长期面板（3,880 个有效交易日 + TS-CSNet V2 2017–2025 Biweekly Top-50 真实回测引擎，0x/1x/2x 交易成本压力测试与 PIT 申万行业/流通市值中性化控件），本地隔离容器执行、仅通过 HMAC 签名回执输出聚合统计。
 
 ---

@@ -118,7 +118,11 @@ def run_p05c_pi_session(
             )
             return prev
 
-    eff_calls = int(call_budget or task.get("call_budget") or 24)
+    from quantevo.p05d.quota import bind, reconcile
+    original=int(task.get("call_budget",24))
+    eff_calls=original if call_budget is None else min(original,int(call_budget))
+    if eff_calls<=0:
+        raise ValueError("no_remaining_calls")
     # Safe `r<hex>` suffix guarantees zero false-positive `SH-<6digits>` regex collisions
     run_id = f"p05c-{block_id}-{task['id']}-{arm_name}-r{secrets.token_hex(4)}"
     base = LAB / "runs" / run_id
@@ -193,6 +197,8 @@ def run_p05c_pi_session(
     token = "qe-" + secrets.token_hex(32)
     wall_s = int(cfg.get("wall_s", 780))
     deadline = time.time() + float(wall_s)
+    ledger_db=gateway_rt.ledger_dir / "p05c.db"
+    bind(ledger_db,run_id,task["id"],eff_calls,family=task.get("budget_family"),original=original)
     gateway_rt.issue_grant(token, run=run_id, task=task["id"], block=block_id, deadline=deadline, role="research")
 
     net = f"qep5c-{secrets.token_hex(6)}-{run_id.lower()[-18:]}"
@@ -353,7 +359,8 @@ def run_p05c_pi_session(
         for b in bash_audit
     )
 
-    cost_cny = round(sum(float(r.get("cost_cny") or 0.0) for r in usage_rows), 6)
+    bill=reconcile(ledger_db,run_id)
+    cost_cny=bill["conservative_cny"]
     run_meta = {
         "run_id": run_id,
         "block": block_id,
@@ -365,7 +372,9 @@ def run_p05c_pi_session(
         "harness_dir": harness_dir.name,
         "harness_sha256": hash_harness_dir(harness_dir),
         "call_budget": eff_calls,
-        "calls_used": len(usage_rows),
+        "calls_used": bill["attempts"],
+        "ledger_budget":bill,
+        "gateway_events":len(usage_rows),
         "cost_cny": cost_cny,
         "total_tokens": int(sum(int(r.get("total_tokens") or 0) for r in usage_rows)),
         "wall_s": round(seconds, 2),
@@ -383,7 +392,7 @@ def run_p05c_pi_session(
     save(out / "run.json", run_meta)
     print(
         f"[P05C] {run_id} model={model_key} valid={eval_res['valid_research_complete']} "
-        f"q2={eval_res['quality_v2']:.3f} calls={len(usage_rows)}/{eff_calls} "
+        f"q2={eval_res['quality_v2']:.3f} calls={bill['attempts']}/{eff_calls} "
         f"cost={cost_cny:.4f} pre_blk={pre_exec_blocks} fails={eval_res['failure_modes'][:3]}",
         flush=True,
     )

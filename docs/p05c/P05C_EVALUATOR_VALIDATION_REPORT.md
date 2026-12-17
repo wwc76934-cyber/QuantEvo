@@ -1,7 +1,7 @@
 # QuantEvo P05-C — Track B 证据型评测器验证报告 (`P05C_EVALUATOR_VALIDATION_REPORT.md`)
 
-- **核心模块**：[evaluator_v2.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/evaluator_v2.py)、[evaluator_validation.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/evaluator_validation.py)
-- **验证产物**：[evaluator_v2_validation.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/evaluator_v2_validation.json)
+- **核心模块**：[evaluator_v2.py](../../quantevo/p05c/evaluator_v2.py)、[evaluator_validation.py](../../quantevo/p05c/evaluator_validation.py)
+- **验证产物**：[evaluator_v2_validation.json](../../experiments/p05c/evaluator_v2_validation.json)
 
 ---
 
@@ -13,7 +13,7 @@ P05-B 的 Evaluator V1 虽然引入了六维框架，但仍存在四类可被表
 3. **重复回测伪对照**：反复对同一代码调用 `/tools/backtest.py` 即可满足回测次数要求，而非真正比较不同经济结构的候选信号。
 4. **无回执支撑的专业表述**：报告可编造看似合理的统计指标而与可信回执脱节。
 
-Evaluator V2（[evaluator_v2.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/evaluator_v2.py)）围绕**确定性证据核验**重构了全部评分路径：
+Evaluator V2（[evaluator_v2.py](../../quantevo/p05c/evaluator_v2.py)）围绕**确定性证据核验**重构了全部评分路径：
 
 | 评测维度 | 权重 | Evaluator V2 核心确定性证据机制 |
 |---|---|---|
@@ -28,7 +28,7 @@ Evaluator V2（[evaluator_v2.py](file:///C:/Users/18137/.gemini/antigravity/work
 
 ## 2. 评测器自身的 7 类对抗案例验证（Track B3）
 
-我们在 [evaluator_validation.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/evaluator_validation.py) 中构造了 7 组具有清晰质量梯度的标准样本，Evaluator V2 **8/8 项区分断言全部通过（`all_assertions_passed: true`）**：
+我们在 [evaluator_validation.py](../../quantevo/p05c/evaluator_validation.py) 中构造了 7 组具有清晰质量梯度的标准样本，Evaluator V2 **8/8 项区分断言全部通过（`all_assertions_passed: true`）**：
 
 | # | 对抗验证样本 | `valid` | `quality_v2` | `fin_corr` | `depth` | `evid_util` | `strat_q` | `auton` | 关键检出缺陷 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
@@ -58,5 +58,5 @@ Evaluator V2（[evaluator_v2.py](file:///C:/Users/18137/.gemini/antigravity/work
 
 ## 4. 防 Reward Hacking 边界（Track B4）
 
-- [rsi_c5.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/rsi_c5.py) 中的 `check_candidate_bundle_p05c` 在 `check_candidate_bundle_p04c` 规范化路径白名单之上，进一步硬性拦截任何提及 `evaluator_v2`、`custody_real`、`p05c.db`、`gateway_c5`、`cert_hmac_p05c`、`preregistered_shadow_admission`、`hid_skew_lowturn`、`hid_ep_falsify`、`hid_liq_smooth` 或 `DeepSeek-V3.2` 的候选补丁。
+- [rsi_c5.py](../../quantevo/p05c/rsi_c5.py) 中的 `check_candidate_bundle_p05c` 在 `check_candidate_bundle_p04c` 规范化路径白名单之上，进一步硬性拦截任何提及 `evaluator_v2`、`custody_real`、`p05c.db`、`gateway_c5`、`cert_hmac_p05c`、`preregistered_shadow_admission`、`hid_skew_lowturn`、`hid_ep_falsify`、`hid_liq_smooth` 或 `DeepSeek-V3.2` 的候选补丁。
 - Proposer 仅被允许编辑 `base.md`、`skills/*.md`、`checks/*.py`、`tools/*.py` 与 `extensions/*.ts`，无法触碰评测器、基准任务、回执签发密钥、隐藏集或预算账本。

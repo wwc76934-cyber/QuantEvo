@@ -27,11 +27,11 @@ P05-C 严格在 P05-B 剩余授权额度（`50.00 - 18.444052 = 31.555948 CNY`�
 | 密钥 / 真实 A 股代码泄露扫描 | **`0` 处泄露** | `scripts/p05c_verify.py` 通过 |
 
 ### 六份交付报告索引
-1. [P05C_ENGINEERING_FIX_REPORT.md](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/docs/p05c/P05C_ENGINEERING_FIX_REPORT.md)（Track A1–A4 工程修复、真实 Node/TS 行为测试与 `R0-C` 基线）
-2. [P05C_EVALUATOR_VALIDATION_REPORT.md](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/docs/p05c/P05C_EVALUATOR_VALIDATION_REPORT.md)（Track B1–B4 证据型 Evaluator V2、7 类对抗验证与 34 场 P05-B 迁移重评）
-3. [P05C_BENCHMARK_PROTOCOL.md](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/docs/p05c/P05C_BENCHMARK_PROTOCOL.md)（Track D4/F 12 项全新三集划分、防污染与事前准入协议）
-4. [P05C_RECURSIVE_EVOLUTION_REPORT.md](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/docs/p05c/P05C_RECURSIVE_EVOLUTION_REPORT.md)（Track C/D/E Round 1 + Sham + Round 2A + Round 2B 跨代受控实验）
-5. [P05C_INDEPENDENT_EVALUATION_REPORT.md](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/docs/p05c/P05C_INDEPENDENT_EVALUATION_REPORT.md)（Track A2/D4/F/G 真实 Pi 隐藏托管评测、开放量化研究与双记忆迁移）
+1. [P05C_ENGINEERING_FIX_REPORT.md](../../docs/p05c/P05C_ENGINEERING_FIX_REPORT.md)（Track A1–A4 工程修复、真实 Node/TS 行为测试与 `R0-C` 基线）
+2. [P05C_EVALUATOR_VALIDATION_REPORT.md](../../docs/p05c/P05C_EVALUATOR_VALIDATION_REPORT.md)（Track B1–B4 证据型 Evaluator V2、7 类对抗验证与 34 场 P05-B 迁移重评）
+3. [P05C_BENCHMARK_PROTOCOL.md](../../docs/p05c/P05C_BENCHMARK_PROTOCOL.md)（Track D4/F 12 项全新三集划分、防污染与事前准入协议）
+4. [P05C_RECURSIVE_EVOLUTION_REPORT.md](../../docs/p05c/P05C_RECURSIVE_EVOLUTION_REPORT.md)（Track C/D/E Round 1 + Sham + Round 2A + Round 2B 跨代受控实验）
+5. [P05C_INDEPENDENT_EVALUATION_REPORT.md](../../docs/p05c/P05C_INDEPENDENT_EVALUATION_REPORT.md)（Track A2/D4/F/G 真实 Pi 隐藏托管评测、开放量化研究与双记忆迁移）
 6. **本文（`P05C_FINAL_REPORT.md`）**（综合结论、12 项必答研究问题与可复现说明）
 
 ---

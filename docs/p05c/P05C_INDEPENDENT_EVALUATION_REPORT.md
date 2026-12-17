@@ -1,8 +1,8 @@
 # QuantEvo P05-C — Track A2/D4/F/G 独立隐藏评测、量化研究能力与双记忆迁移报告 (`P05C_INDEPENDENT_EVALUATION_REPORT.md`)
 
-- **隐藏集托管评测产物**：[hidden_custody_evaluation.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/hidden_custody_evaluation.json)
-- **双记忆行为迁移产物**：[memory_transfer_experiment.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/memory_transfer_experiment.json)
-- **执行器代码**：[custody_real.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/custody_real.py)、[hidden_eval_runner.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/hidden_eval_runner.py)、[memory_transfer_exp.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/memory_transfer_exp.py)
+- **隐藏集托管评测产物**：[hidden_custody_evaluation.json](../../experiments/p05c/hidden_custody_evaluation.json)
+- **双记忆行为迁移产物**：[memory_transfer_experiment.json](../../experiments/p05c/memory_transfer_experiment.json)
+- **执行器代码**：[custody_real.py](../../quantevo/p05c/custody_real.py)、[hidden_eval_runner.py](../../quantevo/p05c/hidden_eval_runner.py)、[memory_transfer_exp.py](../../quantevo/p05c/memory_transfer_exp.py)
 
 ---
 
@@ -59,7 +59,7 @@ P05-C 全部 12 项任务均运行在 2009–2025 CSI500 16 年真实 PIT 长期
 
 ## 4. Track G：双记忆系统受控行为迁移实验（`Memory-ON` vs `Memory-OFF`）
 
-我们构建了严格分离的 [DualMemoryStore](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05c/memory_v2.py)（[financial_memory.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/memory/financial_memory.json) 与 [harness_memory.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/memory/harness_memory.json)），并在 3 对平衡任务上对比了注入历史知识（`Memory-ON`）与空白知识库（`Memory-OFF`）的**真实研究行为变化**：
+我们构建了严格分离的 [DualMemoryStore](../../quantevo/p05c/memory_v2.py)（[financial_memory.json](../../experiments/p05c/memory/financial_memory.json) 与 [harness_memory.json](../../experiments/p05c/memory/harness_memory.json)），并在 3 对平衡任务上对比了注入历史知识（`Memory-ON`）与空白知识库（`Memory-OFF`）的**真实研究行为变化**：
 
 | 配对任务 | `MEM_OFF` (`q2` / 调用 / 费用 / 重复试探 / KB 查询) | `MEM_ON` (`q2` / 调用 / 费用 / 重复试探 / KB 查询) | 行为变化分析 |
 |---|---|---|---|

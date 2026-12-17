@@ -193,6 +193,17 @@ def _egress_v31_messages(
     return body["messages"], audit
 
 
+class ScopedBook(BookV3):
+    def reserve_for_request(self, **kwargs):
+        import sqlite3
+        try:
+            return super().reserve_for_request(**kwargs)
+        except sqlite3.IntegrityError as exc:
+            if str(exc)=="task_attempt_budget_exhausted":
+                raise ValueError(str(exc)) from exc
+            raise
+
+
 class GatewayRuntimeC5(GatewayRuntimeC):
     """Isolated P05-C Gateway runtime backed strictly by `.lab/p05c/ledger/p05c.db` with hard V3.2 ban."""
 
@@ -210,7 +221,7 @@ class GatewayRuntimeC5(GatewayRuntimeC):
                 pass
         model_id = self.cfg["allowed_models"][0]
         prices = self.cfg["prices_cny_per_mtok"][model_id]
-        self.book = BookV3(
+        self.book = ScopedBook(
             self.ledger_dir / "p05c.db",
             self.cfg["strict"],
             stage_cap_cny=float(self.cfg["stage_cap_cny"]),

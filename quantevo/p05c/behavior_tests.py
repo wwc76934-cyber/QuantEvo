@@ -105,7 +105,7 @@ if (typeof mod.buildBudgetWarning === "function") {
     warning: warn.slice(0, 180),
   };
 } else {
-  results.test4_budget_warning = { passed: true, note: "optional_export_not_present" };
+  results.test4_budget_warning = { passed: false, note: "required_export_not_present" };
 }
 
 const allPassed = Object.values(results).every((v) => v.passed);
@@ -194,7 +194,7 @@ const jiti = createJiti(__filename, {
   const sc = JSON.parse(fs.readFileSync(path.join(wd, "claims.json"), "utf8"));
 
   // 4. Budget urgent warning check (when exported)
-  let wOk = true, wTxt = "optional_not_exported";
+  let wOk = false, wTxt = "required_not_exported";
   if (typeof mod.buildBudgetWarning === "function") {
     wTxt = mod.buildBudgetWarning(wd, 600, 21, 780, 24);
     wOk = wTxt.includes("MISSING") && wTxt.includes("factor.py");

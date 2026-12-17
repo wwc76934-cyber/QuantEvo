@@ -5,7 +5,7 @@ Cleanly separates three distinct research lifecycle operations:
    full original call budget (archiving previous run separately).
 2. `resume`: Hydrate the exact prior workspace files (`factor.py`, `notes.md`, `claims.json`,
    `report.md`, `.qe_archive/experiments.jsonl`, `.qe_archive/backtests.jsonl`, code snapshots),
-   enforce **remaining call budget** (`max(4, original_budget - prior_calls_used)`), and inject a
+   enforce **remaining call budget** (`max(0, original_budget - prior_calls_used)`), and inject a
    structured summary of already-completed experiments so the Agent does NOT repeat prior work!
 3. `continue`: Start a new follow-up research question building on a completed workspace's
    verified `factor.py`, `notes.md`, `report.md`, and archived receipts with a fresh follow-up budget.
@@ -158,7 +158,9 @@ class PersistentWorkspaceManager:
             }
 
         if mode == "resume":
-            rem = max(4, int(state["original_call_budget"]) - int(state["calls_consumed_total"]))
+            rem = max(0, int(state["original_call_budget"]) - int(state["calls_consumed_total"]))
+            if rem <= 0:
+                raise ValueError("no_remaining_calls")
             state["remaining_calls"] = rem
             return {
                 "mode": "resume",
@@ -201,6 +203,10 @@ class PersistentWorkspaceManager:
     def snapshot_run_into_state(self, ws_dir: Path, run_meta: dict[str, Any], *, mode: str) -> dict[str, Any]:
         """Persist workspace files & archive after a live or simulated run so Resume/Continue can hydrate cleanly."""
         state = read(ws_dir / "workspace.json")
+        if any(r["run_id"]==run_meta["run_id"] for r in state["runs"]):
+            return state
+        if type(run_meta.get("calls_used")) is not int or run_meta["calls_used"]<0:
+            raise ValueError("unknown call count")
         ws_live = Path(run_meta["workspace_dir"])
         state_dir = ws_dir / "state"
         if mode == "retry" and state_dir.exists():

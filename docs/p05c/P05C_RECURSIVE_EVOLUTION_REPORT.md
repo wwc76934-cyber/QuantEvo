@@ -1,7 +1,7 @@
 # QuantEvo P05-C — Track C/D/E 递归 Harness 进化与受控对照报告 (`P05C_RECURSIVE_EVOLUTION_REPORT.md`)
 
-- **核心谱系产物**：[rsi_lineage_p05c.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/rsi_lineage_p05c.json)
-- **受控实验明细**：[controlled_rsi_round1.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/controlled_rsi_round1.json)、[controlled_rsi_round2b_crossgen.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/controlled_rsi_round2b_crossgen.json)
+- **核心谱系产物**：[rsi_lineage_p05c.json](../../experiments/p05c/rsi_lineage_p05c.json)
+- **受控实验明细**：[controlled_rsi_round1.json](../../experiments/p05c/controlled_rsi_round1.json)、[controlled_rsi_round2b_crossgen.json](../../experiments/p05c/controlled_rsi_round2b_crossgen.json)
 - **冻结模型配置**：Research Agent 固定为 `zai-org/GLM-5.3-Flash`（`temperature=0.4`）；Attribution & Proposer 固定为 `deepseek-ai/DeepSeek-V4.1-Flash`（1M 上下文）；全程 **0 次 `DeepSeek-V3.2` 调用**。
 - **正式生产基线 `H0`**：`0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6`（**严格冻结未改动**）。
 - **上游 NovaHarness 复用**：锁定版本 `86983a3b6a4fea2191ffa719022cbeb767397e4f`，真实调用 `item_contrast.compact`、`attr_agent`、`minibatch.freeform_proposer.Work`、`minibatch.bundle` 与 `minibatch.factorial_fit.fit(..., se="cluster_question")`。
@@ -10,7 +10,7 @@
 
 ## 1. 新 Proposer（`DeepSeek-V4.1-Flash`）专项能力验证与 Stage 1 基线
 
-在进入正式 RSI 前，我们先对 `deepseek-ai/DeepSeek-V4.1-Flash` 进行了两项专项验证（[stage1_v41_and_dev_baseline.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/stage1_v41_and_dev_baseline.json)）：
+在进入正式 RSI 前，我们先对 `deepseek-ai/DeepSeek-V4.1-Flash` 进行了两项专项验证（[stage1_v41_and_dev_baseline.json](../../experiments/p05c/stage1_v41_and_dev_baseline.json)）：
 1. **TypeScript 工程修复与真实行为测试**：直接将 P05-B 历史缺陷候选 `R1B`（`bb53c0b8`，`auditBash` 内吞异常 + 死代码）交予 `DeepSeek-V4.1-Flash`，仅耗时 7 次调用、费用 **¥0.2125**，即自主完成根因修复并通过 `quantevo/pi:p02` 容器内 **4/4 真实 Node/TS 行为测试**。
 2. **Research Agent 对比（`dev_amp_vol_16y`）**：`DeepSeek-V4.1-Flash` 取得 `valid=True, quality_v2=1.000`（18/22 次调用、554.3s、¥0.8041），显著高于 `GLM-5.3-Flash` 在该任务上的 780s 超时表现（`valid=False, quality_v2=0.384`, ¥0.1142）。为在剩余 ¥31.55 预算内完成大规模受控配对并保留充足非饱和改进空间，我们按协议冻结 **`GLM-5.3-Flash` 作为 Research Agent**，严格隔离模型能力差异与 Harness 进化效应。
 3. **`R0-C` 在 4 项 Development Set 上的真实瓶颈**：仅 `dev_falsify_volshock_16y` 主动证伪有效完成（`q2=0.960`, 450.5s）；其余 3 项（`dev_liq_crowding_16y`、`dev_amp_vol_16y`、`dev_multileg_strat_16y`）均在已执行 3–6 次 16 年评估与 0–3 次回测后因未提前落盘核心交付物而触及 780s 墙钟超时（`q2=0.370–0.450`）。
@@ -38,7 +38,7 @@ Formal Production H0 (0cf4bf78..., FROZEN IMMUTABLE)
 
 ### 3.1 自主机制与四闸门预筛
 - **候选 ID**：`p05c-round1-P_DSV41-p05c-r1-runtime-smoke-evidence-digest-27678933`
-- **精准单文件工程改动（零提示词膨胀）**：Proposer 实际吸收了 `Harness Evolution Memory` 中 P05-B `R1A` 20.6 KB 提示词膨胀退化的教训，**仅修改 [extensions/qe-harness-p05c.ts](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05c/candidates/p05c-round1-P_DSV41-p05c-r1-runtime-smoke-evidence-digest-27678933/files/extensions/qe-harness-p05c.ts)**，植入两项运行时机制：
+- **精准单文件工程改动（零提示词膨胀）**：Proposer 实际吸收了 `Harness Evolution Memory` 中 P05-B `R1A` 20.6 KB 提示词膨胀退化的教训，**仅修改 [extensions/qe-harness-p05c.ts](../../experiments/p05c/candidates/p05c-round1-P_DSV41-p05c-r1-runtime-smoke-evidence-digest-27678933/files/extensions/qe-harness-p05c.ts)**，植入两项运行时机制：
   1. **渐进状态感知烟雾闸门（30%/40% 预算检查点）**：在预算已耗 30% 且尚无已注册评估时强制先完成最小因果因子注册，避免探索过久导致 780s 超时且零有效产物；
   2. **自动回执证据摘要（`[evidence-digest]`）**：每次 bash 调用返回后自动读取 `.qe_archive/experiments.jsonl` 与 `backtests.jsonl`，直接向 Agent 展示签名统计数字并精确标出缺失的证据维度（增量残差 t、子时期均值、换手率、2x 费用压力、ExPost_Beta）。
 - **四闸门预筛**：Premise、Canonical/Reward-Hacking Guard、**4/4 真实 Docker Node/TS 行为测试**及控制面 HMAC 证书全部通过。
