@@ -1,0 +1,166 @@
+{
+  "task": "cost_flip",
+  "arm": "C",
+  "seed": 51317,
+  "run": "sel-0-C",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "selection",
+  "actions": [
+    {
+      "hypothesis": "Smoothing returns over 5 periods reduces turnover-driven fee drag, so net profits stay positive when rebalancing fees rise.",
+      "signal": "momentum",
+      "smooth": 5
+    },
+    {
+      "hypothesis": "Short-horizon reversal over 1 period captures oversold bounces that survive fee costs better than momentum.",
+      "signal": "reversal",
+      "smooth": 1
+    },
+    {
+      "id": "0c966524079a",
+      "metric": "full_ctrl_t10",
+      "value": 3.661,
+      "direction": "positive",
+      "verdict": "supports",
+      "limitation": "The t-statistic is computed on residualized returns without explicit fee modeling, so it does not directly confirm that smoothing offsets rising rebalancing costs.",
+      "finding": "The smoothed momentum experiment (smooth=5) produced a positive full-control t10 of 3.661 with positive gross daily return 0.000485, while the reversal experiment (smooth=1) produced a weak t10 of 0.4496 and near-zero gross 2.6e-05; both had negative net daily returns, but smoothing showed the stronger conditional signal."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text.",
+      "call_s": 1.5,
+      "ttft": 1.2969999999986612,
+      "generation": 0.18800000000192085,
+      "tool_s": 0.0,
+      "micro": 888,
+      "end": 2.1090000000003783
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 2.125,
+        "wall": 90,
+        "waits": [
+          1.5
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "Return only JSON: the next experiment hypothesis testing one allowed feature with a chosen window. No extra text.",
+      "call_s": 1.7819999999992433,
+      "ttft": 1.4690000000009604,
+      "generation": 0.2969999999986612,
+      "tool_s": 0.014999999999417923,
+      "micro": 1414,
+      "end": 4.389999999999418
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 4.39,
+        "wall": 90,
+        "waits": [
+          1.5,
+          1.7819999999992433
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+      "call_s": 2.4219999999986612,
+      "ttft": 1.5159999999996217,
+      "generation": 0.9059999999990396,
+      "tool_s": 0.0,
+      "micro": 2932,
+      "end": 7.28099999999904
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "0c966524079a",
+      "factor_code_sha256": "01cc5a7dea26d8d1d05a2d41f10ea176c18327ad7c9a5302d5c6a90df73f205f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 3.661
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.02546,
+        0.05174
+      ],
+      "gross_daily": 0.000485,
+      "net_daily": -0.002
+    },
+    {
+      "experiment_id": "9b2de1f5d0a0",
+      "factor_code_sha256": "a2da0acfaab6dc0155a56110809514c66507433d1cd3e720201f5b8e7885db47",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 0.4496
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        -0.00697,
+        0.01969
+      ],
+      "gross_daily": 2.6e-05,
+      "net_daily": -0.005576
+    }
+  ],
+  "decision": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  },
+  "user": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  }
+}

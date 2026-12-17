@@ -1,0 +1,127 @@
+{
+  "task": "cost",
+  "arm": "DS",
+  "seed": 51218,
+  "run": "model-cost-DS",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "model",
+  "actions": [
+    {
+      "hypothesis": "Low-turnover stocks outperform high-turnover stocks after fees over the next month",
+      "signal": "quiet",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Momentum stocks outperform after fees over the next month",
+      "signal": "momentum",
+      "smooth": 5
+    },
+    {
+      "id": "ba2cdf159663",
+      "metric": "full_ctrl_t10",
+      "value": 1.8011,
+      "direction": "positive",
+      "verdict": "insufficient",
+      "limitation": "t=1.80 falls short of the |t|>=2 threshold, and the low-turnover test was unidentifiable due to collinearity with controls, so no head-to-head attribution is possible",
+      "finding": "Momentum shows a positive but sub-threshold conditional IC (t=1.80, IC halves 0.018/0.032) yet gross daily 0.000326 is fully erased by fees to net -0.0003; the low-turnover hypothesis produced no valid estimate, so the comparison is one-sided and inconclusive"
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6720000000022992,
+      "ttft": 1.4690000000009604,
+      "generation": 0.18699999999807915,
+      "tool_s": 0.01599999999962165,
+      "micro": 760,
+      "end": 1.6880000000019209
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 1.688,
+        "wall": 90,
+        "waits": [
+          1.6720000000022992
+        ],
+        "experiments": 1,
+        "valid": 0,
+        "latest_failed": true,
+        "distinct": 0,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6869999999980791,
+      "ttft": 1.514999999999418,
+      "generation": 0.1569999999992433,
+      "tool_s": 0.0,
+      "micro": 998,
+      "end": 3.3909999999996217
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 3.391,
+        "wall": 90,
+        "waits": [
+          1.6720000000022992,
+          1.6869999999980791
+        ],
+        "experiments": 2,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.047000000002299,
+      "ttft": 1.5320000000028813,
+      "generation": 0.5,
+      "tool_s": 0.0,
+      "micro": 2544,
+      "end": 5.453000000001339
+    }
+  ],
+  "results": [
+    {
+      "error": "collinear with controls, no identifiable t; repair by changing signal or smoothing"
+    },
+    {
+      "experiment_id": "ba2cdf159663",
+      "factor_code_sha256": "01cc5a7dea26d8d1d05a2d41f10ea176c18327ad7c9a5302d5c6a90df73f205f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 1.8011
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.01846,
+        0.03159
+      ],
+      "gross_daily": 0.000326,
+      "net_daily": -0.0003
+    }
+  ]
+}

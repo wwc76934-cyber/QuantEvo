@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from . import OUT,LAB,REF,read,save,fingerprint,digest
 from .arena import experiment
-from quantevo.p05c.workspace_v2 import PersistentWorkspaceManager
+from quantevo.p05c.workspace_v2 import PersistentWorkspaceManager, snapshot_digest
 
 
 def execute_plan(manager,plan,*,task,executor,authorization=None,**kwargs):
@@ -16,6 +16,15 @@ def execute_plan(manager,plan,*,task,executor,authorization=None,**kwargs):
     target=plan['target_ws_dir']
     state=read(target/'workspace.json')
     mode=plan['mode']
+    if mode not in ('resume','initial','retry','continue'):
+        raise ValueError('invalid mode')
+    if mode in ('resume','continue'):
+        if plan['seed_workspace_dir']!=target/'state' or snapshot_digest(target/'state')!=state.get('snapshot_sha256'):
+            raise ValueError('unverified checkpoint')
+    if mode=='initial' and state['runs']:
+        raise ValueError('not a fresh task')
+    if mode!='resume' and plan['call_budget']!=state['original_call_budget']:
+        raise ValueError('budget drift')
     family=state.get('family',state['workspace_id'])
     if mode in ('continue','retry'):
         if not authorization or authorization.get('calls')!=plan['call_budget'] or not authorization.get('id'):
@@ -27,7 +36,8 @@ def execute_plan(manager,plan,*,task,executor,authorization=None,**kwargs):
         raise ValueError('task drift')
     state.update(family=family,bound_task=task['id'])
     save(target/'workspace.json',state)
-    meta=executor(**kwargs,task=dict(task,id=task['id'],budget_family=family,call_budget=state['original_call_budget']),
+    meta=executor(**kwargs,task=dict(task,id=task['id'],goal=state['question'],direction=state['direction'],
+        budget_family=family,call_budget=state['original_call_budget']),
         call_budget=plan['call_budget'],harness_dir=Path(state['harness_dir']),seed_workspace_dir=plan['seed_workspace_dir'],
         resume_if_exists=False,extra_context_prefix=plan['extra_context_prefix'])
     manager.snapshot_run_into_state(target,meta,mode=mode)

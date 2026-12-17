@@ -110,11 +110,11 @@ P05-C 严格在 P05-B 剩余授权额度（`50.00 - 18.444052 = 31.555948 CNY`�
 
 ```powershell
 # 1. 运行 P05-C 离线单元测试（零云端费用）
-& 'D:\QuantProjects\QuantEvo\.lab\env\Scripts\python.exe' -m pytest -q tests/test_p05c.py
+& '.\.lab\env\Scripts\python.exe' -m pytest -q tests/test_p05c.py
 
 # 2. 运行 P05-C 端到端离线校验脚本（核验 H0 冻结、NovaHarness 锁版、零 DeepSeek-V3.2、预算账本、HMAC 证书、7 案例评测与零泄露）
-& 'D:\QuantProjects\QuantEvo\.lab\env\Scripts\python.exe' -m scripts.p05c_verify
+& '.\.lab\env\Scripts\python.exe' -m scripts.p05c_verify
 
 # 3. 历史阶段全量回归
-& 'D:\QuantProjects\QuantEvo\.lab\env\Scripts\python.exe' -m pytest -q tests
+& '.\.lab\env\Scripts\python.exe' -m pytest -q tests
 ```

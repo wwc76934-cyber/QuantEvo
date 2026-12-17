@@ -36,6 +36,19 @@ from .memory_v2 import DualMemoryStore
 from .session_c5 import build_p05c_gw_cfg, run_p05c_pi_session
 
 
+def snapshot_digest(folder: Path) -> str:
+    """Commit the saved files outside of the mutable agent workspace."""
+    result = hashlib.sha256()
+    for path in [folder, *sorted(folder.rglob('*'))]:
+        if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
+            raise ValueError("linked workspace asset")
+        if path.is_file():
+            result.update(path.relative_to(folder).as_posix().encode()+b'\0')
+            with path.open('rb') as stream:
+                result.update(hashlib.file_digest(stream,'sha256').digest())
+    return result.hexdigest()
+
+
 def _utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -109,8 +122,9 @@ class PersistentWorkspaceManager:
         ensure_r0c_and_sham(force=False)
         h = hashlib.sha256(question.encode("utf-8")).hexdigest()[:8]
         ws_id = f"ws5c-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}-{h}"
+        ws_id += '-' + secrets.token_hex(4)
         ws_dir = self.root / ws_id
-        (ws_dir / "state").mkdir(parents=True, exist_ok=True)
+        (ws_dir / "state").mkdir(parents=True, exist_ok=False)
         state = {
             "workspace_id": ws_id,
             "mode_history": ["create"],
@@ -146,6 +160,8 @@ class PersistentWorkspaceManager:
         ws_dir = self.root / ws_id
         state = read(ws_dir / "workspace.json")
         saved_state_dir = ws_dir / "state"
+        if mode!='retry' and 'snapshot_sha256' in state and snapshot_digest(saved_state_dir)!=state['snapshot_sha256']:
+            raise ValueError("workspace snapshot drift")
 
         if mode == "retry":
             return {
@@ -190,6 +206,7 @@ class PersistentWorkspaceManager:
             shutil.copytree(saved_state_dir, prior_dst, dirs_exist_ok=True)
             if (saved_state_dir / "notes.md").is_file():
                 shutil.copy2(saved_state_dir / "notes.md", child_dir / "state" / "notes.md")
+        child_state["snapshot_sha256"] = snapshot_digest(child_dir/"state")
         save(child_dir / "workspace.json", child_state)
         return {
             "mode": "continue",
@@ -209,6 +226,10 @@ class PersistentWorkspaceManager:
             raise ValueError("unknown call count")
         ws_live = Path(run_meta["workspace_dir"])
         state_dir = ws_dir / "state"
+        for name in ("factor.py","claims.json","report.md","notes.md",".qe_archive"):
+            src = ws_live / name
+            if src.exists() or src.is_symlink():
+                snapshot_digest(src)
         if mode == "retry" and state_dir.exists():
             shutil.rmtree(state_dir)
         state_dir.mkdir(parents=True, exist_ok=True)
@@ -228,6 +249,7 @@ class PersistentWorkspaceManager:
         state["runs"].append({"run_id": run_meta["run_id"], "mode": mode, "calls": run_meta.get("calls_used"), "valid": (run_meta.get("eval") or {}).get("valid_research_complete")})
         state["mode_history"].append(mode)
         state["latest_run"] = run_meta
+        state["snapshot_sha256"] = snapshot_digest(state_dir)
         state["status"] = "completed_valid" if (run_meta.get("eval") or {}).get("valid_research_complete") else "paused_or_incomplete"
         state["updated_at"] = _utc()
         save(ws_dir / "workspace.json", state)

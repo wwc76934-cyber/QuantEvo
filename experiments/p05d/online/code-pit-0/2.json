@@ -1,0 +1,54 @@
+{
+  "run": "code-pit-0",
+  "turn": 2,
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "coding",
+  "request": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Synthetic quant coding lab. Return only plain CommonJS source module.exports = function(input){...} returning an array of numbers or nulls. Pure synchronous JS, no imports, IO, global state, eval or network. No markdown. input is an array of rows {t,asset,active,px}, in arbitrary order, one per asset per integer day t=0..T. px is null or positive. In original input order output the same-day cross-sectional percentile rank of two-day close momentum px(t)/px(t-2)-1. Require active today only and both endpoint prices, not intermediate prices or earlier membership. Rank only eligible names in ascending order, average tied 1-based ranks divided by eligible count. Null if unavailable. No future data."
+      },
+      {
+        "role": "assistant",
+        "content": "module.exports = function(input){\n  const n = input.length;\n  const out = new Array(n).fill(null);\n  if (n === 0) return out;\n\n  const byAsset = new Map();\n  for (let i = 0; i < n; i++) {\n    const row = input[i];\n    let arr = byAsset.get(row.asset);\n    if (!arr) {\n      arr = [];\n      byAsset.set(row.asset, arr);\n    }\n    arr.push(i);\n  }\n\n  const dayMap = new Map();\n  for (let i = 0; i < n; i++) {\n    const row = input[i];\n    let m = dayMap.get(row.t);\n    if (!m) {\n      m = new Map();\n      dayMap.set(row.t, m);\n    }\n    m.set(row.asset, i);\n  }\n\n  const assets = Array.from(byAsset.keys());\n  for (let a = 0; a < assets.length; a++) {\n    const asset = assets[a];\n    const idxs = byAsset.get(asset);\n    const priceByDay = new Map();\n    for (let k = 0; k < idxs.length; k++) {\n      const i = idxs[k];\n      const row = input[i];\n      priceByDay.set(row.t, row.px);\n    }\n    for (let k = 0; k < idxs.length; k++) {\n      const i = idxs[k];\n      const row = input[i];\n      if (!row.active) continue;\n      const p0 = priceByDay.get(row.t);\n      const p2 = priceByDay.get(row.t - 2);\n      if (p0 == null || p2 == null) continue;\n      if (!(p0 > 0) || !(p2 > 0)) continue;\n      const mom = p0 / p2 - 1;\n      const dayAssets = dayMap.get(row.t);\n      const eligible = [];\n      for (const [asset2, idx2] of dayAssets) {\n        const r2 = input[idx2];\n        if (!r2.active) continue;\n        const q0 = r2.px;\n        if (q0 == null || !(q0 > 0)) continue;\n        const q2 = priceByDay.get(r2.t - 2);\n        if (q2 == null || !(q2 > 0)) continue;\n        eligible.push([q0 / q2 - 1, idx2]);\n      }\n      eligible.sort((x, y) => x[0] - y[0]);\n      const count = eligible.length;\n      let lo = 0;\n      while (lo < count && eligible[lo][0] < mom) lo++;\n      let hi = lo;\n      while (hi < count && eligible[hi][0] === mom) hi++;\n      const avgRank = (lo + 1 + hi) / 2;\n      out[i] = avgRank / count;\n    }\n  }\n\n  return out;\n};"
+      },
+      {
+        "role": "user",
+        "content": "Test feedback: numeric mismatch on eligible row. Repair the function. Return complete plain CommonJS only."
+      }
+    ],
+    "max_tokens": 1800,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "upper": 90282,
+  "ttft": 1.3290000000015425,
+  "generation": 2.3430000000007567,
+  "wall": 3.672000000002299,
+  "content": "module.exports = function(input){\n  const n = input.length;\n  const out = new Array(n).fill(null);\n  if (n === 0) return out;\n\n  const byAsset = new Map();\n  for (let i = 0; i < n; i++) {\n    const row = input[i];\n    let arr = byAsset.get(row.asset);\n    if (!arr) {\n      arr = [];\n      byAsset.set(row.asset, arr);\n    }\n    arr.push(i);\n  }\n\n  const dayMap = new Map();\n  for (let i = 0; i < n; i++) {\n    const row = input[i];\n    let m = dayMap.get(row.t);\n    if (!m) {\n      m = new Map();\n      dayMap.set(row.t, m);\n    }\n    m.set(row.asset, i);\n  }\n\n  const assets = Array.from(byAsset.keys());\n  for (let a = 0; a < assets.length; a++) {\n    const asset = assets[a];\n    const idxs = byAsset.get(asset);\n    const priceByDay = new Map();\n    for (let k = 0; k < idxs.length; k++) {\n      const i = idxs[k];\n      const row = input[i];\n      priceByDay.set(row.t, row.px);\n    }\n    for (let k = 0; k < idxs.length; k++) {\n      const i = idxs[k];\n      const row = input[i];\n      if (!row.active) continue;\n      const p0 = priceByDay.get(row.t);\n      const p2 = priceByDay.get(row.t - 2);\n      if (p0 == null || p2 == null) continue;\n      if (!(p0 > 0) || !(p2 > 0)) continue;\n      const mom = p0 / p2 - 1;\n      const dayAssets = dayMap.get(row.t);\n      const eligible = [];\n      for (const [asset2, idx2] of dayAssets) {\n        const r2 = input[idx2];\n        if (!r2.active) continue;\n        const q0 = r2.px;\n        if (q0 == null || !(q0 > 0)) continue;\n        const asset2Idxs = byAsset.get(asset2);\n        let q2 = null;\n        for (let z = 0; z < asset2Idxs.length; z++) {\n          const j = asset2Idxs[z];\n          if (input[j].t === r2.t - 2) {\n            q2 = input[j].px;\n            break;\n          }\n        }\n        if (q2 == null || !(q2 > 0)) continue;\n        eligible.push([q0 / q2 - 1, idx2]);\n      }\n      eligible.sort((x, y) => x[0] - y[0]);\n      const count = eligible.length;\n      let lo = 0;\n      while (lo < count && eligible[lo][0] < mom) lo++;\n      let hi = lo;\n      while (hi < count && eligible[hi][0] === mom) hi++;\n      const avgRank = (lo + 1 + hi) / 2;\n      out[i] = avgRank / count;\n    }\n  }\n\n  return out;\n};",
+  "tools": [],
+  "state": "settled",
+  "usage": {
+    "prompt_tokens": 825,
+    "completion_tokens": 708,
+    "total_tokens": 1533,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 825
+  },
+  "observed": [
+    "deepseek-ai/DeepSeek-V4.1-Flash"
+  ],
+  "conservative_micro": 7314
+}

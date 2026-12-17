@@ -46,23 +46,36 @@ def paired(rows,arm,ref,endpoint):
 
 
 def statement():
+    from .transfer import EXTRA
+    PRICES.update(EXTRA)
     rows=[]
     for p in sorted((OUT/'online').glob('*/*.json')):
         r=read(p)
-        assert r['observed']==[r['model']] and r['model'] in PRICES
+        assert (r['state'] not in ('settled','bound') or r['observed']==[r['model']]) and r['model'] in PRICES
+        if r['state'] in ('settled','bound'):
+            import math
+            a,b=PRICES[r['model']]
+            assert math.ceil(r['usage']['prompt_tokens']*a+r['usage']['completion_tokens']*b)==r['conservative_micro']
+            assert (r['state']=='bound')==(r['conservative_micro']>r['upper'])
         rows.append(dict(run=r['run'],turn=r['turn'],stage=r['stage'],model=r['model'],
             state=r['state'],tokens=r['usage'].get('total_tokens'),micro=r['conservative_micro'],req=fingerprint(r['request'])))
-    db=sqlite3.connect(DB.resolve().as_uri()+'?mode=ro',uri=True)
-    db.row_factory=sqlite3.Row
-    logs=[dict(x) for x in db.execute("select * from attempts order by stamp")]
-    db.close()
+    if DB.is_file():
+        db=sqlite3.connect(DB.resolve().as_uri()+'?mode=ro',uri=True)
+        db.row_factory=sqlite3.Row
+        logs=[dict(x) for x in db.execute("select * from attempts order by stamp")]
+        db.close()
+    else:
+        print('Replay using published ledger export only')
+        logs=read(OUT/'accounting.json')['calls']
     assert len(rows)==len(logs)
     ids={(r['run'],r['turn']):r for r in rows}
     for x in logs:
         r=ids[x['run'],x['turn']]
-        assert (r['req'],r['micro'],r['state'])==(x['request_hash'],x['cost'],x['state'])
+        assert (r['req'],r['micro'],r['state'],r['tokens'],r['model'],r['stage'])==(
+            x['request_hash'],x['cost'],x['state'],x['tokens'],x['model'],x['stage'])
     total=sum(x['cost'] for x in logs)
     assert total<=CAP
+    assert not any(x['state'] in ('402','bound','identity','reserved') for x in logs[:-1])
     save(OUT/'accounting.json',dict(attempts=len(logs),micro=total,combined_micro=34441003+total,
         calls=logs,stages={k:sum(x['cost'] for x in logs if x['stage']==k) for k in sorted({x['stage'] for x in logs})}))
 
@@ -74,10 +87,16 @@ def report():
     for r in records:
         steps=[experiment(r['task'],r['seed'],a) for a in r['actions'][:2]]
         assert steps==r['results'] and grade(r['actions'],steps)==r['decision']
+        early=[a for a,h in zip(r['actions'],r['history']) if h['end']<=PLAN['deadline_s']]
+        assert grade(early,steps[:len(early)])==r['user']
         for i,(h,a) in enumerate(zip(r['history'],r['actions']),1):
             raw=read(OUT/'online'/r['run']/f'{i}.json')
             from .arena import parse
             assert a==parse(raw['content']) and h['micro']==raw['conservative_micro']
+            assert raw['model']==r['model'] and raw['request']['temperature']==PLAN['temperature']
+            assert raw['request']['max_tokens']==PLAN['output']
+            assert raw['request']['messages'][-1]['content']==json.dumps(h['state'])+' '+h['advice']
+            assert read(OUT/'checkpoints'/r['run']/f'{i}.json')['actions']==r['actions'][:i]
     result={}
     for stage,arms in [('model',['GLM','DS']),('selection',['P','C','S']),('memory',['off','recipe','counter'])]:
         group=[r for r in records if r['stage']==stage]
@@ -94,6 +113,13 @@ def report():
                                    table['C']['decision']['fatal']<=table['P']['decision']['fatal'])
             table['level3']=False
         result[stage]=table
+    transfer=[r for r in records if r['stage']=='transfer']
+    if len(transfer)==8:
+        result['transfer']={k:aggregate([r for r in transfer if r['arm']==k]) for k in ['GP','GC','DP','DC']}
+        for endpoint in ('user','decision'):
+            d=paired(transfer,'DC','DP',endpoint)
+            g=paired(transfer,'GC','GP',endpoint)
+            result['transfer'][endpoint]=dict(ds=d,glm=g,interaction=d['delta']-g['delta'])
     statement()
     save(OUT/'result.json',result)
 

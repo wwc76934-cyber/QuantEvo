@@ -20,6 +20,9 @@ DB=LAB/'book.sqlite3'
 
 
 def reserve(stage,model,run,turn,limit,req):
+    # The export travels with the repository. A fresh local DB must not reset the breaker.
+    if (OUT/'decision.json').is_file():
+        raise PermissionError('P05-D closed after billing overrun on one request')
     if not (1<=turn<=limit<=8) or model not in PRICES or stage not in STAGE:
         raise ValueError('invalid scope')
     size=len(json.dumps(req,ensure_ascii=False).encode())+2048

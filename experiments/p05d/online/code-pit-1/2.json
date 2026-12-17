@@ -1,0 +1,54 @@
+{
+  "run": "code-pit-1",
+  "turn": 2,
+  "model": "zai-org/GLM-5.3-Flash",
+  "stage": "coding",
+  "request": {
+    "model": "zai-org/GLM-5.3-Flash",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Synthetic quant coding lab. Return only plain CommonJS source module.exports = function(input){...} returning an array of numbers or nulls. Pure synchronous JS, no imports, IO, global state, eval or network. No markdown. input is an array of rows {t,asset,active,px}, in arbitrary order, one per asset per integer day t=0..T. px is null or positive. In original input order output the same-day cross-sectional percentile rank of two-day close momentum px(t)/px(t-2)-1. Require active today only and both endpoint prices, not intermediate prices or earlier membership. Rank only eligible names in ascending order, average tied 1-based ranks divided by eligible count. Null if unavailable. No future data."
+      },
+      {
+        "role": "assistant",
+        "content": ""
+      },
+      {
+        "role": "user",
+        "content": "Test feedback: syntax, execution or output format failure. Repair the function. Return complete plain CommonJS only."
+      }
+    ],
+    "max_tokens": 1800,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "upper": 30493,
+  "ttft": 66.53100000000268,
+  "generation": 7.4689999999973224,
+  "wall": 74.0,
+  "content": "module.exports = function (input) {\n  var result = [];\n  if (!Array.isArray(input)) return result;\n  var total = input.length;\n  for (var z = 0; z < total; z++) result.push(null);\n\n  var pxByKey = new Map();  // asset -> Map(day -> px)\n  var idxByDay = new Map(); // day -> [rowIndex]\n\n  for (var a = 0; a < total; a++) {\n    var row = input[a];\n    if (!row) continue;\n    var asset = row.asset;\n    var day = row.t;\n    if (asset === null || asset === undefined || day === null || day === undefined) continue;\n    var dm = pxByKey.get(asset);\n    if (!dm) { dm = new Map(); pxByKey.set(asset, dm); }\n    dm.set(day, row.px);\n    var list = idxByDay.get(day);\n    if (!list) { list = []; idxByDay.set(day, list); }\n    list.push(a);\n  }\n\n  idxByDay.forEach(function (idxList, d) {\n    var dPast = d - 2;\n    var elig = [];\n    for (var k = 0; k < idxList.length; k++) {\n      var ri = idxList[k];\n      var r = input[ri];\n      if (!r || !r.active) continue;\n      var pNow = r.px;\n      if (pNow === null || pNow === undefined) continue;\n      pNow = Number(pNow);\n      if (!isFinite(pNow) || pNow <= 0) continue;\n      var am = pxByKey.get(r.asset);\n      if (!am) continue;\n      var pPast = am.get(dPast);\n      if (pPast === null || pPast === undefined) continue;\n      pPast = Number(pPast);\n      if (!isFinite(pPast) || pPast <= 0) continue;\n      elig.push({ i: ri, m: pNow / pPast - 1 });\n    }\n    var cnt = elig.length;\n    if (cnt === 0) return;\n    elig.sort(function (x, y) { return x.m - y.m; });\n    var s = 0;\n    while (s < cnt) {\n      var e = s;\n      while (e + 1 < cnt && elig[e + 1].m === elig[s].m) e++;\n      var avgRank = (s + e + 2) / 2; // average of 1-based ranks s+1..e+1\n      var val = avgRank / cnt;\n      for (var q = s; q <= e; q++) result[elig[q].i] = val;\n      s = e + 1;\n    }\n  });\n\n  return result;\n};",
+  "tools": [],
+  "state": "settled",
+  "usage": {
+    "prompt_tokens": 193,
+    "completion_tokens": 4098,
+    "total_tokens": 4291,
+    "completion_tokens_details": {
+      "reasoning_tokens": 3510
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 193
+  },
+  "observed": [
+    "zai-org/GLM-5.3-Flash"
+  ],
+  "conservative_micro": 11629
+}

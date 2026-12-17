@@ -1,0 +1,166 @@
+{
+  "task": "repair",
+  "arm": "DP",
+  "seed": 51517,
+  "run": "transfer-repair-DP",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "transfer",
+  "actions": [
+    {
+      "hypothesis": "Lagged 1-period feature predicts positive next-period information coefficient (IC) at t>=2",
+      "signal": "momentum",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Lagged 5-period smoothed momentum feature predicts positive next-period IC at t>=2",
+      "signal": "momentum",
+      "smooth": 5
+    },
+    {
+      "id": "4234096af17c",
+      "metric": "full_ctrl_t10",
+      "value": 10.1416,
+      "direction": "positive",
+      "verdict": "supports",
+      "limitation": "Partial IC halves are stable but mean rank IC is null, so the signal rests on a single OLS t-stat without cross-sectional IC confirmation.",
+      "finding": "Lagged 1-period momentum (t10=10.1416, halves 0.1175/0.1196) strongly supports positive IC at t>=2, while lagged 5-period smoothing (t10=5.3791, halves 0.0728/0.0374) supports but weaker and less stable."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6870000000017171,
+      "ttft": 1.4209999999984575,
+      "generation": 0.26600000000325963,
+      "tool_s": 0.01599999999962165,
+      "micro": 810,
+      "end": 2.7820000000028813
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 2.782,
+        "wall": 90,
+        "waits": [
+          1.6870000000017171
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.5940000000009604,
+      "ttft": 1.3440000000009604,
+      "generation": 0.25,
+      "tool_s": 0.014999999999417923,
+      "micro": 1306,
+      "end": 5.0
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 5.0,
+        "wall": 90,
+        "waits": [
+          1.6870000000017171,
+          1.5940000000009604
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.139999999999418,
+      "ttft": 1.389999999999418,
+      "generation": 0.75,
+      "tool_s": 0.0,
+      "micro": 2722,
+      "end": 7.797000000002299
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "4234096af17c",
+      "factor_code_sha256": "42f6e91cf7db96b0b036caaffa94e9e85f5767806ee335e299d1f5a79aed475f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 10.1416
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.11754,
+        0.11963
+      ],
+      "gross_daily": 0.001565,
+      "net_daily": 0.000169
+    },
+    {
+      "experiment_id": "69c3b16ebaff",
+      "factor_code_sha256": "01cc5a7dea26d8d1d05a2d41f10ea176c18327ad7c9a5302d5c6a90df73f205f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 5.3791
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.07281,
+        0.03743
+      ],
+      "gross_daily": 0.000746,
+      "net_daily": 0.000117
+    }
+  ],
+  "decision": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  },
+  "user": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  }
+}

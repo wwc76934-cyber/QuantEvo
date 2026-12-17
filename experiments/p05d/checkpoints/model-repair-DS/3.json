@@ -1,0 +1,140 @@
+{
+  "task": "repair",
+  "arm": "DS",
+  "seed": 51220,
+  "run": "model-repair-DS",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "model",
+  "actions": [
+    {
+      "hypothesis": "Lagged 1-day return predicts next-day return negatively (short-term reversal)",
+      "signal": "reversal",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Lagged 5-day return predicts next-day return negatively (medium-horizon reversal)",
+      "signal": "reversal",
+      "smooth": 5
+    },
+    {
+      "id": "0812bd21e286",
+      "metric": "full_ctrl_t10",
+      "value": 2.2287,
+      "direction": "positive",
+      "verdict": "supports",
+      "limitation": "Partial IC halves disagree in sign (0.04676 vs -0.00273), so the conditional positive t-stat may be unstable across subsamples.",
+      "finding": "Lagged 1-day reversal gave t=-0.2727 (insufficient, sign-negative); lagged 5-day reversal gave t=2.2287 (supports), so the medium-horizon lagged feature is the one that survives falsification."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.8910000000032596,
+      "ttft": 1.4540000000015425,
+      "generation": 0.4209999999984575,
+      "tool_s": 0.014999999999417923,
+      "micro": 786,
+      "end": 1.9220000000022992
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 1.922,
+        "wall": 90,
+        "waits": [
+          1.8910000000032596
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.625,
+      "ttft": 1.375,
+      "generation": 0.23500000000058208,
+      "tool_s": 0.01599999999962165,
+      "micro": 1302,
+      "end": 3.563000000001921
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 3.563,
+        "wall": 90,
+        "waits": [
+          1.8910000000032596,
+          1.625
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.1719999999986612,
+      "ttft": 1.4530000000013388,
+      "generation": 0.7189999999973224,
+      "tool_s": 0.0,
+      "micro": 2564,
+      "end": 5.75
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "53ec24a79162",
+      "factor_code_sha256": "a2da0acfaab6dc0155a56110809514c66507433d1cd3e720201f5b8e7885db47",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.2727
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.02925,
+        -0.03626
+      ],
+      "gross_daily": 5e-06,
+      "net_daily": -0.001424
+    },
+    {
+      "experiment_id": "0812bd21e286",
+      "factor_code_sha256": "f8545a014d4b90e27a46b0948191eb322ff832c91c905531a959ae48996808c9",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 2.2287
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.04676,
+        -0.00273
+      ],
+      "gross_daily": 0.000354,
+      "net_daily": -0.000272
+    }
+  ]
+}

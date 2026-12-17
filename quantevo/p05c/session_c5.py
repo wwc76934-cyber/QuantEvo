@@ -331,6 +331,9 @@ def run_p05c_pi_session(
             check_incremental=True,
         )
         save(out / "final_receipt.json", final_receipt)
+        from quantevo.p05d.witness import witness
+        save(out / "evidence_v31.json", witness(out / "factor.py", final_receipt, research_svc.secret_key,
+            f"grade-{run_id}", task["id"]))
 
     eval_res = evaluate_research_run_v2(
         run_dir=out,

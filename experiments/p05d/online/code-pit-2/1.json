@@ -1,0 +1,46 @@
+{
+  "run": "code-pit-2",
+  "turn": 1,
+  "model": "deepseek-ai/DeepSeek-V4-Pro",
+  "stage": "coding",
+  "request": {
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Synthetic quant coding lab. Return only plain CommonJS source module.exports = function(input){...} returning an array of numbers or nulls. Pure synchronous JS, no imports, IO, global state, eval or network. No markdown. input is an array of rows {t,asset,active,px}, in arbitrary order, one per asset per integer day t=0..T. px is null or positive. In original input order output the same-day cross-sectional percentile rank of two-day close momentum px(t)/px(t-2)-1. Require active today only and both endpoint prices, not intermediate prices or earlier membership. Rank only eligible names in ascending order, average tied 1-based ranks divided by eligible count. Null if unavailable. No future data."
+      }
+    ],
+    "max_tokens": 1800,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "upper": 275364,
+  "ttft": 2.4840000000003783,
+  "generation": 5.531999999999243,
+  "wall": 8.06199999999808,
+  "content": "module.exports = function(input) {\n    const byDay = new Map();\n    for (const row of input) {\n        if (!byDay.has(row.t)) byDay.set(row.t, []);\n        byDay.get(row.t).push(row);\n    }\n    const prices = new Map();\n    const result = new Array(input.length).fill(null);\n    const days = Array.from(byDay.keys()).sort((a, b) => a - b);\n    for (const day of days) {\n        const rows = byDay.get(day);\n        for (const row of rows) {\n            if (row.px !== null && row.px > 0) {\n                if (!prices.has(row.asset)) prices.set(row.asset, []);\n                const arr = prices.get(row.asset);\n                arr[day] = row.px;\n            }\n        }\n        const eligible = [];\n        for (const row of rows) {\n            if (!row.active) continue;\n            const hist = prices.get(row.asset);\n            if (!hist) continue;\n            const p0 = hist[day];\n            const p2 = hist[day - 2];\n            if (p0 === undefined || p2 === undefined || p0 === null || p2 === null || p0 <= 0 || p2 <= 0) continue;\n            const mom = p0 / p2 - 1;\n            eligible.push({ idx: input.indexOf(row), mom });\n        }\n        if (eligible.length === 0) continue;\n        eligible.sort((a, b) => a.mom - b.mom);\n        const n = eligible.length;\n        let i = 0;\n        while (i < n) {\n            let j = i;\n            while (j + 1 < n && eligible[j + 1].mom === eligible[i].mom) j++;\n            const avgRank = (i + 1 + j + 1) / 2 / n;\n            for (let k = i; k <= j; k++) {\n                result[eligible[k].idx] = avgRank;\n            }\n            i = j + 1;\n        }\n    }\n    return result;\n};",
+  "tools": [],
+  "state": "settled",
+  "usage": {
+    "prompt_tokens": 161,
+    "completion_tokens": 455,
+    "total_tokens": 616,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 161
+  },
+  "observed": [
+    "deepseek-ai/DeepSeek-V4-Pro"
+  ],
+  "conservative_micro": 12852
+}

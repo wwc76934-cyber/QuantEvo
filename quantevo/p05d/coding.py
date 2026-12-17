@@ -106,13 +106,18 @@ def run(online=False):
                 elif online:
                     r = call('coding',model,key,turn,2,messages,out=1800)
                 else:
-                    raise FileNotFoundError(key)
-                assert r['model']==model and r['request']['messages']==messages and r['state']=='settled'
+                    summary[key]['status']='not_run_after_circuit_breaker'
+                    break
+                assert r['model']==model and r['request']['messages']==messages
+                assert r['observed']==[model] and r['state'] in ('settled','bound')
+                if online and r['state']=='bound':
+                    raise RuntimeError('budget circuit open')
                 verdict = check(task,r['content'])
+                summary[key]['status']=r['state']
                 summary[key]['attempts'].append(dict(verdict=verdict,source=fingerprint(r['content']),
                     micro=r['conservative_micro'],seconds=r['wall']))
                 print(key,verdict,flush=True)
-                if verdict=='pass':
+                if verdict=='pass' or r['state']=='bound':
                     break
                 messages += [dict(role='assistant',content=r['content']),dict(role='user',
                     content='Test feedback: '+verdict+'. Repair the function. Return complete plain CommonJS only.')]
