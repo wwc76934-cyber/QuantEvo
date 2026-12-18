@@ -1,7 +1,7 @@
 # QuantEvo P05-F — 基于真实失败的 Harness RSI 闭环报告 (`P05F_RSI_EXPERIMENT.md`)
 
-- **核心模块**：[rsi_f.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/rsi_f.py)
-- **离线验证与经验账本**：[rsi_offline_readiness.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/rsi_offline_readiness.json)、[rsi_experience.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/rsi_experience.json)
+- **核心模块**：[rsi_f.py](../../quantevo/p05f/rsi_f.py)
+- **离线验证与经验账本**：[rsi_offline_readiness.json](../../experiments/p05f/rsi_offline_readiness.json)、[rsi_experience.json](../../experiments/p05f/rsi_experience.json)
 - **当前状态**：**离线十步闭环（失败挖掘、NovaHarness 对比压缩、规范路径与防 Reward Hacking 守卫、真实 Docker 行为回归与独立挑战测试）已 100% 跑通；因无新一轮云端付费授权，`B2` 严格保持未创建（不人工代写补丁冒充自主进化，不宣称递归能力提升）。**
 
 ---

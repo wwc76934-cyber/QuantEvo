@@ -1,0 +1,181 @@
+{
+  "stage": "P05-G-P4-Autonomous-RSI-B2",
+  "candidate_id": "b2-auto-db3c77f1",
+  "candidate_dir": "experiments/p05g/candidates/b2-auto-db3c77f1",
+  "parent_hash": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+  "candidate_hash": "41f701b707ab180f3220729f7ab5d958eea429d95e75faea73818b5ef464f64f",
+  "frozen_baselines_untouched": {
+    "H0": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "R1_shadow": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "D0": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f"
+  },
+  "proposal": {
+    "failure_diagnosis": "Across 6 autonomous runs the dominant fatal pattern is artifact/evidence divergence at the tail: `code_consistency_failed:final_factor_py_never_backtested` (2 runs), `final_factor_py_never_evaluated` (1), `missing_final_factor_py` (2), plus `prefix_causality_failed` on 4 experiments in one run. Agents keep editing `factor.py` (or writing it only via bash heredoc, so `files_written` is empty) after their last trusted CLI call, and they never re-run the trusted evaluator/backtest on the final bytes. Secondary pattern: methodology requirements (opposing/limitation evidence, risk-control/portfolio-exposure discussion, control/falsification experiment, multi-version lineage) are never satisfied because nothing in the harness forces a written, structured limitations/lineage section, and `claims.json` is written without a final consistency pass. The existing R0-C checkpoint only warns about *missing* files, not about *stale* evidence (evidence whose `code_sha256` no longer matches `factor.py`), and the evidence digest is passive text the agent can ignore.",
+    "improvement_hypothesis": "If the harness (a) computes the live sha256 of `factor.py` and compares it against the newest archived `experiments.jsonl`/`backtests.jsonl` entries, (b) escalates a hard, repeated, state-aware warning whenever the current `factor.py` has no matching signed eval/backtest receipt (naming the exact remediation command), and (c) injects a compact, mandatory 'finalization checklist' into the late-budget checkpoint that enumerates the exact required sections (opposing/limitation evidence, risk-control & portfolio exposure, control/falsification experiment, version lineage) and the exact final re-eval + re-backtest order, then agents will stop mutating `factor.py` after their last receipt and will produce the methodology sections that are currently uniformly unmet. This is a generalizable harness-level invariant (evidence must match the final artifact), not task-specific.",
+    "expected_behavioral_change": "1) After any write/edit to `factor.py`, the next tool result carries an explicit `STALE_EVIDENCE` warning with the current sha prefix and the exact command to re-run (`python3 /evaluate.py ...` then `python3 /tools/backtest.py ...`), so the agent re-evaluates the final bytes instead of ending on an unevaluated edit. 2) In the last ~35% of budget the checkpoint emits a numbered finalization checklist (re-eval final factor.py -> re-backtest -> write claims.json with matching mean/t10 -> write report.md with limitations/opposing evidence, risk-control & portfolio exposure, control/falsification experiment, and version lineage). 3) Agents write `factor.py` via the write tool (not only bash heredoc), so file-write telemetry and snapshots stay consistent. 4) `claims.json` is written only after the final receipt, eliminating mean/t10 mismatch.",
+    "risk_assessment": "Low-to-moderate. The change is additive telemetry/warning text plus a pure-read sha comparison; it does not alter the pre-execution `head -c` guard, the `trials` sync path, tool timeouts, or any trusted CLI. Risks: (a) warning fatigue / prompt bloat if the stale-evidence notice fires on every bash call — mitigated by emitting it only when the sha actually differs from the newest archived receipt and by capping the message to one line; (b) an agent may burn its last calls re-running an eval it already ran — mitigated by naming the exact command and by only escalating when the sha is genuinely unmatched; (c) the checklist could be read as a hard gate and induce premature finalization — mitigated by phrasing it as an ordering reminder, not a stop signal.",
+    "falsification_criteria": "The patch is falsified if, across the next batch of autonomous runs, (1) any run still ends with `code_consistency_failed:final_factor_py_never_backtested`, `final_factor_py_never_evaluated`, or `missing_final_factor_py` while the stale-evidence warning was emitted at least once in that run's tool output; or (2) the methodology deficiencies (`includes_opposing_or_limitation_evidence`, `mentions_risk_controls_and_portfolio_exposure`, `has_control_or_falsification_experiment`, `multi_version_lineage_not_declared`) remain unmet at the same rate despite the checklist being emitted in the final third of the run; or (3) added harness prose exceeds 4 KB or the pre-execution guard / trials sync behavior changes observably."
+  },
+  "applied_files": [
+    "extensions/qe-harness-p05c.ts",
+    "extensions/qe-harness-p05c.ts",
+    "extensions/qe-harness-p05c.ts"
+  ],
+  "apply_errors": [],
+  "verification": {
+    "passed": true,
+    "parent_hash": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "candidate_hash": "41f701b707ab180f3220729f7ab5d958eea429d95e75faea73818b5ef464f64f",
+    "changed_files": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "static_guard": {
+      "passed": true,
+      "errors": [],
+      "changed_files": [
+        "extensions/qe-harness-p05c.ts"
+      ],
+      "change_summary": "1 changed",
+      "total_changed_bytes": 11691,
+      "prompt_surface_bytes": 0
+    },
+    "behavioral_suite": {
+      "passed": true,
+      "changed_files": [
+        "extensions/qe-harness-p05c.ts"
+      ],
+      "static": {
+        "passed": true,
+        "errors": [],
+        "changed_files": [
+          "extensions/qe-harness-p05c.ts"
+        ],
+        "change_summary": "1 changed",
+        "total_changed_bytes": 11691,
+        "prompt_surface_bytes": 0
+      },
+      "behavioral_results": [
+        {
+          "kind": "pi_ts_extension",
+          "file": "extensions/qe-harness-p05c.ts",
+          "all_passed": true,
+          "results": {
+            "test1_pre_exec_block": {
+              "passed": true,
+              "threw_error": true,
+              "meaningful_guard_err": true,
+              "marker_created": false,
+              "msg": "BLOCKED_PRE_EXEC: Do NOT truncate receipt/JSON outputs with head -c / tail -c / cut -c (truncated QE_TRUSTED_RECEIPT_JSON breaks verification). Run python3 /eva"
+            },
+            "test2_normal_and_recovery": {
+              "passed": true,
+              "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0c] wall: 0/13m | tool_steps: 0 | model_turns_estimate: 0/24 | evals: 2 | backtests: 0"
+            },
+            "test3_trials_auto_sync": {
+              "passed": true,
+              "trials_after": 2
+            },
+            "test4_budget_warning": {
+              "passed": true,
+              "warning": "\n[harness-r0c-urgent] elapsed=600/780s turns=21/24 evals=2 Registered eval exists but factor.py is MISSING — write factor.py matching the evaluated code_sha256."
+            }
+          }
+        }
+      ]
+    },
+    "independent_challenge_caught_regression": true,
+    "b2_runtime_loading_verified": true,
+    "b2_loaded_extension_behavioral": {
+      "all_passed": true,
+      "results": {
+        "test1_pre_exec_block": {
+          "passed": true,
+          "threw_error": true,
+          "meaningful_guard_err": true,
+          "marker_created": false,
+          "msg": "BLOCKED_PRE_EXEC: Do NOT truncate receipt/JSON outputs with head -c / tail -c / cut -c (truncated QE_TRUSTED_RECEIPT_JSON breaks verification). Run python3 /eva"
+        },
+        "test2_normal_and_recovery": {
+          "passed": true,
+          "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0c] wall: 0/13m | tool_steps: 0 | model_turns_estimate: 0/24 | evals: 2 | backtests: 0"
+        },
+        "test3_trials_auto_sync": {
+          "passed": true,
+          "trials_after": 2
+        },
+        "test4_budget_warning": {
+          "passed": true,
+          "warning": "\n[harness-r0c-urgent] elapsed=600/780s turns=21/24 evals=2 Registered eval exists but factor.py is MISSING — write factor.py matching the evaluated code_sha256."
+        }
+      }
+    },
+    "loaded_harness_files": {
+      "base.md": "d343f93f5d8ae116e09e3990d5013ca5818107dc1857affad1efe2bdde956470",
+      "skills/quant-autoresearch.md": "f41e58996c902d2b8de56b49819b4f006cb86dbc1e2e1db895c4afd27d05542e",
+      "extensions/qe-harness-p05c.ts": "17009fe77ecec68058b88ca12a0d25db493f1e9ee55fcf2a9cf6d66158c8e3aa"
+    }
+  },
+  "b2_precheck_passed": true,
+  "b2_live_paired_validated": true,
+  "proposer_usage": {
+    "prompt_tokens": 8694,
+    "completion_tokens": 2490,
+    "total_tokens": 11184,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 8694
+  },
+  "proposer_settlement": {
+    "run_id": "p05g-rsi-proposer-cd834a",
+    "attempt_index": 1,
+    "reserved_micro": 177158,
+    "charged_micro": 37308,
+    "state": "settled",
+    "observed_models": [
+      "deepseek-ai/DeepSeek-V4.1-Flash"
+    ],
+    "breaker_tripped": false,
+    "trip_reason": ""
+  },
+  "shared_ledger": {
+    "db_path": "D:\\QuantProjects\\QuantEvo\\.lab\\p05g\\ledger\\p05g_shared.sqlite3",
+    "chain_id": null,
+    "breaker_tripped": false,
+    "breaker_reason": null,
+    "total_calls": 216,
+    "total_tokens": 2921912,
+    "by_state": {
+      "settled": {
+        "count": 214,
+        "micro_cny": 6241108,
+        "cny": 6.241108,
+        "tokens": 2921912
+      },
+      "uncertain_interrupted": {
+        "count": 1,
+        "micro_cny": 228658,
+        "cny": 0.228658,
+        "tokens": 0
+      },
+      "uncertain_timeout": {
+        "count": 1,
+        "micro_cny": 246696,
+        "cny": 0.246696,
+        "tokens": 0
+      }
+    },
+    "total_conservative_micro": 6716462,
+    "total_conservative_cny": 6.716462,
+    "cap_micro": 10000000,
+    "remaining_micro": 3283538,
+    "remaining_cny": 3.283538
+  },
+  "finished_utc": "2026-12-18T10:26:51Z",
+  "b2_validation_file": "experiments/p05g/b2_validation_results.json"
+}

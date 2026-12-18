@@ -11,11 +11,11 @@
 
 | # | 遗留缺陷 | 修复实现 | 真实证据 |
 |---|---|---|---|
-| 1 | 恢复后可信服务 `query_index` 重复计数 | [runtime.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/runtime.py) 持久化单调 `query_index` 并在重启时注入 `svc._query_counts[run_id]` | [recovery_continuity.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/recovery_continuity.json)：真实 Docker Pi 中断恢复后 `query_index = [1, 2, 3]` 零重复 |
-| 2 | 追问会话直接复制未核验的父 `claims.json` | `prepare_followup()` 逐条重验父会话 HMAC 回执/源码 SHA/AST/前缀因果，生成 `verified_parent_evidence.json` 并注入子会话上下文，排除未验证 `claims.json` | [followup_verified_evidence.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/followup_verified_evidence.json)：故意篡改父 `claims.json` 为 `0.9999`，子会话成功捕获 `PARENT_CLAIMS_UNVERIFIED` 并读取真实回执 `0.05087` |
-| 3 | `report_available` 与真正完成混为一谈 | [acceptance.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/acceptance.py) 严格分离进程状态与控制面 `acceptance_status`（`accepted_valid` / `completed_unverified_or_deficient` / `rejected_fatal` / `incomplete`） | [test_p05f.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/tests/test_p05f.py)：占位 `report.md` 判为 `completed_unverified_or_deficient`（`valid_complete=False`） |
+| 1 | 恢复后可信服务 `query_index` 重复计数 | [runtime.py](../../quantevo/p05f/runtime.py) 持久化单调 `query_index` 并在重启时注入 `svc._query_counts[run_id]` | [recovery_continuity.json](../../experiments/p05f/recovery_continuity.json)：真实 Docker Pi 中断恢复后 `query_index = [1, 2, 3]` 零重复 |
+| 2 | 追问会话直接复制未核验的父 `claims.json` | `prepare_followup()` 逐条重验父会话 HMAC 回执/源码 SHA/AST/前缀因果，生成 `verified_parent_evidence.json` 并注入子会话上下文，排除未验证 `claims.json` | [followup_verified_evidence.json](../../experiments/p05f/followup_verified_evidence.json)：故意篡改父 `claims.json` 为 `0.9999`，子会话成功捕获 `PARENT_CLAIMS_UNVERIFIED` 并读取真实回执 `0.05087` |
+| 3 | `report_available` 与真正完成混为一谈 | [acceptance.py](../../quantevo/p05f/acceptance.py) 严格分离进程状态与控制面 `acceptance_status`（`accepted_valid` / `completed_unverified_or_deficient` / `rejected_fatal` / `incomplete`） | [test_p05f.py](../../tests/test_p05f.py)：占位 `report.md` 判为 `completed_unverified_or_deficient`（`valid_complete=False`） |
 | 4 | 金融对照有效性未接入任务验收 | `validate_session_comparisons()` 将 `quantevo.p05e.audit.comparison()` 接入控制面验收，基于 AST 与回执检测单变量匹配与双变量混杂 | 20d vs 60d 纯平滑通过 `matched`；同时改信号和窗口被判 `has_confounded_only=True` |
-| 5 | 跨进程恢复、过期回执与计费一致性 | [delivery_v2.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/delivery_v2.py) 支持已持久化历史回执跨 TTL 恢复同时硬拒新提交过期/伪造回执；[billing.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/billing.py) 原子 SQLite 微元账本防重扣、超时保守全额占用、超预留熔断 | `test_p05f.py` 5/5 通过 + [preflight.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/preflight.json) |
+| 5 | 跨进程恢复、过期回执与计费一致性 | [delivery_v2.py](../../quantevo/p05f/delivery_v2.py) 支持已持久化历史回执跨 TTL 恢复同时硬拒新提交过期/伪造回执；[billing.py](../../quantevo/p05f/billing.py) 原子 SQLite 微元账本防重扣、超时保守全额占用、超预留熔断 | `test_p05f.py` 5/5 通过 + [preflight.json](../../experiments/p05f/preflight.json) |
 
 ---
 
@@ -42,7 +42,7 @@ python -m quantevo pilot run --authorize-paid-cny 10.0 --provider-cap-confirmed 
 | 2 | 是否真正由独立模型自主决策完成研究？ | **尚未执行真实云端独立模型研究。** 本阶段严格区分运行模式：离线验证均标为 `scripted_replay`（验证通道与验收链路，不计为模型能力），未将重放或协作案例冒充独立模型自主完成。 |
 | 3 | Agent 能自主完成多复杂的量化研究？ | **离线能力边界已打通，无人值守成功率待 P1 实测。** 工具与控制面支持多轮隔离因子计算、AST/前缀防泄漏、行业/市值/Beta/流动性控制、单变量对照检验、TS-CSNet V2 0x/1x/2x 费用回测、跨进程中断恢复与可信追问；但由 `DeepSeek-V4.1-Flash` 自主规划到交付的真实成功率需待 P1 六场试点实测。 |
 | 4 | QuantEvo 相比原生 Pi 提升了哪些能力？ | **工程可信度已实证，研究能力增量待 P1 实测。** 已验证的工程增量包括：控制面签名回执与防泄漏投影、单调 `query_index` 跨重启恢复、防篡改父证据追问、自动混杂对照检测与独立任务验收；`B1` 相对原生强 Pi（`B0`）的自主研究完成率增量尚未有云端配对数据。 |
-| 5 | 提升是否超过模型自身的随机波动？ | **未知（待 P1 实测）。** 已在 [configs/p05f.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/configs/p05f.json) 冻结 `B0 / B1 / S` 交错试点与噪声比较逻辑（`pilot.py`），需解锁执行 6 场后才能对比 `B1 - B0` 与 `|B1 - S|`。 |
+| 5 | 提升是否超过模型自身的随机波动？ | **未知（待 P1 实测）。** 已在 [configs/p05f.json](../../configs/p05f.json) 冻结 `B0 / B1 / S` 交错试点与噪声比较逻辑（`pilot.py`），需解锁执行 6 场后才能对比 `B1 - B0` 与 `|B1 - S|`。 |
 | 6 | 哪些 Harness 机制值得保留？ | **已验证值得保留的机制**：隔离容器执行 + 控制面 HMAC 回执、Egress V3.1 脱敏防泄、持久化单调 `query_index` 与跨 TTL 恢复、控制面重验父证据追问、`comparison()` 混杂对照校验与独立四维验收。 |
 | 7 | 哪些机制带来额外成本却没有明显收益？ | 结合 P05-C–E 既有证据：超长提示词/规则清单（P05-B `R1A` 导致成本升 1.51x 且质量降 -0.171）与无人调用的静态 `/checks/` 脚本明确无效；`verified_summary` 摘要与 Financial Memory 在新模型下的净边际收益仍待 P1 与 `B3` 消融决定。 |
 | 8 | Agent 能否识别研究方法上的错误？ | **控制面已可自动拦截关键错误，模型自主纠错待实测。** 控制面已自动捕获双变量混杂对照（`confounded_or_duplicate`）、非嵌套控制集、静态/物理前视泄漏及 `claims.json` 篡改；独立模型在收到这些反馈后的自主修正率待 P1 验证。 |

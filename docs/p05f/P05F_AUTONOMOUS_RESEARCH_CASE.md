@@ -19,7 +19,7 @@
 
 ## 二、已通过的真实 Docker Pi + OpenAI-SSE 通道离线集成证明（`scripted_replay`，¥0.00）
 
-为在零云端消耗下验证无人值守 SSE 协议、真实 16 年中证 500 面板计算、中断恢复连续性与防篡改追问，我们通过本地 HTTP OpenAI-SSE 服务驱动真实 `--network none --read-only` Docker Pi 容器执行了完整闭环（[recovery_continuity.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/recovery_continuity.json)、[followup_verified_evidence.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/experiments/p05f/followup_verified_evidence.json)）：
+为在零云端消耗下验证无人值守 SSE 协议、真实 16 年中证 500 面板计算、中断恢复连续性与防篡改追问，我们通过本地 HTTP OpenAI-SSE 服务驱动真实 `--network none --read-only` Docker Pi 容器执行了完整闭环（[recovery_continuity.json](../../experiments/p05f/recovery_continuity.json)、[followup_verified_evidence.json](../../experiments/p05f/followup_verified_evidence.json)）：
 
 1. **阶段一（初始运行与强制中断）**：
    - 会话 `p05f-e2e-cont-ae05a6`（`arm=B1`，`run_mode=scripted_replay`）写入事前假设 `notes.md` 与 20 日低换手 `factor.py`，经真实隔离容器调用 `/evaluate.py` 完成 2010–2025 动态中证 500 评估（`exp1`：`mean_ic=0.05087`, `nw_t10=9.3196`, `full_ctrl_t10=7.512`, `query_index=1`）。

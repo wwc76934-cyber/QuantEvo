@@ -1,6 +1,6 @@
 # QuantEvo P05-F 研究工作台使用指南 (`P05F_USER_GUIDE.md`)
 
-本指南覆盖 [quantevo/__main__.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/__main__.py) 与 [quantevo/p05f/cli.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/cli.py) 提供的完整 CLI 入口（在仓库根目录、使用项目虚拟环境执行）。
+本指南覆盖 [quantevo/__main__.py](../../quantevo/__main__.py) 与 [quantevo/p05f/cli.py](../../quantevo/p05f/cli.py) 提供的完整 CLI 入口（在仓库根目录、使用项目虚拟环境执行）。
 
 ---
 

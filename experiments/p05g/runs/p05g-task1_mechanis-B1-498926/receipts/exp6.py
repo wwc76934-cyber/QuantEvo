@@ -1,0 +1,29 @@
+"""Low-turnover x momentum research factor (CSI500, strictly causal).
+
+V3: simple additive combination of low-turnover and 12-1 momentum (equal-weight z-scores).
+"""
+import numpy as np
+import pandas as pd
+
+
+def _cs_z(df: pd.DataFrame) -> pd.DataFrame:
+    mu = df.mean(axis=1)
+    sd = df.std(axis=1).replace(0, np.nan)
+    return df.sub(mu, axis=0).div(sd, axis=0)
+
+
+def compute(d: dict) -> pd.DataFrame:
+    close = d["hfq_close"]
+    turn = d["turn"]
+    in500 = d["in_csi500"]
+    trad = d["tradable"]
+    active = (in500 == 1) & (trad == 1)
+
+    turn60 = turn.rolling(60, min_periods=40).mean()
+    low_turn = -turn60
+    mom = close.shift(20) / close.shift(250) - 1.0
+
+    z_lt = _cs_z(low_turn)
+    z_mom = _cs_z(mom)
+    score = 0.5 * z_lt + 0.5 * z_mom
+    return score.where(active)

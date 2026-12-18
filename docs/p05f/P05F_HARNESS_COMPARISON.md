@@ -1,7 +1,7 @@
 # QuantEvo P05-F — Harness 增量价值对照实验协议与现状 (`P05F_HARNESS_COMPARISON.md`)
 
-- **冻结配置文件**：[configs/p05f.json](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/configs/p05f.json)
-- **执行与汇总模块**：[pilot.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/pilot.py)、[acceptance.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/acceptance.py)
+- **冻结配置文件**：[configs/p05f.json](../../configs/p05f.json)
+- **执行与汇总模块**：[pilot.py](../../quantevo/p05f/pilot.py)、[acceptance.py](../../quantevo/p05f/acceptance.py)
 - **当前执行状态**：**协议与代码已冻结并离线验证；6 场云端实跑待费用/上限/外发三项解锁（已实耗 ¥0.00）**。
 
 ---
@@ -32,7 +32,7 @@
 
 ## 三、控制面四维验收与对比汇总规则
 
-[acceptance.py](file:///C:/Users/18137/.gemini/antigravity/worktrees/QuantEvo/human_supervised_rsi/quantevo/p05f/acceptance.py) 强制执行：
+[acceptance.py](../../quantevo/p05f/acceptance.py) 强制执行：
 - **核心指标**：完整研究任务的控制面独立验收率（`accepted_valid`，严禁仅凭 `report.md` 存在或 `claims.json` 自报判优）。
 - **强制防混杂**：自动对每场已核验实验运行 `comparison()`，检测是否同时改动多个研究变量。
 - **运行模式硬隔离**：`assert_single_run_mode(..., "autonomous_model_run")` 禁止混入 `scripted_replay` 或 `operator_assisted_run`。
