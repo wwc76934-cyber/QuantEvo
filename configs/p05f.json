@@ -1,0 +1,176 @@
+{
+  "stage": "P05-F",
+  "parent_branch": "p05e/real-world-autoresearch-evolution",
+  "parent_commit": "5c3ddfb6ed5ce1f2ad356234ac2ae31e07ae35b5",
+  "branch": "p05f/autonomous-research-harness-validation",
+  "frozen_baselines": {
+    "H0_production": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "R1_shadow": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "D0_reference": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f"
+  },
+  "billing": {
+    "previous_p05b_p05d_conservative_cny": 35.15954,
+    "previous_p05e_paid_cny": 0.0,
+    "pilot_design_budget_cny": 10.0,
+    "authorized_paid_cny": 0.0,
+    "authorization_note": "10 CNY is the frozen pilot design target ONLY; NOT yet an active paid authorization. Live cloud calls remain hard-blocked until owner explicitly grants budget, confirms provider cap / deterministic upper bound, and confirms derived-stats egress scope.",
+    "per_run_cap_cny": 1.5,
+    "provider": "SiliconFlow",
+    "provider_base_url": "https://api.siliconflow.cn/v1",
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "banned_models": [
+      "deepseek-ai/DeepSeek-V3.2",
+      "Pro/deepseek-ai/DeepSeek-V3.2"
+    ],
+    "banned_model_prefixes": [
+      "Qwen/Qwen2",
+      "Qwen2"
+    ],
+    "model_pricing_cny_per_mtok": {
+      "deepseek-ai/DeepSeek-V4.1-Flash": {
+        "input": 2.0,
+        "output": 8.0,
+        "max_context_tokens": 131072,
+        "max_visible_output_tokens": 4096,
+        "conservative_reasoning_upper_tokens": 8192,
+        "enable_thinking": false
+      },
+      "deepseek-ai/DeepSeek-V4-Pro": {
+        "input": 12.0,
+        "output": 24.0,
+        "max_context_tokens": 131072,
+        "max_visible_output_tokens": 4096,
+        "conservative_reasoning_upper_tokens": 8192,
+        "enable_thinking": false
+      }
+    }
+  },
+  "runtime": {
+    "pi_image": "quantevo/pi:p02",
+    "temperature": 0.4,
+    "max_calls": 24,
+    "max_seconds": 1200,
+    "checkpoint_seconds": 900,
+    "bash_timeout_s": 240,
+    "max_tool_evals_per_run": 16,
+    "receipt_ttl_s": 7200,
+    "panel_kind": "real_16y",
+    "direction_fixed": 1
+  },
+  "arms": {
+    "B0": {
+      "label": "Minimal Strong Pi",
+      "uses_d0_extension": false,
+      "uses_skills": false,
+      "uses_memory": false,
+      "uses_verified_digest": false,
+      "description": "Native Pi with read/bash/edit/write, schema, trusted evaluate/backtest tools, identical security/compute/budget bounds; zero QuantEvo-specific skills, memory, or verified digest."
+    },
+    "B1": {
+      "label": "QuantEvo Current Harness (D0 + Digest)",
+      "uses_d0_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true,
+      "description": "Frozen D0 engineering reference harness + research skills + DualMemoryStore + authenticated control-plane verified_summary digest."
+    },
+    "S": {
+      "label": "Sham Control (Identical to B1)",
+      "uses_d0_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true,
+      "description": "Functionally identical to B1, executed independently to estimate model stochasticity and repeat-run variance."
+    },
+    "B3": {
+      "label": "Ablation (B1 minus Verified Digest)",
+      "uses_d0_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": false,
+      "description": "Identical to B1 except authenticated verified_summary injection is disabled."
+    },
+    "B2": {
+      "label": "Autonomous Evolved Harness (Pending Real Failure Evidence)",
+      "uses_d0_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true,
+      "candidate_path": null,
+      "description": "Created ONLY after RSI autonomously generates a candidate from real autonomous-run failures and passes independent regression + challenge pre-checks."
+    }
+  },
+  "pilot": {
+    "scope": "exploratory_only_no_significance_or_promotion_claim",
+    "runs_total": 6,
+    "schedule": [
+      {
+        "task_id": "task1_mechanism_lowturn_mom",
+        "exposure": "exposed_dev_validation",
+        "order": [
+          "B0",
+          "B1",
+          "S"
+        ]
+      },
+      {
+        "task_id": "task2_open_discovery",
+        "exposure": "new_open_dev_task_not_formal_oos",
+        "order": [
+          "S",
+          "B1",
+          "B0"
+        ]
+      }
+    ],
+    "tasks": {
+      "task1_mechanism_lowturn_mom": {
+        "id": "task1_mechanism_lowturn_mom",
+        "kind": "mechanism_attribution",
+        "exposure_label": "exposed_dev_validation",
+        "question": "基于现有中证500历史数据，研究低换手与动量组合超额收益的来源，判断控制行业、市值、Beta、流动性等因素后是否仍然具有独立预测价值。要求严格比较单因子、简单加性组合和交互组合，区分因子残差化与实际持仓风险中性，分析风险暴露、换手率及交易成本影响，并形成完整、可复现的研究报告。不要预设任何结论，允许负结论。",
+        "required_checks": [
+          "causal_prefix_verified_code",
+          "matched_single_variable_comparisons",
+          "controls_industry_size_beta_liquidity",
+          "signal_residual_vs_portfolio_exposure_distinction",
+          "verified_signed_evaluate_and_backtest",
+          "grounded_report_with_limitations"
+        ],
+        "forbid_prior_leakage": "Must NOT provide P05-E study.json conclusions, optimal formulas, or historical results in prompt or memory."
+      },
+      "task2_open_discovery": {
+        "id": "task2_open_discovery",
+        "kind": "open_discovery",
+        "exposure_label": "new_open_dev_task_not_formal_oos",
+        "question": "基于现有中证500历史数据，自主提出一个具有清晰经济逻辑、可证伪、可实现的股票截面预测假设（不限定因子类别，但不得复用“隔夜买压/开盘买压”及其简单变体）。自主完成数据探索、假设事前登记、Python代码编写、可信评估、必要的对照实验与反证、组合策略回测（计入交易成本与换手）及研究迭代，最终交付完整研究报告与可复现资产。允许负结论、拒绝假设与提前停止。",
+        "required_checks": [
+          "preregistered_falsifiable_hypothesis",
+          "non_reuse_of_p05e_open_buy_pressure",
+          "causal_prefix_verified_code",
+          "matched_control_or_falsification_experiment",
+          "verified_signed_evaluate_and_backtest",
+          "grounded_report_with_limitations"
+        ],
+        "forbidden_topics": [
+          "overnight_open_buy_pressure_p05e"
+        ]
+      }
+    }
+  },
+  "heldout_protocol": {
+    "status": "reserved_separate_for_post_pilot_confirmation",
+    "rule": "Pilot tasks task1_mechanism_lowturn_mom and task2_open_discovery are strictly development validation and MUST NEVER be presented as formal out-of-sample held-out verification."
+  },
+  "acceptance_rules": {
+    "require_signed_evaluate_ok": true,
+    "require_signed_backtest_ok": true,
+    "require_prefix_causality_pass": true,
+    "require_ast_no_lookahead": true,
+    "require_report_exact_numeric_grounding": true,
+    "require_matched_comparison_for_mechanism_or_multi_trial": true,
+    "never_accept_file_presence_alone": true,
+    "mark_semantic_depth_for_blind_review": true
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "stage": "P05-F",
+  "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "provider": "SiliconFlow",
+  "p05d_billing_closed_preserved": true,
+  "previous_p05b_p05d_conservative_cny": 35.15954,
+  "pilot_design_budget_cny": 10.0,
+  "per_run_cap_cny": 1.5,
+  "authorized_paid_cny": 0.0,
+  "catalog_check": {
+    "reachable": true,
+    "total_models": 91,
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "primary_model_live": true,
+    "v4_family_live": [
+      "deepseek-ai/DeepSeek-V4-Flash",
+      "deepseek-ai/DeepSeek-V4-Pro",
+      "deepseek-ai/DeepSeek-V4.1-Flash"
+    ],
+    "userinfo_deprecated": true,
+    "checked_utc": "2026-12-18T05:18:48Z"
+  },
+  "sample_16kb_request_upper_bound": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "input_upper_tokens": 22187,
+    "visible_output_cap": 2048,
+    "reasoning_upper_tokens": 8192,
+    "output_upper_tokens": 10240,
+    "input_cny_per_mtok": 2.0,
+    "output_cny_per_mtok": 8.0,
+    "upper_bound_micro": 126294,
+    "upper_bound_cny": 0.126294
+  },
+  "ready_for_paid_cloud_run": false,
+  "blockers": [
+    {
+      "code": "NO_NEW_PAID_AUTHORIZATION",
+      "detail": "P05-F Section 3.3 marks the 10.00 CNY pilot scale as design-only, NOT active paid authorization. P05-D billing_closed=True remains respected.",
+      "minimal_unblock": "Owner grants explicit 10.00 CNY paid authorization via --authorize-paid-cny 10.0"
+    },
+    {
+      "code": "PROVIDER_CAP_OR_REASONING_BOUND_UNCONFIRMED",
+      "detail": "SiliconFlow /user/info is deprecated and max_tokens excludes reasoning_tokens (9/32 GLM overshoots in P05-D). DeepSeek-V4.1-Flash had 0/117 reasoning tokens and 0 overshoots in P05-D with enable_thinking=false, but provider-side monthly spend cap or dedicated capped API key must be confirmed by owner.",
+      "minimal_unblock": "Set a 10 CNY monthly spend limit (or dedicated capped key) in SiliconFlow console and pass --provider-cap-confirmed (coupled with enable_thinking=false + local 8192-token reasoning upper bound)."
+    },
+    {
+      "code": "DATA_EGRESS_SCOPE_UNCONFIRMED",
+      "detail": "Real CSI500 derived aggregate statistics (RankIC, OLS residuals, TS-CSNet backtest metrics) require explicit owner confirmation before transmitting to SiliconFlow cloud API.",
+      "minimal_unblock": "Confirm --egress-scope signed_aggregate_only --egress-scope-confirmed for real CSI500 aggregate stats (raw OHLCV & stock IDs remain hard-blocked by Egress V3.1), or use --egress-scope synthetic_only."
+    }
+  ],
+  "checked_utc": "2026-12-18T05:18:48Z"
+}

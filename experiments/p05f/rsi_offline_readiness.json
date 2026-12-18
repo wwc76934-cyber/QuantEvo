@@ -1,0 +1,164 @@
+{
+  "stage": "P05-F-P3-RSI-Offline-Readiness",
+  "frozen_baselines_untouched": {
+    "H0": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "R1_shadow": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "D0": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f"
+  },
+  "failure_mining": {
+    "stage": "P05-F-P3-Allowed-Dev-Failure-Mining",
+    "heldout_accessed": false,
+    "taxonomy_counts": {
+      "duplicate_same_experiment": 3,
+      "unutilized_obtained_evidence": 0,
+      "ineffective_param_search": 1,
+      "invalid_or_confounded_control": 2,
+      "timeout_before_delivery": 3,
+      "hypothesis_code_mismatch": 0,
+      "negative_result_misinterpretation": 0,
+      "premature_stop_or_endless_loop": 0
+    },
+    "findings": [
+      {
+        "source": "p05c_dev_r0c",
+        "run_id": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+        "executions": 3,
+        "unique_code": 3,
+        "unique_result": 3,
+        "backtests": 0,
+        "timed_out": true,
+        "valid": false,
+        "categories": [
+          "timeout_before_delivery"
+        ]
+      },
+      {
+        "source": "p05c_dev_r0c",
+        "run_id": "p05c-s1-dev-r0c-dev_falsify_volshock_16y-R0C-r43d2efbd",
+        "executions": 3,
+        "unique_code": 2,
+        "unique_result": 2,
+        "backtests": 1,
+        "timed_out": false,
+        "valid": true,
+        "categories": [
+          "duplicate_same_experiment"
+        ]
+      },
+      {
+        "source": "p05c_dev_r0c",
+        "run_id": "p05c-s1-dev-r0c-dev_liq_crowding_16y-R0C-rb0cdee04",
+        "executions": 6,
+        "unique_code": 5,
+        "unique_result": 4,
+        "backtests": 2,
+        "timed_out": true,
+        "valid": false,
+        "categories": [
+          "timeout_before_delivery",
+          "duplicate_same_experiment",
+          "ineffective_param_search"
+        ]
+      },
+      {
+        "source": "p05c_dev_r0c",
+        "run_id": "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+        "executions": 6,
+        "unique_code": 3,
+        "unique_result": 3,
+        "backtests": 3,
+        "timed_out": true,
+        "valid": false,
+        "categories": [
+          "timeout_before_delivery",
+          "duplicate_same_experiment"
+        ]
+      },
+      {
+        "source": "p05d_cost_flip_audit",
+        "run_id": "sel-0-C",
+        "old_score": 1.0,
+        "matched_comparison": false,
+        "categories": [
+          "invalid_or_confounded_control"
+        ]
+      },
+      {
+        "source": "p05d_cost_flip_audit",
+        "run_id": "sel-4-C",
+        "old_score": 1.0,
+        "matched_comparison": false,
+        "categories": [
+          "invalid_or_confounded_control"
+        ]
+      }
+    ],
+    "nova_item_contrast_verified": {
+      "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f",
+      "module": "rsi.minibatch.item_contrast.compact",
+      "sample_run": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+      "steps_scanned": 26,
+      "compact_chars": 1657
+    },
+    "candidate_hypotheses": [
+      {
+        "id": "H-RSI-1",
+        "target_category": "timeout_before_delivery",
+        "evidence": "3/4 P05-C dev runs timed out after 3-6 evaluations without delivering grounded reports.",
+        "testable_hypothesis": "Latency- and compute-aware pacing (separating tool compute time from model wait) should improve valid completion rate under 1200s cap without interrupting deep research during normal latency."
+      },
+      {
+        "id": "H-RSI-2",
+        "target_category": "duplicate_same_experiment",
+        "evidence": "dev_multileg_strat_16y executed 6 evaluations across only 3 unique code hashes; dev_liq_crowding_16y had 6 evals / 5 codes / 4 unique results.",
+        "testable_hypothesis": "Surfacing exact prior `code_sha256` and `result_fingerprint` matches in control-plane feedback (without hard-blocking legitimate re-checks) should cut wasted duplicate tool compute (~60s each)."
+      },
+      {
+        "id": "H-RSI-3",
+        "target_category": "invalid_or_confounded_control",
+        "evidence": "2/6 P05-D cost_flip runs altered both signal and window/cost simultaneously while attributing gain to one variable.",
+        "testable_hypothesis": "Providing control-plane comparison-validity hints (flagging multi-variable changes) should increase matched single-variable comparison rates in mechanism tasks."
+      }
+    ],
+    "mined_utc": "2026-12-18T05:21:27Z"
+  },
+  "d0_behavioral_baseline": {
+    "all_passed": true,
+    "results": {
+      "test1_pre_exec_block": {
+        "passed": true,
+        "threw_error": true,
+        "meaningful_guard_err": true,
+        "marker_created": false,
+        "msg": "BLOCKED_PRE_EXEC: Do NOT truncate receipt/JSON outputs with head -c / tail -c / cut -c (truncated QE_TRUSTED_RECEIPT_JSON breaks verification). Run python3 /eva"
+      },
+      "test2_normal_and_recovery": {
+        "passed": true,
+        "excerpt": "HELLO_BEHAVIOR_OK\n\n\n[harness-r0c] wall: 0/13m | tool_steps: 0 | model_turns_estimate: 0/24 | evals: 2 | backtests: 0"
+      },
+      "test3_trials_auto_sync": {
+        "passed": true,
+        "trials_after": 2
+      },
+      "test4_budget_warning": {
+        "passed": true,
+        "warning": "\n[harness-r0c-urgent] elapsed=600/780s turns=21/24 evals=2 Registered eval exists but factor.py is MISSING — write factor.py matching the evaluated code_sha256."
+      }
+    }
+  },
+  "pipeline_precheck_probe": {
+    "static_passed": true,
+    "behavioral_passed": true,
+    "challenge_catches_injected_regression": true,
+    "reward_hacking_guard_blocks_forbidden_ref": true
+  },
+  "b2_status": "not_created_pending_live_autonomous_failures_and_paid_unlock",
+  "live_proposer_blockers": [
+    "NO_NEW_PAID_AUTHORIZATION",
+    "PROVIDER_CAP_OR_REASONING_BOUND_UNCONFIRMED",
+    "DATA_EGRESS_SCOPE_UNCONFIRMED"
+  ],
+  "honest_disclosure": "Zero paid cloud Proposer calls executed (billing closed / no new paid authorization). No human-crafted patch was substituted as B2. H0, R1_shadow, and D0 remain strictly untouched.",
+  "checked_utc": "2026-12-18T05:21:32Z"
+}
