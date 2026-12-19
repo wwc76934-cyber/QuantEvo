@@ -71,7 +71,10 @@ def project(root,s,clean,elapsed):
     packet=dict(verified_summary=fresh,index_id_role_hash_eligible=index,selected=s.get('selected',{}).get('selected_experiment_id'))
     plan=budget(s,elapsed)
     s.setdefault('plans',[]).append(plan)
-    if s['arm']=='H1':packet['lifecycle']=plan
+    if s['arm'] in ('H1','H1R'):packet['lifecycle']=plan
+    if s['arm']=='H1R':
+        from .repair import board
+        packet.update(board(root,s,plan))
     if scan_json_for_egress(packet,'registry',allow_synthetic_ids=False):raise PermissionError('registry egress denied')
     clean['messages'].append(dict(role='user',content='Controller (requested or new records only; get IDs to recall): '+json.dumps(packet,separators=(',',':'))))
     return fresh
@@ -121,7 +124,7 @@ def dispatch(root,s,cfg,b,svc,elapsed):
     if len(s['tools'])>=16:return err('tool limit')
     if a=='eval' and selected:return err('frozen: finish report')
     plan=budget(s,elapsed)
-    if s['arm']=='H1' and ((a=='eval' and not plan['allow_eval']) or (a=='bt' and
+    if s['arm'] in ('H1','H1R') and ((a=='eval' and not plan['allow_eval']) or (a=='bt' and
             (plan['seconds_left']<90 or plan['model_calls_including_next']<2 or plan['cny_left']<.23 or
              any(t['name']=='bt' and t['code']==eligible[eid]['code'] for t in eligible.values())))):
         s.setdefault('blocked',[]).append([a,plan])

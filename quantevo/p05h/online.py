@@ -75,6 +75,12 @@ def review(root,d):
 def trial(label,d):
     c=config()
     num,arm=label.split('-')
+    extra=''
+    if arm=='H1R':
+        from .repair import INSTRUCTIONS
+        if num not in ('1','2'):raise ValueError('diagnostic restricted to exposed questions')
+        c['arms'][arm]=dict(c['arms']['H1'])
+        extra=H1+INSTRUCTIONS
     tasks=list(c['pilot']['tasks'].values())+read(OUT/'new_tasks.json')
     task=tasks[int(num)-1]
     root=prepare_session_g(name='h-'+label,question=task['question'],arm=arm,task_id=task['id'],
@@ -83,7 +89,7 @@ def trial(label,d):
     base=p.read_text(encoding='utf8')
     base=re.sub(r'(?m)^- Write .*/workspace/claims\.json.*$','',base)
     base=re.sub(r'(?s)3\. .claims\.json.: Valid JSON.*?(?=4\. .report\.md.)','',base)
-    p.write_text(base+CONTRACT+(H1 if arm=='H1' else ''),encoding='utf8')
+    p.write_text(base+CONTRACT+(H1 if arm=='H1' else extra),encoding='utf8')
     s=read(root/'state.json')
     s['config']=snapshot_digest(root/'config')
     save(root/'state.json',s)
