@@ -554,7 +554,13 @@ def _run_session_locked_g(
                 _capture_900s_checkpoint(root, s, elapsed_total)
 
             if endpoint == "/v1/chat/completions":
-                if s["calls"] >= s["limit"] or elapsed_total >= max_s:
+                if cfg.get("i"):
+                    from quantevo.p05i.control import checkpoint
+                    checkpoint(root, s, elapsed_total)
+                if cfg.get("i") and s.get("submitted") and elapsed_total < max_s:
+                    # Local terminal acknowledgement only. Never inject a research answer.
+                    answer = {"content": "Submission received for independent verification."}
+                elif s["calls"] >= s["limit"] or elapsed_total >= max_s:
                     s["status"] = "exhausted"
                     answer: dict[str, Any] = {"interrupt": True}
                 else:
@@ -571,7 +577,10 @@ def _run_session_locked_g(
                             digest=use_digest,
                             verified_history=verified_history,
                         )
-                        if cfg.get("h"):
+                        if cfg.get("i"):
+                            from quantevo.p05i.control import project
+                            packet = project(root, s, clean, elapsed_total)
+                        elif cfg.get("h"):
                             from quantevo.p05h.controller import project
                             packet = project(root, s, clean, elapsed_total)
                     except (ValueError, PermissionError) as exc:
@@ -661,7 +670,10 @@ def _run_session_locked_g(
                     )
 
             elif endpoint == "/research" and cfg.get("h"):
-                from quantevo.p05h.controller import dispatch
+                if cfg.get("i"):
+                    from quantevo.p05i.control import dispatch
+                else:
+                    from quantevo.p05h.controller import dispatch
                 answer, svc = dispatch(root, s, cfg, body, svc, elapsed_total)
                 atomic(root / "state.json", s)
             elif endpoint in ("/evaluate", "/backtest") and not cfg.get("h"):
@@ -735,7 +747,10 @@ def _run_session_locked_g(
         _observe_preregistration(root, s)
         _checkpoint(root, s)
 
-    if cfg.get("h"):
+    if cfg.get("i"):
+        from quantevo.p05i.control import finish
+        acc = finish(root, s)
+    elif cfg.get("h"):
         from quantevo.p05h.grade import assess
         acc = assess(root)
     else:
