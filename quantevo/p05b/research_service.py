@@ -136,7 +136,7 @@ def run_isolated_factor_worker(
             if diagnose_timeout and deadline_hit.is_set():
                 raise ValueError(f"TimeoutError: isolated worker exceeded {timeout_s}s; vectorize per-date groupby/rolling apply and reduce dense temporaries")
             from quantevo.p05h.speed import unpack
-            raw=unpack(rc,raw,err_tail,expected_bytes,timings)
+            raw=unpack(rc,raw,err_tail,expected_bytes,timings,code_bytes if diagnose_timeout else b'')
         if rc != 0 or len(raw) != expected_bytes:
             if rc == 2:
                 raise ValueError(

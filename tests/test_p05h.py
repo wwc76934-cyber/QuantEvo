@@ -38,6 +38,13 @@ class Grounding(unittest.TestCase):
         self.assertEqual(refs[0]['signed_value'],-.0324)
         self.assertEqual(refs[0]['metric_name'],'excess_2x')
 
+    def test_typed_number_cannot_be_rebound_to_prior_subject(self):
+        line='exp1 mean_ic={{exp1.mean_ic}}, portfolio excess_2x={{exp2.excess_2x}}'
+        hashes={'exp1':'a','exp2':'b'}
+        self.assertTrue(render(line,self.r,hashes,frozen_v1=True)[2])
+        self.assertFalse(render(line,self.r,hashes)[2])
+        self.assertTrue(render(line+' exp2 excess_2x=3.24%',self.r,hashes)[2])
+
 
 class Controller(unittest.TestCase):
     def test_gate(self):
@@ -53,6 +60,12 @@ class Controller(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'KeyError at factor.py line 3') as err:
             unpack(1,b'','{"kind":"KeyError","line":3,"message":"sensitive"}',0,None)
         self.assertNotIn('sensitive',str(err.exception))
+        with self.assertRaisesRegex(ValueError,'field missing absent') as err:
+            unpack(1,b'','{"kind":"KeyError","line":1,"message":"sensitive"}',0,None,b'return d["missing"]')
+        self.assertNotIn('sensitive',str(err.exception))
+        with self.assertRaises(ValueError) as err:
+            unpack(1,b'','{"kind":"KeyError","line":1}',0,None,b'return d["123456.SH"]')
+        self.assertNotIn('123456',str(err.exception))
         with self.assertRaises(ValueError):unpack(0,b'', '',42,None)
 
 

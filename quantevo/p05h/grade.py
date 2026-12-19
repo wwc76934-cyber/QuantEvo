@@ -54,7 +54,7 @@ def assess(root):
         for k in ['support','against']:
             if type(c[k])!=list or not set(c[k])<=set(records):raise ValueError('unknown evidence')
         selected.update(supporting_evidence=c['support'],opposing_evidence=c['against'])
-        report,citations,invalid=render(raw,records,hashes)
+        report,citations,invalid=render(raw,records,hashes,frozen_v1=True)
         errors+=invalid
         pairs={(c['experiment_id'],c['metric_name']) for c in citations}
         if not {(eid,'mean_ic'),(eid,'nw_t10'),(bt,'excess_1x'),(bt,'excess_2x'),(bt,'turnover'),(bt,'beta')}<=pairs:

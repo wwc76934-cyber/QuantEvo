@@ -84,7 +84,8 @@ def diagnosis(r):
     msg=r.get('error','')
     if any(msg.endswith(h) and msg.startswith(k+' at factor.py line ') for k,h in HINTS.items()):
         return msg
-    if msg.startswith(('AxisMismatch:','ReturnType:','NonFinite:','Memory or time limit:')):return msg
+    if msg.startswith(('AxisMismatch:','ReturnType:','NonFinite:','Memory or time limit:',
+                       'TimeoutError: isolated worker exceeded ')):return msg
     return 'Check finite coverage, rolling warmup, schema and resource limits.'
 
 

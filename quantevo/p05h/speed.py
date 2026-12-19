@@ -1,5 +1,5 @@
 """P05-H optional backend for the B trusted service. Cache lives in one isolated session."""
-import hashlib, json, time, zlib, secrets
+import hashlib, json, time, zlib, secrets, re
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -21,7 +21,17 @@ HINTS={'KeyError':'check /data/schema.json keys; input maps names to dates x sto
        'UnboundLocalError':'initialize variables before use'}
 
 
-def unpack(rc,raw,err,n,timings):
+def missing_field(code,line):
+    """Inspect only submitted source tokens, never exception args from the data container."""
+    from quantevo.p05b.research_service import PANEL_FIELDS
+    lines=code.decode('utf8',errors='replace').splitlines()
+    if type(line)!=int or not 1<=line<=len(lines):return ''
+    match=re.search(r"""\b(?:data|d)\s*\[\s*['"]([a-z][a-z_0-9]{0,30})['"]\s*\]""",lines[line-1])
+    if not match or match[1] in PANEL_FIELDS:return ''
+    return ' (field '+match[1]+' absent from input schema)'
+
+
+def unpack(rc,raw,err,n,timings,code=b''):
     try:
         info=json.loads(err.splitlines()[-1])
         if type(info)!=dict:info={}
@@ -34,6 +44,8 @@ def unpack(rc,raw,err,n,timings):
         line=info.get('line')
         line=line if type(line)==int and 1<=line<=30000 else 'unknown'
         detail=f'{kind} at factor.py line {line}: {HINTS[kind]}' if kind in HINTS else 'Worker failed: check imports, syntax, timeout and return shape'
+        if kind=='KeyError' and code:
+            detail=detail.replace(': check',missing_field(code,line)+': check')
         raise ValueError(special.get(rc,detail))
     if timings is not None:
         timings.append({k:round(v,5) for k,v in info.items() if k in ('io','imports','compute','write','peak_mib')
@@ -93,7 +105,8 @@ class Service(TrustedResearchServiceB):
     ols=staticmethod(ols)
 
     def worker(self,*args):
-        return run_isolated_factor_worker(*args,compact_worker=True,timings=self.timings)
+        return run_isolated_factor_worker(*args,compact_worker=True,timings=self.timings,
+                                          diagnose_timeout=self.detailed_feedback)
 
     def control_rank(self,name,df,mask):
         if name not in self.control_ranks:
@@ -125,6 +138,7 @@ class Service(TrustedResearchServiceB):
 def init(key,root,cfg,state):
     svc=_init_trusted_service_g(key,root,cfg,state)
     svc.__class__=Service
+    svc.detailed_feedback=not cfg.get('frozen_feedback_v1',False)
     svc.control_ranks={}
     svc.timings=[]
     svc.results={}

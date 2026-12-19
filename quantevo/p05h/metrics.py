@@ -67,7 +67,7 @@ def validate(text,records):
     return errors
 
 
-def render(text,records,hashes):
+def render(text,records,hashes,*,frozen_v1=False):
     citations=[]
     def replace(m):
         i,k=m.groups()
@@ -79,4 +79,7 @@ def render(text,records,hashes):
         return rendered(k,v)
     output=REF.sub(replace,text)
     if '{{' in output or '}}' in output:raise ValueError('malformed metric')
-    return output,citations,validate(output,records)
+    # Never infer a new metric/experiment pairing for an already bound value.
+    # Permit reproduction of the frozen pilot, including its false positives.
+    check_text=output if frozen_v1 else REF.sub('BOUND',text)
+    return output,citations,validate(check_text,records)

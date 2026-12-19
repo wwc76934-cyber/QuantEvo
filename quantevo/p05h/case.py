@@ -33,14 +33,26 @@ def bundle(name):
     for fn in ('notes.md','claims.json','report.md'):
         publish(fn,(root/'workspace'/fn).read_text(encoding='utf8'))
     publish('preregistered.md',(root/'preregistered.md').read_text(encoding='utf8'))
+    audit_aliases={'partial_ic_nw_t10':'partial_t','full_ic_nw_t10':'full_ctrl_t10','full_ctrl_ic':'full_ic',
+        'full_ctrl_t':'full_ctrl_t10','partial_ic_t':'partial_t','ic_2010_2016':'early_ic',
+        'ic_2017_2021':'mid_ic','ic_2022_2025':'late_ic','corr_beta':'corr_rolling_beta60',
+        'high_vol_ic':'causal_high_vol_ic','low_vol_ic':'causal_low_vol_ic'}
+    bindings={}
     def replace(m):
         i,k=m.groups()
-        k=canonical(k)
+        k=audit_aliases.get(k,canonical(k))
         if i not in records or k not in records[i]:return '【未绑定 '+i+'.'+k+'】'
+        bindings[m[0]]=dict(id=i,metric=k,value=records[i][k])
         return rendered(k,records[i][k])
     text=REF.sub(replace,raw)
     header='> 模型原文的审计渲染版，结论未经投资验证。冻结评分为 '+a['acceptance_status']+'，详见 [证据及独立审查](../audit.json)。'
-    if not a['engineering']:header+=' 补充展示签名回执中的前缀数值，未回改评分。'
+    if not a['engineering']:
+        header+=' 工程核验未通过，手写数字、判断和归因不应作为已核实证据。'
+        if 'prefix_' in raw:header+=' 补充展示签名回执中的前缀数值，未回改评分。'
+    if name=='h-3-B1':
+        header+=' 例如 exp5 的 partial_ic 手写为 0.0321，签名值为 0.02981。保留原文便于复核。'
+    if any(k in raw for k in audit_aliases):header+=' 阅读版按审计映射补充字段，评分仍使用原协议。'
+    save(dest/'display_bindings.json',dict(version='audit-only',aliases=audit_aliases,references=bindings))
     publish('readable.md',header+'\n\n'+text)
     print(name,'unresolved',text.count('【未绑定'))
 
@@ -79,5 +91,8 @@ def reproduce(name,ids):
 
 
 if __name__=='__main__':
-    if sys.argv[1]=='bundle':bundle(sys.argv[2])
+    if sys.argv[1]=='reports':
+        for s in read(OUT/'comparison.json'):
+            if s['report'] and (RUNS/s['run']/'workspace/claims.json').is_file():bundle(s['run'])
+    elif sys.argv[1]=='bundle':bundle(sys.argv[2])
     else:reproduce(sys.argv[2],sys.argv[3:])
