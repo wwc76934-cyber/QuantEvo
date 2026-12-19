@@ -17,11 +17,14 @@ def trace(root,db):
     key=(root/'key').read_bytes()
     events=[json.loads(x) for x in (root/'trace/events.jsonl').read_text('utf8').splitlines()]
     tools={}
+    windows={}
     for e in events:
         if e['type']=='tool_execution_start':
             tools[e['toolCallId']]=[e.get('args',{}).get('command',''),'']
         if e['type']=='message_end' and e['message']['role']=='toolResult':
             m=e['message']
+            end=m.get('timestamp',0)/1000
+            windows[m['toolCallId']]=(end-m.get('durationMs',0)/1000,end)
             tools.setdefault(m['toolCallId'],['',''])[1]='\n'.join(c.get('text','') for c in m['content'])
     reqs=[]
     for d in s['delivery']:
@@ -46,6 +49,13 @@ def trace(root,db):
         matches=[(k,c,v) for k,(c,v) in tools.items() if r['nonce'] in v or r['hmac_sha256'] in v]
         if not matches:
             matches=[(k,c,v) for k,(c,v) in tools.items() if re.search(r'(?<!\w)'+eid+r'(?!\w)',v) and 'receipt_version' in v]
+        content_hits=[k for k,_,_ in matches]
+        join='content'
+        if not matches or matches[0][0] not in windows or windows[matches[0][0]][0]>r['issued_at']+1:
+            join='unique_elapsed_window'
+            matches=[(k,c,v) for k,(c,v) in tools.items() if k in windows and
+                     windows[k][0]-.5<=r['issued_at']<=windows[k][1]+.5 and windows[k][1]-windows[k][0]>1]
+            if len(matches)>1:matches=[]
         ident,cmd,text=matches[0] if matches else ('','','')
         relevant=[n for n,m,sent,a in reqs if sent and ident and any(x.get('tool_call_id')==ident for x in m)]
         avail=[n for n,m,sent,a in reqs if sent and any(r['nonce'] in str(x['content']) for x in m if x['role']=='tool')]
@@ -54,6 +64,8 @@ def trace(root,db):
         if summary:reason='delivered'
         elif not ident:reason='no_exact_tool_join'
         elif not relevant:reason='no_following_tool_context'
+        elif "KeyError: 'receipt'" in text:reason='parser_expects_wrapper'
+        elif "startswith('{')" in cmd and '(no output)' in text:reason='parser_skips_prefixed_json'
         elif 'urllib' in cmd or '8199' in cmd:reason='direct_api'
         elif text.count('QE_TRUSTED_RECEIPT_JSON:')>1:reason='multiple_in_bash'
         elif 'QE_TRUSTED_RECEIPT_JSON:' not in text or 'head ' in cmd or 'tail ' in cmd:reason='filtered_output'
@@ -61,7 +73,9 @@ def trace(root,db):
         else:reason='inspect'
         details.append(dict(experiment=eid,source=t['source'],code=t['code'],authenticated_at_issue=True,
              pi_tool=ident,markers=text.count('QE_TRUSTED_RECEIPT_JSON:'),direct='urllib' in cmd or '8199' in cmd,
-             projected=relevant,raw_nonce=avail,summary=summary,explicit_reference=referenced,reason=reason))
+             join=join,content_hits=content_hits,projected=relevant,raw_nonce=avail,summary=summary,explicit_reference=referenced,reason=reason))
+    counts=Counter(o['pi_tool'] for o in details if o['pi_tool'])
+    for o in details:o['same_tool_successes']=counts[o['pi_tool']]
     return dict(arm=s['arm'],issued=len(s['tools']),authenticated=len(s['tools']),success=len(details),
         tickets_checked=sum(x[2] for x in reqs),available=sum(bool(x['raw_nonce']) for x in details),
         summaries=sum(bool(x['summary']) for x in details),referenced=sum(bool(x['explicit_reference']) for x in details),

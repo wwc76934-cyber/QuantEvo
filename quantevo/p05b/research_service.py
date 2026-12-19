@@ -79,6 +79,7 @@ def run_isolated_factor_worker(
     memory_limit: str = "4g",
     compact_worker: bool = False,
     timings: list | None = None,
+    diagnose_timeout: bool = False,
 ) -> pd.DataFrame:
     """Execute untrusted `factor.py` in `--network none --read-only` Docker container on a physical NPZ slice."""
     n_rows = len(dates)
@@ -107,12 +108,18 @@ def run_isolated_factor_worker(
         ]
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
+        deadline_hit = threading.Event()
+
         def _kill():
             subprocess.run(["docker", "kill", cname], capture_output=True, timeout=15)
             if proc.poll() is None:
                 proc.kill()
 
-        timer = threading.Timer(timeout_s, _kill)
+        def _expire():
+            deadline_hit.set()
+            _kill()
+
+        timer = threading.Timer(timeout_s, _expire)
         timer.start()
         try:
             limit = expected_bytes + (100000 if compact_worker else 0)
@@ -126,6 +133,8 @@ def run_isolated_factor_worker(
             proc.stdout.close()
             proc.stderr.close()
         if compact_worker:
+            if diagnose_timeout and deadline_hit.is_set():
+                raise ValueError(f"TimeoutError: isolated worker exceeded {timeout_s}s; vectorize per-date groupby/rolling apply and reduce dense temporaries")
             from quantevo.p05h.speed import unpack
             raw=unpack(rc,raw,err_tail,expected_bytes,timings)
         if rc != 0 or len(raw) != expected_bytes:

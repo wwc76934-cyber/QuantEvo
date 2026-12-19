@@ -55,7 +55,15 @@ def _utc() -> str:
 def atomic(path: Path, obj: Any) -> None:
     tmp = path.with_suffix(path.suffix + ".new")
     save(tmp, obj)
-    tmp.replace(path)
+    # A Windows reader may open a checkpoint briefly without FILE_SHARE_DELETE.
+    for attempt in range(11):
+        try:
+            tmp.replace(path)
+            break
+        except PermissionError:
+            if os.name != "nt" or attempt == 10:
+                raise
+            time.sleep(0.05)
 
 
 def work_dir(name: str, *, base: Path | None = None) -> Path:
