@@ -72,7 +72,7 @@ def project(root,s,clean,elapsed):
     plan=budget(s,elapsed)
     s.setdefault('plans',[]).append(plan)
     if s['arm']=='H1':packet['lifecycle']=plan
-    if scan_json_for_egress(packet,'registry'):raise PermissionError('registry egress denied')
+    if scan_json_for_egress(packet,'registry',allow_synthetic_ids=False):raise PermissionError('registry egress denied')
     clean['messages'].append(dict(role='user',content='Controller (requested or new records only; get IDs to recall): '+json.dumps(packet,separators=(',',':'))))
     return fresh
 

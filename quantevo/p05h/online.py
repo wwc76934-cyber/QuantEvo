@@ -54,7 +54,7 @@ def driver(role):
 
 
 def single(d,run,prompt):
-    if scan_json_for_egress(prompt,'prompt'):raise PermissionError('egress violation')
+    if scan_json_for_egress(prompt,'prompt',allow_synthetic_ids=False):raise PermissionError('egress violation')
     answer=d.complete(run_id=run,chain_id=run,attempt_index=1,sanitized_request={'messages':[dict(role='user',content=prompt)]})
     save(LAB/(run+'.json'),answer)
     return answer.get('content','')
