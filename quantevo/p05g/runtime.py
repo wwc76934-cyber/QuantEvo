@@ -312,6 +312,9 @@ def _docker_command_g(root: Path, cfg: dict[str, Any]) -> list[str]:
         "/tools/backtest.py": P05E_TOOL,
         "/tools/kb_query.py": P05E_TOOL,
     }
+    if cfg.get("h"):
+        for path in ("/evaluate.py", "/tools/backtest.py", "/tools/research.py"):
+            mounts[path] = ROOT / "quantevo/p05h/tool.py"
     rt = cfg["runtime"]
     args = [
         "docker", "run", "--rm", "--pull=never", "-i",
@@ -560,6 +563,9 @@ def _run_session_locked_g(
                             digest=use_digest,
                             verified_history=verified_history,
                         )
+                        if cfg.get("h"):
+                            from quantevo.p05h.controller import project
+                            packet = project(root, s, clean, elapsed_total)
                     except (ValueError, PermissionError) as exc:
                         s["status"] = "egress_blocked"
                         s["stop_reason"] = f"{type(exc).__name__}: {exc}"
@@ -584,6 +590,8 @@ def _run_session_locked_g(
                         "summaries": list(evidence.values()),
                         "tools": [m.get("tool_call_id") for m in received["messages"] if m["role"] == "tool"],
                     }
+                    if cfg.get("h"):
+                        entry["summaries"] = packet
                     s.setdefault("delivery", []).append(entry)
                     atomic(root / "state.json", s)
 
@@ -624,7 +632,8 @@ def _run_session_locked_g(
                             time.sleep(0.35)
                         answer = read(dest) if dest.exists() else {"interrupt": True}
 
-                    s["status"] = "running"
+                    if not (cfg.get("h") and s["status"] == "budget_stopped"):
+                        s["status"] = "running"
                     if "name" in answer and "id" not in answer:
                         answer["id"] = f"localcall{n}"
                     if answer.get("tool_calls"):
@@ -643,7 +652,11 @@ def _run_session_locked_g(
                         top_k=int(mem_pol.get("top_k", 2)),
                     )
 
-            elif endpoint in ("/evaluate", "/backtest"):
+            elif endpoint == "/research" and cfg.get("h"):
+                from quantevo.p05h.controller import dispatch
+                answer, svc = dispatch(root, s, cfg, body, svc, elapsed_total)
+                atomic(root / "state.json", s)
+            elif endpoint in ("/evaluate", "/backtest") and not cfg.get("h"):
                 _observe_preregistration(root, s)
                 if s["preregistration"].get("first_experiment_utc") is None:
                     s["preregistration"]["first_experiment_utc"] = _utc()
@@ -714,7 +727,11 @@ def _run_session_locked_g(
         _observe_preregistration(root, s)
         _checkpoint(root, s)
 
-    acc = evaluate_session_acceptance_g(root, task_spec=task_spec)
+    if cfg.get("h"):
+        from quantevo.p05h.grade import assess
+        acc = assess(root)
+    else:
+        acc = evaluate_session_acceptance_g(root, task_spec=task_spec)
     s["acceptance_status"] = acc["acceptance_status"]
     s["valid_complete"] = acc["valid_complete"]
     _checkpoint(root, s)

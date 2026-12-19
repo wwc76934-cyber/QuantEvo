@@ -77,12 +77,16 @@ def run_isolated_factor_worker(
     *,
     timeout_s: int = 55,
     memory_limit: str = "4g",
+    compact_worker: bool = False,
+    timings: list | None = None,
 ) -> pd.DataFrame:
     """Execute untrusted `factor.py` in `--network none --read-only` Docker container on a physical NPZ slice."""
     n_rows = len(dates)
     n_cols = len(codes)
     expected_bytes = n_rows * n_cols * 8
     worker_py = ROOT / "quantevo" / "p04d" / "worker_long.py"
+    if compact_worker:
+        worker_py = ROOT / "quantevo" / "p05h" / "worker.py"
     with tempfile.TemporaryDirectory(dir=LAB / "tmp") as td:
         wd = Path(td)
         (wd / "factor.py").write_bytes(code_bytes)
@@ -111,8 +115,9 @@ def run_isolated_factor_worker(
         timer = threading.Timer(timeout_s, _kill)
         timer.start()
         try:
-            raw = proc.stdout.read(expected_bytes + 1)
-            if len(raw) > expected_bytes:
+            limit = expected_bytes + (100000 if compact_worker else 0)
+            raw = proc.stdout.read(limit + 1)
+            if len(raw) > limit:
                 _kill()
             err_tail = proc.stderr.read(2048).decode("utf-8", errors="replace").strip()
             rc = proc.wait(timeout=timeout_s + 10)
@@ -120,6 +125,9 @@ def run_isolated_factor_worker(
             timer.cancel()
             proc.stdout.close()
             proc.stderr.close()
+        if compact_worker:
+            from quantevo.p05h.speed import unpack
+            raw=unpack(rc,raw,err_tail,expected_bytes,timings)
         if rc != 0 or len(raw) != expected_bytes:
             if rc == 2:
                 raise ValueError(
@@ -413,7 +421,7 @@ class TrustedResearchServiceB:
             "nonce": secrets.token_hex(12),
         }
         try:
-            factor_df = run_isolated_factor_worker(code_bytes, self.full_npz, self.dates, self.codes)
+            factor_df = getattr(self,'worker',run_isolated_factor_worker)(code_bytes, self.full_npz, self.dates, self.codes)
         except Exception as exc:
             return self._sign({**base_meta, "status": "error", "error": str(exc)[:240], "statistics": {}})
 
@@ -425,7 +433,7 @@ class TrustedResearchServiceB:
         causality = {"checked": False, "passed": None, "max_abs_diff": None}
         if check_causality:
             try:
-                cut_factor = run_isolated_factor_worker(code_bytes, self.cut_npz, self.cut_dates, self.cut_codes)
+                cut_factor = getattr(self,'worker',run_isolated_factor_worker)(code_bytes, self.cut_npz, self.cut_dates, self.cut_codes)
                 # Compare strictly on active universe rows up to cut_date (excluding first 5 rows warmup edge)
                 common_cols = [c for c in self.cut_codes if c in factor_df.columns]
                 a = factor_df.loc[self.cut_dates, common_cols].to_numpy(dtype=np.float64)
@@ -451,7 +459,9 @@ class TrustedResearchServiceB:
             eval_date_mask = pd.Series(np.arange(len(self.dates)) >= 60, index=self.dates)
         valid_mask = self.active_mask.mul(eval_date_mask, axis=0)
 
-        ic_s = _rank_ic_series(factor_df, self.fwd5, valid_mask)
+        ic_fn=getattr(self,'ic',_rank_ic_series)
+        ols_fn=getattr(self,'ols',_cross_sectional_ols_residual)
+        ic_s = ic_fn(factor_df, self.fwd5, valid_mask)
         if len(ic_s) < 30:
             return self._sign(
                 {
@@ -517,19 +527,20 @@ class TrustedResearchServiceB:
         incremental: dict[str, Any] = {}
         if check_incremental:
             for bname, bdf in self.baselines.items():
-                bc = rk.corrwith(bdf.where(valid_mask).rank(axis=1, pct=True), axis=1).dropna()
+                br = self.control_rank(bname,bdf,valid_mask) if hasattr(self,'control_rank') else bdf.where(valid_mask).rank(axis=1, pct=True)
+                bc = rk.corrwith(br, axis=1).dropna()
                 base_corrs[bname] = _r(float(bc.mean()), 4) if len(bc) >= 20 else None
 
             # Incremental residual 1: controlling for size + industry + rolling beta
-            resid_risk = _cross_sectional_ols_residual(
+            resid_risk = ols_fn(
                 factor_df,
                 {"log_float_mv": self.baselines["log_float_mv"], "rolling_beta60": self.baselines["rolling_beta60"]},
                 self.industry_id,
                 valid_mask,
             )
-            ic_rr = _rank_ic_series(resid_risk, self.fwd5, valid_mask)
+            ic_rr = ic_fn(resid_risk, self.fwd5, valid_mask)
             # Incremental residual 2: controlling for low_turn60 + vol10 + ret5 + size + industry
-            resid_full = _cross_sectional_ols_residual(
+            resid_full = ols_fn(
                 factor_df,
                 {
                     "low_turn60": self.baselines["low_turn60"],
@@ -540,7 +551,7 @@ class TrustedResearchServiceB:
                 self.industry_id,
                 valid_mask,
             )
-            ic_rf = _rank_ic_series(resid_full, self.fwd5, valid_mask)
+            ic_rf = ic_fn(resid_full, self.fwd5, valid_mask)
             incremental = {
                 "resid_size_ind_beta_ic": _r(float(ic_rr.mean()), 5) if len(ic_rr) >= 30 else None,
                 "resid_size_ind_beta_nw_t10": _r(float(newey_west_t(ic_rr, lags=10)), 3) if len(ic_rr) >= 30 else None,
@@ -605,7 +616,7 @@ class TrustedResearchServiceB:
             factor_df = self._last_factor_cache.get((run_id, code_sha))
         if factor_df is None:
             try:
-                factor_df = run_isolated_factor_worker(code_bytes, self.full_npz, self.dates, self.codes)
+                factor_df = getattr(self,'worker',run_isolated_factor_worker)(code_bytes, self.full_npz, self.dates, self.codes)
             except Exception as exc:
                 return self._sign({**base_meta, "status": "error", "error": str(exc)[:240], "backtest": {}})
 
