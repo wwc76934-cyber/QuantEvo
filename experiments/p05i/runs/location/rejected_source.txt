@@ -1,0 +1,15 @@
+import numpy as np
+import pandas as pd
+
+def compute(d):
+    close = d["hfq_close"].astype(float)
+    high = d["hfq_high"].astype(float)
+    low = d["hfq_low"].astype(float)
+    opn = d["hfq_open"].astype(float)
+    active = (d["in_csi500"] == 1) & (d["tradable"] == 1)
+    rng = high - low
+    clv = (close - low) / rng.where(rng > 0)
+    ret5 = close.pct_change(5, fill_method=None)
+    fwd = opn.shift(-6) / opn.shift(-1) - 1.0
+    mask = active & np.isfinite(clv) & np.isfinite(ret5) & np.isfinite(fwd)
+    return clv.where(mask).astype("float64")

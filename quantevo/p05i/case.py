@@ -39,6 +39,7 @@ def reproduce(task):
             r=fn(run_id='offline',task_id=task,experiment_id=i,code_bytes=src.read_bytes(),direction=1)
             ok,_=verify_receipt(r,key,expected_run_id='offline',expected_task_id=task)
             require(ok and r['status']=='ok' and not r.get('reuse') and metrics(r)==t['metrics'] and
+                    r.get('statistics',{}).get('period_mean_rank_ic',{})==t['periods'] and
                     t['evidence']==fingerprint({k:r.get(k) for k in FIELDS}),'result drift '+i)
             receipts[i]=r
             hashes[i]=t['code']

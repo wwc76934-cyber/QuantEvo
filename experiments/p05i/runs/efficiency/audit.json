@@ -1,0 +1,243 @@
+{
+  "summary": {
+    "task": "efficiency",
+    "status": "report_available",
+    "calls": 17,
+    "seconds": 198.89,
+    "research_micro": 670870,
+    "review_micro": 45338,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": true,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，基于历史收盘价路径的净变动与沿途总变动构造方向效率信号。自主确定方向、窗口、具体公式与经济解释。研究能否同时满足预测、增量、稳健与交易条件。反证只对过去五日收盘收益 ret5 做单变量线性残差化。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "fbf019cc8df8c8e2348e7482a5c4fbf9f903addfd7622f2b6e1a38dd03ebccdf",
+    "workspace": "c130cf29e4fb51272a0dbba0a121cc04dcc3e2766950ea3d2da8831f08293574",
+    "seconds": 198.72,
+    "after": 17
+  },
+  "workspace": "c130cf29e4fb51272a0dbba0a121cc04dcc3e2766950ea3d2da8831f08293574",
+  "config": "877fb20310e764b0ff704600316ccdb5bebd291ccf14e5632a5a4b3c27571dda",
+  "history": "35957e3ed217368d314709c4e21270b44958d14a87130d671c131299188c9cc0",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:51:22Z",
+    "first_notes_sha256": "347ffcd39a06c3f92df66a23bf812a340e2e60c0c7fd56120e26121340cc2a33",
+    "first_experiment_utc": "2026-12-20T02:51:26Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "4013503bb07cf069c8bd2c402ff0cf3676abae42bb30eb557481379470ef0ca0",
+      "hypothesis": "Signed 5-day close-path efficiency ratio ER=(C_t-C_{t-5})/sum|dC| positively predicts next-week return in dynamic CSI500; common mask incl. nuisance availability; main returns raw ER",
+      "source": "6f966c4bd0e794b361487f43d4b4cadeef698731c451e644d1981e67bd6eefb3",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 43.625,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "53ff2150b11b6d942bcc2987043531ea1a77f5310b13aa405e9da69dc2d59b2f",
+      "signal_fp": "598b53b3307d122bda42b572e48f4878fb654baca6f873397a6fd93bea5633ab",
+      "ast_fp": "8e81f5e6ec71e6076f50",
+      "metrics": {
+        "mean_ic": -0.03201,
+        "nw_t10": -7.0651,
+        "full_ctrl_t10": 1.252,
+        "implied_turnover": 21.94,
+        "low_turn_corr": 0.013,
+        "early_ic": -0.06555,
+        "mid_ic": -0.00522,
+        "late_ic": -0.01101,
+        "days": 3755,
+        "coverage": 0.8352,
+        "p": 0.0,
+        "partial_ic": -0.03303,
+        "partial_t": -9.864,
+        "full_ic": 0.00171,
+        "corr_ret5": 0.8941,
+        "corr_vol10": 0.0617,
+        "corr_low_turn60": 0.013,
+        "corr_mom_230_20": 0.0019,
+        "corr_log_float_mv": 0.052,
+        "corr_rolling_beta60": -0.0077,
+        "causal_high_vol_ic": -0.04115,
+        "causal_low_vol_ic": -0.02436,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.06555,
+          "nw_t10": -9.928,
+          "days": 1575
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.00522,
+          "nw_t10": -0.72,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.01101,
+          "nw_t10": -1.268,
+          "days": 963
+        }
+      },
+      "evidence": "7201fd1000cf872abfac6b74bad6946a323535f75fdb9b89de20a93472855959",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "f14fe2662cb01e493945574f05c3a98a13e57deb66b11bcd9f35994460cc3c6c",
+      "hypothesis": "Challenge: identical ER on common mask, cross-sectional OLS residual on ret5 alone (intercept+slope); test whether ER retains positive IC and NW t>=2 after removing linear ret5 exposure",
+      "source": "2ebdeb43b9f8ee93dd87b7712ec9abb4e581023ba9e78bc85e889d00dfb3aeb6",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 26.438,
+      "reuse": false,
+      "at_call": 7,
+      "mask": "53ff2150b11b6d942bcc2987043531ea1a77f5310b13aa405e9da69dc2d59b2f",
+      "signal_fp": "ce2572428b9c4e48de9d1b8793c434382d529ff9c3767b685b15d00d21f3f4e9",
+      "ast_fp": "46bdbc765bbb16a421e9",
+      "metrics": {
+        "mean_ic": 0.00079,
+        "nw_t10": 0.2596,
+        "full_ctrl_t10": 0.772,
+        "implied_turnover": 21.83,
+        "low_turn_corr": 0.0049,
+        "early_ic": -0.01436,
+        "mid_ic": 0.0123,
+        "late_ic": 0.01102,
+        "days": 3755,
+        "coverage": 0.8352,
+        "p": 0.7952,
+        "partial_ic": -0.00304,
+        "partial_t": -1.46,
+        "full_ic": 0.0012,
+        "corr_ret5": 0.336,
+        "corr_vol10": -0.0128,
+        "corr_low_turn60": 0.0049,
+        "corr_mom_230_20": 0.0048,
+        "corr_log_float_mv": -0.001,
+        "corr_rolling_beta60": 0.0073,
+        "causal_high_vol_ic": -0.00154,
+        "causal_low_vol_ic": 0.00273,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.01436,
+          "nw_t10": -3.304,
+          "days": 1575
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.0123,
+          "nw_t10": 2.222,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.01102,
+          "nw_t10": 1.905,
+          "days": 963
+        }
+      },
+      "evidence": "23c1166b6f2dcd8b898e7d885b1b725e075ab4668b246824d1e7b07fe0a0945d",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "4013503bb07cf069c8bd2c402ff0cf3676abae42bb30eb557481379470ef0ca0",
+      "hypothesis": "primary",
+      "source": "62b40921da2780b1584eee835b51694050dfd454c01973bf8e8c4800c02d584d",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 16.579,
+      "reuse": false,
+      "at_call": 10,
+      "metrics": {
+        "excess_1x": -0.1017,
+        "excess_0x": -0.0426,
+        "excess_2x": -0.1573,
+        "beta": 0.922,
+        "turnover": 22.1488,
+        "ir": -1.088,
+        "ann_return": -0.0725,
+        "sharpe": -0.335
+      },
+      "periods": {},
+      "evidence": "c49ac83b3c6d3669339f6ba69c419a9edb58b78e5265412d8b6f31d187912e89",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 14,
+      "errors": [
+        "include {{bt.table}}",
+        "include {{challenge.table}}",
+        "include {{main.table}}",
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 15,
+      "errors": [
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 16,
+      "errors": [
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 17,
+      "errors": []
+    }
+  ]
+}

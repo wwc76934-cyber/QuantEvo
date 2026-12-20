@@ -28,3 +28,17 @@ def consistency(raw,values):
         if re.search(r'不依赖短期反转|排除.{0,5}反转|完全由.{0,8}驱动',line) and not re.search(r'不能|无法|不可',line):
             errors.append('residual test does not identify drivers or independence')
     return sorted(set(errors))
+
+
+def inference_errors(raw,challenge):
+    """Post-study regression guard. Called only on new submissions, not on archived grades."""
+    errors=[]
+    text=raw.replace('**','')
+    if re.search(r'(?:几乎|基本|近乎)?(?:全部来自|完全由|全都由).{0,30}(?:ret5|反转|解释)',text,re.I):
+        errors.append('a single residual check cannot quantify attribution')
+    if re.search(r'(?:区间|分期|三段|子期).{0,60}均不显著',text):
+        periods=challenge.get('statistics',{}).get('period_mean_rank_ic',{})
+        stats=[p.get('nw_t10') for p in periods.values() if isinstance(p,dict)]
+        if len(stats)!=3 or any(type(x) not in (int,float) or abs(x)>=2 for x in stats):
+            errors.append('check challenge subperiod significance against individual NW t values')
+    return errors

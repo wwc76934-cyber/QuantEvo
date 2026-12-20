@@ -7,7 +7,7 @@ from quantevo.p05c.workspace_v2 import snapshot_digest
 from quantevo.p05h import controller as h
 from . import digest,save,read,fingerprint
 from .binding import bind,metrics
-from .precheck import QUESTIONS,consistency
+from .precheck import QUESTIONS,consistency,inference_errors
 
 
 def required(s):
@@ -146,6 +146,8 @@ def inspect(root,s,archive=False):
         errors.append('write claims.json per schema using exp IDs')
     v={i:metrics(t) for i,t in records.items()}
     if s['task_id'] in QUESTIONS:errors+=consistency(raw,v[eid])
+    if s.get('inference_checks') and 'challenge' in r:
+        errors+=inference_errors(raw,records[r['challenge']])
     try:checks=tests(s,r,v)
     except KeyError:return errors+['incomplete signed evidence'],{}
     if c.get('verdict')!=('supports' if all(checks.values()) else 'rejects'):errors.append('verdict inconsistent with joint gates')

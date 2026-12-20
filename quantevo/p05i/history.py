@@ -1,7 +1,7 @@
 """Read-only reconciliation. Historical decisions remain immutable."""
 import json,sqlite3,re
 from collections import Counter
-from . import HLAB,HOUT,OUT,read,digest,fingerprint,save
+from . import HLAB,HOUT,OUT,read,digest,fingerprint
 from .control import evidence
 from .binding import bind
 from quantevo.p05c.workspace_v2 import snapshot_digest
@@ -63,7 +63,7 @@ def run():
     print(len(result),sum(x['projected'] for x in result.values()),sum(x['typed'] for x in result.values()))
     for n,v in result.items():
         if v['typed']:print(n,v['typed'],v['binding_only_errors'][:3])
-    save(OUT/'h_failure_replay.json',result)
+    (OUT/'h_failure_replay.json').write_bytes((json.dumps(result,ensure_ascii=False,indent=2)+'\n').encode('utf8'))
 
 
 if __name__=='__main__':run()

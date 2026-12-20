@@ -53,6 +53,15 @@ def reference(task,svc,signals):
         main=raw.where(keep & np.isfinite(raw))
         main.loc[main.count(axis=1)<30,:]=np.nan
         if task=='impact':main=standard(main)
+    elif task=='efficiency':
+        nuisance=close/close.shift(5)-1
+        distance=close.diff().abs().rolling(5).sum()
+        raw=close.diff(5)/distance.where(distance>0)
+        keep=active & np.isfinite(nuisance) & np.isfinite(raw) & np.isfinite(svc.industry_id)
+        keep &= np.isfinite(np.log(svc.float_mv.where(svc.float_mv>0)))
+        keep &= np.isfinite(svc.turn.rolling(60).mean()) & np.isfinite(svc.baselines['vol10'])
+        main=raw.where(keep)
+        main.loc[keep.sum(axis=1)<100,:]=np.nan
     elif task=='breadth':
         nuisance=close/close.shift(5)-1
         count=ret.gt(0).where(ret.notna()).astype(float).rolling(60).sum().shift(1)

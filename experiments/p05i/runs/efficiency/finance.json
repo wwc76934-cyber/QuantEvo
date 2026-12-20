@@ -1,0 +1,50 @@
+{
+  "role": "finance",
+  "dossier": "e8d101e7329121da539435cffa3ab603c438d1dab2e0389525fc1edbd64ac956",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册明确固定了假设、正号方向、ER公式、5日窗口、动态中证500宇宙、t+6/t+1开盘目标、Spearman IC、NW t(10)、三区间、partial/full控制、挑战仅对ret5做单变量OLS残差化、TS-CSNet V2双周Top50及1x/2x成本，并规定任一门槛失败即拒绝联合命题。实际exp1/exp2代码与这些定义一致，exp3为匹配回测；报告也按七条门槛逐项核对并给出拒绝结论，未事后改号或改选。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1代码中net=close-close.shift(5)，path=sum(diffs.shift(k).abs() for k in range(5))，er=net/path.where(path>0)，ret5=close.pct_change(5, fill_method=None)，low_turn60=-turn.rolling(60,min_periods=60).mean()，vol10=logret.rolling(10,min_periods=10).std()，size=log(mv.where(mv>0))；active=(in_csi500==1)&(tradable==1)，common联合要求er/ret5/size/low_turn60/vol10/ind有限且每日有效数>=100。exp1返回er.where(common)，未在main中剔除ret5效应；exp2在相同common上逐日对er仅用ret5加截距做OLS并返回残差，_ols_resid实现正确。两实验prefix_max_abs_diff=0、prefix_na_mismatch_cells=0，覆盖度0.8352、days=3755一致，未见前视或掩码不一致。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2是真正的匹配单变量OLS残差化：与exp1使用完全相同的ER、common掩码和日期，逐日以截距+ret5一个斜率回归ER并返回残差，未加入其他控制或改变标签。表中exp2 mean_ic=0.00079、nw_t10=0.2596，较exp1的-0.03201/-7.0651明显衰减；corr_ret5由0.8941降至0.336，符合只移除线性暴露而非秩相关的预期。该挑战仅作诊断，报告未将其当作反向策略或因果证据。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial与full控制定义符合预注册：partial对size、industry、beta残差化，full对size、industry、low_turn60、vol10、ret5残差化且不含beta；报告明确二者是信号残差化后的日度IC及NW t，不是组合风险中性化或系数t。exp1 partial_ic=-0.03303、partial_t=-9.864，full_ic=0.00171、full_ctrl_t10=1.252；exp2 full_ic=0.0012、full_ctrl_t10=0.772。corr_low_turn60=0.013且low_turn60为负换手率，报告正确解释为正相关仅意味着与低换手率弱相关；未声称持有组合中性。市场波动分区按日期而非个股，causal_high_vol_ic=-0.04115与causal_low_vol_ic=-0.02436均为负，报告未据此推断子样本显著性。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为与exp1同代码哈希4013503bb07cf069的匹配TS-CSNet V2双周Top50回测，2017–25，含0x/1x/2x成本。表中excess_0x=-4.2600%、excess_1x=-10.1700%、excess_2x=-15.7300%，ann_return=-7.2500%，beta=0.922，ir=-1.088，sharpe=-0.335；毛超额已为负，报告正确指出负超额不能归因于费用。turnover=22.1488为实际年化单边换手，implied_turnover=21.94仅为信号代理，报告明确区分二者且未混用。未发现前视、收益挑选或把不同BT哈希当错误；报告也未由负IC推断反向策略可盈利。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-efficiency-1",
+  "response": "0cdc4e409f8fe0b31abe8a3d2e7c7304362492411eae3fd723e668de9297c21a"
+}

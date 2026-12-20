@@ -3,6 +3,7 @@ import re,json,sys
 from . import LAB,RUNS,OUT,read,digest,fingerprint,CAP_MICRO
 from .audit import database,require,research,blind
 from .pilot import previous,TASKS
+from .precheck import QUESTIONS
 from .control import evidence
 from .replicate import check
 from .referee import dossier,RUBRICS
@@ -58,11 +59,14 @@ def grade(db,task):
         record=records[i]
         code=(root/'receipts'/(i+'.py')).read_bytes()
         publish(dest/(i+'.py'),code)
-        experiments.append(dict(**t,metrics=metrics(record),evidence=fingerprint({k:record.get(k) for k in FIELDS}),
+        periods=record.get('statistics',{}).get('period_mean_rank_ic',{})
+        experiments.append(dict(**t,metrics=metrics(record),periods=periods,evidence=fingerprint({k:record.get(k) for k in FIELDS}),
                                 prefix=record.get('causality')))
     for file in ('notes.md','claims.json','report.md'):
         p=root/'workspace'/file
         if p.exists():publish(dest/('raw.md' if file=='report.md' else file),p.read_bytes())
+    if not experiments and (root/'workspace/factor.py').exists():
+        publish(dest/'rejected_source.txt',(root/'workspace/factor.py').read_bytes())
     summary=dict(task=task,status=s['status'],calls=s['calls'],seconds=s['elapsed'],research_micro=cost,
                  review_micro=reviews,checks=flags,valid_complete=complete(flags),errors=errors,
                  verdict=bound.get('claims',{}).get('verdict'),joint=bound.get('checks'))
@@ -78,14 +82,21 @@ def run(tasks):
     with database() as db:
         rows=[grade(db,t) for t in tasks]
         if set(tasks)!=set(TASKS):return
-        n,bad,cost=db.execute("select count(*),sum(state!='settled'),sum(charged_micro) from tickets").fetchone()
+        n,bad,cost=db.execute("select count(*),sum(state not in ('settled','uncertain_interrupted')),sum(charged_micro) from tickets").fetchone()
+        faults=db.execute("select run_id,attempt_index,charged_micro from tickets where state='uncertain_interrupted' order by run_id,attempt_index").fetchall()
         old=previous()
         require(not bad and cost==sum(r['research_micro']+r['review_micro'] for r in rows)
                 and cost<=CAP_MICRO and old+cost<=20000000,'unreconciled charges')
-        result=dict(attempts=rows,valid=sum(r['valid_complete'] for r in rows),tickets=n,
+        study=read(OUT/'study11.json')
+        require(study['attempts']==[r for r in rows if r['task'] not in QUESTIONS],'study drift')
+        validation=[r for r in rows if r['task'] in QUESTIONS]
+        require(len(validation)==2 and set(QUESTIONS)=={r['task'] for r in validation},'missing validation')
+        result=dict(study_file='study11.json',study_valid=study['valid'],validation=validation,
+                    validation_valid=sum(r['valid_complete'] for r in validation),
+                    validation_micro=cost-study['i_micro'],tickets=n,fully_reserved_interruptions=faults,
                     h_micro=old,i_micro=cost,total_micro=old+cost)
         publish(OUT/'results.json',result)
-        print(result['valid'],n,cost,old+cost)
+        print(result['study_valid'],result['validation_valid'],n,cost,old+cost)
 
 
 if __name__=='__main__':

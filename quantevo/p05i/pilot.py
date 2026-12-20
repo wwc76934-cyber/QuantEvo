@@ -110,7 +110,7 @@ def run(task):
     mech=task=='interaction'
     strict=task in ('range','liquidity') or task in SCOPE_TASKS
     root=prepare_session_g(name='i-'+task,question=TASKS[task],arm='I',base_dir=RUNS,cfg=cfg,
-        task_id=task,extra_state={'mechanism':mech,'strict_sample':strict})
+        task_id=task,extra_state={'mechanism':mech,'strict_sample':strict,'inference_checks':True})
     prompt=TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else '')
     prompt+=(SCOPE if task in SCOPE_TASKS else '')+(UNITS if task in UNIT_TASKS else '')
     prompt+=IDENTIFICATION if task in IDENTIFICATION_TASKS else ''

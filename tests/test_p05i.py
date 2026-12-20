@@ -10,6 +10,7 @@ from quantevo.p05i.binding import bind
 from quantevo.p05i.finalize import REQUIRED,complete
 from quantevo.p05i.referee import parse,RUBRICS
 from quantevo.p05i.verify import gates,compare
+from quantevo.p05i.precheck import consistency,inference_errors
 
 
 def test_archive():
@@ -49,6 +50,8 @@ def test_binding():
     text,cells,errors=render('{{exp1.excess_2x}}')
     assert text.endswith('-2.0000%') and not errors
     assert cells[0]['unit']=='decimal' and cells[0]['source_code_hash']=='code'
+    assert not render(' beta 为 60 日滚动估计')[2]
+    assert render(' beta 为 60')[2]
     for bad in ('{{exp1.fake}}','{{exp2.excess_2x}}','{{exp1.excess_2x}}%',
                 '−{{exp1.excess_2x}}','exp1 excess_2x = 2%', 'exp1 mean_ic=1','0.1234'):
         assert render(bad)[2]
@@ -115,3 +118,59 @@ def test_veto_regressions():
         assert not a['summary']['valid_complete']
         for t in a['experiments']:
             assert digest(p/(t['experiment']+'.py'))==t['code']
+
+
+def test_presubmission_check_on_frozen_reports():
+    for task in ['impact','breadth','volshift']:
+        p=OUT/'runs'/task
+        main=read(p/'audit.json')['experiments'][0]['metrics']
+        raw=(p/'raw.md').read_text(encoding='utf8')
+        assert consistency(raw,main),task
+    mixed=dict(early_ic=-.1,mid_ic=.00227,late_ic=-.001)
+    assert consistency('主信号三期 IC 均非正',mixed)
+    assert not consistency('主信号早期负、中期正、晚期负。',mixed)
+    assert not consistency('挑战三期 IC 均非正。',mixed)
+
+
+def test_study_frozen():
+    study=read(OUT/'study11.json')
+    assert study['valid']==0 and len(study['attempts'])==11
+    assert study['i_micro']==3658464 and study['h_micro']==8880804
+    for row in study['attempts']:
+        assert read(OUT/'runs'/row['task']/'audit.json')['summary']==row
+
+
+def test_receipt_origin_and_extended_units():
+    p=OUT/'runs'/'intraday'
+    a=read(p/'audit.json')
+    byid={r['experiment']:r for r in a['experiments']}
+    cells=read(p/'bindings.json')
+    for c in cells:
+        r=byid[c['experiment_id']]
+        assert c['source_code_hash']==r['code'] and c['receipt_fingerprint']==r['source']
+        assert c['signed_value']==r['metrics'][c['metric_name']]
+    assert {'days','coverage','causal_high_vol_ic','turnover','implied_turnover','sharpe'}<={c['metric_name'] for c in cells}
+    assert a['summary']['checks']['semantic'] is False
+
+
+def test_poststudy_detection_and_review_veto():
+    p=OUT/'runs'/'efficiency'
+    a=read(p/'audit.json')
+    challenge=a['experiments'][1]
+    raw=(p/'raw.md').read_text('utf8')
+    errors=inference_errors(raw,dict(statistics=dict(period_mean_rank_ic=challenge['periods'])))
+    assert len(errors)==2
+    assert a['summary']['checks']['semantic'] and a['summary']['checks']['finance']
+    assert not a['summary']['valid_complete']
+    assert not inference_errors('分期点估计不能判断差异显著性。',{})
+
+
+def test_cost_and_scope():
+    study=read(OUT/'study11.json')
+    results=read(OUT/'results.json')
+    validation=results['validation']
+    assert {r['task'] for r in validation}=={'efficiency','location'}
+    assert results['validation_micro']==sum(r['research_micro']+r['review_micro'] for r in validation)
+    assert results['i_micro']==study['i_micro']+results['validation_micro']<=11110000
+    assert results['total_micro']==results['i_micro']+results['h_micro']<=20000000
+    assert all(fee>0 for run,n,fee in results['fully_reserved_interruptions'])

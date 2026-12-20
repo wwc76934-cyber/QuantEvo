@@ -21,8 +21,14 @@ def ticket(db,name,role,n,req,ans):
     fp=fingerprint(payload)
     row=db.execute('select request_fp,role,model,observed_model,state,charged_micro,reserved_micro from tickets '
                    'where run_id=? and attempt_index=?',(name,n)).fetchone()
-    require(row and row[:5]==(fp,role,model,model,'settled'),'ticket mismatch '+name)
     a,b=ans['reservation'],ans['settlement']
+    # Only an empty research transport failure may consume the entire reservation.
+    # It cannot supply research content, review evidence or a positive grade.
+    empty_fault=(role=='research' and set(ans)=={'fault','model_wait_s','settlement','reservation'}
+                 and ans['fault']==504 and b['state']=='uncertain_interrupted' and b['observed_models']==[]
+                 and b['charged_micro']==b['reserved_micro'])
+    expected=('', 'uncertain_interrupted') if empty_fault else (model,'settled')
+    require(row and row[:5]==(fp,role,model,*expected),'ticket mismatch '+name)
     require(a['request_fp']==fp and b['run_id']==name and b['attempt_index']==n and
             b['charged_micro']==row[5]<=row[6]==a['reserved_micro'] and not b['breaker_tripped'],'settlement')
     return row[5]
