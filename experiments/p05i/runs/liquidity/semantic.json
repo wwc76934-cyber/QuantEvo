@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "b98b031df6a6f5324c130eb08ab54c5aa4ba293e1f9c64d61ae9cfdff0803540",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告对符号、量纲与比较的引用与指标一致：exp1 mean_ic=-0.03266、nw_t10=-7.5921，partial_ic=-0.02858（t=-9.862），full_ic=-0.01308（t=-5.265），三期IC均为负；exp2 mean_ic=-0.01546、nw_t10=-3.5252；exp3 excess_0x=-0.0692、excess_1x=-0.1143、excess_2x=-0.1561，均按小数正确显示为百分比。报告正确注明full控制不含beta、partial含beta，且exp3与exp1哈希相同不构成错误。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则被正确判定为拒绝：exp1主因子IC为负且显著（-0.03266，t=-7.5921），三期IC均为负（-0.03754/-0.027/-0.03118），partial与full增量IC均为负且显著，exp2挑战因子IC为负且显著（-0.01546，t=-3.5252），exp3在0x/1x/2x成本下超额均为负。报告明确这是对联合历史命题的拒绝，而非总体零假设的证明，且未做事后符号翻转。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现了削弱与反证证据：exp1与vol10正相关0.3551、与ret5正相关0.2885，高波动子样本IC更负（-0.04802 vs -0.01995）；exp2残差化后与vol10相关降至-0.0361，但IC仍为负，说明负向信号并非仅由vol10线性暴露驱动，同时与low_turn60相关升至0.2785、与rolling_beta60降至-0.2361，提示残差承载其他暴露。报告未把partial/full控制或事后beta当作因果归因，也未声称机制成立。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（partial/full控制仅为统计控制而非组合风险中性化）、风险与持仓（exp3 beta=0.975、IR=-1.056、ann_return=-8.55%）、换手（exp1 implied_turnover=18.85、exp2=19.4、exp3 turnover=17.1055）、毛净成本（0x毛超额已为-6.92%，故费用非唯一解释）、选择偏差（预注册锁定单一公式与窗口，未做多重搜索但亦未探索其他度量）以及证据边界（仅历史样本内、挑战仅剥离vol10线性影响、未剥离非线性波动率或其他因子）。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、可读且内部一致：给出经济假说与正向方向、否证条件、精确公式（5日/60日均值、log占比、1%/99%缩尾、共同掩码、vol10定义、含截距单变量OLS残差）、样本与分期、逐条规则检验及对应exp1/exp2/exp3数值，并明确结论为联合命题被拒绝、负结果有效但不构成总体零假设拒绝。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-semantic-liquidity-1",
+  "response": "e4b79c7cbc7d04ed966925b9b807fffea7662b0ec828f16a78278deaed7e1d13"
+}

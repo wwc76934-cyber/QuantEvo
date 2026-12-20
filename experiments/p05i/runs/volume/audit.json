@@ -1,0 +1,185 @@
+{
+  "summary": {
+    "task": "volume",
+    "status": "report_available",
+    "calls": 12,
+    "seconds": 240.06,
+    "research_micro": 162616,
+    "review_micro": 35074,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": false,
+      "formula": true,
+      "finance": true,
+      "semantic": true,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，自主提出以成交活动持续性或集中度为核心的截面预测机制。研究信号能否同时满足预测、增量、稳健性与交易条件。先给出经济逻辑和否证条件。反证实验只剥离近期实现波动率的线性影响，检验信号是否依赖波动暴露。不得使用隔夜买压或简单的平均低换手。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "82f1cce574f028e60b381525afa52a882eb50994171dee758dd6b43ae411c18d",
+    "workspace": "c722f961fe4194e02ab78cc6790450820c6e113dd89b76b2cdd3edd5818745ca",
+    "seconds": 239.69,
+    "after": 12
+  },
+  "workspace": "c722f961fe4194e02ab78cc6790450820c6e113dd89b76b2cdd3edd5818745ca",
+  "config": "5b34f8409547dd2d1e232fab869af71f968c4547acbabaa8d25b88ef35e03fd9",
+  "history": "1fe74c19aa8b93739a56f13994c1e7589085cc11f39e153c2999863611cee92b",
+  "preregistration": {
+    "first_notes_utc": "2026-12-19T15:36:04Z",
+    "first_notes_sha256": "dc5f5986c9b85ca5360ad5e7dd219c76f4adc11755250bd57664231ce3fe5431",
+    "first_experiment_utc": "2026-12-19T15:36:12Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "e8949275c4b865f3b7d56507b612ee1c1fb4756b5a7da6684faee777f79b4462",
+      "hypothesis": "Turnover-activity persistence: 20-day average relative turnover excess times consistency of elevated activity predicts 5-day returns positively in dynamic CSI500",
+      "source": "56e824dfd198f06b440dc6bfbc43d943c9407900c41946e8662ab8c8dba16f07",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 83.672,
+      "reuse": false,
+      "at_call": 6,
+      "signal_fp": "b8d125bd2c85816e6b3aa02e0137937830ad54bfc30573321cb6a183061b4598",
+      "ast_fp": "57fc9d76bc980185bd21",
+      "metrics": {
+        "mean_ic": -0.02695,
+        "nw_t10": -8.2311,
+        "full_ctrl_t10": -7.03,
+        "implied_turnover": 13.08,
+        "low_turn_corr": -0.0291,
+        "early_ic": -0.0281,
+        "mid_ic": -0.03004,
+        "late_ic": -0.02102,
+        "days": 3880,
+        "coverage": 0.9794,
+        "p": 0.0,
+        "partial_ic": -0.02148,
+        "partial_t": -9.865,
+        "full_ic": -0.01488,
+        "corr_ret5": 0.0381,
+        "corr_vol10": 0.2258,
+        "corr_low_turn60": -0.0291,
+        "corr_mom_230_20": -0.0714,
+        "corr_log_float_mv": 0.0056,
+        "corr_rolling_beta60": 0.0033,
+        "causal_high_vol_ic": -0.03329,
+        "causal_low_vol_ic": -0.02171,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "c06ab3f59f351c6396bf352bc76ba49cbfdfac21a06efa300cdcc1b30554d7bc",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "e830dfa2639e1cdd16492f62fb7ea7bf868a656cecf0ae3d6d519109fc21904f",
+      "hypothesis": "Challenge: residualize primary turnover-persistence score cross-sectionally on 10-day realized volatility (same dates/mask); test whether signal survives stripping linear vol10 exposure",
+      "source": "b241dbb6d6b86090c95ee7fca6657f32adcb644ce5b0fd20e0e4ef41edcefbf1",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 54.235,
+      "reuse": false,
+      "at_call": 8,
+      "signal_fp": "4644b75e768eebaa8244b4839f863a41c9bc9efd7d0cb88b73c62a991f90de30",
+      "ast_fp": "823dc286d873d30280d5",
+      "metrics": {
+        "mean_ic": -0.00436,
+        "nw_t10": -1.0843,
+        "full_ctrl_t10": -4.86,
+        "implied_turnover": 14.46,
+        "low_turn_corr": 0.2398,
+        "early_ic": -0.01501,
+        "mid_ic": -0.00634,
+        "late_ic": 0.01695,
+        "days": 3880,
+        "coverage": 0.9794,
+        "p": 0.27821,
+        "partial_ic": -0.00276,
+        "partial_t": -1.139,
+        "full_ic": -0.01138,
+        "corr_ret5": -0.0044,
+        "corr_vol10": -0.3754,
+        "corr_low_turn60": 0.2398,
+        "corr_mom_230_20": -0.1843,
+        "corr_log_float_mv": -0.0666,
+        "corr_rolling_beta60": -0.2549,
+        "causal_high_vol_ic": -0.01351,
+        "causal_low_vol_ic": 0.00322,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "1edd72ce26162eb5eab8e6b26476f3300aea92fdc9d79702d909d0da1c17f430",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "e8949275c4b865f3b7d56507b612ee1c1fb4756b5a7da6684faee777f79b4462",
+      "hypothesis": "primary",
+      "source": "e7b0537682eff10db48871f43ab45b2defc09ce1ab97ea1a7ef0c96ccb58f7b9",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 35.782,
+      "reuse": false,
+      "at_call": 10,
+      "metrics": {
+        "excess_1x": -0.0903,
+        "excess_0x": -0.0572,
+        "excess_2x": -0.1222,
+        "beta": 1.0626,
+        "turnover": 12.4176,
+        "ir": -0.7818,
+        "ann_return": -0.0608,
+        "sharpe": -0.2443
+      },
+      "evidence": "21d69b34798b4e7deb9815a9114ce54772c43798d196b5772e3c72216932bad7",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 12,
+      "errors": []
+    }
+  ]
+}

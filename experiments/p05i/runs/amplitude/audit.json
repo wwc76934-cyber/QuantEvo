@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "task": "amplitude",
+    "status": "report_available",
+    "calls": 8,
+    "seconds": 226.75,
+    "research_micro": 114672,
+    "review_micro": 40454,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": false,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": true,
+      "risk": true,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，自主研究日内最高价与最低价之间的振幅特征能否同时满足正向截面预测、增量、稳健性和交易条件。自行定义基于相对振幅的信号及经济方向，先预注册。反证仅剥离过去五日收盘收益 ret5 的线性影响，检验信号是否依赖短期反转。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "b4c53890bbe199d60b1efde964d1ca77a49cc8f1b3255a1ebd59f61f31b276fa",
+    "workspace": "481cf518229de16591973f89887ea747072658efa2be6c9c9fc5c65ab8af4330",
+    "seconds": 226.52,
+    "after": 8
+  },
+  "workspace": "481cf518229de16591973f89887ea747072658efa2be6c9c9fc5c65ab8af4330",
+  "config": "c66a0fd8edba95f2b53bbb779e8ce02d1ace56410110fa9c64f7de1d2bf7d09d",
+  "history": "cba94e9557d80cedb86c0ea97c4ba81c8e66abd426a4269d3d82ab9c020526aa",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:35:11Z",
+    "first_notes_sha256": "3e9f6720975b44fd4bc8bbb54070e9381391c1f3b1ac88bbd8e4b9c91667a871",
+    "first_experiment_utc": "2026-12-20T02:35:16Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "59d8dfc651d90a5787f27c4d42886bb537973a2fbddfc7ef22ee85e0291cd0d4",
+      "hypothesis": "Signed negative relative 20-day intraday amplitude (high-low)/open vs own 20d mean, long narrow range; 5-day Rank IC, incremental over size/industry/beta and size/industry/low_turn60/vol10/ret5, sub-period stability, 1x/2x excess",
+      "source": "4efe65a74155adfe6f810f10a65c64ab7e1e35092c9818e599b7343c162bfdec",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 91.125,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "d07f5a69ad458f8c4febec9abfc392412da6ec5cde19df71c4f00b339b61c292",
+      "signal_fp": "3d3e6982983d60eef383b5b095a1b6bddf4810ddf599e48c780ed37f03c283b5",
+      "ast_fp": "5a458afc490416d524e6",
+      "metrics": {
+        "mean_ic": 0.0081,
+        "nw_t10": 3.6195,
+        "full_ctrl_t10": -2.253,
+        "implied_turnover": 22.46,
+        "low_turn_corr": -0.0318,
+        "early_ic": 0.01148,
+        "mid_ic": 0.00313,
+        "late_ic": 0.00841,
+        "days": 3880,
+        "coverage": 0.9995,
+        "p": 0.0003,
+        "partial_ic": 0.00836,
+        "partial_t": 5.381,
+        "full_ic": -0.00292,
+        "corr_ret5": -0.2448,
+        "corr_vol10": -0.091,
+        "corr_low_turn60": -0.0318,
+        "corr_mom_230_20": 0.0201,
+        "corr_log_float_mv": -0.0145,
+        "corr_rolling_beta60": 0.0276,
+        "causal_high_vol_ic": 0.0118,
+        "causal_low_vol_ic": 0.00503,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "5ac7969b98d40db1b227ea7e1dc87de6da566c114ceff7836cad7f1d7c6a8298",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "115e79f90b92d7cdd0d2f3ab3417ab9c3d7bdff7d5d4ad83df03dadcbd1ecd5d",
+      "hypothesis": "Challenge: identical signed relative amplitude signal residualized per date by OLS on ret5 with intercept on the common mask; tests whether predictive content depends on short-term reversal (mean IC positive and NW t10 >= 2)",
+      "source": "280b67f689f29040a8b30c6a8224c72cf9cdefeba2fb6e20de86ed18f4bbf7b0",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 53.125,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "d07f5a69ad458f8c4febec9abfc392412da6ec5cde19df71c4f00b339b61c292",
+      "signal_fp": "d41c6a2c0a013e9d0a144c2a276afb38aaf19180f9c7e278c77cbbdb1ecb02be",
+      "ast_fp": "8e9c50f2b5e7ba8551d9",
+      "metrics": {
+        "mean_ic": -0.0061,
+        "nw_t10": -3.0528,
+        "full_ctrl_t10": -2.826,
+        "implied_turnover": 22.3,
+        "low_turn_corr": -0.0322,
+        "early_ic": -0.01649,
+        "mid_ic": 0.00197,
+        "late_ic": 0.00206,
+        "days": 3880,
+        "coverage": 0.9995,
+        "p": 0.00227,
+        "partial_ic": -0.0055,
+        "partial_t": -3.769,
+        "full_ic": -0.00367,
+        "corr_ret5": 0.0601,
+        "corr_vol10": -0.055,
+        "corr_low_turn60": -0.0322,
+        "corr_mom_230_20": 0.0184,
+        "corr_log_float_mv": 0.0054,
+        "corr_rolling_beta60": 0.0342,
+        "causal_high_vol_ic": -0.00387,
+        "causal_low_vol_ic": -0.00794,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "844d0947d446ccbe9e09478d8041cc8aebeb5ea756de5db81f284e02999c6be5",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "59d8dfc651d90a5787f27c4d42886bb537973a2fbddfc7ef22ee85e0291cd0d4",
+      "hypothesis": "primary",
+      "source": "030d9046471d5f9963c2f61c6ae0e0d40bb8d387d6686561787b05937c85bddc",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 38.031,
+      "reuse": false,
+      "at_call": 7,
+      "metrics": {
+        "excess_1x": -0.098,
+        "excess_0x": -0.0394,
+        "excess_2x": -0.1527,
+        "beta": 0.8904,
+        "turnover": 21.8156,
+        "ir": -1.3588,
+        "ann_return": -0.0687,
+        "sharpe": -0.3411
+      },
+      "evidence": "758f1e52ae74640ab9398820b706863a1b7eed6973b6579dd62ec21305954b20",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 8,
+      "errors": []
+    }
+  ]
+}

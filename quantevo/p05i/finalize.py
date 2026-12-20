@@ -36,7 +36,9 @@ def grade(db,task):
     cost=research(db,root,s)
     reviews=0
     flags={'engineering':not errors}
-    require(flags['engineering']==read(root/'engineering.json')['engineering'],'engineering drift')
+    original=read(root/'engineering.json')
+    require(flags['engineering']==original['engineering'],'engineering drift')
+    if not flags['engineering']:errors=original['errors']
     if not errors:
         flags.update(validate_replay(root,s,bound))
         data=dossier(root)

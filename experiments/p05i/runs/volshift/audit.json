@@ -1,0 +1,277 @@
+{
+  "summary": {
+    "task": "volshift",
+    "status": "exhausted",
+    "calls": 24,
+    "seconds": 233.03,
+    "research_micro": 921920,
+    "review_micro": 0,
+    "checks": {
+      "engineering": false
+    },
+    "valid_complete": false,
+    "errors": [
+      "literal metric assignment",
+      "not cleanly submitted"
+    ],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": true,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中研究个股近期与较长窗口的日收益波动水平变化，能否形成兼具预测、增量、稳健和交易价值的截面信号。自主设计信号和经济方向。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "2e5a2d35e7546e076ef58c72af41eaa3ac6a46db34a9e8294ab2421869a78b84",
+  "config": "bebf83b45b1eadb065190e6ea21a1a29e79bca854d5742261f18126f8af6f511",
+  "history": "dd76f86f2813e468c9c9a0040ea07636b5f01e8c956abe456f8096368fa2995c",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:45:57Z",
+    "first_notes_sha256": "67385e8db8e54ce7b9e3729da0cd9c9a32c65fdf20459f2df6bc010c1aa413a1",
+    "first_experiment_utc": "2026-12-20T02:46:00Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "025bc52d2d2e3e2dbd488931c34a6d39007efb9f9a294d201adc6f7605031d47",
+      "hypothesis": "Positive log(vol5/vol60) change in daily-return volatility predicts 5-day forward cross-sectional returns in dynamic CSI500; main returns signed primary on common mask",
+      "source": "bbf52b63e88c8060f5382c348a1d0fc598420f5e8a80a071300f1a7a755ad1e1",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 53.797,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "5c9db489c00424526726df714e3da3039d99bef8ac731363275d0af20ed20ad2",
+      "signal_fp": "2361544a18659d6773ffd630081e0ca9449dddec326fff62adf0aaf94c761cc9",
+      "ast_fp": "eb64a1672831d9e7c55d",
+      "metrics": {
+        "mean_ic": -0.00807,
+        "nw_t10": -2.533,
+        "full_ctrl_t10": 5.034,
+        "implied_turnover": 21.24,
+        "low_turn_corr": 0.0268,
+        "early_ic": 0.00548,
+        "mid_ic": -0.01634,
+        "late_ic": -0.02124,
+        "days": 3860,
+        "coverage": 0.8383,
+        "p": 0.01131,
+        "partial_ic": -0.00907,
+        "partial_t": -4.115,
+        "full_ic": 0.01006,
+        "corr_ret5": 0.1844,
+        "corr_vol10": 0.4329,
+        "corr_low_turn60": 0.0268,
+        "corr_mom_230_20": -0.0287,
+        "corr_log_float_mv": 0.0297,
+        "corr_rolling_beta60": -0.0221,
+        "causal_high_vol_ic": -0.00863,
+        "causal_low_vol_ic": -0.0076,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "d491d24f236ae87c19c2c1af90d6a84238f2b311bff5a77d7355894a52789af5",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "9bdf0917020082f7050211cc670fd09edf83bb3b1f29d5e7c826e872e239ad42",
+      "hypothesis": "Challenge: primary log(vol5/vol60) residualised cross-sectionally on ret5 with intercept on identical common mask; tests whether signal survives removal of linear ret5 exposure",
+      "source": "50fbf44e7fe5fc1e9cde98414dc8ee249adb19b5aee6ddd8d3c300daa8c5f379",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 31.235,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "5c9db489c00424526726df714e3da3039d99bef8ac731363275d0af20ed20ad2",
+      "signal_fp": "86bae9db7a8a2e7ceeaaa5de6f746f1cd4b09edfaefc0b16cca32b67c5e6bdfb",
+      "ast_fp": "e2508ac9659471e01454",
+      "metrics": {
+        "mean_ic": 0.00041,
+        "nw_t10": 0.1342,
+        "full_ctrl_t10": 5.632,
+        "implied_turnover": 21.35,
+        "low_turn_corr": 0.0336,
+        "early_ic": 0.02218,
+        "mid_ic": -0.01595,
+        "late_ic": -0.01691,
+        "days": 3860,
+        "coverage": 0.8383,
+        "p": 0.89322,
+        "partial_ic": -0.00077,
+        "partial_t": -0.36,
+        "full_ic": 0.01123,
+        "corr_ret5": 0.0193,
+        "corr_vol10": 0.4095,
+        "corr_low_turn60": 0.0336,
+        "corr_mom_230_20": -0.031,
+        "corr_log_float_mv": 0.0173,
+        "corr_rolling_beta60": -0.0304,
+        "causal_high_vol_ic": -0.00168,
+        "causal_low_vol_ic": 0.00215,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "ad534934b7f3ca5315f65dbb47068a1781375f6734bd04598a6766f613e95a37",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "025bc52d2d2e3e2dbd488931c34a6d39007efb9f9a294d201adc6f7605031d47",
+      "hypothesis": "primary",
+      "source": "af7d1bde2badd50c7911c2dc2b0affe97a27500373860b2a00933c840d9aa410",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 15.75,
+      "reuse": false,
+      "at_call": 7,
+      "metrics": {
+        "excess_1x": -0.0846,
+        "excess_0x": -0.0273,
+        "excess_2x": -0.1375,
+        "beta": 0.9503,
+        "turnover": 20.9741,
+        "ir": -1.037,
+        "ann_return": -0.0549,
+        "sharpe": -0.2531
+      },
+      "evidence": "b26547582637cea97c14e9b4f2b784f43f551d366947a1da789bcb263f1bca2b",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 8,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 9,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 10,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 11,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 12,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 13,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 14,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 15,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 16,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 17,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 18,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 19,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 20,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 21,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 22,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 23,
+      "errors": [
+        "literal metric assignment"
+      ]
+    },
+    {
+      "after": 24,
+      "errors": [
+        "literal metric assignment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "role": "finance",
+  "dossier": "be8348d5b71da3c9ff30dbd77a8ae6b37f1147834a353fe925dd3380123c9a81",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册固定了经济逻辑、正向符号、score=persist*consist公式、60/20日窗口、5日前瞻Rank IC、NW t(10)、三区间、partial/full控制、0x/1x/2x回测及挑战门控，并明确选择策略始终为main、不得事后改符号或换公式。报告与代码按该规则执行并给出否决结论，未将否决误述为总体零假设拒绝。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码实际使用turn.rolling(60,min_periods=40).mean()、rel=turn/base、(rel-1).rolling(20,min_periods=15).mean()及rel>1的20日比例，score=persist*consist，并在in_csi500==1且tradable==1掩码内做截面z-score；exp2用hfq_close.pct_change(fill_method=None)与ret.rolling(10,min_periods=8).std()构造vol10，再在同一掩码和有效样本上做带截距的截面OLS残差化。prefix_max_abs_diff=0.0且prefix_na_mismatch_cells=0支持因果前缀一致性；exp3与exp1哈希相同符合控制器所述策略为同一代码独立ID的设计。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2是真正匹配的单变量截面OLS残差化：对exp1同一score在同一日期、同一mask及y.notna()&x.notna()有效样本上，以vol10为唯一解释变量，按日计算xc、yc、cov/var得到beta并取resid=yc-xc*beta，随后再截面z-score；不是改标签。观测挑战mean_ic=-0.00436、nw_t10=-1.0843，未达预注册的mean_ic>0且t>=2门控。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1报告partial_ic=-0.02148、partial_t=-9.865（规模、行业、beta）及full_ic=-0.01488、full_ctrl_t10=-7.03（规模、行业、low_turn60、vol10、ret5，不含beta），均未达正向且t>=2门控；exp2的full_ctrl_t10=-4.86亦为负。报告仅将vol10残差化描述为剥离线性波动暴露，并明确不等于因果归因或组合风险中性化，未声称持有中性。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为与main匹配的TS-CSNet V2双周Top50 2017–2025回测，excess_0x=-0.0572、excess_1x=-0.0903、excess_2x=-0.1222均严格为负，0x毛超额已负故不能归因于费用；turnover=12.4176（年化单边倍数）、beta=1.0626、ir=-0.7818、ann_return=-0.0608。报告明确为历史样本内、未做样本外验证，未作因果归因或收益挑选。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-volume-1",
+  "response": "a33518990a8192382957b3934cbad5765acce3a22ea81c5cc9754b533eda540c"
+}

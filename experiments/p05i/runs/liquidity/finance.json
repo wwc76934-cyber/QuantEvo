@@ -1,0 +1,53 @@
+{
+  "role": "finance",
+  "dossier": "b98b031df6a6f5324c130eb08ab54c5aa4ba293e1f9c64d61ae9cfdff0803540",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册在结果前固定了经济假说、正向方向、5日/60日成交额均值与对数占比公式、vol10定义、共同掩码、单变量OLS残差挑战、主因子唯一选择政策及8条联合规则；实际exp1/exp2代码与公式一致，exp3按预注册TS-CSNet V2 2017–25双周Top50评估，未事后翻转符号或更换窗口。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码用amount>0、rolling(5,min_periods=5)与rolling(60,min_periods=55)计算share=amt_short/amt_long并取log，ret=close.pct_change(fill_method=None)，vol10为rolling(10,min_periods=10).std(ddof=1)，掩码含in_csi500、tradable、F与vol10有限；exp2在相同掩码上按日做含截距OLS残差；prefix_max_abs_diff=0.0且prefix_na_mismatch_cells=0支持因果前缀一致性；exp3与exp1哈希相同符合控制器说明的策略独立ID设计，非错误。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp2是真正的匹配单变量OLS残差化：与exp1同日期、同掩码、同F与vol10定义，按日对[1,vol10]回归取残差；结果corr_vol10由exp1的0.3551降至exp2的-0.0361，且exp2 mean_ic=-0.01546、nw_t10=-3.5252，说明残差化确实执行而非改标签。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1报告partial_ic=-0.02858（t=-9.862，控制size/industry/beta）与full_ic=-0.01308（t=-5.265，控制size/industry/low_turn60/vol10/ret5且不含beta），符合预注册的增量与风险控制定义；报告明确partial/full为统计控制而非组合风险中性化，并指出exp2残差与low_turn60相关0.2785、与rolling_beta60相关-0.2361，未声称持有中性。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "exp3按预注册主因子exp1匹配TS-CSNet V2 2017–25双周Top50评估：excess_0x=-0.0692、excess_1x=-0.1143、excess_2x=-0.1561均负，turnover=17.1055、beta=0.975、ir=-1.056、ann_return=-0.0855；0x毛超额已负说明费用非唯一原因，成本压力与换手均已评估，无收益挑选或前视证据。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-liquidity-1",
+  "response": "f6512b7ff6bcfce1c38645adcf8ca16938ccb0c6570df50eb6874fae8e7d1c32"
+}

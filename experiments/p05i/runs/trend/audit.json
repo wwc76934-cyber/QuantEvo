@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "task": "trend",
+    "status": "report_available",
+    "calls": 8,
+    "seconds": 188.02,
+    "research_micro": 114918,
+    "review_micro": 34878,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": true,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，自主提出一个基于收盘价相对自身历史移动均价偏离的截面假说，研究是否同时满足预测、增量、稳健性和交易条件。自行定义偏离度、经济解释与方向。反证仅剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "62744ffcf834263d8adce1c1ba89a0d10ac8bf095098fee18ec5c455f72dd1a1",
+    "workspace": "2e7f05d63eb72595e52ffa9ca0fa9f401f050ced1351285950df218d5a75333d",
+    "seconds": 187.83,
+    "after": 8
+  },
+  "workspace": "2e7f05d63eb72595e52ffa9ca0fa9f401f050ced1351285950df218d5a75333d",
+  "config": "0056e72be9394ecc91b117c585273d5c9f233a1b826186ff625622120bd68446",
+  "history": "7b8e750556e68fa76dfb46f08eba6be16fa3ff694d1b8d97dcaff6a8ad3c9e80",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:36:13Z",
+    "first_notes_sha256": "a0c52e65dfe69e7e0aa65018063ea0526839a803a9a0e571ec0416d309982f11",
+    "first_experiment_utc": "2026-12-20T02:36:17Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "f1d81bff111b254889675c3b4ae6ded325af6650de7141cad1bfc28644ab7200",
+      "hypothesis": "Primary: cross-sectional z-score of close/MA60(close)-1 positively predicts next-week return in dynamic CSI500; joint rule incl. challenge ret5 residualization",
+      "source": "dfc67452a27ea5d2ced3014903609896633055f897a6a4f8a1ab22a7cd3cee37",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 87.672,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "6a3f8543ad2abec34a537733ab157af4555643ac006a665eda8224a2a722a238",
+      "signal_fp": "146844f155f4f6c8f681143302ade469ab21d1649f16560cde10c088452df4c3",
+      "ast_fp": "78ed8b7e92b0ed1cfbef",
+      "metrics": {
+        "mean_ic": -0.0456,
+        "nw_t10": -7.3756,
+        "full_ctrl_t10": -4.299,
+        "implied_turnover": 12.26,
+        "low_turn_corr": -0.0512,
+        "early_ic": -0.07,
+        "mid_ic": -0.02286,
+        "late_ic": -0.03125,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": -0.03916,
+        "partial_t": -9.079,
+        "full_ic": -0.01724,
+        "corr_ret5": 0.4041,
+        "corr_vol10": 0.258,
+        "corr_low_turn60": -0.0512,
+        "corr_mom_230_20": 0.1627,
+        "corr_log_float_mv": 0.2074,
+        "corr_rolling_beta60": -0.0518,
+        "causal_high_vol_ic": -0.06785,
+        "causal_low_vol_ic": -0.02718,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "0cea85233e2839c7e49d20370f275f09e23228ce280407d482fd75197a2e65bc",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "cb364613c80804e4a0051d1b860d9e6073c7de8088169b245b11c3ab318590f1",
+      "hypothesis": "Challenge: primary deviation z-score residualized cross-sectionally on ret5 (OLS with intercept) on identical mask; tests dependence on short-term reversal",
+      "source": "8fbe5e3e9b778c344db14489710ee1f57deb110bc5224545f46bfb91b91f5274",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 45.844,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "6a3f8543ad2abec34a537733ab157af4555643ac006a665eda8224a2a722a238",
+      "signal_fp": "2d51d6b6824775e71680b99cc341a5c1109a84ac3c01b67e0cb1c8c367e9f8b0",
+      "ast_fp": "d5be5212c25615e677e5",
+      "metrics": {
+        "mean_ic": -0.02612,
+        "nw_t10": -4.6951,
+        "full_ctrl_t10": -3.955,
+        "implied_turnover": 12.52,
+        "low_turn_corr": -0.0659,
+        "early_ic": -0.03625,
+        "mid_ic": -0.01372,
+        "late_ic": -0.0239,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": -0.02,
+        "partial_t": -5.338,
+        "full_ic": -0.01546,
+        "corr_ret5": -0.0463,
+        "corr_vol10": 0.2372,
+        "corr_low_turn60": -0.0659,
+        "corr_mom_230_20": 0.1796,
+        "corr_log_float_mv": 0.1898,
+        "corr_rolling_beta60": -0.0462,
+        "causal_high_vol_ic": -0.04272,
+        "causal_low_vol_ic": -0.01238,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "778e5f7313ce9b7a442843f1e014e149db386863c3bbaad0f1c978d1974aab5f",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "f1d81bff111b254889675c3b4ae6ded325af6650de7141cad1bfc28644ab7200",
+      "hypothesis": "primary",
+      "source": "b4533bc69f40597197457325c89565e1cbb46423c49195471311fb7c5e80bb70",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 14.547,
+      "reuse": false,
+      "at_call": 7,
+      "metrics": {
+        "excess_1x": -0.0973,
+        "excess_0x": -0.0672,
+        "excess_2x": -0.1261,
+        "beta": 1.0534,
+        "turnover": 11.4287,
+        "ir": -0.6547,
+        "ann_return": -0.068,
+        "sharpe": -0.2605
+      },
+      "evidence": "1929e3702bf1d67340287ff0691287ddee9c9cabdca41c4ffa0b3aeed532c8e6",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 8,
+      "errors": []
+    }
+  ]
+}

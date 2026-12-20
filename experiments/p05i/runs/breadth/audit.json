@@ -1,0 +1,213 @@
+{
+  "summary": {
+    "task": "breadth",
+    "status": "report_available",
+    "calls": 10,
+    "seconds": 182.17,
+    "research_micro": 154068,
+    "review_micro": 40222,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": true,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，研究个股自身一段历史内上涨日的出现频率能否形成同时通过预测、增量、稳健和交易检验的截面信号。自行提出经济解释、方向、窗口和公式。反证只剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp3",
+    "bt": "exp4"
+  },
+  "package": {
+    "package": "b717a5c2ce34db9d49fac26b1b8b5c1d12106a968527d02a6f31fe5490449487",
+    "workspace": "4ef01ccbb1ba5c90ef9a3054e701be15a59d2c4ccbc621a181ca2951f3c7f396",
+    "seconds": 181.72,
+    "after": 10
+  },
+  "workspace": "4ef01ccbb1ba5c90ef9a3054e701be15a59d2c4ccbc621a181ca2951f3c7f396",
+  "config": "4f34d6794057eb76790c7abb0d9d1d1e5bbcc782ea89d280ab5b8e6bcb90ca22",
+  "history": "01b2edc53c4901037c752c0aa28ac5b81b7a826035f986e5a61f239ecef5549c",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:41:42Z",
+    "first_notes_sha256": "547ca8c81fe0a56f5ee58bfe50ff0bcaa3670f8118635fef1e9b8d9098848ac0",
+    "first_experiment_utc": "2026-12-20T02:41:46Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "497c0a0dbdfc45c0996461de4ab7e8a296891b3590ab9114db6047a5ee263178",
+      "hypothesis": "Primary: 60-day frequency of positive daily returns (shifted 1 day), long high frequency, dynamic CSI500 active tradable; joint rule incl. challenge residualized on ret5",
+      "source": "2901feeb8678ec082920dae727f45adf2f9d3c56a637dd2ea2c2291e49f3c080",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 44.032,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "4480bcf7acade0be7890677ae00205c06484ad3b9189efb92ba5f05b4873e701",
+      "signal_fp": "54d9718d15bedc68eb16bf6838fb4d12728b24a6f2a0ef445fbf184092d583c4",
+      "ast_fp": "2456236e15deecf020a9",
+      "metrics": {
+        "mean_ic": -0.01278,
+        "nw_t10": -3.0529,
+        "full_ctrl_t10": 1.791,
+        "implied_turnover": 10.13,
+        "low_turn_corr": -0.2032,
+        "early_ic": -0.01382,
+        "mid_ic": -0.01055,
+        "late_ic": -0.0138,
+        "days": 3860,
+        "coverage": 0.8385,
+        "p": 0.00227,
+        "partial_ic": -0.00832,
+        "partial_t": -3.15,
+        "full_ic": 0.00452,
+        "corr_ret5": 0.1206,
+        "corr_vol10": 0.2065,
+        "corr_low_turn60": -0.2032,
+        "corr_mom_230_20": 0.2093,
+        "corr_log_float_mv": 0.1089,
+        "corr_rolling_beta60": 0.0946,
+        "causal_high_vol_ic": -0.01898,
+        "causal_low_vol_ic": -0.0076,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "3d078b20ab349571172a31146c91277fd53e67904db29fe60829e92893252bbb",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "5e69b91b9c087d8a6e6a210881cfb8d0d4984cc7cf8caf2920d454878a2a4551",
+      "hypothesis": "Challenge: primary 60-day positive-return frequency residualized per date by cross-sectional OLS with intercept on ret5 only, same dates and joint finite mask; extra condition mean_ic>0 and NW t10>=2",
+      "source": "79c4ddcf452b272af55af1a65689fa5274eaaab6ba6cc1e76701e24b59f9e5b3",
+      "status": "error",
+      "eligible": false,
+      "seconds": 36.531,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "days": 0,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "6bb7aff045648828dfea485ae51bf1cf80dc983a56657d4626323190d34ef9ee",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "0fa50b05b76bc0a4fd38714871722a827201c3090693250ce7d39a7db0c505dc",
+      "hypothesis": "Challenge: primary 60-day positive-return frequency residualized per date by cross-sectional OLS with intercept on ret5 only, same dates and joint finite mask; extra condition mean_ic>0 and NW t10>=2",
+      "source": "d754e3645b8a578a1331eec8331a342dea0099cf51b1533097aac757b944192d",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 37.0,
+      "reuse": false,
+      "at_call": 7,
+      "mask": "4480bcf7acade0be7890677ae00205c06484ad3b9189efb92ba5f05b4873e701",
+      "signal_fp": "cb33b04fbfbdf8ec3bc7b9dd320eb9843246029f8079ada066ad556888860e62",
+      "ast_fp": "2d6f821439bc76f74dc8",
+      "metrics": {
+        "mean_ic": -0.00659,
+        "nw_t10": -1.6372,
+        "full_ctrl_t10": 2.088,
+        "implied_turnover": 10.9,
+        "low_turn_corr": -0.1999,
+        "early_ic": -0.0023,
+        "mid_ic": -0.00949,
+        "late_ic": -0.01041,
+        "days": 3860,
+        "coverage": 0.8385,
+        "p": 0.1016,
+        "partial_ic": -0.00296,
+        "partial_t": -1.155,
+        "full_ic": 0.00523,
+        "corr_ret5": 0.0008,
+        "corr_vol10": 0.1877,
+        "corr_low_turn60": -0.1999,
+        "corr_mom_230_20": 0.2008,
+        "corr_log_float_mv": 0.0941,
+        "corr_rolling_beta60": 0.0944,
+        "causal_high_vol_ic": -0.01105,
+        "causal_low_vol_ic": -0.00286,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "5d88e04d5650bd0003960a7badcb8f5c1e59ead38ac98027b84692e0346faff3",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp4",
+      "role": "bt:exp1",
+      "code": "497c0a0dbdfc45c0996461de4ab7e8a296891b3590ab9114db6047a5ee263178",
+      "hypothesis": "primary",
+      "source": "ce2a3d2de349c3d31091b2e96b78ddbcbff779f8bf5ad5110478dda305371f45",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 20.703,
+      "reuse": false,
+      "at_call": 9,
+      "metrics": {
+        "excess_1x": -0.0221,
+        "excess_0x": 0.0068,
+        "excess_2x": -0.0499,
+        "beta": 1.0186,
+        "turnover": 10.0598,
+        "ir": -0.171,
+        "ann_return": 0.0097,
+        "sharpe": 0.0411
+      },
+      "evidence": "f84262bc00a4d81cb01b7af506c406f47f5d8a715a1ba3c1cd2c3b702329f823",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 10,
+      "errors": []
+    }
+  ]
+}

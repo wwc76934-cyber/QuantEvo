@@ -35,6 +35,24 @@ def reference(task,svc,signals):
         moment=w(ret**3).mean()-3*m*w(ret**2).mean()+2*m**3
         main=(-moment/w(ret).std().replace(0,np.nan)**3).where(active)
         nuisance=close.pct_change(5,fill_method=None)
+    elif task in ('impact','volshift'):
+        nuisance=close/close.shift(5)-1
+        keep=active & np.isfinite(nuisance)
+        if task=='impact':
+            import pandas as pd
+            with np.load(svc.full_npz,allow_pickle=False) as f:
+                amount=pd.DataFrame(f['amount'].astype(float),index=close.index,columns=close.columns)
+            raw=nuisance/amount.rolling(5).mean()
+        else:
+            lr=np.log(close/close.shift(1))
+            raw=np.log(lr.rolling(5).std()/lr.rolling(60).std())
+            index=lr.where(active).mean(axis=1)
+            exposure=lr.rolling(60).cov(index).div(index.rolling(60).var(),axis=0)
+            keep &= np.isfinite(exposure) & np.isfinite(svc.industry_id) & np.isfinite(np.log(svc.float_mv))
+            keep &= np.isfinite(lr.rolling(10).std()) & np.isfinite(svc.turn.rolling(60).mean())
+        main=raw.where(keep & np.isfinite(raw))
+        main.loc[main.count(axis=1)<30,:]=np.nan
+        if task=='impact':main=standard(main)
     elif task=='breadth':
         nuisance=close/close.shift(5)-1
         count=ret.gt(0).where(ret.notna()).astype(float).rolling(60).sum().shift(1)

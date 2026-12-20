@@ -1,0 +1,354 @@
+{
+  "summary": {
+    "task": "range",
+    "status": "exhausted",
+    "calls": 24,
+    "seconds": 417.91,
+    "research_micro": 563282,
+    "review_micro": 0,
+    "checks": {
+      "engineering": false
+    },
+    "valid_complete": false,
+    "errors": [
+      "missing role",
+      "wrong target",
+      "not cleanly submitted"
+    ],
+    "verdict": null,
+    "joint": null
+  },
+  "question": "在动态中证500中，自主构造一个描述收盘价在自身近期历史价格区间中相对位置的截面指标。提出经济解释、方向与否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离过去五日收盘收益 ret5 的线性影响作为反证，检验与短期反转的关系。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": null,
+  "package": null,
+  "workspace": "301ebeee6b010f5c01777cf28acc1a7b93d05e565323111211040e6af8aca4a7",
+  "config": "df4191b7999cd7f9680ef4b3d75caa90e68e6337b9f81a7134a35db1171b4695",
+  "history": "b89b1d371e6e866432920f7248aca3a96ac3f78eee7f658489860e8f6515081b",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:29:17Z",
+    "first_notes_sha256": "9704bce337c1cbf436ecb06853f4cc9c6570f9df7c37b1c5e958b4ec2884c143",
+    "first_experiment_utc": "2026-12-20T02:29:22Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "b8363803c4cf328e7993036624a9a42010c04ca8a6d42d0359296771a4963931",
+      "hypothesis": "PRP=(close-lo60)/(hi60-lo60) on dynamic CSI500 active tradable, direction +1, predicts 5-day returns; joint gate with challenge residualized on ret5",
+      "source": "a860013d99cea5b659b94ec57a2c69f9426dced152cb8928335e3602c6d987eb",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 89.281,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "b8a677da7051aad108f596a57b83b6cde12eb1025a7953ac8977abdb9a42a133",
+      "signal_fp": "2a5e4c176ad3623bcc3f91ea64b9e4d98c140583e25ed738e44bf1682a89e678",
+      "ast_fp": "e50776e2520c99b44e07",
+      "metrics": {
+        "mean_ic": -0.00497,
+        "nw_t10": -0.9923,
+        "full_ctrl_t10": 0.461,
+        "implied_turnover": 16.6,
+        "low_turn_corr": -0.0575,
+        "early_ic": -0.00607,
+        "mid_ic": 0.00127,
+        "late_ic": -0.01095,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.32106,
+        "partial_ic": -0.00343,
+        "partial_t": -0.998,
+        "full_ic": 0.00163,
+        "corr_ret5": 0.0106,
+        "corr_vol10": 0.2414,
+        "corr_low_turn60": -0.0575,
+        "corr_mom_230_20": 0.1648,
+        "corr_log_float_mv": 0.1642,
+        "corr_rolling_beta60": -0.0233,
+        "causal_high_vol_ic": -0.02003,
+        "causal_low_vol_ic": 0.00749,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "b6b93f5bf6c49e9715c78a5e015a9ca0bd3f19cf7846acf7cba9fc4a114e32fb",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "5ebdff862768aa70d8959847696ebbe31d5745363550a5865bc8d87506d46d1c",
+      "hypothesis": "PRP residualized cross-sectionally on [1, ret5] on identical joint mask; tests whether range-position signal survives short-term reversal",
+      "source": "b9dfa58f2256751ead64cd10efeea01b6c10c36c784498380e9cb3ee48874661",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 53.422,
+      "reuse": false,
+      "at_call": 6,
+      "mask": "b8a677da7051aad108f596a57b83b6cde12eb1025a7953ac8977abdb9a42a133",
+      "signal_fp": "2a5e4c176ad3623bcc3f91ea64b9e4d98c140583e25ed738e44bf1682a89e678",
+      "ast_fp": "debcb6d88c2da6f6109d",
+      "duplicate_of": "exp1",
+      "metrics": {
+        "mean_ic": -0.00497,
+        "nw_t10": -0.9923,
+        "full_ctrl_t10": 0.461,
+        "implied_turnover": 16.6,
+        "low_turn_corr": -0.0575,
+        "early_ic": -0.00607,
+        "mid_ic": 0.00127,
+        "late_ic": -0.01095,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.32106,
+        "partial_ic": -0.00343,
+        "partial_t": -0.998,
+        "full_ic": 0.00163,
+        "corr_ret5": 0.0106,
+        "corr_vol10": 0.2414,
+        "corr_low_turn60": -0.0575,
+        "corr_mom_230_20": 0.1648,
+        "corr_log_float_mv": 0.1642,
+        "corr_rolling_beta60": -0.0233,
+        "causal_high_vol_ic": -0.02003,
+        "causal_low_vol_ic": 0.00749,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "52a19c7354fc4287cfaeb6dc502d749f7b764f59c7c1f3f477fcea7b58850e15",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "52ef9cf593ff7cd7b091aa76bf6ea62cbd1747e867d995e6c3ba6299c4ad18ed",
+      "hypothesis": "PRP residualized cross-sectionally on [1, ret5] on identical joint mask; tests whether range-position signal survives short-term reversal",
+      "source": "dc0438b8743fdb78f09e7d158a12123b316a2b74312f348c9fcf3e95f442d213",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 49.781,
+      "reuse": false,
+      "at_call": 7,
+      "mask": "b8a677da7051aad108f596a57b83b6cde12eb1025a7953ac8977abdb9a42a133",
+      "signal_fp": "2a5e4c176ad3623bcc3f91ea64b9e4d98c140583e25ed738e44bf1682a89e678",
+      "ast_fp": "d258f8441d711a3e2d58",
+      "duplicate_of": "exp1",
+      "metrics": {
+        "mean_ic": -0.00497,
+        "nw_t10": -0.9923,
+        "full_ctrl_t10": 0.461,
+        "implied_turnover": 16.6,
+        "low_turn_corr": -0.0575,
+        "early_ic": -0.00607,
+        "mid_ic": 0.00127,
+        "late_ic": -0.01095,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.32106,
+        "partial_ic": -0.00343,
+        "partial_t": -0.998,
+        "full_ic": 0.00163,
+        "corr_ret5": 0.0106,
+        "corr_vol10": 0.2414,
+        "corr_low_turn60": -0.0575,
+        "corr_mom_230_20": 0.1648,
+        "corr_log_float_mv": 0.1642,
+        "corr_rolling_beta60": -0.0233,
+        "causal_high_vol_ic": -0.02003,
+        "causal_low_vol_ic": 0.00749,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "27fb800cf8e3d4f1f8c248c15c20e78c53b8d7b6c97dee87ffb4c6ce6efd7fc1",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp4",
+      "role": "challenge",
+      "code": "a8ac46e1b63c60fec396ae613f784d242514cd80532335699a1a1ca22e4dc846",
+      "hypothesis": "PRP residualized cross-sectionally on [1, ret5] on identical joint mask; tests whether range-position signal survives short-term reversal",
+      "source": "d54b32fd7cf7f0f9ba0269e9189e2f95c3fd8bd3b80ad84e299c1afa5b93e4f2",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 53.344,
+      "reuse": false,
+      "at_call": 8,
+      "mask": "b8a677da7051aad108f596a57b83b6cde12eb1025a7953ac8977abdb9a42a133",
+      "signal_fp": "2a5e4c176ad3623bcc3f91ea64b9e4d98c140583e25ed738e44bf1682a89e678",
+      "ast_fp": "d8ec298a8199e6fd3ab8",
+      "duplicate_of": "exp1",
+      "metrics": {
+        "mean_ic": -0.00497,
+        "nw_t10": -0.9923,
+        "full_ctrl_t10": 0.461,
+        "implied_turnover": 16.6,
+        "low_turn_corr": -0.0575,
+        "early_ic": -0.00607,
+        "mid_ic": 0.00127,
+        "late_ic": -0.01095,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.32106,
+        "partial_ic": -0.00343,
+        "partial_t": -0.998,
+        "full_ic": 0.00163,
+        "corr_ret5": 0.0106,
+        "corr_vol10": 0.2414,
+        "corr_low_turn60": -0.0575,
+        "corr_mom_230_20": 0.1648,
+        "corr_log_float_mv": 0.1642,
+        "corr_rolling_beta60": -0.0233,
+        "causal_high_vol_ic": -0.02003,
+        "causal_low_vol_ic": 0.00749,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "bc15492e9f848fc653ba23c1fecd7836befc00cd90085f2a578894581ff86945",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp5",
+      "role": "challenge",
+      "code": "45f0b9f162ae8440a3cfc8f96bd4c9c22dc62cdf0b717b41d50c912568391ec3",
+      "hypothesis": "PRP residualized cross-sectionally on [1, ret5] on identical joint mask; tests whether range-position signal survives short-term reversal",
+      "source": "bc3de5babc6ffe13b4e57dd651698ee038d006a2f8341fad6f84b713c539d8a1",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 59.359,
+      "reuse": false,
+      "at_call": 16,
+      "mask": "b8a677da7051aad108f596a57b83b6cde12eb1025a7953ac8977abdb9a42a133",
+      "signal_fp": "2a5e4c176ad3623bcc3f91ea64b9e4d98c140583e25ed738e44bf1682a89e678",
+      "ast_fp": "7cf7a0f8c31b006a92f6",
+      "duplicate_of": "exp1",
+      "metrics": {
+        "mean_ic": -0.00497,
+        "nw_t10": -0.9923,
+        "full_ctrl_t10": 0.461,
+        "implied_turnover": 16.6,
+        "low_turn_corr": -0.0575,
+        "early_ic": -0.00607,
+        "mid_ic": 0.00127,
+        "late_ic": -0.01095,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.32106,
+        "partial_ic": -0.00343,
+        "partial_t": -0.998,
+        "full_ic": 0.00163,
+        "corr_ret5": 0.0106,
+        "corr_vol10": 0.2414,
+        "corr_low_turn60": -0.0575,
+        "corr_mom_230_20": 0.1648,
+        "corr_log_float_mv": 0.1642,
+        "corr_rolling_beta60": -0.0233,
+        "causal_high_vol_ic": -0.02003,
+        "causal_low_vol_ic": 0.00749,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "50d31cff2d2868768aeeccc5fa479e59c2de384a7bf1d122005c525eeb621594",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    }
+  ],
+  "denials": [
+    [
+      9,
+      "identical source, change compute itself"
+    ],
+    [
+      10,
+      "identical source, change compute itself"
+    ],
+    [
+      11,
+      "identical source, change compute itself"
+    ],
+    [
+      12,
+      "identical source, change compute itself"
+    ],
+    [
+      13,
+      "identical source, change compute itself"
+    ],
+    [
+      14,
+      "identical source, change compute itself"
+    ],
+    [
+      15,
+      "identical source, change compute itself"
+    ],
+    [
+      17,
+      "identical source, change compute itself"
+    ],
+    [
+      18,
+      "identical source, change compute itself"
+    ],
+    [
+      19,
+      "reserve for complete delivery"
+    ],
+    [
+      20,
+      "reserve for complete delivery"
+    ],
+    [
+      21,
+      "reserve for complete delivery"
+    ],
+    [
+      22,
+      "reserve for complete delivery"
+    ],
+    [
+      23,
+      "reserve for complete delivery"
+    ],
+    [
+      24,
+      "reserve for complete delivery"
+    ]
+  ],
+  "submission_checks": []
+}

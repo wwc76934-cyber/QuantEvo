@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "a06bf44a969494a7828cae4797cc36b87157d82895f9f35b2eb9c6a98462ef13",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告对多数数值的引用与表格一致，但存在两处实质性归因/单位问题。第一，报告称“实际年化单边换手很高，隐含换手为代理指标”，然而 exp1/exp2 的 implied_turnover 为 22.46/22.30，exp3 的 turnover 为 21.8156；报告未明确区分实际回测换手与隐含换手，且 exp3 的 turnover 字段是实际年化单边换手，不能与 implied_turnover 混用。第二，报告把 exp3 的 excess_0x=-0.0394、excess_1x=-0.098、excess_2x=-0.1527 正确显示为百分比，但“1x、2x 更差”的表述需注意 0x 毛超额已为负，费用只是放大负值，不能据此推断成本是唯一原因。此外，exp1 的 corr_ret5=-0.2448 与 exp2 的 corr_ret5=0.0601 符号相反，报告正确指出残差化后方向反转，但未明确说明 exp2 的 corr_ret5 是残差信号与 ret5 的截面相关，而非原始信号相关；这属于归因精度不足。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合命题被正确拒绝。预注册门槛要求主信号 mean_ic>=0.01，但 exp1 mean_ic=0.0081，未达标；full_ic=-0.00292 且 full_ctrl_t10=-2.253，未通过增量门槛；挑战条件要求 challenge mean_ic 为正且 NW t>=2，但 exp2 mean_ic=-0.0061、nw_t10=-3.0528，未通过；exp3 在 0x/1x/2x 成本下 excess 分别为 -3.94%/-9.80%/-15.27%，均非正，未通过可交易性门槛。报告明确“门槛未达标不等于对总体零假设的统计拒绝”，符合要求。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现了支持与削弱证据：exp1 的 nw_t10=3.6195、partial_ic=0.00836（partial_t=5.381）及三段 IC 均为正（0.01148/0.00313/0.00841），但明确指出 mean_ic 低于 0.01 门槛、full_ic 转负、exp2 残差化后 mean_ic=-0.0061 且 nw_t10=-3.0528、exp3 各成本档超额为负。报告还指出中段 IC 明显较弱、高波动日 IC 高于低波动日但两者均为正，且未把子样本点估计当作显著性检验，也未声称因果机制。对“依赖短期反转”的表述限定为截面线性残差化证据，未过度推断。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（partial 与 full 控制差异）、风险与持仓（beta=0.8904、IR=-1.3588，并说明 partial/full 不是组合风险中性化）、换手（exp3 turnover=21.8156 为实际年化单边换手，exp1/exp2 implied_turnover 为隐含代理，二者不可混同）、毛收益与净成本（0x 毛超额 -3.94% 已为负，1x/2x 更差，故不能把负超额仅归因于费用）、选择偏差（预注册固定主信号、未事后改符号或换窗口、单一回测配置）、以及证据局限（仅历史样本内、仅 ret5 线性截面残差化、未做非线性或其他机制检验、未做组合风险中性化、挑战负 IC 不构成反向策略可盈利）。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、公式与预注册一致，并正确引用表格数值，但存在内部一致性与表述缺陷。第一，报告在“可交易性”段落称“实际年化单边换手很高，隐含换手为代理指标”，但表格中 exp3 的 turnover=21.8156 是实际回测年化单边换手，exp1/exp2 的 implied_turnover=22.46/22.30 是隐含换手；报告未明确区分二者，易造成单位/口径混淆。第二，报告称“挑战实验的平均 IC 与 NW t 均为负，说明主信号的正向预测力在很大程度上来自其与短期反转的负相关”，但 exp2 的 corr_ret5=0.0601 为正，而 exp1 的 corr_ret5=-0.2448 为负；报告未说明 exp2 的 corr_ret5 是残差信号与 ret5 的相关，导致读者可能误读符号。第三，报告未在正文明确列出 exp3 的 excess_0x=-3.94% 与 ann_return=-6.87% 的区分，虽表格有列示，但“年化超额均为负”与“ann_return”口径需更清晰。"
+    }
+  },
+  "passed": false,
+  "ticket": "blind-semantic-amplitude-1",
+  "response": "4b2667c0cb2dae1e9c021ba6197b1b140e6e83830bbde91bf867750d4b184263"
+}

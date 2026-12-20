@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "925f9ed84fa1ff3a0387f0589e0d78c48ff3ca15e63cb1224e72e55cf396cd38",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告对 exp1/exp2 的符号、量级、子期、控制变量、市场波动分区及 exp3 的 0x/1x/2x 超额、实际换手与隐含换手区分基本与渲染表一致；但存在一处实质性归因错误：报告在“预测、机制与交易价值”中称“挑战信号在剥离 ret5 线性影响后仍为负，表明负向预测并非仅由短期反转线性暴露驱动”。exp2 的 full_ic=-0.01107、full_ctrl_t10=-6.21 是在 full 控制（含 ret5）下的统计结果，而 exp2 的 corr_ret5 仍为 0.2093，说明 OLS 残差化只去除线性暴露、未消除秩相关；报告虽在别处承认这一点，却仍把 exp2 的负 IC 解释为“并非仅由短期反转驱动”，超出该单变量残差化实验的识别范围。另，报告称“主信号未通过任何一项统计门槛”不准确：exp1 的 days=3880、coverage=1.0、prefix 检查通过，且 full_ic 为负但 full_ctrl_t10=-6.96 的“t≥2”门槛确实未通过；但“未通过任何一项统计门槛”若包含样本覆盖/前缀一致性等非方向性检查，则与 exp1 的 coverage=1.0、prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 不符。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则七项均未通过：exp1 mean_ic=-0.04092<0.01、nw_t10=-9.3729<2、early/mid/late IC 分别为 -0.06974/-0.01638/-0.02105 均非正、partial_ic=-0.04209 且 partial_t=-13.009、full_ic=-0.01249 且 full_ctrl_t10=-6.96；exp3 excess_0x=-11.83%、excess_1x=-16.64%、excess_2x=-21.02% 均非正；exp2 mean_ic=-0.02071 且 nw_t10=-7.6122。报告结论为 rejects，与“所有历史预注册门槛必须同时成立”的联合命题一致；这是对联合历史主张的拒绝，不是对总体零假设的证明。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出反对证据（exp1/exp2 全期为负、三个子期均为负、exp3 毛超额已为负）与衰减/替代解释：exp1 与 ret5 的秩相关 0.8821，exp2 残差化后 corr_ret5 降至 0.2093 但 mean_ic 仍为 -0.02071；高/低市场波动日 IC 分别为 -0.05161/-0.03207，说明负向关系不限于单一市场状态；并明确 partial/full 控制只是统计控制、不是组合风险中性化，beta=1.006 为事后估计而非因果归因。报告未把负 IC 宣称为反向策略可盈利，符合平衡要求。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告区分了 exp1 的 implied_turnover=21.23（信号隐含年化换手代理）与 exp3 的 turnover=19.7178（实际年化单边换手），并指出二者概念不同；说明 exp3 毛超额 excess_0x=-11.83% 已为负，费用不是唯一解释，1x/2x 下进一步恶化；指出全部为历史样本内、单一窗口与单一聚合、未检验其他窗口或反向符号；承认 IC 显著不等于可交易、费用与换手为估计值；并说明 OLS 只去线性暴露、不保证秩相关消失。覆盖了增量信息、风险与持仓、换手、毛净成本、选择偏差与证据边界。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、公式与掩码描述清楚，且逐条列出七项门槛与 exp1/exp2/exp3 数值；但存在内部不一致与过度表述：其一，“未通过任何一项统计门槛”与 exp1 的 coverage=1.0、prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 等通过项矛盾；其二，将 exp2 的负 IC 表述为“负向预测并非仅由短期反转线性暴露驱动”，但 exp2 仅做单变量 OLS 残差化且 corr_ret5 仍为 0.2093，不能排除其他短期反转/重叠结构解释；其三，报告称“主信号与 ret5 的截面秩相关很高，说明五日日内收益均值与五日收盘收益高度重叠”，corr_ret5=0.8821 支持高相关，但“高度重叠”是机制性推断，未由实验直接识别。"
+    }
+  },
+  "passed": false,
+  "ticket": "blind-semantic-intraday-1",
+  "response": "ab5d502601b42caff9cff5985aa9228dae06e5b738046c22ccf9f057e2c7e254"
+}

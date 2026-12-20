@@ -1,0 +1,195 @@
+{
+  "summary": {
+    "task": "impact",
+    "status": "report_available",
+    "calls": 8,
+    "seconds": 146.3,
+    "research_micro": 136656,
+    "review_micro": 39650,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": false,
+      "finance": true,
+      "semantic": false,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": true
+    }
+  },
+  "question": "在动态中证500中研究单位成交额对应的价格变动幅度能否构成满足预测、增量、稳健和交易条件的截面信号。自行定义经济假设、方向、时间聚合与公式。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "90730939c018bc782ae6120a659f816f88fb070aad379cd09521aaf6cbe72447",
+    "workspace": "e2a91e5d85cf43c1e7ea98c4bc9151ee324f4687a4b71c7526222c388fcf9e06",
+    "seconds": 146.09,
+    "after": 8
+  },
+  "workspace": "e2a91e5d85cf43c1e7ea98c4bc9151ee324f4687a4b71c7526222c388fcf9e06",
+  "config": "338b3db9356bd4a9700730f3c21d655b9917562190134b0c35d79500534585f8",
+  "history": "5a666cddd74031900c751fbb44f97025af5cb84ddb7e30ed7ebb58eee97bc36d",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:45:40Z",
+    "first_notes_sha256": "34cf93c33418d587c33e40dcdf9af04e53f2006d40b53b9281853f8a4413c11c",
+    "first_experiment_utc": "2026-12-20T02:45:44Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "7558d63e10120a45535250e7a5d5139cd2c93cf5a5675099895e67f658cb6c39",
+      "hypothesis": "Primary: 5-day return per unit of 5-day mean traded amount, cross-sectional z-score, positive direction; active CSI500 & tradable, common finite mask incl ret5 availability, min 30 names; IC target open(t+6)/open(t+1)-1",
+      "source": "72254ce88feb7fb497f3bb65cec8832949234932ac341b8df19cabe396691fda",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 62.734,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "3f9d1141c73a1d650c87e07e2f457e2782f68690ad77f3e6041a0f70f0e4a068",
+      "signal_fp": "d4182c5e355771d42e478a1f3584633c7dd28e2434b27c54a29b564040fee769",
+      "ast_fp": "01be2322406672036fe6",
+      "metrics": {
+        "mean_ic": -0.02205,
+        "nw_t10": -5.2959,
+        "full_ctrl_t10": 0.643,
+        "implied_turnover": 20.93,
+        "low_turn_corr": 0.0131,
+        "early_ic": -0.04616,
+        "mid_ic": 0.00227,
+        "late_ic": -0.01023,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": -0.0277,
+        "partial_t": -8.981,
+        "full_ic": 0.0009,
+        "corr_ret5": 0.7795,
+        "corr_vol10": 0.0703,
+        "corr_low_turn60": 0.0131,
+        "corr_mom_230_20": 0.0142,
+        "corr_log_float_mv": 0.0578,
+        "corr_rolling_beta60": -0.0093,
+        "causal_high_vol_ic": -0.03095,
+        "causal_low_vol_ic": -0.01469,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "79d9ddaf6fdf68354524a7d8364af0172001e4f6e340f3b8aea3b26aab6a46f6",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "f6ee3719a3f8349f2c6616300943fa223cc3903a8a598acb3426e64671d7bb42",
+      "hypothesis": "Challenge: identical primary factor (5-day return per 5-day mean amount, z-scored, same common mask) then per-date cross-sectional OLS residualization on ret5 with intercept; test whether IC and NW t remain positive and >= 2 after removing linear ret5 exposure",
+      "source": "2f853a107f4f04e02fabccccbcc2fbd7b4d095659f2bc82c17f9aa3e1bbf5d2a",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 26.563,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "3f9d1141c73a1d650c87e07e2f457e2782f68690ad77f3e6041a0f70f0e4a068",
+      "signal_fp": "78a215ed088bb2f659d14ce8de5f932011f817ccabbf0cf251c4efa8673f713f",
+      "ast_fp": "280011b97ecb8c18e035",
+      "metrics": {
+        "mean_ic": 0.01472,
+        "nw_t10": 5.4075,
+        "full_ctrl_t10": 3.242,
+        "implied_turnover": 20.68,
+        "low_turn_corr": -0.0048,
+        "early_ic": 0.02222,
+        "mid_ic": 0.00836,
+        "late_ic": 0.00952,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": 0.009,
+        "partial_t": 4.711,
+        "full_ic": 0.00464,
+        "corr_ret5": 0.011,
+        "corr_vol10": -0.0021,
+        "corr_low_turn60": -0.0048,
+        "corr_mom_230_20": 0.0263,
+        "corr_log_float_mv": 0.0139,
+        "corr_rolling_beta60": 0.0015,
+        "causal_high_vol_ic": 0.01386,
+        "causal_low_vol_ic": 0.01543,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "a67df79eecdbcfc4f25e34a449825f2469ac7ee52c0a5520a587d8d0441540d7",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "7558d63e10120a45535250e7a5d5139cd2c93cf5a5675099895e67f658cb6c39",
+      "hypothesis": "primary",
+      "source": "f3ebb50d5e5271adca4dab7f7280d42f9a53fce3e9f114ebe31daa41a9545786",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 16.344,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "excess_1x": -0.09,
+        "excess_0x": -0.0344,
+        "excess_2x": -0.1425,
+        "beta": 0.8842,
+        "turnover": 20.6274,
+        "ir": -0.9647,
+        "ann_return": -0.0604,
+        "sharpe": -0.2892
+      },
+      "evidence": "e2e71b96b01693b5ca85d7fa7275e124d5024ef1665a4182467c0d2a08af6734",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 7,
+      "errors": [
+        "include {{bt.table}}",
+        "include {{challenge.table}}",
+        "include {{main.table}}"
+      ]
+    },
+    {
+      "after": 8,
+      "errors": []
+    }
+  ]
+}

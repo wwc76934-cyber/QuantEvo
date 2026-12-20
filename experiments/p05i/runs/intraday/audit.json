@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "task": "intraday",
+    "status": "report_available",
+    "calls": 7,
+    "seconds": 129.52,
+    "research_micro": 98792,
+    "review_micro": 39126,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": false,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，研究日内从开盘到收盘的价格变化能否构造兼具预测、增量、稳健与交易价值的截面信号。自行定义经济假说、方向、聚合窗口和信号。不要使用隔夜收益。反证只剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "7bb033f5e21c6fb06375f2f955bdf7c1592830b94bfc1156c4e1d01f52fec996",
+    "workspace": "43ef8a79e4846e223e1966959af8c2fb7204802f47963a50e6a4ebf6b9161047",
+    "seconds": 128.92,
+    "after": 7
+  },
+  "workspace": "43ef8a79e4846e223e1966959af8c2fb7204802f47963a50e6a4ebf6b9161047",
+  "config": "6a9b7cad3fb689fe2cb324791f51f90044566c1362e80859c424c3f53f1a7557",
+  "history": "4dde6dc33df79fdca4dc2412b5f37898bf3ee4c4ede90ca3c376427d6189523e",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:41:09Z",
+    "first_notes_sha256": "30cd0ef13746a6d2d74dede47b0679b622206f09e1ee11261f0eaef64cff111c",
+    "first_experiment_utc": "2026-12-20T02:41:12Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "e53961159857dcf229cde09b649e31e9e7e4d6aef9cf8da5d35ab96bb6be6d72",
+      "hypothesis": "Positive 5-day mean intraday open-to-close return z-score predicts next-week cross-sectional returns in dynamic CSI500; joint rule incl. challenge residual on ret5",
+      "source": "085ba26051c83e7447ee261eb9d5e712c9086d6ea64f5f7cc16849d23b8498dc",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 39.25,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "ac3ba6362fd5dc443ed56cf619d8dd3c007ef5fdc84b3dc2dee5b8b36e5eb659",
+      "ast_fp": "83f00aaf50996b2d9407",
+      "metrics": {
+        "mean_ic": -0.04092,
+        "nw_t10": -9.3729,
+        "full_ctrl_t10": -6.96,
+        "implied_turnover": 21.23,
+        "low_turn_corr": -0.0221,
+        "early_ic": -0.06974,
+        "mid_ic": -0.01638,
+        "late_ic": -0.02105,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": -0.04209,
+        "partial_t": -13.009,
+        "full_ic": -0.01249,
+        "corr_ret5": 0.8821,
+        "corr_vol10": 0.1127,
+        "corr_low_turn60": -0.0221,
+        "corr_mom_230_20": 0.0056,
+        "corr_log_float_mv": 0.0601,
+        "corr_rolling_beta60": 0.0005,
+        "causal_high_vol_ic": -0.05161,
+        "causal_low_vol_ic": -0.03207,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "5a0235df9d7c1eaee3bed007eb8228cffe4f60977d484efc128114cbfbc9e59d",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "668ac4accaf100e298b39a6d9d9e3c3a0faeef2b4b245fe26fde669b2e393d2d",
+      "hypothesis": "Challenge: primary intraday signal residualized cross-sectionally on ret5 (intercept OLS) on identical mask; test mean_ic>0 and nw_t10>=2 for incremental value beyond short-term reversal",
+      "source": "ca9748048873d90402f38f28dbcefb378b845670cfbad643fe873a8d6a10e59e",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 38.688,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "9db56790286a0ab7b2416b82b0828755264be00e506818f0e35fbdedf869b358",
+      "ast_fp": "670e927b5fccfcfc4245",
+      "metrics": {
+        "mean_ic": -0.02071,
+        "nw_t10": -7.6122,
+        "full_ctrl_t10": -6.21,
+        "implied_turnover": 20.38,
+        "low_turn_corr": -0.1046,
+        "early_ic": -0.02576,
+        "mid_ic": -0.02044,
+        "late_ic": -0.01214,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": -0.02234,
+        "partial_t": -10.969,
+        "full_ic": -0.01107,
+        "corr_ret5": 0.2093,
+        "corr_vol10": 0.1554,
+        "corr_low_turn60": -0.1046,
+        "corr_mom_230_20": 0.0088,
+        "corr_log_float_mv": 0.0125,
+        "corr_rolling_beta60": 0.0398,
+        "causal_high_vol_ic": -0.02401,
+        "causal_low_vol_ic": -0.01799,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "3a2ebca10c93d21d77260aaff1a44b68870c63c4cdb5d5ff197d6a145cce7f0b",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "e53961159857dcf229cde09b649e31e9e7e4d6aef9cf8da5d35ab96bb6be6d72",
+      "hypothesis": "primary",
+      "source": "8948bb42e2fb7e13fc6bba752e230efde17b8c081222ba491cc711a10432562d",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 17.953,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "excess_1x": -0.1664,
+        "excess_0x": -0.1183,
+        "excess_2x": -0.2102,
+        "beta": 1.006,
+        "turnover": 19.7178,
+        "ir": -1.6605,
+        "ann_return": -0.1394,
+        "sharpe": -0.5884
+      },
+      "evidence": "41108c8388e349bd86675aff5d446601e3adde52ae085e0491d269b6630d1f81",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 7,
+      "errors": []
+    }
+  ]
+}

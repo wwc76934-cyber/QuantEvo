@@ -1,0 +1,51 @@
+{
+  "role": "finance",
+  "dossier": "a06bf44a969494a7828cae4797cc36b87157d82895f9f35b2eb9c6a98462ef13",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册固定了负相对20日振幅的信号方向、IC目标（t+1开盘至t+6开盘）、partial/full控制变量、三段时期、联合门槛及ret5单变量OLS残差化挑战；实际exp1/exp2代码与公式、掩码和窗口一致，exp3对应预注册的TS-CSNet V2 2017–2025双周Top50及0x/1x/2x成本检验。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1代码以(hfq_high-hfq_low)/hfq_open构造amp，rolling(20,min_periods=15)均值后取负为信号；ret5为close/close.shift(5)-1；active=(in_csi500==1)&(tradable==1)，共同掩码要求sig与ret5有限且每日至少30只，主实验返回原始有符号信号而不剔除ret5效应。exp2以相同掩码逐日对ret5带截距OLS取残差，仅返回残差；两者prefix_max_abs_diff=0、prefix_na_mismatch_cells=0，覆盖度均为0.9995、days=3880，无前视或重复角色。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp2是真正的单变量截面OLS残差化：逐日对主信号关于ret5带截距回归并返回yc-b*xc，与exp1共享日期、掩码、历史和缺失处理；结果exp1 mean_ic=0.0081、nw_t10=3.6195、corr_ret5=-0.2448，而exp2 mean_ic=-0.0061、nw_t10=-3.0528、corr_ret5=0.0601，方向反转，支持信号依赖短期反转的结论；报告未把负IC解读为反向策略可盈利。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial_ic控制size、industry、beta为0.00836（t=5.381），full_ic控制size、industry、low_turn60、vol10、ret5（不含beta）为-0.00292（t=-2.253），与预注册控制集一致；报告明确partial/full不是组合风险中性化，也未声称持有中性。corr_ret5=-0.2448、corr_vol10=-0.091、corr_low_turn60=-0.0318、corr_log_float_mv=-0.0145、corr_rolling_beta60=0.0276，符号与报告描述一致；causal_high_vol_ic=0.0118与causal_low_vol_ic=0.00503是按日期分区的市场波动IC，不是个股高低波动分组，报告亦如此表述。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为与主信号匹配的TS-CSNet V2 2017–2025双周Top50回测：excess_0x=-3.9400%、excess_1x=-9.8000%、excess_2x=-15.2700%，ann_return=-6.8700%，beta=0.8904，ir=-1.3588；实际年化单边换手turnover=21.8156，与exp1/exp2的implied_turnover=22.46/22.3为隐含代理指标相区分。0x毛超额已为负，报告未将负超额归因于费用，也未做收益挑选或声称新OOS；主信号mean_ic=0.0081低于预注册0.01门槛且full_ic为负，联合命题被拒绝的结论与表格一致。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-amplitude-1",
+  "response": "77a93fbbc78cbdfb344bd90e2be32ecad6827a204f92bd713041d74c0a0cd476"
+}

@@ -69,7 +69,8 @@ def bind(raw,records,hashes,roles,strict=True,extended=False):
         plain=unicodedata.normalize('NFKC',prose).replace('−','-')
         if RAW.search(plain):errors.append('remove hand-written decimals/percentages; cite verified fields')
         if re.search(r'BOUND\s*(?:%|bp[s]?\b)|[−+-]\s*BOUND',plain):errors.append('do not add signs/units to tokens')
-        if re.search(r'(?i)(?:mean_ic|nw_t10|excess_[012]x|beta|turnover|full_ic|rank\s*ic)\s*(?:=|为|:)\s*[+-]?\d',plain):
+        assignment=re.sub(r'(?i)\bbeta\s*为\s*\d+\s*(?:个交易日|日)\s*滚动','rolling beta',plain)
+        if re.search(r'(?i)(?:mean_ic|nw_t10|excess_[012]x|beta|turnover|full_ic|rank\s*ic)\s*(?:=|为|:)\s*[+-]?\d',assignment):
             errors.append('literal metric assignment')
         if len(plain.strip())<350:errors.append('incomplete research explanation')
         used={(c['experiment_id'],c['metric_name']) for c in cells}

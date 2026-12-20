@@ -1,0 +1,52 @@
+{
+  "role": "finance",
+  "dossier": "71339edd4fe12975a5602abcddc111fbfd6f9341e15f81ea82b355602c0e42a0",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存预注册明确固定了正向假设、r5/amt5 公式、z-score、公共掩码、ret5 残差化反证、IC 目标 hfq_open(t+6)/hfq_open(t+1)-1、2010–2025 与 early/mid/late 窗口、partial/full 控制集及七条联合门槛；实际 exp1/exp2 代码与报告公式、方向、窗口一致，未见事后翻符号或改窗口。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码用 close.pct_change(5) 与 amount.rolling(5).mean() 构造 raw=r5/amt5，在公共掩码上 z-score(ddof=0) 且 n>=30；exp2 在同一掩码上逐日对 [1,ret5] 做 lstsq 返回残差，main 未移除 ret5 效应，仅用于掩码；目标为 t+1 开盘到 t+6 开盘，无前视；exp3 哈希与 exp1 相同，符合策略为同一代码独立 ID 的设计。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp2 是真正的一变量 OLS 残差化：逐日以 [1,ret5] 对 exp1 的 z 因子回归并返回残差，样本、掩码、日期、目标与 exp1 完全一致；exp1 mean_ic=-0.02205、nw_t10=-5.2959，exp2 mean_ic=0.01472、nw_t10=5.4075，且 corr_ret5 从 0.7795 降至 0.011，显示剥离了线性暴露而非仅改标签。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1 partial_ic=-0.0277(t=-8.981) 控制 size/industry/beta，full_ic=0.0009(t=0.643) 控制 size/industry/low_turn60/vol10/ret5 且不含 beta；exp2 partial_ic=0.009(t=4.711)、full_ic=0.00464(t=3.242)。报告未把 OLS 残差化或控制后相关接近零宣称为持有中性或因果归因，并明确 beta 为事后估计。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 与 exp1 哈希相同，使用冻结主因子；2017–2025 双周 Top50，实际年化单边 turnover=20.6274，与 implied_turnover≈20.93 分开列示；excess_0x=-3.44%、excess_1x=-9.00%、excess_2x=-14.25% 均为负，ann_return=-6.04%、beta=0.8842、ir=-0.9647，报告未做收益挑选或前视声明。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-impact-1",
+  "response": "5305af9173a4a385560b27865e3ebe14d94034e2d7604ab4a8636d23e51a7592"
+}

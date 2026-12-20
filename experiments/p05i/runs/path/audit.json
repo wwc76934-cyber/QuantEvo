@@ -1,0 +1,140 @@
+{
+  "summary": {
+    "task": "path",
+    "status": "exhausted",
+    "calls": 24,
+    "seconds": 303.11,
+    "research_micro": 488538,
+    "review_micro": 0,
+    "checks": {
+      "engineering": false
+    },
+    "valid_complete": false,
+    "errors": [
+      "missing role",
+      "wrong target",
+      "not cleanly submitted"
+    ],
+    "verdict": null,
+    "joint": null
+  },
+  "question": "在动态中证500中，自主构造一个以日收益分布的不对称性为核心、具有行为金融解释的截面指标，研究它能否同时满足预测、增量、稳健性与交易条件。先提出可证伪的假设。反证实验只剥离过去五日收益的线性影响，判断结果是否依赖短期反转。不可使用未来信息、隔夜买压或既有研究答案。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": null,
+  "package": null,
+  "workspace": "e2afd6982f12563b82105f99347f7ddbbbfa6db87f0c205521324ca753a6616c",
+  "config": "1636b43af2ddf436d3f32a7cd2f8c4f2234b5ca9ba3d0edcd3d120a7217428e3",
+  "history": "00e2433e319182137503c7ece31ae7781b2febcde6e6fb3e766a82c7672fc3d7",
+  "preregistration": {
+    "first_notes_utc": "2026-12-19T15:35:36Z",
+    "first_notes_sha256": "2b397e6670e2609bf7677084e77f9aeb13dfd60b74ccb63662f6ec143ecf6eb5",
+    "first_experiment_utc": "2026-12-19T15:35:43Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "95ae4bf9af177bf5cb9a5fa486dcca004bb4aa7439889e0273cc77eadaecfc0e",
+      "hypothesis": "Negative daily-return skewness (crash-prone, left-skewed) stocks outperform right-skewed lottery-like stocks: primary factor = -skew of trailing 20 daily returns has positive 5-day Rank IC, NW t>=2, positive in all three periods, positive partial and full IC with t>=2, positive excess at 1x and 2x.",
+      "source": "f7b3b191540b1c9afa5bc8c947aef808838b5c8d2fffc2066657657ac2115b5c",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 83.985,
+      "reuse": false,
+      "at_call": 5,
+      "signal_fp": "8ae2ee654c5b563b2e14589015f5705d150b148b55bf4fbbfcc96000b50ced73",
+      "ast_fp": "24b8d0a9511484cb4c19",
+      "metrics": {
+        "mean_ic": 0.02425,
+        "nw_t10": 6.9823,
+        "full_ctrl_t10": 5.741,
+        "implied_turnover": 19.63,
+        "low_turn_corr": -0.002,
+        "early_ic": 0.03481,
+        "mid_ic": 0.01479,
+        "late_ic": 0.01757,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.02639,
+        "partial_t": 10.882,
+        "full_ic": 0.01193,
+        "corr_ret5": -0.3058,
+        "corr_vol10": -0.1668,
+        "corr_low_turn60": -0.002,
+        "corr_mom_230_20": 0.0807,
+        "corr_log_float_mv": -0.0561,
+        "corr_rolling_beta60": 0.0163,
+        "causal_high_vol_ic": 0.03575,
+        "causal_low_vol_ic": 0.01473,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "d1b5694ae8d8fea8c9f27a7ca55df0233b63c346e7226545722b328fbea478c1",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "d66e02f03e8122cb852c865c4d949cc527f859e5e2345b55113eabcd52d39cd1",
+      "hypothesis": "The primary factor (-skew of trailing 20 daily returns) retains positive 5-day Rank IC with NW t>=2 after cross-sectional OLS residualization against the past five-day return ret5 on the same dates and mask; i.e. the result does not depend on short-term reversal.",
+      "source": "bbccf086aba1d0bd257e2f928528834b500b8e29457f161d491bf32686afed3b",
+      "status": "error",
+      "eligible": false,
+      "seconds": 63.328,
+      "reuse": false,
+      "at_call": 7,
+      "metrics": {
+        "days": 0,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "711e7215e71a4f466da039ba3ed55122cc1b54142e056b217976627441a46e0a",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "3da098c14468f802902e2884010b009e52f095c600f1dfad8e4d6ad05c935888",
+      "hypothesis": "After cross-sectional OLS residualization of the primary factor (-skew of trailing 20 daily returns) against the past five-day return ret5 on the same dates and mask, the residual retains positive 5-day Rank IC with NW t>=2; the result does not depend on short-term reversal.",
+      "source": "b40fc2cca592027f532c3c9b3835a46ccb2f8b84c7570be2757665c965e77842",
+      "status": "error",
+      "eligible": false,
+      "seconds": 56.766,
+      "reuse": false,
+      "at_call": 17,
+      "metrics": {
+        "days": 0,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "778e65afb4d2df80180c321c149f5a69a40e7942e7e76c97492b8dc4eaf6557c",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    }
+  ],
+  "denials": [],
+  "submission_checks": []
+}

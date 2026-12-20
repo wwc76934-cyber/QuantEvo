@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "71339edd4fe12975a5602abcddc111fbfd6f9341e15f81ea82b355602c0e42a0",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "数值与符号大体对应：exp1 mean_ic=-0.02205、nw_t10=-5.2959、partial_ic=-0.0277、full_ic=0.0009、full_ctrl_t10=0.643，exp2 mean_ic=0.01472、nw_t10=5.4075，exp3 excess_1x=-0.09、excess_2x=-0.1425、turnover=20.6274。但报告把 exp1 的 mid_ic=0.00227 称为“接近零”并归入“三期 IC 均非正”，实际 mid_ic 为正，E2 的准确失败原因是 early 与 late 为负而非“均非正”。此外报告称“毛超额与净超额均为负”正确，但未把 exp3 的 excess_0x=-0.0344 与 1x/2x 并列展示为毛/净口径；turnover 为实际年化单边换手，implied_turnover 为代理，报告已区分但未说明两者差异来源。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则逐条核对：E1 exp1 mean_ic=-0.02205<0.01 且 nw_t10=-5.2959<2，失败；E2 early_ic=-0.04616、late_ic=-0.01023 为负，失败（mid_ic=0.00227 为正，报告措辞有误但不改变失败结论）；E3 partial_ic=-0.0277 且 partial_t=-8.981，失败；E4 full_ic=0.0009、full_ctrl_t10=0.643，失败；E5 exp3 excess_1x=-0.09、excess_2x=-0.1425，失败；E6 exp2 mean_ic=0.01472、nw_t10=5.4075，满足该额外条件；E7 主因子符号为负，与预注册正向相反，失败。任一门槛失败即拒绝联合历史命题，报告结论 rejects 正确，且未把未达门槛表述为总体零假设的统计拒绝。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现了不利证据（exp1 负 IC、负 partial IC、负超额）与有利但非主因子的证据（exp2 正 IC、正 NW t、三期均为正），并明确指出 exp2 是残差化变体、按预注册选择政策不替代 main。报告指出 exp1 与 ret5 的 corr_ret5=0.7795 高度共线，exp2 剥离线性影响后 IC 转正，但明确 OLS 只去除线性暴露、不保证秩相关消失，也不构成机制或因果归因；高/低市场波动分区 IC 均为负（exp1 -0.03095/-0.01469，exp2 0.01386/0.01543），未把分区结果误读为个股高低波动分组。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告区分了 IC 与可交易收益、实际年化单边换手（exp3 turnover=20.6274）与隐含换手代理（exp1 implied_turnover=20.93、exp2 20.68），并指出毛超额 excess_0x=-0.0344 已为负，不能仅凭费用解释负毛超额。报告说明全部为历史样本内、beta 为事后估计、partial/full 控制口径不同（partial 含 beta，full 不含 beta 但含 low_turn60、vol10、ret5），并指出 exp2 不能作为替代选择、需样本外与成本后检验。未声称增量信息已被证明或风险/持仓已充分刻画。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、公式与预注册一致（r5、amt5、raw、z-score ddof=0、目标 hfq_open(t+6)/hfq_open(t+1)-1、公共掩码、至少30个名称），并逐条列出 E1–E7。但存在内部不一致：结论与 E2 段称“三个子期 IC 均非正”，而表中 exp1 mid_ic=0.00227 为正，应改为“early 与 late 为负、mid 接近零为正”。另“毛超额与净超额均为负”未在表中直接标注 excess_0x 为毛超额口径，读者需自行对应；implied_turnover 与 turnover 的口径差异仅以一句“需分别看待”带过，未给出两者定义差异。"
+    }
+  },
+  "passed": false,
+  "ticket": "blind-semantic-impact-1",
+  "response": "bbaa03f81114fbb1a883a943f138239e2ca7f7e3aa026e631403bfdfb40664ce"
+}

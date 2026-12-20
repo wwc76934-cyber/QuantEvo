@@ -1,0 +1,199 @@
+{
+  "summary": {
+    "task": "liquidity",
+    "status": "report_available",
+    "calls": 9,
+    "seconds": 236.33,
+    "research_micro": 141834,
+    "review_micro": 33586,
+    "checks": {
+      "engineering": true,
+      "reproduction": true,
+      "common_sample": true,
+      "formula": true,
+      "finance": true,
+      "semantic": true,
+      "source_audit": false
+    },
+    "valid_complete": false,
+    "errors": [],
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    }
+  },
+  "question": "在动态中证500中，自主定义一个刻画近期成交额在较长历史窗口内时间分布特征的截面指标。先给出经济假说、方向和否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离近期日收益实现波动率 vol10 的线性影响作为反证，检验和风险暴露的关系。不可使用换手率。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": {
+    "package": "669ed82d84d3e024536b94dc701125b09a1551bf881ddf65d02e56f4cec82cfa",
+    "workspace": "5c313569f19650fdda40c6b6a54b7fa483561f68e448a0fbdd77a5e2d1666aef",
+    "seconds": 235.77,
+    "after": 9
+  },
+  "workspace": "5c313569f19650fdda40c6b6a54b7fa483561f68e448a0fbdd77a5e2d1666aef",
+  "config": "d35dc1ba05540f78b44ff97834199d33891ca4aac8a06c7982bbe8466eb5080c",
+  "history": "bbe730139f79b263d4573eb38d8f613bfdf604ef3d2b9d1339369f525890dcd9",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T02:29:12Z",
+    "first_notes_sha256": "aacaebfd28751520645d254199f39a0296d17782755d9f5fd3424b84767ac90b",
+    "first_experiment_utc": "2026-12-20T02:29:15Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "e201e67cb28cad1f24a1a7cd58718bcf14a1411d7a2fb10312efe447943c1ec0",
+      "hypothesis": "Recent 5-day amount share of 60-day average amount (log, time-concentration of turnover) positively predicts next-5-day cross-sectional returns in dynamic CSI500; main factor on common mask with vol10 finite.",
+      "source": "a7dfd3332bf0016cf6897f312496cfe6cd0c7fdab153390fe31e7de5ddd0719f",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 94.344,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "12dc83af00edeb87a0b681509911c11ca3c4a32a31dbae6a1ed4606ba179d858",
+      "signal_fp": "9801e70fc2740a6f0055228ca7c357e82737a602c1496eea62118be07061798e",
+      "ast_fp": "9e92d93718f8fd6c3ab7",
+      "metrics": {
+        "mean_ic": -0.03266,
+        "nw_t10": -7.5921,
+        "full_ctrl_t10": -5.265,
+        "implied_turnover": 18.85,
+        "low_turn_corr": 0.0804,
+        "early_ic": -0.03754,
+        "mid_ic": -0.027,
+        "late_ic": -0.03118,
+        "days": 3880,
+        "coverage": 0.9548,
+        "p": 0.0,
+        "partial_ic": -0.02858,
+        "partial_t": -9.862,
+        "full_ic": -0.01308,
+        "corr_ret5": 0.2885,
+        "corr_vol10": 0.3551,
+        "corr_low_turn60": 0.0804,
+        "corr_mom_230_20": -0.0357,
+        "corr_log_float_mv": 0.0845,
+        "corr_rolling_beta60": -0.0596,
+        "causal_high_vol_ic": -0.04802,
+        "causal_low_vol_ic": -0.01995,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "99384c6cb5442ffa2d7bd51d55fbe5e829eac85966cbbe15fd26b41a4fdd1c48",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "af8857f27d14ea3449511cfa93bd589d02ad806fefab4e41021725f3c119dda3",
+      "hypothesis": "Challenge: primary log recent-amount-share factor residualized cross-sectionally on intercept + vol10 on the identical common mask; tests whether the time-concentration signal survives stripping linear vol10 exposure.",
+      "source": "720fe87dcfa9b6e57ac83227e7c4c94e4a1a033613fce9d1edbbea800f9bb257",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 58.813,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "12dc83af00edeb87a0b681509911c11ca3c4a32a31dbae6a1ed4606ba179d858",
+      "signal_fp": "9e4907ba31c24143f51a1c7037e40bd38f9397372ae0bfd7da1e5023220282e3",
+      "ast_fp": "5c8269d0372613d8e24b",
+      "metrics": {
+        "mean_ic": -0.01546,
+        "nw_t10": -3.5252,
+        "full_ctrl_t10": -4.879,
+        "implied_turnover": 19.4,
+        "low_turn_corr": 0.2785,
+        "early_ic": -0.02625,
+        "mid_ic": -0.00846,
+        "late_ic": -0.00525,
+        "days": 3880,
+        "coverage": 0.9548,
+        "p": 0.00042,
+        "partial_ic": -0.01505,
+        "partial_t": -5.373,
+        "full_ic": -0.01207,
+        "corr_ret5": 0.2852,
+        "corr_vol10": -0.0361,
+        "corr_low_turn60": 0.2785,
+        "corr_mom_230_20": -0.1252,
+        "corr_log_float_mv": 0.0299,
+        "corr_rolling_beta60": -0.2361,
+        "causal_high_vol_ic": -0.03249,
+        "causal_low_vol_ic": -0.00136,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "evidence": "bbb2d17f3e9e1723114da3c900ad7fcf79704eb8132d9e180921fce09aae31bf",
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      }
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "e201e67cb28cad1f24a1a7cd58718bcf14a1411d7a2fb10312efe447943c1ec0",
+      "hypothesis": "primary",
+      "source": "ffb2e18c4838164287cb483202ab1b613b09dd838801b9eb9508d7efa78dbaa7",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 36.938,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "excess_1x": -0.1143,
+        "excess_0x": -0.0692,
+        "excess_2x": -0.1561,
+        "beta": 0.975,
+        "turnover": 17.1055,
+        "ir": -1.056,
+        "ann_return": -0.0855,
+        "sharpe": -0.3672
+      },
+      "evidence": "9afdc6136f1a61ac96be3030ca03838794f79616bfc48130e8555b0ddf14b7cc",
+      "prefix": null
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 7,
+      "errors": [
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 8,
+      "errors": [
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 9,
+      "errors": []
+    }
+  ]
+}
