@@ -555,13 +555,18 @@ def _run_session_locked_g(
 
             if endpoint == "/v1/chat/completions":
                 if cfg.get("i"):
-                    if cfg.get("j"):
+                    if cfg.get("k"):
+                        from quantevo.p05k.recovery import checkpoint
+                    elif cfg.get("j"):
                         from quantevo.p05j.review import checkpoint
                     else:
                         from quantevo.p05i.control import checkpoint
                     checkpoint(root, s, elapsed_total)
                     elapsed_total = float(s.get("elapsed", 0.0)) + (time.monotonic() - start)
-                if cfg.get("i") and s.get("submitted") and elapsed_total < max_s:
+                if cfg.get("k") and (root / "pause").exists() and not s.get("submitted"):
+                    s["paused"] = True
+                    answer = {"interrupt": True}
+                elif cfg.get("i") and s.get("submitted") and elapsed_total < max_s:
                     # Local terminal acknowledgement only. Never inject a research answer.
                     answer = {"content": "Submission received for independent verification."}
                 elif s["calls"] >= s["limit"] or elapsed_total >= max_s or s.get("draft_stop"):
@@ -581,7 +586,10 @@ def _run_session_locked_g(
                             digest=use_digest,
                             verified_history=verified_history,
                         )
-                        if cfg.get("i"):
+                        if cfg.get("k"):
+                            from quantevo.p05k.recovery import project
+                            packet = project(root, s, clean, elapsed_total)
+                        elif cfg.get("i"):
                             from quantevo.p05i.control import project
                             packet = project(root, s, clean, elapsed_total)
                         elif cfg.get("h"):
@@ -674,7 +682,9 @@ def _run_session_locked_g(
                     )
 
             elif endpoint == "/research" and cfg.get("h"):
-                if cfg.get("i"):
+                if cfg.get("k"):
+                    from quantevo.p05k.recovery import dispatch
+                elif cfg.get("i"):
                     from quantevo.p05i.control import dispatch
                 else:
                     from quantevo.p05h.controller import dispatch
@@ -734,7 +744,9 @@ def _run_session_locked_g(
             proc.stdin.flush()
 
         rc = proc.wait(timeout=20)
-        if s["status"] not in ("exhausted", "budget_stopped", "egress_blocked"):
+        if cfg.get("k") and s.pop("paused", False):
+            s["status"] = "interrupted"
+        elif s["status"] not in ("exhausted", "budget_stopped", "egress_blocked"):
             s["status"] = "interrupted" if (rc or not (root / "workspace/report.md").is_file()) else "report_available"
     finally:
         if proc.poll() is None:

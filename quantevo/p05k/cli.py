@@ -1,0 +1,56 @@
+"""Use explicit subcommands for the study. All other commands use the G interface."""
+import argparse,json,sys,uuid,traceback
+from . import read,OUT,RUNS
+from .pilot import launch,location,execute
+from quantevo.p05i.audit import require
+
+
+def main():
+    argv=sys.argv[1:]
+    commands=['research','trial','contrast','monitor','pause','resume','assess','ask','export','replay','evolve','challenge','reference','score']
+    if argv and argv[0] not in commands+['-h','--help']:
+        from quantevo.p05g.cli import main as legacy
+        return legacy()
+    p=argparse.ArgumentParser()
+    sub=p.add_subparsers(dest='cmd',required=True)
+    r=sub.add_parser('research')
+    r.add_argument('question')
+    r.add_argument('--id',default='job-'+uuid.uuid4().hex[:10])
+    r.add_argument('--mode',choices=['controlled','semi-open','open'],default='semi-open')
+    r.add_argument('--budget',type=float,default=1.5,help='researcher chain CNY; audit chains charged separately')
+    for cmd in ('trial','reference','replay'):
+        sub.add_parser(cmd).add_argument('jobs',nargs='+')
+    for cmd in ('contrast','score','evolve','challenge'):sub.add_parser(cmd)
+    for cmd in ('monitor','pause','resume','assess','ask','export'):
+        q=sub.add_parser(cmd)
+        q.add_argument('id')
+        if cmd=='ask':q.add_argument('question')
+        if cmd=='export':q.add_argument('dest')
+    a=p.parse_args()
+    if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget)
+    if a.cmd=='contrast':
+        from .contrast import run
+        return run()
+    if a.cmd=='trial':
+        tasks=read(OUT/'tasks.json')
+        for slug in a.jobs:
+            task,arm,*_=slug.split('-')
+            mode,question=tasks[task]
+            try:launch(slug,question,mode,arm.upper())
+            except Exception:traceback.print_exc()
+        return
+    if a.cmd=='pause':
+        root=location(a.id)
+        require(read(root/'state.json')['status'] in ('running','awaiting_model'),'not running')
+        (root/'pause').touch()
+        return
+    if a.cmd=='resume':
+        root=location(a.id)
+        require(read(root/'state.json')['status']=='interrupted','only interrupted sessions')
+        (root/'pause').unlink(missing_ok=True)
+        return execute(root)
+    if a.cmd in ('evolve','challenge'):
+        from . import rsi
+        return getattr(rsi,a.cmd)()
+    from .workbench import dispatch
+    return dispatch(a)
