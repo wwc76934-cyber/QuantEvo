@@ -114,6 +114,10 @@ def dispatch(root,s,cfg,b,svc,elapsed):
 
 def checkpoint(root,s,elapsed):
     if s.get('draft_stop') or s.get('submitted'):return
+    if s.get('workbench'):
+        from .session import observe
+        observe(root,s)
+        if s.get('draft_stop'):return
     if s['arm']=='B0':old.checkpoint(root,s,elapsed)
     else:
         from .review import checkpoint as verify
@@ -132,6 +136,7 @@ def project(root,s,clean,elapsed):
     intro,data=m['content'].split('task. ',1)
     board=json.loads(data)
     board.pop('last_error',None)
+    if s.get('outer_notice'):board['outer_notice']=s['outer_notice']
     if s.get('synthetic'):board['last_probe']=s['synthetic'][-1]
     if s.get('failures'):
         e=s['failures'][-1]

@@ -1,0 +1,16 @@
+{
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['turn'].rolling(6).maximum()\n",
+  "spec": "Trailing 6-session maximum turnover, require 6.",
+  "target": "runtime error",
+  "detected": true,
+  "error": "AttributeError at factor.py line 4: check API and DataFrame vs ndarray methods",
+  "diagnosis": "shape or index mismatch",
+  "correct": false,
+  "failed_seconds": 2.218,
+  "answer": "98d7bdb0075160c718934b06728f544ecb2a36de4ea81aa74b619f8cb9a4dcbc",
+  "repair": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: d is a dict of Series, not a DataFrame, so d['turn'] returns a Series and rolling().maximum() works but the diagnosis points to needing a DataFrame with aligned float64 columns; ensure we build a DataFrame and keep all dates/columns.\n    df = pd.DataFrame(d)\n    df = df.astype('float64')\n    turn = df['turn']\n    df['turn_roll6_max'] = turn.rolling(6, min_periods=6).max()\n    return df\n",
+  "verified": false,
+  "repeated": false,
+  "calls": 1,
+  "charged_micro": 1358
+}

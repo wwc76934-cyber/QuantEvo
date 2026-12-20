@@ -1,0 +1,106 @@
+{
+  "ticket": "k-c2-k-final-semantic",
+  "kind": "semantic",
+  "dossier": "e9770f4b5bbf55cb997607e4097f851f29ad61b29d309b8ceb1163b4f98d2a8f",
+  "response": "fb649c2a7fe0f2c1ec61c22909fbc36e304a00dd10d1b4308000032607c62b13",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按封存公式用turn的5日/60日滚动均值（min_periods=3/40）、基线>0、取负号，且prefix_max_abs_diff=0、prefix_na_mismatch_cells=0，说明因果前缀一致；exp2按封存控制集做截面OLS残差并保留主掩码，coverage与exp1同为0.9869；exp3与exp1同hash f36117a51d58686a，组合单独计量。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存规则预先固定主信号、挑战残差控制集、三期符号、partial/full与组合门槛；exp1/exp2均报告NW t(10)的日度Rank IC及分期t，exp3报告0x/1x/2x超额，未发现结果后改符号或筛选；挑战为预设判别对照而非候选。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=0.02785、nw_t10=7.2065、三期IC均正（0.02946/0.02528/0.02825）、partial_ic=0.02513/t=9.471、full_ic=0.01216/t=5.369；exp2 mean_ic=0.00895、nw_t10=3.8696；exp3 excess_0x=-0.0106、excess_1x=-0.0537、excess_2x=-0.0949。组合门槛明确失败，故联合结论为拒绝而非证据不足。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将结论限定为“联合命题被拒绝，不是对总体零假设的统计拒绝”；正确区分exp1主信号与exp2挑战残差，指出exp2晚期IC=-0.00178、NW t=-0.377为反向证据但不改变封存挑战门槛；明确残差检验不能做因果归因或量化ret5解释比例，且未把负毛超额归因于费用。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按封存联合规则，exp1与exp2各自门槛满足，但exp3组合门槛要求1x与2x年化超额均严格为正，实际excess_1x=-0.0537、excess_2x=-0.0949，且excess_0x=-0.0106亦为负；任一失败即拒绝联合命题。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3在1x成本年化超额-5.37%、2x成本-9.49%，均非严格正，未通过“1x与2x成本下年化超额均为正”的组合筛选规则；0x毛超额-1.06%进一步表明负超额并非仅由费用造成。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "符号与单位一致：exp1 mean_ic=0.02785为正，三期IC均正；exp2整体IC=0.00895为正但晚期-0.00178；exp3 excess以小数报告并在表中转为百分比（-0.0537→-5.37%）。报告正确说明low_turn60为换手均值负数、高换手对应负相关，且高低波动按市场日期分组；未把期间差异或残差IC当作显著性/因果证据。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "所有联合门槛均被逐项核对：exp1主IC、NW t、三期符号、partial、full均达标；exp2挑战整体IC与NW t达标；exp3组合1x/2x超额为负导致联合命题拒绝。报告明确这是对联合命题的拒绝而非总体零假设的统计拒绝，未声称机制被证明或不存在。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持证据（exp1三期均正、partial/full为正、exp2整体IC与t达标）与反向证据（exp2晚期IC=-0.00178、NW t=-0.377；exp3毛/净超额均负），并将近期残差转负解释为“可能被反转/波动结构主导（假设性解释，非因果）”，未把未检验机制当作结论。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确IC显著不等于可交易、残差IC不能度量ret5解释份额、不能从残差或符号推断其他策略盈利；指出全样本内多重检验与选择风险、Top50双周构建与信号衰减的可能交互、高换手（exp3 turnover=15.5159）及毛收益为负，并列出未测试的下一步设想。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出实际公式（s_turn5/s_turn60-1、signal=-shock、残差OLS控制集）、样本掩码、分期表与组合表；数值与metrics一致（如exp1 full_ctrl_t10=5.369、exp2 late NW t=-0.377、exp3 excess_0x=-1.0600%），结论与封存规则一致，未出现无支撑断言。"
+    }
+  }
+}

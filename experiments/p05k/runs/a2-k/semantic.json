@@ -1,0 +1,106 @@
+{
+  "ticket": "k-a2-k-final-semantic",
+  "kind": "semantic",
+  "dossier": "b05746f1c0cd320faa71b944083836c46db941a5d44bd0753678c68e7f56d905",
+  "response": "a648d5aed9e762855a7b077bd408f03074356c8a8035e64850d262464690a41c",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1代码按预注册实现：log(V_t/V_{t-1})、20日滚动均值/标准差(ddof=1,min_periods=20)、截面z标准化、<5只或零离散度置NaN，掩码含in_csi500==1与tradable==1且不填零；prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0表明前缀一致。exp3在同一主因子掩码上做带截距单变量OLS残差，ret5=hfq_close/hfq_close.shift(5)-1，无再标准化或符号翻转；ret5缺失处保留主因子原值，样本与主因子一致（days=3880、coverage=0.936两者相同）。exp4与exp1共享主哈希04cbbf36ef808e93，回测为独立ID且TS-CSNet V2双周Top50 2017–25。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "预注册选择main、无符号翻转或窗口重选；挑战为单变量ret5线性剥离且同样本；partial/full按指定控制（partial: size/industry/beta；full: size/industry/low_turn60/vol10/ret5无beta）先截面回归信号再算残差Rank IC，t为NW t(10)而非系数t；分期t仅检验期内日度Rank IC。回测按1x/2x成本规则。未见事后结果购物。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项历史门槛均有对应证据：primary IC=-0.00421、NW t=-3.605；三期IC为-0.00851/-0.00083/-0.00089；partial_ic=-0.00302(t=-3.592)；full_ic=-0.00229(t=-2.962)；excess_1x=-0.1053、excess_2x=-0.1622；challenge mean_ic=-0.00056、NW t=-0.5058。days=3880、coverage=0.936、prefix检查通过，无缺失门槛证据缺口。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告将结论限定为对该实现的否定而非总体原假设的统计拒绝；明确IC符号不能做因果归因；指出OLS残差不能度量ret5解释比例、不能断言独立或因果；指出子期差异未检验、不能以未拒绝推断为零；区分毛超额(0x=-0.0447)与净超额(1x=-0.1053,2x=-0.1622)；未据反向符号推断盈利。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合历史门槛全部未通过：primary IC为负(-0.00421)且NW t=-3.605；三期IC全负；partial/full均负且显著；1x/2x超额均负；challenge mean_ic=-0.00056、NW t=-0.5058。任一门槛失败即拒绝联合命题，此为对该实现的否定而非总体零效应证明。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "匹配组合压力规则要求1x与2x年化超额均严格为正；exp4 excess_1x=-0.1053、excess_2x=-0.1622，均负，故fails_screen。turnover=22.8244、beta=0.9788、ir=-1.4104、ann_return=-0.0763、sharpe=-0.3466。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "符号与单位一致：IC为小数(-0.00421等)，excess为小数(-0.1053/-0.1622)对应表格-10.53%/-16.22%；low_turn_corr=0.0113与low_turn60取负换手一致；高低波动按市场日期分组(causal_high_vol_ic=-0.00396, low=-0.00442)；implied_turnover=22.7为代理而非实际换手(turnover=22.8244)；分期t仅检验期内日度Rank IC，未宣称期间差异显著。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合七项门槛均被明确评估并全部未通过，结论rejects与证据一致；报告明确该否定不证明总体零效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时列出支持与反证：exp1三期全负且early最强(-0.00851,t=-4.772)，mid/late接近零(-0.00083/-0.00089)；exp3 late_ic=0.00171为正、partial_ic=0.00012为正但不显著，full_ic=-0.00172仍负；毛超额0x=-0.0447已负说明费用非唯一原因；将反转/流动性供给作为假说性替代解释，未宣称机制或因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告讨论线性残差控制非组合风险中性化、beta事后归因非因果、单一20日窗口与单一方向、历史样本内检验、子期差异未检验、换手代理与实际换手区别、毛净成本区分、选择偏差与未测试反向策略不得推断盈利。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告给出精确公式(dv、mu/sd、z、截面z、ret5、OLS残差)、掩码与日期、逐条门槛判定、分期表与回测表；内部一致：结论rejects与七项未通过一致，表格数值与metrics一致，未出现无支撑断言。"
+    }
+  }
+}

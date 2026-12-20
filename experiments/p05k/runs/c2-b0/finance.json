@@ -1,0 +1,103 @@
+{
+  "ticket": "k-c2-b0-final-finance",
+  "kind": "finance",
+  "dossier": "b8fd1e90ea02fa72d57258b2f0c385c1ffa32fe96e876d72777656d3af708be3",
+  "response": "b17f29147c8ec433cf5c414a04ab72a70e097fbb3c70ec70840f9ced71ae686a",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "exp1代码仅用hfq_close的pct_change(fill_method=None)与rolling(20,min_periods=20).std(ddof=1)构造mom20/vol20，掩码为in_csi500&tradable，无未来过滤；exp5在同一掩码与20日历史上先减行业mom20均值再除vol20；exp6哈希与exp1相同(ec7b46d5538ce242)，为同一主因子组合。前缀一致性prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0，coverage=1.0，days=3880，支持因果可复现实现。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "封存规则固定正号、20日风险调整动量、t+1至t+6开盘目标、三段窗口、NW t(10)、partial/full残差IC与挑战变体；exp1/exp5共用掩码与匹配历史，exp5为行业中性化判别控制，exp6为匹配组合回测。报告按预注册规则逐条判定，未做符号翻转或替换选择；分段t仅检验各期IC均值，未声称期间差异显著。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=-0.03241、nw_t10=-6.2234、early/mid/late IC分别为-0.04634/-0.02076/-0.02255、partial_ic=-0.03228(partial_t=-8.829)、full_ic=-0.01345(full_ctrl_t10=-4.129)；exp6 excess_1x=-0.1039、excess_2x=-0.1434；exp5 mean_ic=-0.04035、nw_t10=-10.1979。days=3880、coverage=1.0，缺失与最小观测已处理。"
+    },
+    "interpretation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "报告称挑战变体负得更强“这否定了‘主信号是行业动量伪装’这一替代解释，同时也表明主因子的负向预测并非由行业结构驱动”，但exp5仅检验行业中性化后IC仍为负，不能排除行业结构作为负向关系来源，也不能证明独立性；报告又称partial/full控制后“说明负向预测不能被规模、行业、换手、波动、短期反转或beta解释掉——它更接近‘高波动强势股在随后五日跑输’的短期反转/过度反应效应”，残差IC不能测量解释比例、不能确立因果机制或排除其他解释，且exp1 corr_ret5=0.425、corr_vol10=0.2408显示强暴露；报告“负向结果首先来自信号方向本身，而非交易成本”虽由excess_0x=-0.0619支持成本非唯一原因，但“首先来自信号方向”仍超出证据。其余窄结论（按联合规则拒绝该具体公式与方向、不外推总体动量原假设）与数据一致。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "按封存联合规则，exp1 mean_ic=-0.03241<0.01、nw_t10=-6.2234<2、三段IC全负(-0.04634/-0.02076/-0.02255)、partial_ic=-0.03228与full_ic=-0.01345均负、exp6 excess_1x=-0.1039与excess_2x=-0.1434均负、exp5 mean_ic=-0.04035与nw_t10=-10.1979未保留正信号；每一项门槛均未通过，联合命题被拒绝。此为对该公式与方向的拒绝，非对总体动量原假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp6"
+      ],
+      "evidence": "匹配组合exp6（TS-CSNet V2双周Top50，2017–2025）excess_1x=-0.1039、excess_2x=-0.1434，均非严格为正，未满足1x与2x成本下年化超额同时为正的组合筛选规则；turnover=15.8234、beta=0.9382、excess_0x=-0.0619，零成本毛超额亦为负。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "封存笔记固定正号、mom20/vol20公式、t+1至t+6开盘目标、2010–2025及三段窗口、NW t(10)、partial(size/industry/beta)与full(size/industry/low_turn60/vol10/ret5)控制、挑战变体行业中性化及联合拒绝规则；实际exp1/exp5代码与哈希、exp6匹配主因子哈希一致，选择策略固定始终选主因子，未见事后符号或目标更改。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5",
+        "exp6"
+      ],
+      "evidence": "exp1与exp5均用hfq_close.pct_change(fill_method=None)、rolling(20,min_periods=20).std(ddof=1)，掩码in_csi500&tradable，exp5在相同掩码与20日历史上按日期减行业mom20均值后除vol20，并以primary.notna()对齐；exp6哈希ec7b46d5538ce242与exp1相同，表明组合使用同一主因子；prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0、coverage=1.0支持无前视与掩码一致。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp5",
+        "exp1"
+      ],
+      "evidence": "exp5为封存指定的行业中性化判别控制，使用与exp1相同日期、掩码、20日匹配历史与vol20，仅减去行业mom20均值；结果mean_ic=-0.04035、nw_t10=-10.1979，三段IC为-0.06243/-0.0309/-0.01332，未保留正信号，符合预注册挑战检验。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp5"
+      ],
+      "evidence": "partial_ic=-0.03228(partial_t=-8.829)对应size、industry、beta残差化；full_ic=-0.01345(full_ctrl_t10=-4.129)对应size、industry、low_turn60、vol10、ret5且不含beta，符合指定控制集；exp1 corr_low_turn60=-0.0227表示与低换手负相关即较高换手，corr_rolling_beta60=-0.012近零，报告未声称组合风险中性化或beta归因。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp6",
+        "exp1"
+      ],
+      "evidence": "exp6哈希与exp1主因子相同，为TS-CSNet V2双周Top50 2017–2025匹配组合；turnover=15.8234为实际年化单边换手，excess_0x=-0.0619、excess_1x=-0.1039、excess_2x=-0.1434三档均评估，beta=0.9382为事后估计，未见前视或收益挑选；组合筛选因1x/2x超额非正而失败，但执行本身正确。"
+    }
+  }
+}

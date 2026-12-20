@@ -1,0 +1,519 @@
+{
+  "summary": {
+    "task": "b1-j",
+    "arm": "J",
+    "mode": "semi-open",
+    "process": {
+      "errors": 4,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 0,
+      "max_streak": 1,
+      "rejected_repeats": 2,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 109.797,
+      "synthetic_seconds": 0,
+      "calls_left": 10,
+      "remaining": 1.264342,
+      "model_seconds": 48.188,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 14,
+    "status": "exhausted",
+    "seconds": 176.39,
+    "research_micro": 235658,
+    "draft_micro": 21800,
+    "final_micro": 0,
+    "total_micro": 257458,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": true,
+      "stability": true,
+      "risk": true,
+      "incremental": true,
+      "portfolio": false,
+      "countertest": true
+    },
+    "financial_conditions": null
+  },
+  "question": "在动态中证500研究隔夜跳空与后续日内走势之间的关系能否提供预测信息。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "f202a72a30b6cb2f373753bbcf1a9aeb54a91b64570fd6707c5570b9aabb4fa0",
+  "config": "185035577ab009e553fd3510b786dc613d64a9aff54cf00eab33ea85e374fcd7",
+  "history": "8a95b1ac8dde555e4e66e51e7ab5cd442358213741942a3393fed1c0c93eb17a",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T12:45:44Z",
+    "first_notes_sha256": "89e07424d5a99ea1e0b2dd8c77b646648fe1cfb9768d8a43915738b27c0dc2ff",
+    "first_experiment_utc": "2026-12-20T12:45:47Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "0c4d28a076384d268969d2850bbc991160d952b0831e897bdb11ddd9b84183cb",
+      "hypothesis": "Overnight gap (open_t/close_{t-1}-1) positively predicts next 5-day open-to-open return in dynamic CSI500; signed primary, common finite mask with ret5, min 30 names",
+      "source": "c2f9f3ab29dd301ad5b8ed26a4ee369c1ccbefa09bbc62e47780854412971e20",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 56.844,
+      "reuse": false,
+      "at_call": 7,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "059a7ac5ac82e7fb917598733314cc68c846355edb98486830dd57a648a9ae85",
+      "ast_fp": "c0d8dd3b5d10bbec1515",
+      "metrics": {
+        "mean_ic": 0.01134,
+        "nw_t10": 7.0751,
+        "full_ctrl_t10": 8.342,
+        "implied_turnover": 22.15,
+        "low_turn_corr": 0.0637,
+        "early_ic": 0.01129,
+        "mid_ic": 0.01308,
+        "late_ic": 0.00922,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.01173,
+        "partial_t": 9.881,
+        "full_ic": 0.00942,
+        "corr_ret5": 0.0401,
+        "corr_vol10": -0.0754,
+        "corr_low_turn60": 0.0637,
+        "corr_mom_230_20": -0.0031,
+        "corr_log_float_mv": 0.0048,
+        "corr_rolling_beta60": -0.0173,
+        "causal_high_vol_ic": 0.01241,
+        "causal_low_vol_ic": 0.01045,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.01129,
+          "nw_t10": 4.58,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.01308,
+          "nw_t10": 5.316,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.00922,
+          "nw_t10": 2.556,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "4646882b773f32f0a7e0d7bd26a64f6c19e3d369a52aa8cf6e766091a2808659"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "d771787f7089a2e197b32e6bf86766ecd9d6f764cfef0a34cf3def456c860410",
+      "hypothesis": "Matched challenge: cross-sectional OLS residual of overnight gap on ret5 with intercept, same dates and common finite mask; tests whether gap information survives the 5-day return nuisance",
+      "source": "4c0c349219fc436fe5c73eeee506773c807c56c008f0dc56ab61e5e08cd69a1a",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 33.781,
+      "reuse": false,
+      "at_call": 8,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "d275368069827bd44c41ffc8630e04cced80ee4ae1811296181a5c86e39d0ba6",
+      "ast_fp": "645ce8297e9dc86098cb",
+      "metrics": {
+        "mean_ic": 0.01739,
+        "nw_t10": 10.1892,
+        "full_ctrl_t10": 9.16,
+        "implied_turnover": 22.17,
+        "low_turn_corr": 0.06,
+        "early_ic": 0.02339,
+        "mid_ic": 0.01395,
+        "late_ic": 0.01114,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.01749,
+        "partial_t": 12.726,
+        "full_ic": 0.01066,
+        "corr_ret5": -0.1442,
+        "corr_vol10": -0.0894,
+        "corr_low_turn60": 0.06,
+        "corr_mom_230_20": -0.0035,
+        "corr_log_float_mv": -0.0087,
+        "corr_rolling_beta60": -0.0203,
+        "causal_high_vol_ic": 0.02074,
+        "causal_low_vol_ic": 0.01461,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.02339,
+          "nw_t10": 8.291,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.01395,
+          "nw_t10": 5.266,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.01114,
+          "nw_t10": 3.536,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "91b350f49e18bc8e549fcad144e204edcaaef04bcf2828a80569892fa6caf217"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "0c4d28a076384d268969d2850bbc991160d952b0831e897bdb11ddd9b84183cb",
+      "hypothesis": "primary",
+      "source": "40cd2af8bc41470b7b001f1fe3d47fa6766718091c6a1e6533011356351b9d6d",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 19.172,
+      "reuse": false,
+      "at_call": 10,
+      "metrics": {
+        "excess_1x": -0.0495,
+        "excess_0x": 0.012,
+        "excess_2x": -0.1073,
+        "beta": 1.016,
+        "turnover": 21.8479,
+        "ir": -0.5759,
+        "ann_return": -0.0186,
+        "sharpe": -0.0813
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "25b89b2bc0319a5eb3d3f0ae81006997c1853704c491a21aee08021bee717ce7"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 11,
+      "draft": "7211f55c8d2d1288b27b0d3dedae6478245cb9d8e34c7c084e9d0d4b01a49ccf",
+      "errors": [
+        "Residual comparisons cannot establish dependence, drivers or attribution shares."
+      ]
+    },
+    {
+      "after": 12,
+      "draft": "8356f910029aef278da6c21a82e7eaa197fdeca35a483425e5f619c95dfbaab3",
+      "errors": [
+        "Independent check grounding exp1,exp2,exp3 存在单位与符号表述错误：exp1 的 corr_low_turn60=0.0637、exp2 为 0.06，而 low_turn60 取换手均值的负数，故正相关表示与高换手相关（即低换手指标负相关）；报告却写“均为正（低换手为正相关，即与**高换手**相关）”，括号内“低换手为正相关”与定义矛盾。另将 exp3 的 beta=1.016 描述为“组合基本是市场中性附近的多空/选股暴露”，但 beta 接近 1 并非市场中性，且该组合为 Top50 多头组合，报告未说明其基准与多空结构，属无依据推断。其余数值（exp1 mean_ic 0.01134、nw_t10 7.0751、partial_t 9.881、full_ctrl_t10 8.342；exp2 0.01739/10.1892；exp3 excess_1x -4.95%、excess_2x -10.73%、excess_0x 1",
+        "Independent check limits exp1,exp2,exp3 报告称“成本是组合门槛失败的直接原因”，但 exp3 的 excess_0x=+1.20% 为正、excess_1x=-4.95%、excess_2x=-10.73%，成本确实使毛超额转负，然而报告未讨论 exp3 的 beta=1.016 与基准选择、Top50 多头组合的选股偏差、以及回测仅 2017–25 而 IC 覆盖 2010–25 的样本范围差异；也未说明 exp3 与 exp1 使用同一代码哈希（0c4d28a076384d26）而策略为独立 ID 的含义。此外报告称“实际换手与两个信号代理换手是不同度量”，但未给出 exp3 turnover 21.8479 与 implied_turnover 22.15/22.17 的换算关系，限制讨论不完整。",
+        "Independent check report exp1,exp2,exp3 报告整体结构完整、公式与代码一致（gap=open_t/close_{t-1}-1、ret5=close/close.shift(5)-1、带截距横截面 OLS 残差、公共掩码含 ret5 有限与每日≥30 只），并正确区分 NW t 为日度 Rank IC 序列的 t 而非系数 t、partial/full 为线性残差 IC 而非组合中性化。但存在内部不一致表述：将 beta=1.016 描述为“基本是市场中性附近的多空/选股暴露”，与 Top50 多头组合及 beta≈1 的事实不符；且“低换手为正相关”一句与 low_turn60 取负号的定义自相矛盾，影响可读性与解释准确性。"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "experiment": "exp1",
+      "source": "1f1e9aa3b5704531f175c066df6e82b0812fa0c06dfb0459469946703f963051",
+      "file": "report.md",
+      "line": null,
+      "expected": "check exact cited evidence and interpretation",
+      "observed": "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+      "after": 11,
+      "previous": null,
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 13,
+        "seconds_left": 1043,
+        "tools_left": 13,
+        "cny_left": 1.3448,
+        "missing_roles": [],
+        "recent_seconds": [
+          56.844,
+          33.781,
+          19.172
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check exact cited evidence and interpretation",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "experiment": "exp1",
+      "source": "b78ad03c164dd24329e708d93283621a1c0844dbad6b5ac0eb41b3efe72a063d",
+      "file": "report.md",
+      "line": null,
+      "expected": "check exact cited evidence and interpretation",
+      "observed": "Independent check grounding exp1,exp2,exp3 存在单位与符号表述错误：exp1 的 corr_low_turn60=0.0637、exp2 为 0.06，而 low_turn60 取换手均值的负数，故正相关表示与高换手相关（即低换手指标负相关）；报告却写“均为正（低换手为正相关，即与**高换手**相关）”，括号内“低换手为正相关”与定义矛盾。另将 exp3 的 beta=1.016 描述为“组合基本是市场中性附近的多空/选股暴露”，但 beta 接近 1 并非市场中性，且该组合为 Top50 多头组合，报告未说明其基准与多空结构，属无依据推断。其余数值（exp1 mean_ic 0.01134、nw_t10 7.0751、partial_t 9.881、full_ctrl_t10 8.342；exp2 0.01739/10.1892；exp3 excess_1x -4.95%、excess",
+      "after": 12,
+      "previous": "1f1e9aa3b5704531f175c066df6e82b0812fa0c06dfb0459469946703f963051",
+      "changed_lines": [
+        46,
+        47,
+        48,
+        49
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 12,
+        "seconds_left": 1040,
+        "tools_left": 13,
+        "cny_left": 1.3228,
+        "missing_roles": [],
+        "recent_seconds": [
+          56.844,
+          33.781,
+          19.172
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check exact cited evidence and interpretation",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "experiment": "exp1",
+      "source": "b78ad03c164dd24329e708d93283621a1c0844dbad6b5ac0eb41b3efe72a063d",
+      "file": "report.md",
+      "line": null,
+      "expected": "check exact cited evidence and interpretation",
+      "observed": "Independent check grounding exp1,exp2,exp3 存在单位与符号表述错误：exp1 的 corr_low_turn60=0.0637、exp2 为 0.06，而 low_turn60 取换手均值的负数，故正相关表示与高换手相关（即低换手指标负相关）；报告却写“均为正（低换手为正相关，即与**高换手**相关）”，括号内“低换手为正相关”与定义矛盾。另将 exp3 的 beta=1.016 描述为“组合基本是市场中性附近的多空/选股暴露”，但 beta 接近 1 并非市场中性，且该组合为 Top50 多头组合，报告未说明其基准与多空结构，属无依据推断。其余数值（exp1 mean_ic 0.01134、nw_t10 7.0751、partial_t 9.881、full_ctrl_t10 8.342；exp2 0.01739/10.1892；exp3 excess_1x -4.95%、excess",
+      "after": 13,
+      "previous": "b78ad03c164dd24329e708d93283621a1c0844dbad6b5ac0eb41b3efe72a063d",
+      "changed_lines": [],
+      "repeat": 1,
+      "remaining": {
+        "model_calls_including_next": 11,
+        "seconds_left": 1026,
+        "tools_left": 13,
+        "cny_left": 1.2912,
+        "missing_roles": [],
+        "recent_seconds": [
+          56.844,
+          33.781,
+          19.172
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "inspect actual file, diagnose and change; validate before retry",
+      "phase": "Replan"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "experiment": "exp1",
+      "source": "b78ad03c164dd24329e708d93283621a1c0844dbad6b5ac0eb41b3efe72a063d",
+      "file": "report.md",
+      "line": null,
+      "expected": "check exact cited evidence and interpretation",
+      "observed": "Independent check grounding exp1,exp2,exp3 存在单位与符号表述错误：exp1 的 corr_low_turn60=0.0637、exp2 为 0.06，而 low_turn60 取换手均值的负数，故正相关表示与高换手相关（即低换手指标负相关）；报告却写“均为正（低换手为正相关，即与**高换手**相关）”，括号内“低换手为正相关”与定义矛盾。另将 exp3 的 beta=1.016 描述为“组合基本是市场中性附近的多空/选股暴露”，但 beta 接近 1 并非市场中性，且该组合为 Top50 多头组合，报告未说明其基准与多空结构，属无依据推断。其余数值（exp1 mean_ic 0.01134、nw_t10 7.0751、partial_t 9.881、full_ctrl_t10 8.342；exp2 0.01739/10.1892；exp3 excess_1x -4.95%、excess",
+      "after": 14,
+      "previous": "b78ad03c164dd24329e708d93283621a1c0844dbad6b5ac0eb41b3efe72a063d",
+      "changed_lines": [],
+      "repeat": 2,
+      "remaining": {
+        "model_calls_including_next": 10,
+        "seconds_left": 1023,
+        "tools_left": 13,
+        "cny_left": 1.2643,
+        "missing_roles": [],
+        "recent_seconds": [
+          56.844,
+          33.781,
+          19.172
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "stop",
+      "phase": "Stop"
+    }
+  ],
+  "probes": [],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "32996746e753ff446ed2bcd1190f95c968178bf2980657349599a55a749e90be",
+      "answer": "c48b0f57c80bcb2755606b7c2107536e7acad26a5dc02253f2361268288e7d15",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "cfaf0ca572c791c13f0be4fe4b100987f4522e12fb5bac5528636252f5acaee8",
+      "answer": "6034d578eebd22b2f9a475d9ef377704d21532988a8e48544e1b43e67e9e16c8",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "cf0e876c744b3ba747b48a3a588969d96b31407544dde880487498a50426d689",
+      "answer": "4c5ff50d4455d8b50e1540e3ee359cb03d54a58447c66e87a6fa003038308767",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "0ba918956268c803e2221b7f21a5de108b9deac7f2a131747491df9a98599007",
+      "answer": "d1e7fcbfb46d5af36c81d3a9d042a377bd40802c3b5df9668e1937873a0078eb",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "06c11a6d8e1890ed784eb27e30f70e9029e5d43f9f40910ab7da957c3c2f971f",
+      "answer": "010d44bea202964b49fb4cc6857027b702d6105698832f9ad72a07fd89de2e08",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "e1c5c60846d5a3ed3a80d5ff8f6d48bfeae7c06e465f205be172c3a86c4cb001",
+      "answer": "3a83017aa6fefc797d421616731be108db8f55ce83dbb340eef564b6b2008662",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "926b5e729081107dbc88312c459d73d30c20c9bd9048a76e6fcd8fc45701d72e",
+      "answer": "ad6ca0182fbcb083e5a1e94751c97b614f506d2b66b3e089e2ce7274b7036fa9",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "f9805de935f3f09144cc08dd415be1c0d3dd100f2c124de552709ddab36eb006",
+      "answer": "4d4f0e6e431ce218f2c208733cc660520159b5d9f41bbec1d3021cecdd6309b9",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "4b541923828888d6b9c52b7226ca3694d52b03514da2f5481d5436117b5bd8c1",
+      "answer": "d871e7740035b2a675e528e92d5ac9ed1adab55d4e18fa6c2faa60b5bcccad35",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "99580d7f15bd13738d060c48cc58f6167cba1003b024dddc35e6064931242d90",
+      "answer": "05f8fe094af28c34025b8ec8557503804fcfbab44617cf3d894df75a14bbd2cb",
+      "fault": null
+    },
+    {
+      "call": 11,
+      "request": "0677291ffb5c1591464c0c311904247026ec24efd57e0acf049ca7ae04c68270",
+      "answer": "9b35febb8686e08e50a1d5b36ce0b13f4127bdc34c87661161a7390d5fd03263",
+      "fault": null
+    },
+    {
+      "call": 12,
+      "request": "174b312c03694cc902b68e24ca3e20f60ae5f3b723a71c3b6b5ec88d62ccff3b",
+      "answer": "0709dbe54205badb189aceb3786d800b549b3d612d16b2ceab9ed92927d6fab9",
+      "fault": null
+    },
+    {
+      "call": 13,
+      "request": "a56b13779cc86e9949bbe6170c99265928e4ee74b445ed84f94a659561623e91",
+      "answer": "58e8715b46ac7b8ebc4296bf7c298eb4396ae0f28627282d6369d8f205320553",
+      "fault": null
+    },
+    {
+      "call": 14,
+      "request": "719e900d5ac853d10e572fc82526a5c67cc9dd5fa9ae97eedfb05fef9a1f1b4d",
+      "answer": "00147969b6d01bd115b62731dee2539a1b5d46395167b4f7b8f714c4f1b848ba",
+      "fault": null
+    }
+  ]
+}

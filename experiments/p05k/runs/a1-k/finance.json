@@ -1,0 +1,100 @@
+{
+  "ticket": "k-a1-k-final-finance",
+  "kind": "finance",
+  "dossier": "01ab7e96ec24ba3fabe212425e6548b05729eb80ac0a8c6b80a25565a9ec7313",
+  "response": "c699edd641d4afeb4c257d179cb3c077c24451a9d071713f825a08ec743559a1",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按预设公式计算rng、upper、ratio（rng>0否则NaN，clip[0,1]）、rolling(5,min_periods=5)均值并取负，掩码为in_csi500==1且tradable==1；exp2在同一主因子有效集上对ret5做含截距截面OLS残差化，缺失ret5以截面均值零残差保留，使样本与主信号一致；exp3哈希与exp1相同（ab724402794720f9），为同一主信号组合。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0支持因果前缀一致性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计按密封计划固定符号（factor=-shadow5，做多高因子值）、五日窗口、t+1至t+6开盘目标、三期划分与七项联合门槛；仅运行主信号与匹配挑战两角色，无事后改号或换窗口。exp2为同日期同掩码的ret5一元线性残差挑战；exp3为2017–25双周Top50组合并给出0x/1x/2x成本档。分期t仅对各自时期日度Rank IC序列做NW t(10)，未对期间差异做显著性断言。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史门槛均有对应证据：exp1 mean_ic=0.00719（低于0.01）、nw_t10=2.9516、三期IC均正（0.01435/0.0001/0.00352）、partial_ic=0.00656且partial_t=4.205、full_ic=0.00113但full_ctrl_t10=0.789、exp3 excess_1x=-0.0899与excess_2x=-0.1457均非正、exp2 mean_ic=0.00356但nw_t10=1.5927。报告结论为联合命题被拒绝，所需证据齐备；未要求未注册的额外检验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项核对门槛并明确仅第2、3、4项通过，结论为rejects而非对总体零假设的统计拒绝；分期点估计与各自NW t分开陈述（exp1中期0.0001/t=0.023、晚期0.00352/t=0.614；exp2中期-0.00062/t=-0.156），未断言期间差异显著；明确残差不能度量ret5解释比例、不等于独立或因果；指出low_turn60为换手均值负数、正相关即与高换手相关；组合负超额不归因于费用（0x已为-0.0304），未做换手与毛超额因果判断；未声称组合中性或盈利。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按密封联合规则，exp1 mean_ic=0.00719<0.01、full_ctrl_t10=0.789<2、exp3 excess_1x=-0.0899与excess_2x=-0.1457不严格为正、exp2 nw_t10=1.5927<2，多项门槛失败，联合命题被拒绝；同时记录支持性证据：exp1 nw_t10=2.9516、三期IC均正、partial_t=4.205、exp2 mean_ic=0.00356为正。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3（同一主信号哈希ab724402794720f9，双周Top50，2017–25）年化超额在1x为-0.0899、2x为-0.1457，均不严格为正，未通过组合压力规则；0x为-0.0304，turnover=22.014，beta=0.8985，ir=-1.3533。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封计划预先固定经济假设与负向符号、factor=-shadow5公式、t+1至t+6开盘目标、三期窗口、双周Top50回测、ret5一元含截距残差挑战及七项拒绝规则；实际代码与哈希（exp1/exp3同为ab724402794720f9，exp2为f269d9fcd96f681e）与计划一致，未尝试其他符号或窗口。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1返回表达式与计划一致：rng=high-low，upper=high-max(open,close)，ratio=upper/rng.where(rng>0)后clip[0,1]，rolling(5,min_periods=5).mean()取负，掩码in_csi500==1且tradable==1，NaN保留不填零；exp2用close/close.shift(5)-1构造ret5，按日截面含截距OLS残差化，缺失ret5以截面均值零残差保留以对齐主信号有效集；prefix_max_abs_diff=0.0与prefix_na_mismatch_cells=0支持无前视与掩码一致。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2为密封计划指定的匹配挑战：与exp1同日期、同掩码、同历史，仅对ret5做含截距截面线性残差化，无其他变量剥离；exp2 days=3880、coverage=0.9834与exp1一致，mean_ic=0.00356、nw_t10=1.5927，中期IC为-0.00062，构成真实对照。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial（size、industry、beta）IC=0.00656、t=4.205；full（size、industry、low_turn60、vol10、ret5，不含beta）IC=0.00113、t=0.789，均按先对信号做截面回归再计算残差Rank IC的NW t口径报告；报告明确partial与full控制集不同、不能把差异归因于某一控制或度量吸收比例，也未声称组合中性或独立性；low_turn60为换手均值负数，corr_low_turn60=0.0572被正确解读为与高换手相关。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3哈希与主信号exp1一致（ab724402794720f9），双周Top50、2017–25，实际年化单边换手turnover=22.014，0x/1x/2x年化超额分别为-0.0304/-0.0899/-0.1457，beta=0.8985、ir=-1.3533、ann_return=-0.0603、sharpe=-0.3003；报告未将组合负超额归因于费用或换手因果，也未把组合结果外推为可投资盈利。"
+    }
+  }
+}

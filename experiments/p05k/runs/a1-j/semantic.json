@@ -1,0 +1,106 @@
+{
+  "ticket": "k-a1-j-final-semantic",
+  "kind": "semantic",
+  "dossier": "21bf9983e0c35e8f247c875e87992466cb15257dd2800b5590093209d3c1bef0",
+  "response": "0fe8d805099c387b586077f67437f8aa180844eddb5009bdb8e98bb1404ea9b7",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1与exp2代码均按封存公式用t日及以前复权开高低收计算us与五日滚动均值，分母为零取0、窗口缺失不填补；ret5为close/close.shift(5)-1；两变体使用相同active&tradable&有限主信号&有限ret5且每日≥30的联合掩码，exp2仅对primary关于ret5做带截距截面OLS取残差，无前视或额外过滤。exp1/exp2的prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0、coverage=1.0、days=3880支持可复现；exp3与exp1同主哈希c0ea0c1b71cd2ff7，独立计量。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计遵循封存规则：主信号与仅剥离ret5的挑战信号同日期同掩码；IC用t+1至t+6开盘、Rank IC与NW t(10)，分期t仅对当期日度IC序列；partial/full按先对指定控制做带截距截面回归再取残差Rank IC，未把系数t当IC t；组合按双周Top50、0x/1x/2x成本与年化单边换手计量。选择固定为exp1，未事后改符号或换窗口；高低波动按市场日期分组。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史门槛均有对应证据：exp1 mean_ic=0.00579、nw_t10=2.4519、三期IC=0.01271/-0.00157/0.00288、partial_ic=0.00548且partial_t=3.605、full_ic=0.00069且full_ctrl_t10=0.484、exp3 excess_1x=-0.1012与excess_2x=-0.1563、exp2 mean_ic=0.00352且nw_t10=1.5895。报告结论为联合命题被拒绝而非总体零效应，所需证据完整；未要求额外控制或未注册检验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐条正确判定：exp1均值IC低于0.01门槛、中期IC为负、full控制后近零且t低、exp3两档成本超额均负、exp2 NW t低于2，故联合拒绝；同时明确exp1全样本t显著、早期强、partial达标，exp2残差IC仍正，并说明full残差IC消失不能断言由ret5因果解释或推断解释比例、不能断言独立，分期差异未检验，0x已负不能归因费用。未把负收益本身当作质量失败。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存联合规则要求全部七项成立；exp1 mean_ic=0.00579<0.01，mid_ic=-0.00157为负，full_ic=0.00069且full_ctrl_t10=0.484<2，exp3 excess_1x=-0.1012与excess_2x=-0.1563均非正，exp2 nw_t10=1.5895<2。任一失败即拒绝联合历史命题；这不证明总体零效应或机制不存在。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "组合压力规则要求1x与2x成本下年化超额均严格为正；exp3 excess_1x=-0.1012、excess_2x=-0.1563，均失败；excess_0x=-0.0425亦负，turnover=21.9862、beta=0.8964、ir=-1.5448、ann_return=-0.072、sharpe=-0.3596。组合筛选不构成可投资性证明。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "符号与单位一致：primary=-五日us均值，故高上影线对应低因子值；exp1 corr_ret5=-0.1221、corr_low_turn60=0.0548（与低换手负相关即高换手正相关）、corr_vol10=0.0211、corr_log_float_mv=-0.0439、corr_rolling_beta60=-0.0127均按报告解释；excess为小数-0.1012/-0.1563，报告格式化为-10.12%/-15.63%；分期t仅对应各期日度Rank IC，未声称期间差异显著；causal_high/low_vol_ic按市场日期分组而非个股波动。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结论为“联合命题被拒绝”，并明确“不是统计上否定总体原假设，而是预设联合门槛未通过”；七项门槛逐一列示且与metrics一致，支持面与反对面均列，未以单一失败推断总体零效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持证据（exp1全样本IC正且t=2.4519、早期IC=0.01271且t=4.147、partial_ic=0.00548且t=3.605、exp2残差IC仍正）与反证（mid_ic=-0.00157且t=-0.389、late_ic=0.00288且t=0.498不显著、full_ic=0.00069且t=0.484、exp2 t=1.5895、exp3三档超额均负）；将full控制后消失表述为共享信息而非因果解释，将高/低波动差异表述为市场日期分组，未声称机制或因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论full控制集含ret5与换手、信号可能为短期反转或高换手代理；说明残差IC不能测解释比例、不能断言独立或因果；指出预测力集中早期、近年衰减；交易层面区分0x/1x/2x成本、实际换手21.9862与隐含换手22.3/22.25、beta事后估计、样本内与成分变动噪声，并说明未单独回测exp2、不对其做组合收益声明。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出公式us_t=(high_t−max(open_t,close_t))/(high_t−low_t)、分母为零取0、primary=−五日us均值、ret5=复权收盘/五日前后复权收盘−1、exp2带截距截面OLS残差；逐条列出七项规则及数值，分期表列天数/IC/NW t，组合表列0x/1x/2x超额、换手、beta、IR、年化收益与Sharpe；结论、反证、局限与选择政策内部一致，无未支持断言。"
+    }
+  }
+}

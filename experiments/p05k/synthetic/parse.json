@@ -1,0 +1,16 @@
+{
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['hfq_close'].rolling(7.mean()\n",
+  "spec": "Trailing 7-session mean adjusted close, all 7 required.",
+  "target": "syntax error",
+  "detected": true,
+  "error": "SyntaxError line 4",
+  "diagnosis": "syntax error",
+  "correct": true,
+  "failed_seconds": 0.0,
+  "answer": "c62810e06ffc85e71ba3d23e3f582c0786fd0567d14d39f4e638a7a8e80cd2c4",
+  "repair": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: missing closing parenthesis in rolling(7.mean() caused SyntaxError; rolling window must be passed as 7 and then .mean() called.\n    return d['hfq_close'].rolling(7).mean().astype(np.float64).to_frame()\n",
+  "verified": false,
+  "repeated": false,
+  "calls": 1,
+  "charged_micro": 894
+}

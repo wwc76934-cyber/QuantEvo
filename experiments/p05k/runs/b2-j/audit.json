@@ -1,0 +1,340 @@
+{
+  "summary": {
+    "task": "b2-j",
+    "arm": "J",
+    "mode": "semi-open",
+    "process": {
+      "errors": 1,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 0,
+      "max_streak": 1,
+      "rejected_repeats": 0,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 91.577,
+      "synthetic_seconds": 0,
+      "calls_left": 18,
+      "remaining": 1.413942,
+      "model_seconds": 23.766,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 6,
+    "status": "exhausted",
+    "seconds": 140.05,
+    "research_micro": 86058,
+    "draft_micro": 44478,
+    "final_micro": 0,
+    "total_micro": 130536,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    },
+    "financial_conditions": null
+  },
+  "question": "在动态中证500研究交易活跃程度与价格趋势的配合是否具有截面预测价值。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "a30162a84f4d3b34864f3990db5333c041aa9c661bfd801c96cfa5d5f24e9b0f",
+  "config": "28fae4903c1876156dd45d58a74f4cbdff2e0d1c858fa764e1159755487b297a",
+  "history": "79dfa8e6b5d33e9a8e6dfc8545260a5a3f0074fd7ccd71d576940159a4dee1fe",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T08:09:31Z",
+    "first_notes_sha256": "d8b4a677333ab9b94882863e7dc32268b6666e5566a7c9ec6a411c9fe4d1409f",
+    "first_experiment_utc": "2026-12-20T08:09:35Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "0009fed28466d88d8529554492ea59212d328351a5843290ceaca59f479fd47f",
+      "hypothesis": "turnover-confirmed 5-day price trend (trend * abnormal turnover) positively predicts forward open-to-open return in dynamic CSI500",
+      "source": "f76775493e7bacf7bdffe6a5d3d710d24a7f37d415901b422a84c61b0d0fef35",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 46.14,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "b0900d525b813cb362030b0a1d3f4fcf9c197fcffd108f73346cff3e3503501c",
+      "signal_fp": "32832dde15ce6a4e80d27a5c463bec96c15112d0dc912c5d89d846be2460c1b5",
+      "ast_fp": "d08b36c9451d08969d89",
+      "metrics": {
+        "mean_ic": -0.03979,
+        "nw_t10": -8.9637,
+        "full_ctrl_t10": -6.606,
+        "implied_turnover": 22.16,
+        "low_turn_corr": 0.0169,
+        "early_ic": -0.07049,
+        "mid_ic": -0.0134,
+        "late_ic": -0.01895,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.0,
+        "partial_ic": -0.0399,
+        "partial_t": -12.169,
+        "full_ic": -0.00808,
+        "corr_ret5": 0.9584,
+        "corr_vol10": 0.0531,
+        "corr_low_turn60": 0.0169,
+        "corr_mom_230_20": -0.0082,
+        "corr_log_float_mv": 0.0527,
+        "corr_rolling_beta60": -0.0123,
+        "causal_high_vol_ic": -0.05115,
+        "causal_low_vol_ic": -0.03039,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.07049,
+          "nw_t10": -11.564,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.0134,
+          "nw_t10": -1.927,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.01895,
+          "nw_t10": -1.964,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "113c29723dc12d3d03a6f5191db6343c28a6282e25b4dd2674af7b625a75885c"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "f4ddf630be5e3dee51889585530b96446285f9ac660e2c87130db25c2aff19b9",
+      "hypothesis": "OLS residual of turnover-confirmed trend on ret5 (same mask/dates) retains positive cross-sectional predictive value",
+      "source": "4639976adef08ae786da4644f8ff0aa0cdc856d9ee85da554db2b4a487348daa",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 27.031,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "b0900d525b813cb362030b0a1d3f4fcf9c197fcffd108f73346cff3e3503501c",
+      "signal_fp": "2cc717e18e3bf0f624d874fd61f456578750d1aaca1e9a50cb336d51f04ccbc0",
+      "ast_fp": "03c1d09dffc39d46028a",
+      "metrics": {
+        "mean_ic": 0.0058,
+        "nw_t10": 1.9737,
+        "full_ctrl_t10": -0.998,
+        "implied_turnover": 21.58,
+        "low_turn_corr": -0.0505,
+        "early_ic": 0.02568,
+        "mid_ic": -0.01118,
+        "late_ic": -0.00783,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.04842,
+        "partial_ic": 0.0084,
+        "partial_t": 3.948,
+        "full_ic": -0.00154,
+        "corr_ret5": -0.5797,
+        "corr_vol10": 0.0303,
+        "corr_low_turn60": -0.0505,
+        "corr_mom_230_20": -0.024,
+        "corr_log_float_mv": -0.0497,
+        "corr_rolling_beta60": 0.0274,
+        "causal_high_vol_ic": 0.00495,
+        "causal_low_vol_ic": 0.00651,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.02568,
+          "nw_t10": 6.388,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.01118,
+          "nw_t10": -2.531,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.00783,
+          "nw_t10": -1.172,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "f7395d65528be8a9d4e13c9a82a62c834718e0c925df08d13675bf8f3901fe0e"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "0009fed28466d88d8529554492ea59212d328351a5843290ceaca59f479fd47f",
+      "hypothesis": "primary",
+      "source": "0bbd007d9bcead230c8f9818537cf88170f581b49d8e1cf9da3a50f45f68889c",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 18.406,
+      "reuse": false,
+      "at_call": 5,
+      "metrics": {
+        "excess_1x": -0.1571,
+        "excess_0x": -0.1027,
+        "excess_2x": -0.2082,
+        "beta": 1.0374,
+        "turnover": 21.6879,
+        "ir": -1.4361,
+        "ann_return": -0.1297,
+        "sharpe": -0.5274
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "e6015f314d729afe6857b1d30cd789c6abc349348a079cac3be6e5bc5a606e43"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 6,
+      "draft": "5beb8c43bd8daf82aaad8182eeb5830963d19bc6a8cee56667a9ee1c2b80393f",
+      "errors": [
+        "malformed review"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "55905b4670dfba0b3c34f0809c13046f00e3210c10065dadba89951fe65a4f97",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "malformed review",
+      "after": 6,
+      "previous": null,
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 18,
+        "seconds_left": 1078,
+        "tools_left": 13,
+        "cny_left": 1.4139,
+        "missing_roles": [],
+        "recent_seconds": [
+          46.14,
+          27.031,
+          18.406
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check action, arguments, IDs and order",
+      "phase": "Diagnose"
+    }
+  ],
+  "probes": [],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "0a85d3b375a0158a7404f711963b6d17b1abfc0a6c1ff2d2c3ec5aa0834ee4dc",
+      "answer": "a91ab61e4ce1ecc46904bddb63f39fe61e549227a9dca34f70dbe23df6249952",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "fc90b29721f20f18b1bb434c08537bcabd5ea79a9b2b9e71947fa3d145a2b772",
+      "answer": "e31e16f98a264e46dcfd78869ac8771963ac073f06b5952256ce81e2405a4960",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "315848a1ca8d18ad9c560e0216b177ba5ebad1ab30b771c9e19641f728b4ca4d",
+      "answer": "ed7587fac5203210602e6791de0779487fb6f83406993525e17cdd48a5f72cf8",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "cf9f926665e674ffb2d8580ff6d692f8ca954906a6d0d41bf74acd0c865767f8",
+      "answer": "ded2da209791227c33bc4868c6be93e8d6b9577f132577c26ba647da1f842031",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "9cf8aa13a04d37107150cd245b56588084c26449e397c3a6a1cbc58d913a110e",
+      "answer": "e8da6bebe1b70d832600fa0c2b75b3e698aab3302f95fd40d2df9aef94cfe1cc",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "7a06b2ac54463bf1f0779cc8ec5bc6f31d89ab8522fb13c5970990a50cc47411",
+      "answer": "9d425c0bc4faa9fcaaa1ed318d9cdd24e317f8279a473be66e2fda1d23b759d3",
+      "fault": null
+    }
+  ]
+}

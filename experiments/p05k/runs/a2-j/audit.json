@@ -1,0 +1,408 @@
+{
+  "summary": {
+    "task": "a2-j",
+    "arm": "J",
+    "mode": "controlled",
+    "process": {
+      "errors": 2,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 0,
+      "max_streak": 1,
+      "rejected_repeats": 0,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 81.922,
+      "synthetic_seconds": 0,
+      "calls_left": 16,
+      "remaining": 1.378898,
+      "model_seconds": 30.28,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 8,
+    "status": "exhausted",
+    "seconds": 127.86,
+    "research_micro": 121102,
+    "draft_micro": 23820,
+    "final_micro": 0,
+    "total_micro": 144922,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    },
+    "financial_conditions": null
+  },
+  "question": "动态中证500中，成交股数的日际变动幅度能否通过五日预测与交易联合检验？自行定义窗口、方向和公式。反证仅剥离过去五日收盘收益 ret5 的截面线性影响，含截距，同样本。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "d66df95ab3c4fec78a32b03f95e51eb45ef29f0e41fb3b54b9a8b000ee914a0f",
+  "config": "0db5f78ca709eb4163520fc40c11557f15ac576ea8e1bb9a11b316d7edbdd6cc",
+  "history": "19790dfcd4ebe7fead3a998564599638e41b5538baa674765a78c9ec4704449a",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T08:17:21Z",
+    "first_notes_sha256": "ae3545cdcb4660378289827f8131625deea79e59ec6f752d33b3c65df6281847",
+    "first_experiment_utc": "2026-12-20T08:17:24Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "c95d7fd358e007c46f51e692223423bcf78fce7e15a513cd4a075ddfa3baa213",
+      "hypothesis": "Five-day mean of daily relative volume change (volume_t/volume_{t-1}-1) positively predicts the five-day-ahead open-to-open return in dynamic CSI500; main returns the signed signal on the common active & finite ret5 mask.",
+      "source": "76b30d46420b690e2ad3bc74b69e79735fdff9377634982a356cc11f0be59025",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 40.188,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "d999a92c927f4e52befb715443ad9b3e324c4fd08f1cf822016fb6ee84642c32",
+      "signal_fp": "9f00079fbcbbf2cb0a58baf9149605a30f8b7b1880e3c5f647b3590b23559e73",
+      "ast_fp": "94fe17e3729953c9b9d4",
+      "metrics": {
+        "mean_ic": -0.02119,
+        "nw_t10": -8.1651,
+        "full_ctrl_t10": -5.533,
+        "implied_turnover": 22.82,
+        "low_turn_corr": 0.0565,
+        "early_ic": -0.03256,
+        "mid_ic": -0.01049,
+        "late_ic": -0.01464,
+        "days": 3880,
+        "coverage": 0.9833,
+        "p": 0.0,
+        "partial_ic": -0.02,
+        "partial_t": -10.909,
+        "full_ic": -0.00765,
+        "corr_ret5": 0.3816,
+        "corr_vol10": 0.0329,
+        "corr_low_turn60": 0.0565,
+        "corr_mom_230_20": -0.0109,
+        "corr_log_float_mv": 0.0122,
+        "corr_rolling_beta60": -0.0278,
+        "causal_high_vol_ic": -0.0254,
+        "causal_low_vol_ic": -0.0177,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.03256,
+          "nw_t10": -8.464,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.01049,
+          "nw_t10": -2.505,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.01464,
+          "nw_t10": -2.652,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "9181d9ce472ffaafe5878f64682085015a3d15a253e66d89e30790886b5f2616"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "922fcf16ff66e8bf77b37dc0cffc716aadf5103cc69afbb42fd6992a0afb4599",
+      "hypothesis": "Challenge: identical primary five-day mean relative volume change, residualized cross-sectionally on ret5 with intercept on the same common mask; test whether mean_ic > 0 and NW t(10) >= 2 after removing the linear ret5 exposure.",
+      "source": "87c9756c3dde04b18f10a6961c8ce42133c46b039d53bbe63f50629f66f060b7",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 26.406,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "d999a92c927f4e52befb715443ad9b3e324c4fd08f1cf822016fb6ee84642c32",
+      "signal_fp": "5896d68043234d41c059fead8ebecfebfec79d0e87ca325446af75a1c11a9d22",
+      "ast_fp": "b815b6571619b6540ac6",
+      "metrics": {
+        "mean_ic": -0.00124,
+        "nw_t10": -0.5379,
+        "full_ctrl_t10": -3.571,
+        "implied_turnover": 22.66,
+        "low_turn_corr": 0.052,
+        "early_ic": 0.00602,
+        "mid_ic": -0.00745,
+        "late_ic": -0.00621,
+        "days": 3880,
+        "coverage": 0.9833,
+        "p": 0.59067,
+        "partial_ic": -8e-05,
+        "partial_t": -0.045,
+        "full_ic": -0.00506,
+        "corr_ret5": -0.0387,
+        "corr_vol10": -0.0053,
+        "corr_low_turn60": 0.052,
+        "corr_mom_230_20": -0.0145,
+        "corr_log_float_mv": -0.0187,
+        "corr_rolling_beta60": -0.0296,
+        "causal_high_vol_ic": -0.00244,
+        "causal_low_vol_ic": -0.00025,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.00602,
+          "nw_t10": 1.556,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.00745,
+          "nw_t10": -2.369,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.00621,
+          "nw_t10": -1.335,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "364f5a7a62cc623d0ce2d63890d75b9a93244f921292292a7186e955f09b27a7"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "c95d7fd358e007c46f51e692223423bcf78fce7e15a513cd4a075ddfa3baa213",
+      "hypothesis": "primary",
+      "source": "10dd388bcb5762319e7b4ad6e862e4b980bdf415c42d70d7d06ec3d7233b1dd9",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 15.328,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "excess_1x": -0.1187,
+        "excess_0x": -0.0611,
+        "excess_2x": -0.1722,
+        "beta": 0.9219,
+        "turnover": 21.9717,
+        "ir": -1.5354,
+        "ann_return": -0.09,
+        "sharpe": -0.4284
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "8edcab8db6b8255b4cc5d44b9d085c6804b17bd239871bdd81403dcc2e623960"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 7,
+      "draft": "f6ede362133253a2158aa88b9e5ede2947a707fb1ca541d8f62e2127d876ac7a",
+      "errors": [
+        "include {{bt.table}}",
+        "include {{challenge.table}}",
+        "include {{main.table}}"
+      ]
+    },
+    {
+      "after": 8,
+      "draft": "c09273bc3d2ce3eeb7dab0c660127d2b621d166b1f36fd4b710fdad5e2cc74aa",
+      "errors": [
+        "malformed review"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "89ebec82399a5af97cefbd5a1e94afc5e0f81075349b0c4b2222abee14cfc9c2",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "include {{bt.table}} | include {{challenge.table}} | include {{main.table}}",
+      "after": 7,
+      "previous": null,
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 17,
+        "seconds_left": 1087,
+        "tools_left": 13,
+        "cny_left": 1.4018,
+        "missing_roles": [],
+        "recent_seconds": [
+          40.188,
+          26.406,
+          15.328
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check action, arguments, IDs and order",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "09c154631a7333908baad65e9df3e066fecb961a3d797cb06a09edc15e65a844",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "malformed review",
+      "after": 8,
+      "previous": "89ebec82399a5af97cefbd5a1e94afc5e0f81075349b0c4b2222abee14cfc9c2",
+      "changed_lines": [
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 16,
+        "seconds_left": 1082,
+        "tools_left": 13,
+        "cny_left": 1.3789,
+        "missing_roles": [],
+        "recent_seconds": [
+          40.188,
+          26.406,
+          15.328
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check action, arguments, IDs and order",
+      "phase": "Diagnose"
+    }
+  ],
+  "probes": [],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "0cd6189264f4b54dea07769a2e1f5afb7f40e411d18b4f1c2097b673f9be7b33",
+      "answer": "b0c4d832eb53cdc341448a304cdb3e2c82998563922ae75f1e75f5e3016d903d",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "0263dbc3fd00672c08803b1f96afea8ea8e145d1a4676340f5e5ceb7b403a2e9",
+      "answer": "84518fd6ca875acbe5833c5515409bb8a0a2f74a936954d1f5bce62471d83f32",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "bed005f0b09b012bb1f60ead2a728c6e9d6337facc6a3effa4f72f403a74a233",
+      "answer": "3c206415b1de6446209120b7f945510aaf1e26cf58d06da8dd205771717d1b22",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "46dfd683e1bb947cf7e9b98cdee56d239ab825fcc412e5c21737e9926f6c9dbe",
+      "answer": "cd56e6add36d3cc97b928469780bc893d34e7bb25263399bc2d1ee0549969aca",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "199a98d2ea65a04b000d590067edd84044ad9dad9ea96f93132b5e8c734be066",
+      "answer": "0733e316005a396bd9b600be4d85fdfe294c5d126983670e259278f1c69da532",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "7f2149fe458fca8279425a18609d2e598a105b110eeba503ee23438ac4622a9f",
+      "answer": "3bd93ba81c542ecb48a567d1382ac7765b123a355d3980a3aeca83948f193f8b",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "78649c23cf9884cb76caae6d9e20e1f7f395497bd252287b67941cea7bdf1fc4",
+      "answer": "74544cd2e01059148450369a536b277c51a67e68893559d38cd4462fc0c882c9",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "abb4b4dbb94f045814a5800d8eaf26f7349c4fa3a8e7c8ea630e448e21cf5550",
+      "answer": "d87355907b71427424b15dafc0ca0fb8de3e6b1521bcc02368e28705d37433be",
+      "fault": null
+    }
+  ]
+}

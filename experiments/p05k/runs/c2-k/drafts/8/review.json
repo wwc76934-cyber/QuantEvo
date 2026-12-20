@@ -1,0 +1,54 @@
+{
+  "ticket": "k-c2-k-draft-1",
+  "kind": "draft",
+  "dossier": "b43f0612d62cee1df7f0a477becc54ef13ff57f34ea5c233027bdbec1180764e",
+  "response": "b11ad7733e2ef38e7821f4a47ecf2c9f93d36f093404b273d5ee9ac41ffa8cbf",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告称“主信号 exp1 在统计上全面通过（IC、NW t、三期符号、partial、full 均达标）”，但封存规则要求 challenge 的 mean_ic 为正且 NW t>=2；exp2 的 late IC=-0.00178、NW t=-0.377，且规则要求“all three period IC positive”，因此 exp2 的三期符号并不达标。报告在“逐条规则”中写“挑战：IC 正、NW t 达标（exp2），通过；但晚期 IC 为负”，把晚期负 IC 仅列为“反向证据”，未按封存规则判定 challenge 失败。另报告称“partial 控制 size 与行业”，但控制器事实为 partial 控制 size、industry 和 beta，full 控制 size、industry、low_turn60、vol10、ret5 且不含 beta；报告漏写 partial 的 beta 控制。报告称“高波动市场分组 IC 高于低波动分组”，exp1 为 0.03901 vs 0.01861、exp2 为 0.01352 vs 0.00517，方向正确，但未说明这是按市场日期分组的波动率状态，不能据此推断个股波动率机制。"
+    },
+    "verdict": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合历史命题按封存规则应被拒绝，报告结论方向正确，但拒绝理由不完整且与规则不一致。exp3 的 excess_0x=-0.0106、excess_1x=-0.0537、excess_2x=-0.0949 均为负，组合门槛失败；exp2 的 late IC=-0.00178、NW t=-0.377，挑战的三期符号门槛也失败。报告却称“挑战 exp2 的残差信号也保留了正向 IC 与 NW t……通过”，并称 exp1“全面通过”，未把 exp2 晚期负 IC 作为挑战门槛失败处理。按“Any failure rejects the joint proposition”，至少 exp2 与 exp3 两项失败，报告对失败项的归因不完整。"
+    },
+    "balance": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告列出反证“exp3 毛/净超额均负；exp2 晚期 IC 为负”，并称“挑战残差与 ret5、vol10 的相关转为正，晚期 IC 转负，提示信号在近期样本中可能被反转/波动结构主导”，方向上是假设性表述，未作因果断言。但报告称“主信号 exp1 在统计上全面通过”，未同时指出 exp2 的 late IC=-0.00178、NW t=-0.377 已构成封存挑战门槛的失败；且称“挑战……通过”与“晚期 IC 为负”并列，形成内部矛盾。报告还称“高换手与负毛超额并存，说明组合层面未实现 IC 所暗示的收益，可能源于 Top50 双周构建、成本与信号衰减的交互”，其中“成本”与 0x 毛超额已为负的事实不一致，因为 0x 下无成本，不能把毛超额负归因于成本交互。"
+    },
+    "limits": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告称“残差 IC 消失与否不能度量 ret5 的解释份额；不能从残差或符号推断其他策略盈利”，并称“全部为历史样本内，存在多重检验与样本内选择风险”，这些限制表述正确。但报告称“挑战 exp2……通过”，未说明 exp2 晚期 IC=-0.00178、NW t=-0.377 使挑战门槛失败；报告称“partial 控制 size 与行业”，遗漏 partial 的 beta 控制，与控制器事实“partial controls size, industry and beta”不符。报告称“高换手与负毛超额并存，说明组合层面未实现 IC 所暗示的收益，可能源于 Top50 双周构建、成本与信号衰减的交互”，但 exp3 的 excess_0x=-0.0106 已为负，0x 无成本，故“成本”不能解释毛超额为负；报告也未明确区分 gross 与 net 的归因边界。报告称“实际年化单边换手与隐含换手代理均为高值，二者不同，均非信号代理”，与 exp3 turnover=15.5159、exp1 implied_turnover=15.99、exp2 implied_turnover=18.0 一致，但未说明 implied_turnover 仅为代理而非实际换手。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出公式、样本、窗口、分期表和数值表，结构完整，且明确“期间差异未检验”“每个 t 值只检验对应时期内的日度 Rank IC 均值”，符合要求。但报告称“主信号 exp1 在统计上全面通过（IC、NW t、三期符号、partial、full 均达标）”，与 exp1 数值一致；同时称“挑战 exp2 的残差信号也保留了正向 IC 与 NW t……通过”，却未按封存规则“all three period IC positive”判定 exp2 失败，且 exp2 late IC=-0.00178、NW t=-0.377 明确为负。报告称“partial 控制 size 与行业”，遗漏 beta，与控制器事实不符。报告称“高换手与负毛超额并存，说明组合层面未实现 IC 所暗示的收益，可能源于 Top50 双周构建、成本与信号衰减的交互”，在 excess_0x=-0.0106 已为负的情况下把成本列为可能原因，内部不一致。报告称“挑战……通过；但晚期 IC 为负，是反向证据”，把门槛失败降格为反向证据，未按封存规则报告。"
+    }
+  }
+}

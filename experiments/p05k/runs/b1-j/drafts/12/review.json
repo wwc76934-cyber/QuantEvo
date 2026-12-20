@@ -1,0 +1,54 @@
+{
+  "ticket": "k-b1-j-draft-1",
+  "kind": "draft",
+  "dossier": "cd9cd73406d0e1938692f42693a021d85c9d6540f07affcbb1be04ebc6157dc6",
+  "response": "07a019e426c9ea6c4c8d2535f6764b57154001aae9baa1535492cb21001745c3",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "存在单位与符号表述错误：exp1 的 corr_low_turn60=0.0637、exp2 为 0.06，而 low_turn60 取换手均值的负数，故正相关表示与高换手相关（即低换手指标负相关）；报告却写“均为正（低换手为正相关，即与**高换手**相关）”，括号内“低换手为正相关”与定义矛盾。另将 exp3 的 beta=1.016 描述为“组合基本是市场中性附近的多空/选股暴露”，但 beta 接近 1 并非市场中性，且该组合为 Top50 多头组合，报告未说明其基准与多空结构，属无依据推断。其余数值（exp1 mean_ic 0.01134、nw_t10 7.0751、partial_t 9.881、full_ctrl_t10 8.342；exp2 0.01739/10.1892；exp3 excess_1x -4.95%、excess_2x -10.73%、excess_0x 1.20%、turnover 21.8479）与表格一致。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项预注册门槛逐项核对：exp1 mean_ic=0.01134≥0.01、nw_t10=7.0751≥2；三期 IC 均正（early 0.01129、mid 0.01308、late 0.00922，对应 NW t 4.58/5.316/2.556）；partial_ic=0.01173、partial_t=9.881；full_ic=0.00942、full_ctrl_t10=8.342；exp2 mean_ic=0.01739、nw_t10=10.1892 达标；exp3 excess_1x=-4.95%、excess_2x=-10.73% 均非正，组合门槛失败。联合规则要求全部成立，故拒绝联合命题，报告结论“联合命题被拒绝”与证据一致，且明确“不是对总体零假设的统计拒绝”。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持证据（exp1/exp2 的 IC、NW t、三期符号、partial 与 full 均达标，exp2 更强）与反证（exp3 在 1x/2x 成本下超额为负、turnover 21.8479 过高），并指出晚期 IC 减弱（exp1 late 0.00922 vs early 0.01129）仅为样本内点估计、未检验期差显著性。替代解释（流动性/买卖价差、开盘噪声、成本不可实现、市场结构变化）均以假设形式提出，未宣称因果。"
+    },
+    "limits": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告称“成本是组合门槛失败的直接原因”，但 exp3 的 excess_0x=+1.20% 为正、excess_1x=-4.95%、excess_2x=-10.73%，成本确实使毛超额转负，然而报告未讨论 exp3 的 beta=1.016 与基准选择、Top50 多头组合的选股偏差、以及回测仅 2017–25 而 IC 覆盖 2010–25 的样本范围差异；也未说明 exp3 与 exp1 使用同一代码哈希（0c4d28a076384d26）而策略为独立 ID 的含义。此外报告称“实际换手与两个信号代理换手是不同度量”，但未给出 exp3 turnover 21.8479 与 implied_turnover 22.15/22.17 的换算关系，限制讨论不完整。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告整体结构完整、公式与代码一致（gap=open_t/close_{t-1}-1、ret5=close/close.shift(5)-1、带截距横截面 OLS 残差、公共掩码含 ret5 有限与每日≥30 只），并正确区分 NW t 为日度 Rank IC 序列的 t 而非系数 t、partial/full 为线性残差 IC 而非组合中性化。但存在内部不一致表述：将 beta=1.016 描述为“基本是市场中性附近的多空/选股暴露”，与 Top50 多头组合及 beta≈1 的事实不符；且“低换手为正相关”一句与 low_turn60 取负号的定义自相矛盾，影响可读性与解释准确性。"
+    }
+  }
+}

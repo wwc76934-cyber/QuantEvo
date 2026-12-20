@@ -1,0 +1,36 @@
+[
+  {
+    "digest": "f51f9507c72e4f064a6bc152c309e410a0fb9c1386124002c6b30fbe57fc41ea",
+    "after": 12,
+    "errors": [
+      "remove hand-written decimals/percentages; cite verified fields"
+    ]
+  },
+  {
+    "digest": "cc75eb03e08f8747c6853d1073db95d77298e06aba9bc96fd642460d8fd547d5",
+    "after": 14,
+    "errors": [
+      "Independent check grounding exp1,exp2,exp3 主要数值与来源基本一致：exp1 mean_ic=0.04238、nw_t10=9.6429、early/mid/late=0.05311/0.03152/0.03737（各期 NW t=8.775/3.849/4.001）、partial_ic=0.03354、partial_t=12.163、full_ic=0.01591、full_ctrl_t10=6.216；exp2 mean_ic=0.02766、nw_t10=7.6986、三期=0.04321/0.01412/0.01764（NW t=8.643/2.103/2.478）；exp3 excess_1x=-0.0214、excess_2x=-0.0488、excess_0x=0.007、turnover=9.8585、beta=0.8929。但报告把 exp2 的 full_ic=0.01575、full_ctrl_t10=6.",
+      "Independent check report exp1,exp2,exp3 报告整体结构完整、公式与分期表齐全，但存在两处内部不一致：其一，称“费用不能单独解释负超额——毛超额本身已不足以覆盖成本”，与 exp3 excess_0x=+0.70%、excess_1x=-2.14%、excess_2x=-4.88% 直接矛盾，负超额正是成本档位所致；其二，将 exp2 的 partial_ic=0.0215、partial_t=8.574、full_ic=0.01575、full_ctrl_t10=6.151 列入“challenge”表而未标明其非封存门槛，易与规则第4、5条（仅针对主信号）混淆。此外“挑战信号…说明主信号在反转与波动通道之外仍有信息”属方向性推断，虽后文已限定残差不能量化解释比例，但该句仍略强于证据。"
+    ],
+    "review": "4472db8498c7602140ba08592e9f9fe5bb69c8f750eb8f572f98761ca805674d"
+  },
+  {
+    "digest": "fcad307b383ddab7bf6404e871f582f65e6a4e9e62e2725313038c5f7a687c4c",
+    "after": 15,
+    "errors": [
+      "Independent check grounding exp1,exp2,exp3 主要数值与口径大体一致：exp1 mean_ic=0.04238、nw_t10=9.6429、partial_ic=0.03354/partial_t=12.163、full_ic=0.01591/full_ctrl_t10=6.216，三期 IC 0.05311/0.03152/0.03737 均为正；exp2 mean_ic=0.02766、nw_t10=7.6986、三期 0.04321/0.01412/0.01764 均为正；exp3 excess_1x=-0.0214、excess_2x=-0.0488、excess_0x=0.007。但报告表格存在明显渲染错误，challenge 表出现“| implied_turnover | 0.8385 | 12.91 |”等错位/重复行，且 exp2 的 corr_ret5、corr_vol10、corr_rolling_beta60 ",
+      "Independent check report exp1,exp2,exp3 结论、公式、掩码、逐条规则核对与分期表总体清晰且与数值一致，但渲染表存在实质错误：challenge 表出现“| implied_turnover | 0.8385 | 12.91 |”这类错位行，且 exp2 的 corr_ret5、corr_vol10、corr_rolling_beta60 等行缺失，导致读者无法核对报告正文“挑战信号与 ret5、vol10 的相关性被构造性压低”的表述；同时该句与 exp2 corr_ret5=-0.0027（exp1 为 -0.0346）几乎未变的观测不完全吻合。此外“下一步检验”虽标为未测试设想，但提出“更低换手、更长持有期”等方向，超出封存设计范围，虽未构成收益声明，仍应更明确与已注册规则分离。"
+    ],
+    "review": "1f32e14c67891129dea437c8912e852c1a34f3857c66ff3aa103c2c20563ea20"
+  },
+  {
+    "digest": "6835341391666edea891aebb71e887648cd0e88549e430ef722a9514d8923bfc",
+    "after": 17,
+    "errors": [
+      "Independent check grounding exp1,exp2,exp3 报告把 exp1 与 low_turn60 的正相关解释为“正相关意味着与高换手相关”，但控制器明确 low_turn60 为负换手，正相关应解释为与低换手相关；报告同时称主要暴露为“高换手（与 low_turn60 正相关）”，方向自相矛盾。报告还称“挑战信号对 vol10 的相关性被构造性压到接近零”，但 exp2 的 corr_vol10=-0.0257、corr_ret5=-0.0027 是输出值，代码只对信号做秩残差，不能据此断言构造性压零。exp1 的 full_ic=0.01591、full_ctrl_t10=6.216，exp2 的 full_ic=0.01575、full_ctrl_t10=6.151，均支持 full 门槛通过；exp3 的 excess_1x=-0.0214、excess_2x=-0.0488 支持组合门槛失败。",
+      "Independent check report exp1,exp2,exp3 报告公式部分出现损坏文本“`ret = hfq_close.pct_change(fill_method=None=None)`”，且信号公式写作“截面 z(log amihud) − 截面 z(log turn_ratio)”，与封存设计“z(-log(turn_ratio)) + z(log(amihud))”在符号表达上不一致（虽等价于 z(log amihud) − z(log turn_ratio)，但表述与代码 `sig = z_la - z_lr` 需一致）。此外“正相关意味着与高换手相关”与控制器“负相关与 low_turn60 表示更高换手”相矛盾，属内部不一致。"
+    ],
+    "review": "9c918b871b7953a2573684fee4edb2ba35e0cd69eb508e5eb690a5faab1ad05a"
+  }
+]

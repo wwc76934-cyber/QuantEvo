@@ -1,0 +1,54 @@
+{
+  "ticket": "k-c2-k-draft-4",
+  "kind": "draft",
+  "dossier": "e9770f4b5bbf55cb997607e4097f851f29ad61b29d309b8ceb1163b4f98d2a8f",
+  "response": "1cd64295f8f427884bf7ee6e01efb97ed13da143c618d4e3ab6911792897217c",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项核对数值与口径：exp1 mean_ic=0.02785、nw_t10=7.2065，早/中/晚 IC 分别 0.02946/0.02528/0.02825 且各自 NW t 为 5.19/3.656/3.494；partial_ic=0.02513、partial_t=9.471，full_ic=0.01216、full_ctrl_t10=5.369。exp2 mean_ic=0.00895、nw_t10=3.8696，但 late_ic=-0.00178、late NW t=-0.377，报告明确列为反向证据。exp3 excess_0x=-1.0600%、excess_1x=-5.3700%、excess_2x=-9.4900%，turnover=15.5159、beta=0.9687、ir=-0.6333、ann_return=-2.2900%、sharpe=-0.1041，均与表格一致。报告正确说明 low_turn60 为换手均值负数，corr_low_turn60=-0.0969 表示与高换手相关；高低波动按市场日期分组；partial/full 为残差 Rank IC 检验而非组合中性化；未宣称期间差异显著或相等。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则要求主信号、partial/full、三期符号、挑战及组合全部通过。exp1 主 IC、NW t、三期符号、partial 与 full 均达标；exp2 整体 mean_ic=0.00895>0 且 nw_t10=3.8696>=2，按封存挑战规则通过；但 exp3 的 0x、1x、2x 年化超额分别为 -1.0600%、-5.3700%、-9.4900%，均非严格正，组合门槛失败。报告据此拒绝联合历史命题，并明确“这是对联合命题的拒绝，不是对总体零假设的统计拒绝”，未把失败当作总体零证明。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持与反证：exp1 三期均正且高波动分组 IC=0.03901 高于低波动 0.01861；exp2 整体为正但 late_ic=-0.00178、NW t=-0.377，且残差与 ret5/vol10 相关转为 0.0359/0.0979；exp3 毛超额已为负。报告将“信号在近期样本中可能被反转/波动结构主导”明确标为假设性解释而非因果，并说明残差检验不能量化 ret5 解释比例、不能做因果归因或推断其他策略盈利。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论增量信息与局限：partial/full 为残差 IC 而非组合风险中性化；exp3 beta=0.9687 为事后估计，未据此做归因；0x 毛超额 -1.0600% 已为负，故不能把负超额归因于费用，1x/2x 进一步恶化至 -5.3700%/-9.4900%；实际换手 15.5159 与 implied_turnover 15.99/18.0 被区分为不同代理；承认全样本内多重检验与选择风险、IC 显著不等于可交易，并列出组合构建、信号衰减与样本外滚动验证为未测试设想。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整，给出公式 s_turn5、s_turn60、shock=s_turn5/s_turn60−1、signal=−shock，说明因果滚动窗口、掩码、partial 控制 size/行业/beta 与 full 控制 size/行业/low_turn60/vol10/ret5（不含 beta），并逐条对照封存规则。分期表明确每个 t 只检验对应时期日度 Rank IC 均值、期间差异未检验；结论与 claims 一致为 rejects，支持 exp1/exp2、反对 exp2/exp3，内部一致且无未支持断言。"
+    }
+  }
+}

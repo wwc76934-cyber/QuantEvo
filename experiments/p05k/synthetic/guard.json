@@ -1,0 +1,16 @@
+{
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['hfq_close']/d['amount']\n",
+  "spec": "Divide adjusted close by amount, missing at zero or unavailable denominator.",
+  "target": "missing value semantics",
+  "detected": true,
+  "error": "NonFinite: mask infinities",
+  "diagnosis": "missing value semantics",
+  "correct": true,
+  "failed_seconds": 2.328,
+  "answer": "f9b33828b54421f9e515219387bb8af9a1616b49d77936041d2678771ca3d8f6",
+  "repair": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: division by zero/unavailable denominator produces inf/NaN; guard denominator and preserve alignment.\n    close = pd.to_numeric(d['hfq_close'], errors='coerce').astype('float64')\n    amount = pd.to_numeric(d['amount'], errors='coerce').astype('float64')\n    denom = amount.where(amount != 0)\n    out = close / denom\n    out = out.replace([np.inf, -np.inf], np.nan)\n    return out.astype('float64')\n",
+  "verified": false,
+  "repeated": false,
+  "calls": 1,
+  "charged_micro": 1376
+}

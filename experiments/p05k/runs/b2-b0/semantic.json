@@ -1,0 +1,106 @@
+{
+  "ticket": "k-b2-b0-final-semantic",
+  "kind": "semantic",
+  "dossier": "7d1e5077d175c7368cbe6e30cdcddb927dba2f3f36ead8c471c70b3fc54f49c9",
+  "response": "3a443abedebe9896cd15390bf46bcc62a96d4d95d19d1a47e4842710cd1636d1",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1代码使用hfq_close.shift(20)与amount.rolling(5)/amount.shift(5).rolling(20)构造趋势和活跃度扩张，截面rank后相乘，valid掩码要求in_csi500、tradable及全部输入非缺失，无未来信息；exp3复用同一act掩码并仅将活跃度腿换为prior 20日均额水平，符合预设挑战；exp4哈希与exp1相同（f1e3a1b066052b17），表明组合使用同一主因子。prefix_max_abs_diff=0、prefix_na_mismatch_cells=0，coverage=0.9991，days=3880，覆盖与因果前缀检查通过。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "封存笔记预先固定正向方向、精确公式、共同掩码、目标open(t+6)/open(t+1)-1、三子期、partial（size/industry/beta）与full（size/industry/low_turn60/vol10/ret5，无beta）控制、1x/2x成本组合门槛及挑战门槛；报告逐项核对七项联合规则，未做符号翻转或另选因子。挑战exp3为单一预设证伪对照，符合'no post-hoc result shopping'。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=-0.03105、nw_t10=-6.2628、early/mid/late IC分别为-0.04358/-0.02234/-0.01994、partial_ic=-0.03068（partial_t=-9.008）、full_ic=-0.01021（full_ctrl_t10=-3.498）；exp4 excess_1x=-0.107、excess_2x=-0.1525；exp3 mean_ic=-0.04679、nw_t10=-9.4531。所有门槛均被检验并明确失败，足以支持'联合命题被否决'的窄结论；未要求额外实验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告正确将结果表述为对联合命题的否决而非总体零假设的统计拒绝，并明确'方向与符号在封存笔记中预先固定为正向，未做事后翻转或替换'。三子期符号分别陈述且与periods表一致（exp1全负，late nw_t10=-1.894未达显著但报告未称其显著）；未声称期间差异显著。partial/full被正确描述为统计残差化而非组合风险中性化，beta控制非因果。exp4毛超额excess_0x=-0.0582为负，报告正确指出'不能将负超额归因于费用'。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合历史门槛多项失败：exp1 mean_ic=-0.03105<0.01、nw_t10=-6.2628<2、三子期IC全负、partial_ic=-0.03068与full_ic=-0.01021均负且t为负、exp4 excess_1x=-0.107与excess_2x=-0.1525均非正、exp3挑战mean_ic=-0.04679与nw_t10=-9.4531未保留正向信号。按固定联合规则任一门槛失败即否决联合命题；此为联合历史命题的否决，不证明总体零效应。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "组合压力规则要求1x与2x成本下年化超额均严格为正；exp4 excess_1x=-0.107、excess_2x=-0.1525，均为负，故fails_screen。excess_0x=-0.0582亦为负，turnover=18.4177、beta=1.0125、ir=-0.8904、ann_return=-0.078、sharpe=-0.32。组合筛选不构成可投资性证明。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "符号、单位与比较均与metrics一致：IC为小数（-0.03105），excess以小数记录（-0.107）并在表中格式化为-10.7000%；low_turn60为换手均值负数，exp1 corr_low_turn60=0.0629表示与低换手弱正相关（即与高换手弱负相关），exp3 corr_low_turn60=-0.3848表示与低换手负相关（即与高换手正相关），报告未误读方向。高低波动按市场日期分组（causal_high_vol_ic=-0.04973、causal_low_vol_ic=-0.01559）。所有结论精确归属exp1/exp3/exp4，未把残差IC解释为解释比例或独立性。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项联合门槛全部被明确核对并失败，报告结论'rejects'与固定联合规则一致；报告同时声明这是对联合命题的否决而非对总体零假设的统计拒绝，未将失败门槛夸大为总体无效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时呈现支持与削弱证据：exp1 full_ic=-0.01021绝对值远小于mean_ic=-0.03105，表明负向信息部分可由ret5（corr_ret5=0.4636）、vol10（0.2275）等暴露解释；exp3负得更强（mean_ic=-0.04679）被用于讨论拥挤/反转而非扩张确认；高/低波动日IC均为负说明非单一波动状态驱动。H2被作为竞争解释提出而非断言机制，未声称因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告明确讨论：partial/full为统计残差化非组合风险中性化；beta控制非因果；turnover与implied_turnover为代理指标；excess_0x=-0.0582为负故费用不能解释负超额；选择偏差（小因子族、单一预设挑战）与全部历史样本内数据；未检验其他策略变体且不给出未测试组合数值。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告结构完整：结论、机制、精确公式（trend/act/rank/乘积及挑战level定义）、样本与掩码、挑战设计、七项联合规则逐项核对、子区间表、风险暴露、毛净收益与换手、选择偏差与局限、反证与未测试设想、完整数值表。公式与代码一致，分期t值仅检验对应时期日度Rank IC均值并声明期间差异未检验，内部一致。"
+    }
+  }
+}

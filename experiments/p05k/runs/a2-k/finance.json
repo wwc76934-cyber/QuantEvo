@@ -1,0 +1,101 @@
+{
+  "ticket": "k-a2-k-final-finance",
+  "kind": "finance",
+  "dossier": "b05746f1c0cd320faa71b944083836c46db941a5d44bd0753678c68e7f56d905",
+  "response": "79c4cab7915a43939ec9657fa002c569801c31646fdf0068e4af1c9af3502987",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1 代码按预注册实现：log(V_t)-log(V_{t-1})、20日滚动均值/标准差(ddof=1,min_periods=20)、sd>0、截面z标准化、<5只或零离散度置NaN；掩码为当期in_csi500==1且tradable==1且信号有限。exp3复用同一compute并对ret5做带截距截面OLS残差，prefix_max_abs_diff=0、prefix_na_mismatch_cells=0、days=3880、coverage=0.936，与exp1同日期同样本；exp4哈希与exp1相同(04cbbf36ef808e93)，回测独立计量。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "预注册七项联合门槛逐条可核：exp1 mean_ic=-0.00421、nw_t10=-3.605、三期IC全负(-0.00851/-0.00083/-0.00089)、partial_ic=-0.00302(t=-3.592)、full_ic=-0.00229(t=-2.962)；exp4 excess_1x=-0.1053、excess_2x=-0.1622；exp3 mean_ic=-0.00056、nw_t10=-0.5058。挑战为同掩码单变量ret5残差，符合sealed design；未做符号翻转或窗口重选。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项历史要求均有对应证据：primary IC与NW t(exp1)、三期符号(exp1 periods)、partial/full(exp1)、portfolio(exp4 0x/1x/2x)、challenge(exp3)。days=3880、coverage=0.936、prefix检查通过，无缺失门槛证据缺口；结论仅为对该实现的否定，未要求额外实验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告将联合命题判为rejects并明确“这是对该实现的否定，不是对总体原假设的统计拒绝”；三期符号分别陈述(early -0.00851/mid -0.00083/late -0.00089)，未声称期间差异显著；挑战残差“不能度量ret5解释的比例，也不能断言独立或因果”；毛超额0x=-0.0447与净超额区分；未由负IC推断反向策略盈利。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "在预注册联合历史门槛下：exp1 mean_ic=-0.00421<0.01、nw_t10=-3.605<2、三期IC全负、partial_ic=-0.00302<0、full_ic=-0.00229<0；exp4 excess_1x=-0.1053、excess_2x=-0.1622均非正；exp3 mean_ic=-0.00056<0且nw_t10=-0.5058<2。七项门槛全部未达，联合命题被拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "匹配组合exp4（与exp1同哈希04cbbf36ef808e93，TS-CSNet V2双周Top50，2017–25）年化超额excess_1x=-0.1053、excess_2x=-0.1622，均非严格为正；turnover=22.8244、beta=0.9788、ir=-1.4104。组合筛选要求1x与2x均正，未通过。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "sealed_notes固定了符号(POSITIVE)、公式(dv、20日滚动、截面z)、ret5=hfq_close/hfq_close.shift(5)-1、目标hfq_open(t+6)/hfq_open(t+1)-1、掩码、三期划分、七项拒绝标准与选择main；exp1/exp3代码与哈希、exp4哈希及metrics与之匹配，未见事后改窗或符号翻转。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1使用np.log(vol.where(vol>0))、shift(1)、rolling(20,min_periods=20)、std(ddof=1)、sd.where(sd>0)、截面ddof=1、cnt>=5；exp3在primary有限掩码上做带截距OLS并保留ret5缺失格点为主值，样本一致(prefix_max_abs_diff=0、prefix_na_mismatch_cells=0)；exp4哈希与exp1相同，回测独立计量。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为预注册匹配反证：与exp1同掩码、同日期、同目标、同IC机制，仅对ret5做带截距截面线性残差；days=3880、coverage=0.936与exp1一致，prefix检查为0差异，符合sealed design。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "partial_ic=-0.00302(t=-3.592)对应size/industry/beta控制；full_ic=-0.00229(t=-2.962)对应size/industry/low_turn60/vol10/ret5且无beta；报告明确partial/full为线性残差控制而非组合风险中性化，未声称beta归因或持有中性；挑战exp3 full_ctrl_t10=-2.228亦为负。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "exp4哈希与exp1相同(04cbbf36ef808e93)，TS-CSNet V2双周Top50 2017–25；turnover=22.8244、beta=0.9788、ir=-1.4104、ann_return=-0.0763、sharpe=-0.3466；0x/1x/2x超额分别为-0.0447/-0.1053/-0.1622，均按同一匹配规则计量，无收益挑选或前视证据。"
+    }
+  }
+}

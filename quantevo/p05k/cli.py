@@ -8,9 +8,9 @@ from quantevo.p05i.audit import require
 def main():
     argv=sys.argv[1:]
     commands=['research','trial','contrast','monitor','pause','resume','assess','ask','export','replay','evolve','challenge','reference','score']
-    if argv and argv[0] not in commands+['-h','--help']:
+    if argv and (argv[0]=='legacy' or argv[0] not in commands+['-h','--help']):
         from quantevo.p05g.cli import main as legacy
-        return legacy()
+        return legacy(argv[1:] if argv[0]=='legacy' else argv)
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest='cmd',required=True)
     r=sub.add_parser('research')
@@ -27,7 +27,7 @@ def main():
         if cmd=='ask':q.add_argument('question')
         if cmd=='export':q.add_argument('dest')
     a=p.parse_args()
-    if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget)
+    if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget,workbench=True)
     if a.cmd=='contrast':
         from .contrast import run
         return run()
@@ -37,6 +37,7 @@ def main():
             task,arm,*_=slug.split('-')
             mode,question=tasks[task]
             try:launch(slug,question,mode,arm.upper())
+            except PermissionError:raise
             except Exception:traceback.print_exc()
         return
     if a.cmd=='pause':
@@ -46,7 +47,7 @@ def main():
         return
     if a.cmd=='resume':
         root=location(a.id)
-        require(read(root/'state.json')['status']=='interrupted','only interrupted sessions')
+        require(read(root/'state.json')['status'] in ('interrupted','ready'),'only interrupted or unstarted sessions')
         (root/'pause').unlink(missing_ok=True)
         return execute(root)
     if a.cmd in ('evolve','challenge'):

@@ -1,0 +1,101 @@
+{
+  "ticket": "k-c2-k-final-finance",
+  "kind": "finance",
+  "dossier": "e9770f4b5bbf55cb997607e4097f851f29ad61b29d309b8ceb1163b4f98d2a8f",
+  "response": "0b5f40fc0413fedec3fb656ae894c8d78c9ff1a0c57a1dcf5cc32b105a809ea3",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码仅用 turn 的 5/60 日滚动均值（min_periods=3/40）、基线>0 掩码与取负，全部因果；exp2 在同一 primary 索引上构造 size、low_turn60、vol10、ret5 与行业哑变量并逐日 OLS 取残差，缺失控制量按当日截面中位数填补以保持与主信号同一样本，min 20 obs；exp1/exp3 哈希相同 f36117a51d58686a，exp2 独立哈希；prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存规则七项门槛均被逐条检验：主 IC、主 NW t、三期符号、partial、full、组合、challenge；挑战为预设判别对照而非候选，未做结果后换符号；partial/full 均为先截面回归信号再算残差 Rank IC 的 NW t，而非系数 t；exp1 三期 IC 0.02946/0.02528/0.02825 与 exp2 三期 0.01221/0.01288/-0.00178 分别报告，未对期间差异做显著性断言。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应数值：exp1 mean_ic 0.02785、nw_t10 7.2065、三期均正、partial_ic 0.02513(t 9.471)、full_ic 0.01216(t 5.369)；exp2 mean_ic 0.00895、nw_t10 3.8696；exp3 excess_0x -0.0106、1x -0.0537、2x -0.0949。days 3880、coverage 0.9869 与分期天数 1700/1217/963 一致，无缺失门槛问题；结论为拒绝联合命题，所需证据齐备。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确“这是对联合命题的拒绝，不是对总体零假设的统计拒绝”，并指出 exp2 晚期 IC -0.00178（NW t -0.377）为反向证据但不改变挑战门槛；明确“残差检验不能做因果归因，也不能量化 ret5 解释的比例”“IC 显著不等于可交易”；毛超额 -0.0106 为负故“不能把负毛超额归因于费用”；未把期间差异或未拒绝当零效应，未由符号推断其他策略盈利。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按封存联合规则，exp1 与 exp2 门槛满足，但组合门槛要求 1x 与 2x 年化超额均严格正，exp3 excess_1x -0.0537、excess_2x -0.0949（0x 亦 -0.0106），任一失败即拒绝联合命题；报告结论与之一致。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合 exp3 与主信号同哈希 f36117a51d58686a，TS-CSNet V2 双周 Top50 2017–25；1x 超额 -5.37%、2x 超额 -9.49% 均非正，未通过“1x 与 2x 年化超额均严格为正”的组合压力规则；turnover 15.5159、beta 0.9687、IR -0.6333 一并记录。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存笔记固定了假设、负号方向、5/60 日窗口与 min_periods、t+1 至 t+6 开盘目标、三期划分、partial/full 控制集、挑战残差定义与联合拒绝规则；实际 exp1/exp2 代码与哈希、exp3 同主哈希一致，未见事后改符号或改目标。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 返回 -shock 且 inf 置 NaN，基线<=0 置 NaN；exp2 残差在 primary 索引上对齐、逐日 lstsq、行业缺失单列哑变量、常数列剔除，保持主掩码；exp3 与 exp1 同哈希；prefix 检查 0 差异支持无前视；未发现重复角色或方向错误。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2 为封存预设的判别对照：对同一 primary 信号在同一日期与掩码上回归 size、行业、low_turn60、vol10、ret5（含截距）取残差，min 20 obs，缺失控制量按当日截面中位数填补以匹配主样本；结果 mean_ic 0.00895、nw_t10 3.8696，晚期 -0.00178 作为反向证据如实记录。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial 控制 size、行业、beta（exp1 partial_ic 0.02513、t 9.471）；full 控制 size、行业、low_turn60、vol10、ret5 不含 beta（exp1 full_ic 0.01216、t 5.369；exp2 full_ic 0.01479、t 6.994）；均为残差 Rank IC 的 NW t 而非系数 t；报告明确“不是组合风险中性化”，未宣称持有中性或由残差推断独立性/因果份额。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 与主信号同哈希 f36117a51d58686a，TS-CSNet V2 双周 Top50 2017–25；报告 turnover 15.5159（实际年化单边）、beta 0.9687、IR -0.6333，并给出 0x -0.0106、1x -0.0537、2x -0.0949 三档压力；毛超额为负被正确用于排除费用解释，未见收益挑选或前视。"
+    }
+  }
+}
