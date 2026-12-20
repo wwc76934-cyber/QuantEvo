@@ -155,11 +155,13 @@ def inspect(root,s,archive=False):
     if c and not all(checks.values()) and not c['against']:errors.append('cite adverse evidence')
     package=dict(report=report,roles=r,claims=c,checks=checks,citations=cites,metrics=v,hashes=hashes)
     if s.get('j'):
-        from quantevo.p05j.facts import add_periods,issues,method_errors
+        from quantevo.p05j.facts import add_periods,issues,method_errors,prefix_claims
         try:
             add_periods(package,records)
             errors+=issues(raw,records[eid],records[r['challenge']])
             errors+=method_errors(getfile(root/'preregistered.md'))
+            if s.get('prefix_claim_check'):
+                errors+=prefix_claims(raw)
         except (TypeError,ValueError,KeyError):
             errors.append('missing or inconsistent period evidence')
     return sorted(set(errors)),package

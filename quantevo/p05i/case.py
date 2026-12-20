@@ -12,20 +12,20 @@ from .verify import FIELDS
 from .binding import metrics,bind
 
 
-def reproduce(task):
-    require(task in TASKS,'unknown question')
-    dest=OUT/'runs'/task
+def reproduce(task,*,lab=LAB,out=OUT,tasks=TASKS,reconstruct=reference,append_periods=None):
+    require(task in tasks,'unknown question')
+    dest=out/'runs'/task
     data=read(dest/'audit.json')
     roles=data['roles']
     require(roles and data['summary']['checks']['engineering'],'no submitted case')
     require(digest(dest/'notes.md')==data['preregistration']['first_notes_sha256'],'preregistration drift')
-    LAB.mkdir(parents=True,exist_ok=True)
+    lab.mkdir(parents=True,exist_ok=True)
     key=secrets.token_bytes(32)
     signals={}
     receipts={}
     hashes={}
     masks={}
-    with tempfile.TemporaryDirectory(dir=LAB) as tmp:
+    with tempfile.TemporaryDirectory(dir=lab) as tmp:
         root=Path(tmp)
         svc=init(key,root,config(),dict(panel_sha256=data['panel_sha256']))
         for t in data['experiments']:
@@ -50,8 +50,8 @@ def reproduce(task):
                 require(signal_fp(mat,svc.active_mask)==t['signal_fp'],'rank drift')
             print(i,'matched',flush=True)
         require(hashes[roles['main']]==hashes[roles['bt']],'backtest mismatch')
-        report,_,errors=bind((dest/'raw.md').read_text('utf8'),receipts,hashes,roles,extended=task in UNIT_TASKS)
-        require(not errors and report==(dest/'report.md').read_text('utf8'),'report drift')
+        report,cells,errors=bind((dest/'raw.md').read_text('utf8'),receipts,hashes,roles,
+                                 extended=bool(append_periods) or task in UNIT_TASKS)
         v={i:metrics(r) for i,r in receipts.items()}
         joint=tests(dict(mechanism=False),roles,v)
         require(joint==data['summary']['joint'],'decision drift')
@@ -59,8 +59,14 @@ def reproduce(task):
         require(claims['verdict']==('supports' if all(joint.values()) else 'rejects'),'verdict drift')
         package=dict(report=report,roles=roles,claims=claims,checks=joint,citations=read(dest/'bindings.json'),
                      metrics=v,hashes={t['experiment']:t['code'] for t in data['experiments']})
+        if append_periods:
+            append_periods(package,receipts)
+        require(not errors and package['report']==(dest/'report.md').read_text('utf8'),'report drift')
+        def projection(c):
+            return {k:v for k,v in c.items() if k!='receipt_fingerprint'}
+        require(list(map(projection,cells))==list(map(projection,package['citations'])),'citation drift')
         require(fingerprint(package)==data['package']['package'],'submission drift')
-        ref=reference(task,svc,signals)
+        ref=reconstruct(task,svc,signals)
         baseline=read(dest/'replication.json')
         require(set(ref)==set(signals) and all(r['agrees'] for r in ref.values()),'formula mismatch')
         require(all(baseline['outcomes'][i]['mask']==m for i,m in masks.items()),'mask drift')
@@ -76,7 +82,7 @@ def reproduce(task):
             require(actual==read(dest/'sample_audit.json'),'diagnostic drift')
         result=dict(reproduced=True,common_sample=common,reference=ref,
                     original_grade=data['summary']['valid_complete'])
-        save(LAB/('offline-'+task+'.json'),result)
+        save(lab/('offline-'+task+'.json'),result)
         print(result)
 
 

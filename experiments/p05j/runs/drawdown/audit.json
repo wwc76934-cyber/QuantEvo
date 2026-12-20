@@ -1,0 +1,269 @@
+{
+  "summary": {
+    "task": "drawdown",
+    "calls": 24,
+    "status": "exhausted",
+    "seconds": 195.34,
+    "research_micro": 538180,
+    "draft_micro": 0,
+    "final_micro": 0,
+    "total_micro": 538180,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "missing role",
+      "wrong target",
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": null,
+    "joint": null,
+    "financial_conditions": null
+  },
+  "question": "在动态中证500中，研究当前复权收盘价相对近期自身历史最高收盘价的回撤能否形成兼具预测、增量、稳健和交易价值的截面指标。自主选择经济解释、方向、窗口和实现。 反证只剥离过去五日收盘收益 ret5 的线性影响。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": null,
+  "package": null,
+  "workspace": "fc1b571c9c99ee002235ab08427f1eade6052f762071975eaad6ac0c65b35360",
+  "config": "fe42a50231cbcdb2ef09a7aa56537ba0a996f59ecec79a675392338a02226117",
+  "history": "7bec91de973c5d51b56e8e71908afe66fff870b1e5ad419d9fe4732cda6bd23a",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T07:40:14Z",
+    "first_notes_sha256": "469ec186b49fcbe067b9762c16c24473dd1ca3838a4a253d2b7e0078e954d73b",
+    "first_experiment_utc": "2026-12-20T07:40:18Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "b448589dc81332cf85df33fd445231c43cffd85a5879bcde3b7c354d83ee4380",
+      "hypothesis": "dd60 = close/rolling_max_60(close)-1, signed negative drawdown; positive rank IC expected with forward 5d return; common mask active&tradable&finite dd60&finite ret5&>=30 names; ret5 not removed in main",
+      "source": "bf462b937d380b0277a88808c6ffda063ce8c5f7591e179deb2583586dea5a01",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 49.594,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "6a3f8543ad2abec34a537733ab157af4555643ac006a665eda8224a2a722a238",
+      "signal_fp": "7258b7d5f814cb92a340310e4272469ed7c96a23067ca70369c219fb0ead35be",
+      "ast_fp": "b52ae94bca2c9f235286",
+      "metrics": {
+        "mean_ic": -0.0202,
+        "nw_t10": -3.3041,
+        "full_ctrl_t10": -2.09,
+        "implied_turnover": 16.71,
+        "low_turn_corr": 0.2062,
+        "early_ic": -0.04632,
+        "mid_ic": 0.002,
+        "late_ic": -0.00213,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.00095,
+        "partial_ic": -0.01869,
+        "partial_t": -4.638,
+        "full_ic": -0.00794,
+        "corr_ret5": 0.4128,
+        "corr_vol10": -0.049,
+        "corr_low_turn60": 0.2062,
+        "corr_mom_230_20": 0.0606,
+        "corr_log_float_mv": 0.138,
+        "corr_rolling_beta60": -0.2658,
+        "causal_high_vol_ic": -0.04641,
+        "causal_low_vol_ic": 0.00149,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.04632,
+          "nw_t10": -5.316,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.002,
+          "nw_t10": 0.199,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.00213,
+          "nw_t10": -0.158,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "71ae182f9e017ad61d7ba4ab78b0d7b357781a92a6278a53cc3005387d848a48"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "f86da0a6c2039ae034ef400c67dfe17770d3627d6ae5ccaf72a27fffbeea0bea",
+      "hypothesis": "identical dd60 on identical common mask, per-date cross-sectional OLS residual on intercept + ret5 only; residual mean rank IC positive and NW t(10)>=2 expected if drawdown adds beyond 5-day reversal",
+      "source": "c2e89b0a05cba74deda618c56961e6f3e5bafda3e98a604ba22422890f0ffa19",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 34.359,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "86252569dc7f45e1608385f168e61f14dbb122cffeeb3a920fd3330d81302fb4",
+      "different_sample": true,
+      "signal_fp": "4f950ed05451ccd67114918f1cb3b7b3e3f66448d4dd7b29f77668ec8a26b87f",
+      "ast_fp": "69d37daea4e6061291ff",
+      "metrics": {
+        "mean_ic": 0.00156,
+        "nw_t10": 0.2813,
+        "full_ctrl_t10": -1.012,
+        "implied_turnover": 16.7,
+        "low_turn_corr": 0.2228,
+        "early_ic": -0.01182,
+        "mid_ic": 0.01296,
+        "late_ic": 0.01078,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.77847,
+        "partial_ic": 0.00151,
+        "partial_t": 0.416,
+        "full_ic": -0.00384,
+        "corr_ret5": 0.0414,
+        "corr_vol10": -0.1035,
+        "corr_low_turn60": 0.2228,
+        "corr_mom_230_20": 0.0542,
+        "corr_log_float_mv": 0.1066,
+        "corr_rolling_beta60": -0.2709,
+        "causal_high_vol_ic": -0.02089,
+        "causal_low_vol_ic": 0.02015,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.01182,
+          "nw_t10": -1.418,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.01296,
+          "nw_t10": 1.435,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.01078,
+          "nw_t10": 0.886,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "c40974f5a7e1fa8b88023bfa7997cb52a7d43701180daf2630371cdcc5eae298"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "8f4c016f56e40f953c7652b1b5806d6e02fcb61e6371776aa95111bc76873883",
+      "hypothesis": "identical dd60 on identical common mask, per-date cross-sectional OLS residual on intercept + ret5 only; residual mean rank IC positive and NW t(10)>=2 expected if drawdown adds beyond 5-day reversal",
+      "source": "d750686572f5c9b36f4043358b710d8fc43a50ac393c8fec09e13f5439b9b3ea",
+      "status": "error",
+      "eligible": false,
+      "seconds": 9.313,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {},
+      "periods": {},
+      "prefix": null,
+      "evidence": "4fb4f708474df28902fdbc9467a7ec351b72b14d04f5d354762b463c25ac54b7"
+    }
+  ],
+  "denials": [
+    [
+      7,
+      "identical source, change compute itself"
+    ],
+    [
+      8,
+      "identical source, change compute itself"
+    ],
+    [
+      9,
+      "identical source, change compute itself"
+    ],
+    [
+      10,
+      "identical source, change compute itself"
+    ],
+    [
+      11,
+      "identical source, change compute itself"
+    ],
+    [
+      12,
+      "identical source, change compute itself"
+    ],
+    [
+      13,
+      "identical source, change compute itself"
+    ],
+    [
+      14,
+      "identical source, change compute itself"
+    ],
+    [
+      15,
+      "identical source, change compute itself"
+    ],
+    [
+      16,
+      "identical source, change compute itself"
+    ],
+    [
+      17,
+      "identical source, change compute itself"
+    ],
+    [
+      18,
+      "identical source, change compute itself"
+    ],
+    [
+      19,
+      "reserve for complete delivery"
+    ],
+    [
+      20,
+      "reserve for complete delivery"
+    ],
+    [
+      21,
+      "reserve for complete delivery"
+    ],
+    [
+      22,
+      "reserve for complete delivery"
+    ],
+    [
+      23,
+      "reserve for complete delivery"
+    ],
+    [
+      24,
+      "reserve for complete delivery"
+    ]
+  ],
+  "submission_checks": []
+}

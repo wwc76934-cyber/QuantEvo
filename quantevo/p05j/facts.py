@@ -67,3 +67,37 @@ def method_errors(text):
     if re.search('(?:共同掩码|共同样本|common finite mask|common mask).{0,340}(?:finite forward target|未来收益可用)',text,re.I|re.S):
         out.append('Future labels cannot be used in a signal mask.')
     return out
+
+
+def prefix_claims(text):
+    """A single prefix match cannot prove absence of every kind of leakage."""
+    errors=[]
+    for line in re.split(r'[。！？;；\n]',text.replace('**','')):
+        if not re.search(r'前缀|截断|prefix',line,re.I):
+            continue
+        for clause in re.split('[，,]',line):
+            if re.search('不能|无法|不足以|并非|未能|不代表|不等同|不意味着',clause):
+                continue
+            if re.search('(?:说明|证明|确保|证实|保证|排除).{0,25}(?:无前视|没有前视|无泄漏|不存在泄漏|所有前视|完全因果)',clause):
+                errors.append('A prefix match only establishes consistency at the tested cut; avoid a universal guarantee.')
+    return sorted(set(errors))
+
+
+def gate_audit(package):
+    """Independently recompute all seven financial decisions from bound fields."""
+    r,v=package['roles'],package['metrics']
+    a,c,p=(v[r[k]] for k in ('main','challenge','bt'))
+    def paired(x,key,t):
+        return x[key]>0 and x[t]>=2
+    rules=dict(mean_ic=a['mean_ic']>=.01,nw_t10=a['nw_t10']>=2,
+               stability=min(a['early_ic'],a['mid_ic'],a['late_ic'])>0,
+               risk=paired(a,'partial_ic','partial_t'),
+               incremental=paired(a,'full_ic','full_ctrl_t10'),
+               portfolio=min(p['excess_1x'],p['excess_2x'])>0,
+               countertest=paired(c,'mean_ic','nw_t10'))
+    combined={k:v for k,v in rules.items() if k not in ('mean_ic','nw_t10')}
+    combined['positive_primary']=rules['mean_ic'] and rules['nw_t10']
+    require(combined==package['checks'],'inconsistent economic decision')
+    verdict='supports' if all(rules.values()) else 'rejects'
+    require(package['claims']['verdict']==verdict,'verdict drift')
+    return rules

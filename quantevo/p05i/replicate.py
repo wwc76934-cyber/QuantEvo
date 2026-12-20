@@ -130,12 +130,12 @@ def reference(task,svc,signals):
     return stats
 
 
-def run(task):
-    root=RUNS/('i-'+task)
+def run(task,*,runs=RUNS,lab=LAB,prefix='i-',reconstruct=reference):
+    root=runs/(prefix+task)
     s,bound,errors=check(root)
     if errors:raise ValueError(errors)
     records=evidence(root,s,True)
-    dest=LAB/'replicate'/task
+    dest=lab/'replicate'/task
     dest.mkdir(exist_ok=False,parents=True)
     key=secrets.token_bytes(32)
     (dest/'key').write_bytes(key)
@@ -172,7 +172,7 @@ def run(task):
         save(dest/'progress.json',out)
     final=dict(bound=fingerprint(bound),outcomes=out,identical_valid_mask=len({v['mask'] for v in out.values() if 'mask' in v})==1,
         passed=set(out)==set(bound['roles'].values()) and all(v['passed'] for v in out.values()))
-    if final['passed']:final['formula_reference']=reference(task,svc,signals)
+    if final['passed']:final['formula_reference']=reconstruct(task,svc,signals)
     final['passed'] &= final['identical_valid_mask']
     save(root/'replication.json',final)
 

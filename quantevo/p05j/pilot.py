@@ -48,7 +48,8 @@ def run(task):
     require(d.ledger.summary()['remaining_cny']>=2,'review reserve')
     question=TASKS[task]+' 反证只剥离过去五日收盘收益 ret5 的线性影响。'
     root=prepare_session_g(name='j-'+task,question=question,arm='J',base_dir=RUNS,cfg=cfg,
-        task_id=task,extra_state=dict(mechanism=False,strict_sample=True,inference_checks=True,j=True))
+        task_id=task,extra_state=dict(mechanism=False,strict_sample=True,inference_checks=True,j=True,
+                                      prefix_claim_check=True))
     prompt=question+'\n'+COMMON+OPEN+MATCHED+SCOPE+UNITS+METHOD+INSTRUCTIONS
     (root/'config/prompt').write_text(prompt,encoding='utf8')
     s=read(root/'state.json')

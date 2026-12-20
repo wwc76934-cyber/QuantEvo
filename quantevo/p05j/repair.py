@@ -70,4 +70,35 @@ def run():
     print('before',before['passed'],'after',after.get('passed'),'remaining',errors,flush=True)
 
 
+def verify(db):
+    """Verify the full correction chain without loading any model driver."""
+    from quantevo.p05i.audit import ticket
+    from .finalize import reader
+    result=read(DEST/'review.json')
+    data,raw,records,hashes=prepare()
+    roles=data['roles']
+    main,challenge=[records[roles[k]] for k in ['main','challenge']]
+    amount=reader(db,data,result['before'],'draft',TAG+'-before')
+    problems=issues(raw,main,challenge)
+    critique=problems+[f['evidence'] for f in result['before']['findings'].values() if not f['pass']]
+    req=revision_request(data,raw,critique)
+    uid=TAG+'-author'
+    record=read(LAB/'readers'/(uid+'.json'))
+    require(record['request']==fingerprint(req),'editor request drift')
+    amount+=ticket(db,uid,'j_revision',1,req,record['answer'])
+    revised=record['answer']['content'].strip()
+    require(revised!=raw and revised==getfile(DEST/'raw.md'),'revision drift')
+    report,_,errors=bind(revised,records,hashes,roles,extended=True)
+    errors+=issues(revised,main,challenge)
+    b=dict(roles=roles,report=report)
+    add_periods(b,records)
+    require(b['report']==getfile(DEST/'report.md'),'rendering drift')
+    amount+=reader(db,data|dict(report=b['report']),result['after'],'draft',TAG+'-after')
+    require(result['diagnostic_only'] and result['original']==fingerprint(raw)
+            and result['revised']==fingerprint(revised) and result['original_flags']==problems
+            and result['remaining_flags']==errors and result['corrected']==(not errors and result['after']['passed']),
+            'diagnostic drift')
+    return amount
+
+
 if __name__=='__main__':run()

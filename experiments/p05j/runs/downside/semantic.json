@@ -1,0 +1,54 @@
+{
+  "ticket": "j-downside-final-semantic",
+  "kind": "semantic",
+  "dossier": "c989c559975622436818533c7073c8b602eb64cccd98df56b827af4d6382fa32",
+  "response": "7dd86ae1ee834fd3dc606f448d694020c7bb3cfda3feb12fd1245f895df3061d",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告对公式、窗口、掩码、样本期与各指标的单位和归属基本准确：exp1 的 mean_ic=0.03658、nw_t10=7.8161、partial_ic=0.03543/partial_t=10.715、full_ic=0.0189/full_ctrl_t10=6.391；exp2 的 mean_ic=0.01883、nw_t10=4.5922、partial_ic=0.01872/partial_t=6.63、full_ic=0.01564/full_ctrl_t10=5.434；exp3 的 excess_0x=-2.4600%、excess_1x=-7.2100%、excess_2x=-11.6500%、turnover=17.2242、beta=0.9127。三期符号分别核对：exp1 early 0.05157(t=7.495)、mid 0.02286(t=2.705)、late 0.02748(t=2.975)；exp2 early 0.02083(t=3.357)、mid 0.01647(t=2.249)、late 0.0183(t=2.245)，均为正且各自 NW t 达标。报告明确“期间差异未检验”，未把未拒绝当作零，也未对期间差异声称显著。low_turn60 方向说明正确：报告写“负相关才意味着高换手关联，此处并非如此”，与 exp1 corr_low_turn60=0.0173、exp2=0.0199 一致。高低波动按市场日期分组而非个股波动分组，报告亦已说明。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则七项中第6项明确失败：exp3 excess_1x=-7.2100%、excess_2x=-11.6500% 均为负，且 excess_0x=-2.4600% 毛超额亦为负，故“Annual excess strictly positive at both 1x and 2x costs”不成立。其余六项有支持：exp1 mean_ic=0.03658≥0.01、nw_t10=7.8161≥2、三期 IC 均正、partial_ic=0.03543(t=10.715)、full_ic=0.0189(t=6.391)；exp2 mean_ic=0.01883、nw_t10=4.5922≥2。报告结论“联合命题被拒绝”与“任何一项失败即拒绝”一致，未以统计显著改判，也未把组合失败外推为总体零效应。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出有利与不利证据：有利为 exp1 强 IC 与三期稳定、exp2 剔除 ret5 线性影响后 mean_ic=0.01883(t=4.5922)、partial/full 控制后仍显著；不利为 exp3 毛超额 -2.4600% 与含成本超额 -7.2100%/-11.6500%、成本进一步恶化，以及 exp1 高波动日期 IC=0.05788 高于低波动日期 0.01896 的环境依赖。报告把机制表述为可证伪经济假设而非因果结论，并指出“beta、线性残差均非因果归因，也不是组合中性化”“线性残差 IC 消失与否都不能度量 ret5 解释的比例”，未声称与 ret5 独立或解释比例。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息边界（exp2 仅剔除 ret5 线性暴露，corr_ret5=-0.0028 不等于独立）、风险与持仓（beta 非中性化、高低波动为市场日期分组）、换手（exp3 turnover=17.2242 与 implied_turnover 18.31/19.73 为代理，均不等同成本）、毛净成本（excess_0x=-2.4600% 说明负毛超额不能归因于费用）、选择偏差（单一预注册公式与窗口，无多重比较校正）以及证据范围（仅 TS-CSNet V2 双周 Top50，未测试其他构建）。报告未对未测试代码做收益声明，也未把组合失败当作总体零效应。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、可读，给出公式（下行半标准差 sqrt(mean(min(r,0)^2))、总波动 std(ddof=1)、因子比值、ret5=close/close.shift(5)-1）、20 日窗口与最少15有效值、共同掩码与≥30只门槛、t+6/t+1 开盘目标、三期划分，以及七项检验逐项结果。表格数值与 metrics/periods 一致，明确 NW t 为日度 Rank IC 序列的 t 而非系数 t，并注明期间差异未检验。结论“联合命题被拒绝”与第6项失败一致，未出现与证据矛盾的绝对化断言。"
+    }
+  }
+}

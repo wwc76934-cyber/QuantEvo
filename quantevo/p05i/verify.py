@@ -23,12 +23,12 @@ def gates(s,roles,replay):
         formula=set(formulas)==set(required(s)) and all(x['agrees'] and x['na_mismatch']==0 for x in formulas.values()))
 
 
-def validate_replay(root,s,bound):
+def validate_replay(root,s,bound,*,lab=LAB):
     replay=read(root/'replication.json')
     require(replay['bound']==fingerprint(bound),'replay target')
     roles=bound['roles']
     task=s['task_id']
-    dest=LAB/'replicate'/task
+    dest=lab/'replicate'/task
     key=(dest/'key').read_bytes()
     originals=evidence(root,s,True)
     byid={t['experiment']:t for t in s['tools']}
