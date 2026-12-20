@@ -20,7 +20,11 @@ def getfile(path):
 
 def roles(s):
     return {t['role'] if t['name']=='eval' else 'bt':t['experiment'] for t in s['tools']
-            if t['eligible'] and not t.get('duplicate_of') and not t['reuse']}
+            if t['eligible'] and not t.get('duplicate_of') and not t.get('different_sample') and not t['reuse']}
+
+
+def sample_fp(mat,active):
+    return hashlib.sha256(np.packbits(np.isfinite(mat.to_numpy()) & active.to_numpy())).hexdigest()
 
 
 def signal_fp(df,mask):
@@ -63,6 +67,11 @@ def dispatch(root,s,cfg,b,svc,elapsed):
         t=s['tools'][-1]
         if t['eligible']:
             mat=svc._last_factor_cache[(s['run'],t['code'])]
+            t['mask']=sample_fp(mat,svc.active_mask)
+            first=next((p for p in s['tools'][:-1] if p['experiment'] in got.values()),None)
+            if first and first['mask']!=t['mask']:
+                t['different_sample']=True
+                ans={'error':'valid sample differs from primary; respect sealed joint availability mask'}
             t['signal_fp']=signal_fp(mat,svc.active_mask)
             t['ast_fp']=structural_code_fingerprint(getfile(ws/'factor.py'))
             for prev in s['tools'][:-1]:
@@ -107,6 +116,10 @@ def inspect(root,s,archive=False):
     if not eid or selected.get('matched_backtest')!=r.get('bt') or eid!=r.get('add' if s['mechanism'] else 'main'):
         errors.append('wrong target')
     if errors:return errors,{}
+    if s.get('strict_sample'):
+        evaluated=[t for t in s['tools'] if t['name']=='eval' and t['experiment'] in records]
+        if [t['role'] for t in evaluated]!=list(required(s)) or len({t.get('mask') for t in evaluated if t.get('mask')})!=1 or any(not t.get('mask') for t in evaluated):
+            errors.append('unmatched roles or masks')
     if hashes[eid]!=hashes[r['bt']] or selected['selected_code_hash']!=hashes[eid] or not getfile(ws/'factor.py') or digest(ws/'factor.py')!=hashes[eid]:
         errors.append('final code drift')
     pr=s['preregistration']
@@ -160,6 +173,10 @@ def project(root,s,clean,elapsed):
     board={i:metrics(rec[i]) for i in r.values()}
     packet=dict(roles=r,verified_metrics=board,remaining=plan,corrections=s.get('corrections',[]))
     if s['tools'] and s['tools'][-1]['status']!='ok':packet['last_error']=h.diagnosis(rec[s['tools'][-1]['experiment']])
+    if s['tools'] and s['tools'][-1].get('different_sample'):
+        packet['last_error']='Rejected: sample mismatch. Keep the original design, check missing values.'
+    if s['tools'] and rec[s['tools'][-1]['experiment']].get('statistics',{}).get('days')==0:
+        packet['hint']='No valid dates. Check axis alignment: a date Series aligns to columns in ordinary binary operations. Use axis=0 for row operations.'
     if scan_json_for_egress(packet,'controller',allow_synthetic_ids=False):raise PermissionError('blocked projection')
     clean['messages'].append(dict(role='user',content='Verified controller state. Continue the original research task. '+json.dumps(packet,separators=(',',':'))))
     return [dict(id=i,metrics=x) for i,x in board.items()]

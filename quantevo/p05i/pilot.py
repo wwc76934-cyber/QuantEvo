@@ -6,6 +6,8 @@ from quantevo.p05g.billing import SharedBillingLedgerG,UnlockPolicyG
 from . import HLAB,LAB,RUNS,read,save,CAP_MICRO
 
 TASKS={
+ 'range':'在动态中证500中，自主构造一个描述收盘价在自身近期历史价格区间中相对位置的截面指标。提出经济解释、方向与否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离过去五日收盘收益 ret5 的线性影响作为反证，检验与短期反转的关系。',
+ 'liquidity':'在动态中证500中，自主定义一个刻画近期成交额在较长历史窗口内时间分布特征的截面指标。先给出经济假说、方向和否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离近期日收益实现波动率 vol10 的线性影响作为反证，检验和风险暴露的关系。不可使用换手率。',
  'path':'在动态中证500中，自主构造一个以日收益分布的不对称性为核心、具有行为金融解释的截面指标，研究它能否同时满足预测、增量、稳健性与交易条件。先提出可证伪的假设。反证实验只剥离过去五日收益的线性影响，判断结果是否依赖短期反转。不可使用未来信息、隔夜买压或既有研究答案。',
  'volume':'在动态中证500中，自主提出以成交活动持续性或集中度为核心的截面预测机制。研究信号能否同时满足预测、增量、稳健性与交易条件。先给出经济逻辑和否证条件。反证实验只剥离近期实现波动率的线性影响，检验信号是否依赖波动暴露。不得使用隔夜买压或简单的平均低换手。',
  'interaction':'在动态中证500中研究低换手与动量是否能形成兼具排序、增量和可交易性的等权加法信号。严格检验同口径两单腿、加法、含交互项的组合。将交互作为对照，只作描述性比较，不根据点估计推断差异显著。区分因子残差化与持仓中性，形成可证伪的研究结论。'}
@@ -35,6 +37,11 @@ Order = legA (low turnover), legB (momentum), add (equal weights), interaction (
 {{add.table}}
 {{interaction.table}}
 {{bt.table}}
+"""
+
+
+MATCHED="""
+Pre-register precise minimum observations, missingness, nuisance definition and processing. Both variants must apply the identical joint finite mask (including availability of the nuisance even in main) before any cross-sectional operations. The controller compares every active cell. Preserve the exact same primary computation in the challenge, then residualize with intercept on the common mask. For date Series use axis=0 in pandas. Send one bash command that writes the factor AND invokes eval for that role. Do not retry valid experiments. Use standalone table lines and discuss favorable as well as adverse evidence. Describe exactly what was tested and do not invent unavailable portfolio metrics.
 """
 
 
@@ -70,9 +77,10 @@ def run(task):
     d=driver('research')
     if d.ledger.summary()['remaining_cny']<2:raise PermissionError('reserve for review')
     mech=task=='interaction'
+    strict=task in ('range','liquidity')
     root=prepare_session_g(name='i-'+task,question=TASKS[task],arm='I',base_dir=RUNS,cfg=cfg,
-        task_id=task,extra_state={'mechanism':mech})
-    (root/'config/prompt').write_text(TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN),encoding='utf8')
+        task_id=task,extra_state={'mechanism':mech,'strict_sample':strict})
+    (root/'config/prompt').write_text(TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else ''),encoding='utf8')
     s=read(root/'state.json')
     s['config']=snapshot_digest(root/'config')
     save(root/'state.json',s)

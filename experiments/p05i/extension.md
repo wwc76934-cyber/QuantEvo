@@ -1,0 +1,5 @@
+# I.2 prospective follow-up
+
+I.1 frozen. Path and interaction failed to deliver. Volume finished, both reviews passed, independent reconstruction found four labelled mismatched cells across four evaluation dates. Veto regardless of effect size. The original replay's passed flag measures within-code equality only.
+
+Freeze two additional questions, range and liquidity, once each. All I.1 gates, resources, audit rights and scope unchanged. No sign flips, human edits or reuse of hypotheses from failed runs. Related topic exposure and multiple testing preclude generalization. The investigator still chooses formula, sign, history, handling of missingness, explanation, code and judgment. Joint availability is explicit, per-cell equality checked in dispatch and fresh replay. Fresh mathematical reference must agree on active cells, including missingness, with atol and rtol 1e-7. Audit reference is written separately from sealed design after submission, never shown to the agent. No missing or unfavourable review can be overridden. Report every attempt.

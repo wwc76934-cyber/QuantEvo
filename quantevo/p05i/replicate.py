@@ -1,0 +1,114 @@
+"""Fresh service + fresh isolated factors for every experimental receipt including BT."""
+import sys,time,secrets,gc,hashlib
+import numpy as np
+from . import RUNS,LAB,read,save,digest,fingerprint
+from .control import inspect,evidence,signal_fp,sample_fp
+from .pilot import config
+from quantevo.p05h.speed import init
+from quantevo.p04c.receipts import verify_receipt
+from quantevo.p05c.workspace_v2 import snapshot_digest
+
+
+def check(root):
+    s=read(root/'state.json')
+    if snapshot_digest(root/'workspace')!=s['snapshot'] or snapshot_digest(root/'trace')!=s['history'] or snapshot_digest(root/'config')!=s['config']:
+        raise ValueError('snapshot drift')
+    errors,bound=inspect(root,s,True)
+    if bound!=read(root/'bound.json') or s.get('submitted',{}).get('package')!=fingerprint(bound):
+        errors.append('bound package not submitted or drifted')
+    if s.get('submitted',{}).get('workspace')!=s['snapshot'] or s['status']!='report_available' or s['elapsed']>1200:
+        errors.append('unclean exit or changed submission')
+    if s['calls']>24 or len(s['tools'])>16 or s['cny']>1.5:errors.append('budget')
+    return s,bound,errors
+
+
+def reference(task,svc,signals):
+    """Local forensic reconstruction from the sealed hypotheses. Not an agent input."""
+    close=svc.close_p
+    active=svc.active_mask
+    def standard(x):
+        return x.sub(x.mean(axis=1),axis=0).div(x.std(axis=1,ddof=0).replace(0,np.nan),axis=0)
+    ret=close.pct_change(fill_method=None)
+    if task=='path':
+        w=lambda x:x.rolling(20,min_periods=15)
+        m=w(ret).mean()
+        moment=w(ret**3).mean()-3*m*w(ret**2).mean()+2*m**3
+        main=(-moment/w(ret).std().replace(0,np.nan)**3).where(active)
+        nuisance=close.pct_change(5,fill_method=None)
+    elif task=='volume':
+        u=svc.turn.where(svc.turn>0)
+        ratio=u/u.rolling(60,min_periods=40).mean()
+        a=ratio.rolling(20,min_periods=15).mean()-1
+        b=ratio.gt(1).where(ratio.notna()).astype(float).rolling(20,min_periods=15).mean()
+        main=standard((a*b).where(active))
+        nuisance=ret.rolling(10,min_periods=8).std()
+    else:
+        return {}
+    y=main.where(nuisance.notna())
+    x=nuisance.where(y.notna())
+    dx=x.sub(x.mean(axis=1),axis=0)
+    dy=y.sub(y.mean(axis=1),axis=0)
+    slope=(dy*dx).sum(axis=1)/dx.pow(2).sum(axis=1).replace(0,np.nan)
+    challenge=dy-dx.mul(slope,axis=0)
+    if task=='volume':challenge=standard(challenge)
+    stats={}
+    for k,expected in [('main',main),('challenge',challenge)]:
+        x=expected.to_numpy()
+        y=signals[k].where(active).to_numpy()
+        mismatch=int((np.isfinite(x)!=np.isfinite(y)).sum())
+        finite=np.isfinite(x)&np.isfinite(y)
+        stats[k]=dict(na_mismatch=mismatch,
+            max_abs_diff=float(np.max(np.abs(x[finite]-y[finite]))),
+            agrees=bool(not mismatch and np.allclose(x[finite],y[finite],atol=1e-7,rtol=1e-7)))
+    return stats
+
+
+def run(task):
+    root=RUNS/('i-'+task)
+    s,bound,errors=check(root)
+    if errors:raise ValueError(errors)
+    records=evidence(root,s,True)
+    dest=LAB/'replicate'/task
+    dest.mkdir(exist_ok=False,parents=True)
+    key=secrets.token_bytes(32)
+    (dest/'key').write_bytes(key)
+    svc=init(key,dest,config(),s)
+    out={}
+    signals={}
+    for t in s['tools']:
+        i=t['experiment']
+        if i not in bound['roles'].values():continue
+        original=records[i]
+        src=(root/'receipts'/(i+'.py')).read_bytes()
+        svc.results.clear()
+        svc._last_factor_cache.clear()
+        gc.collect()
+        start=time.monotonic()
+        fn=svc.evaluate_and_sign if t['name']=='eval' else svc.backtest_and_sign
+        args=dict(run_id=s['run']+'-reproduction',task_id=task,experiment_id=i,direction=1)
+        r=fn(code_bytes=src,**args)
+        save(dest/(i+'.json'),r)
+        ok,_=verify_receipt(r,key,expected_run_id=args['run_id'],expected_task_id=task)
+        fields=['receipt_kind','status','causality','statistics','backtest','data_snapshot_sha256','factor_code_sha256']
+        exact=all(original.get(k)==r.get(k) for k in fields)
+        row=dict(authenticated=ok,exact=exact,seconds=round(time.monotonic()-start,3),source=t['code'],reuse=r.get('reuse',False),
+            receipt=fingerprint(r))
+        if t['name']=='eval' and r.get('status')=='ok':
+            mat=svc._last_factor_cache[(args['run_id'],t['code'])]
+            signals[t['role']]=mat
+            row['mask']=sample_fp(mat,svc.active_mask)
+            if s.get('strict_sample') and row['mask']!=t['mask']:raise ValueError('sample drift')
+            row['ranks_match']=signal_fp(mat,svc.active_mask)==t['signal_fp']
+        row['passed']=ok and exact and not row['reuse'] and row.get('ranks_match',True)
+        out[i]=row
+        print(task,i,row['passed'],row['seconds'],flush=True)
+        save(dest/'progress.json',out)
+    final=dict(bound=fingerprint(bound),outcomes=out,identical_valid_mask=len({v['mask'] for v in out.values() if 'mask' in v})==1,
+        passed=set(out)==set(bound['roles'].values()) and all(v['passed'] for v in out.values()))
+    if final['passed']:final['formula_reference']=reference(task,svc,signals)
+    final['passed'] &= final['identical_valid_mask']
+    save(root/'replication.json',final)
+
+
+if __name__=='__main__':
+    for task in sys.argv[1:]:run(task)
