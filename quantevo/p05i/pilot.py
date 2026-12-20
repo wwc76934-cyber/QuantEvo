@@ -5,7 +5,10 @@ from quantevo.p05g.autonomous import OpenAIChatDriverG
 from quantevo.p05g.billing import SharedBillingLedgerG,UnlockPolicyG
 from . import HLAB,LAB,RUNS,read,save,CAP_MICRO
 
+from .precheck import QUESTIONS,METHOD
+
 IDENTIFICATION_TASKS={
+ **QUESTIONS,
  'impact':'在动态中证500中研究单位成交额对应的价格变动幅度能否构成满足预测、增量、稳健和交易条件的截面信号。自行定义经济假设、方向、时间聚合与公式。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。',
  'volshift':'在动态中证500中研究个股近期与较长窗口的日收益波动水平变化，能否形成兼具预测、增量、稳健和交易价值的截面信号。自主设计信号和经济方向。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。'}
 UNIT_TASKS={
@@ -110,7 +113,8 @@ def run(task):
         task_id=task,extra_state={'mechanism':mech,'strict_sample':strict})
     prompt=TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else '')
     prompt+=(SCOPE if task in SCOPE_TASKS else '')+(UNITS if task in UNIT_TASKS else '')
-    (root/'config/prompt').write_text(prompt+(IDENTIFICATION if task in IDENTIFICATION_TASKS else ''),encoding='utf8')
+    prompt+=IDENTIFICATION if task in IDENTIFICATION_TASKS else ''
+    (root/'config/prompt').write_text(prompt+(METHOD if task in QUESTIONS else ''),encoding='utf8')
     s=read(root/'state.json')
     s['config']=snapshot_digest(root/'config')
     save(root/'state.json',s)
