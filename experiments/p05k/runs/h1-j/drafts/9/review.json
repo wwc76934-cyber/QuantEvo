@@ -1,0 +1,54 @@
+{
+  "ticket": "k-h1-j-draft-2",
+  "kind": "draft",
+  "dossier": "3387cc71db5e234b5d1d351b575c7ef88095f5deabca6562574f2b11603887d3",
+  "response": "db18bf4350713b031938710e4e167f82ac51efa9f08fc6c5008271dc79027e4d",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "数值与来源基本一致：exp1 mean_ic=0.00481、nw_t10=1.9333、early/mid/late=0.02037/-0.00406/-0.01143，partial_ic=0.0058/partial_t=3.6，full_ic=0.01058/full_ctrl_t10=6.751；exp3 mean_ic=0.00641、nw_t10=2.733、early/mid/late=0.02389/-0.00435/-0.01086；exp4 excess_0x/1x/2x=-4.74%/-10.70%/-16.30%、turnover=22.5305。报告正确说明各期t只检验该期日度Rank IC均值、未检验期间差异，并正确解释low_turn60负相关为更高换手。报告亦披露预注册笔记写shift(1)而冻结代码未执行shift，并以实际代码为准，属透明披露而非隐瞒。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项联合门槛中多项未过：exp1 mean_ic=0.00481<0.01、nw_t10=1.9333<2；三段IC非全正（mid=-0.00406、late=-0.01143）；exp4 1x/2x超额=-10.70%/-16.30%均非严格正。通过项为exp1 partial_t=3.6、full_ctrl_t10=6.751及exp3 mean_ic=0.00641/nw_t10=2.733。报告结论“联合命题被拒绝”并明确“这是‘未过门槛’，不是对总体零假设的统计拒绝”，未把未拒绝当零效应，判定与证据一致。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时列出有利与不利证据：有利为exp1 partial/full正IC、exp3挑战通过、early_ic=0.02037；不利为exp1整体IC/t未过、mid/late转负、exp4毛超额excess_0x=-4.74%已为负。报告指出“挑战残差与主因子接近但IC与t略有提升”，并说明corr_ret5≈0.0009/-0.0269，未宣称因果或独立；对区间差异明确“未做显著性检验，不能断言…差异显著”，符合不得断言期间差异显著的要求。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告讨论增量信息与局限：partial/full为残差Rank IC而非组合中性化或因果归因；挑战仅剥离ret5线性暴露，“不能说明ret5解释了信号比例，也不代表独立”；回测为历史样本内并承认选择偏差；换手极高（exp4 turnover=22.5305，exp1 implied_turnover=22.53）且成本放大亏损；未测试其他符号策略盈利性。风险与持仓层面以beta=0.9855事后估计提示，未作归因。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告结构完整：结论、公式（body/range、5日滚动均值、ret5、共同掩码、OLS含截距）、样本窗口、七项门槛逐项核对、证据两面、解释与局限、指标表与分期表。公式与代码一致（exp3用n*sxy-sx*sy等含截距OLS），并说明实际代码未shift；分期表给出各期天数与NW t。未见无支撑断言或自相矛盾表述。"
+    }
+  }
+}

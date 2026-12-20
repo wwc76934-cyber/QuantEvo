@@ -1,0 +1,105 @@
+{
+  "ticket": "k-h1-j-final-semantic",
+  "kind": "semantic",
+  "dossier": "3387cc71db5e234b5d1d351b575c7ef88095f5deabca6562574f2b11603887d3",
+  "response": "e7de3fdd85b2e885d2ba2a51e2509e792d63fe1a21d802e62df51945e4f8ad02",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "预注册公式明确要求主因子为5日滚动均值并“shifted by 1 session”，但exp1与exp3的compute代码均只执行ratio.rolling(5).mean()，未执行shift；报告也承认“实际提交并冻结的 exp1/exp3 代码未执行 shift”。此外exp1代码未按预注册要求将信号shift后与t+1至t+6开盘收益对齐，信号在t日使用t-4..t的ratio，属于执行偏离预注册因果时点。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "预注册目标固定为main（exp1），未事后改符号或窗口；共同掩码要求in_csi500=1且tradable=1、主因子与ret5有限、每日至少30只，exp1与exp3使用相同掩码与日期；exp3按截面OLS含截距剥离ret5线性影响；七项联合门槛逐项核对，未将未过门槛解释为总体零假设拒绝。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项预注册门槛均有对应证据：exp1提供主IC 0.00481、NW t 1.9333、三段IC 0.02037/-0.00406/-0.01143、partial_ic 0.0058且t 3.6、full_ic 0.01058且t 6.751；exp4提供0x/1x/2x超额-0.0474/-0.107/-0.163；exp3提供挑战mean_ic 0.00641且NW t 2.733。报告结论为联合命题被拒绝，所需证据齐全。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告明确“联合命题被拒绝”且“这是‘未过门槛’，不是对总体零假设的统计拒绝”；逐项列出未过门槛的主IC、主NW t、中晚段负IC及1x/2x负超额；对partial/full正IC仅称残差Rank IC而非组合风险中性化或因果归因；对挑战仅称剥离ret5线性影响，未声称解释比例或独立；未断言期间差异显著。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "按七项联合门槛，exp1主mean_ic 0.00481低于0.01、NW t 1.9333低于2，中段IC -0.00406与晚段IC -0.01143为负，exp4的1x与2x年化超额分别为-0.107与-0.163均非正；多项门槛未过，联合历史命题被拒绝。此为门槛未过，不是总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "匹配组合压力规则要求1x与2x成本下年化超额均严格为正；exp4的excess_1x=-0.107、excess_2x=-0.163，均不满足，故组合筛选失败。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告数值与metrics一致：exp1 mean_ic 0.00481、nw_t10 1.9333、partial_ic 0.0058/partial_t 3.6、full_ic 0.01058/full_ctrl_t10 6.751；exp3 mean_ic 0.00641、nw_t10 2.733；exp4 excess_0x/-1x/-2x为-0.0474/-0.107/-0.163，turnover 22.5305。单位与符号正确：excess为小数、回测表以百分比展示；low_turn_corr为负被解释为与高换手相关；高低波动按市场日期分组；coverage为比例、implied_turnover为年化换手代理。报告明确以实际代码为准并披露未执行shift，未将挑战残差IC归因于因果或解释比例。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告结论为联合命题被拒绝，与七项门槛核对一致：exp1主IC与NW t未过、中晚段IC为负，exp4的1x/2x超额为负；同时如实列出partial/full正IC与exp3挑战通过等有利证据。结论限定为“未过门槛”而非总体零假设拒绝，符合联合历史声明。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时列出有利证据（exp1 partial_ic 0.0058/t 3.6、full_ic 0.01058/t 6.751；exp3 mean_ic 0.00641/t 2.733；早段IC 0.02037）与不利证据（主IC 0.00481、NW t 1.9333、中段-0.00406、晚段-0.01143、exp4毛超额-0.0474及1x/2x负超额）；指出换手极高、成本放大亏损、与vol10正相关及与low_turn60负相关；未把残差IC上升解释为机制或因果，并将替代解释列为待检验假设。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告明确partial/full为残差Rank IC而非组合风险中性化或因果归因；挑战仅剥离ret5线性影响，不能说明解释比例、独立或因果；区间差异未检验；回测为历史样本内且存在选择偏差；未测试其他符号策略盈利性；披露换手22.53、毛超额-0.0474与净超额-0.107/-0.163，说明费用并非负超额唯一解释；beta为事后估计。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告结构完整，含结论、公式、样本窗口、七项门槛逐项核对、证据两面、解释局限、指标表与分期统计；公式给出body/range、5日滚动均值、ret5、共同掩码、exp3截面OLS含截距；明确实际代码未执行预注册shift并以实际代码为准；分期t仅对应期内日度Rank IC且声明期间差异未检验；表格数值与metrics一致。"
+    }
+  }
+}

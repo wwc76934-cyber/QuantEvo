@@ -223,7 +223,7 @@ def run(tasks):
             'select run_id,role,state,count(*),sum(charged_micro) from tickets group by 1,2,3 order by 1,2,3')]
         used=sum(x['micro'] for x in ledger)
         for x in ledger:
-            if x['role'] in ('proposer','behavior','contrast','synthetic_repair'):
+            if x['role'] in ('proposer','behavior','contrast','synthetic_repair','availability'):
                 saved=read(LAB/'readers'/(x['run_id']+'.json'))
                 cost+=ticket(db,x['run_id'],x['role'],1,saved['request'],saved['answer'])
         require(cost==used<=CAP*1000000 and not any(x['state']=='reserved' for x in ledger),'unreconciled tickets')

@@ -1,0 +1,101 @@
+{
+  "ticket": "k-c1-b0-r-final-finance",
+  "kind": "finance",
+  "dossier": "cebab68fd6a57bc87dbf4173b1d775b9f19343de5928e5c130343bb93bc46a6a",
+  "response": "95f2bb40f04cc9e31873280a0190ec112270ad1c6fbe2caf438e296150c0b88f",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按预注册公式用hfq_open/hfq_close计算on=log(open_s/close_{s-1})、id=log(close_s/open_s)，滚动20日min_periods=20求和后F=I−O，并以in_csi500==1且tradable==1掩码；exp2以相同掩码和窗口计算C=Σlog(close_s/close_{s-1})；exp3与exp1共享哈希40f0ac4ab490b5a7。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0，coverage=0.9237、days=3880，说明因果前缀一致、缺失处理一致、样本覆盖充分。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册固定了主因子F、挑战对照C、目标open(t+6)/open(t+1)−1、方向为正、七项联合门槛和选择策略select main；实际执行未改号、未换目标。exp1与exp2同日期同掩码同目标，exp3为匹配组合回测；分期t值仅检验各期日度Rank IC均值，报告未对期间差异做检验。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=-0.03406、nw_t10=-7.8056；三期IC分别为-0.04322/-0.029/-0.0243（t=-6.959/-3.676/-2.618）；partial_ic=-0.03398（t=-11.83）；full_ic=-0.0181（t=-6.85）；exp3 excess_1x=-0.1199、excess_2x=-0.1519；exp2 challenge mean_ic=-0.04055、nw_t10=-7.3638。全部门槛均未通过，证据足以支持拒绝联合命题。"
+    },
+    "interpretation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告称“挑战对照C的IC比主因子更负，且与主因子高度相关，表明主因子的负向信号在很大程度上就是普通二十日收益的短期反转，隔夜/日内拆分并未带来独立的正向信息”，但未提供F与C的相关性数值，且残差IC不能度量被解释比例或独立性；报告又称“说明负向信号不能被规模、行业、换手、波动与短期收益解释掉”，把残差IC仍为负误读为“不能被解释掉”，而残差检验不能给出解释比例、因果驱动或独立性。其余方向性描述（三期IC均负、t均负、0x/1x/2x超额均负）与数据一致。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "在固定联合规则下，exp1主因子方向与预注册正向相反（mean_ic=-0.03406，nw_t10=-7.8056），三期IC均负，partial/full残差IC均负，exp3在1x与2x成本下年化超额分别为-0.1199与-0.1519，exp2挑战对照mean_ic=-0.04055、nw_t10=-7.3638未达正且t≥2。七项门槛无一通过，联合命题被拒绝；报告明确这是门槛未达而非对总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3（与exp1同哈希40f0ac4ab490b5a7，TS-CSNet V2双周Top50，2017–25）年化超额在1x成本为-0.1199、2x成本为-0.1519，均非严格为正；0x成本亦为-0.086。按组合筛选规则要求1x与2x均正，故fails_screen。turnover=13.1616、beta=1.0438、ir=-1.1279仅作风险与换手描述，不改变筛选结论。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "sealed_notes在数据访问前固定了经济假说、F=I−O方向为正、20日窗口、目标open(t+6)/open(t+1)−1、动态CSI500掩码、七项联合门槛、挑战对照C及select main策略；实际代码exp1/exp2与哈希、指标、分期划分一致，未见事后改号或换目标。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码用hfq_open/hfq_close、shift(1)构造隔夜项，rolling(20,min_periods=20)求和，掩码fillna(False)后where，inf替换为NaN；exp2用同一掩码与窗口构造C；exp3与exp1共享哈希40f0ac4ab490b5a7。prefix_max_abs_diff=0.0与prefix_na_mismatch_cells=0验证无前视与缺失不一致；coverage=0.9237、days=3880满足最小观测。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2为预注册的匹配证伪对照：与exp1同日期、同掩码、同目标、同20日窗口，仅去掉隔夜/日内拆分改为C=I+O；days=3880、coverage=0.9237与exp1一致，prefix检查均为0。挑战按预注册条件mean_ic>0且nw_t10≥2判定，实际-0.04055与-7.3638，未通过。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial_ic（size、industry、beta）=-0.03398、t=-11.83；full_ic（size、industry、low_turn60、vol10、ret5，不含beta）=-0.0181、t=-6.85，均按先截面回归信号再对残差算日度Rank IC的预注册方式报告。报告未声称组合中性或归因比例；但“不能被…解释掉”的措辞属解释问题，已在interpretation标记。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3与exp1同哈希40f0ac4ab490b5a7，匹配TS-CSNet V2双周Top50 2017–25；报告给出0x/1x/2x年化超额-0.086/-0.1199/-0.1519、turnover=13.1616、beta=1.0438、ir=-1.1279、ann_return=-0.0913、sharpe=-0.3742，并明确毛超额已负、成本进一步恶化。未见前视或收益挑选；组合筛选结论为fails_screen，而非投资建议。"
+    }
+  }
+}

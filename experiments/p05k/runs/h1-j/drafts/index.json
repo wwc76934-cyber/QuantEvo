@@ -1,0 +1,17 @@
+[
+  {
+    "digest": "6a53e8cbe819ea7ce53765feba58e21fda680c3a4fed8fc3e27a3cfc12fb528b",
+    "after": 8,
+    "errors": [
+      "Independent check grounding exp1,exp3,exp4 主要数值与代码大体一致：exp1 mean_ic=0.00481、nw_t10=1.9333，低于0.01与2；三段IC为0.02037、-0.00406、-0.01143；exp3 mean_ic=0.00641、nw_t10=2.733，且代码确为含截距的[1, ret5]截面OLS残差；exp4 excess_0x=-4.74%、1x=-10.70%、2x=-16.30%。但报告称“主因子 = ratio 的 5 日滚动均值（min_periods=5），信号在 t 日使用 t−4..t 的 ratio，无前视”，而exp1/exp3代码仅 `ratio.rolling(5, min_periods=5).mean()`，没有预注册的 `shift(1)`；按代码信号在t日包含当日ratio，与“shifted by 1 session”及“t−4..t”表述不一致。报告还称“bet",
+      "Independent check report exp1,exp3 报告结构完整、逐项核对七门槛并给出公式与分期表，但存在内部不一致：公式部分称信号“shifted by 1 session”“t 日使用 t−4..t 的 ratio”，而exp1/exp3代码为 `ratio.rolling(5, min_periods=5).mean()`，未执行shift，实际t日包含当日ratio；报告又写“无前视”，与预注册的shift要求及代码不符。此外“beta 为事后估计”缺乏代码或指标支持。"
+    ],
+    "review": "e5a34671af43f1f705961d8e678ef8d16429ab12cd7692e239b7c357735e847e"
+  },
+  {
+    "digest": "a4d85846091ce82fbf9b95f991f2ac6135fa1a35d3fa28bcc526688a825508b8",
+    "after": 9,
+    "errors": [],
+    "review": "4d4c51ac844a6b66762e6416f1cdb07603e98fb2cd07864ab7b44120fa7c7af2"
+  }
+]

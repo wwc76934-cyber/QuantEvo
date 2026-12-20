@@ -131,3 +131,26 @@ def test_402_latch(tmp_path,monkeypatch):
     payment_guard(path)
     with sqlite3.connect(path) as db:db.execute("insert into tickets values ('uncertain_http_402')")
     with pytest.raises(PermissionError):payment_guard(path)
+
+
+def test_paired_gain_cannot_offset_a_lost_task():
+    from copy import deepcopy
+    from quantevo.p05k.continuation import compare,REPEATS,PAIRS
+    template=read(OUT/'before_resume/results.json')['attempts'][0]
+    rows={task:deepcopy(template) for task in REPEATS+sum(PAIRS,())}
+    for row in rows.values():row['valid_complete']=False
+    rows['c1-k-r']['valid_complete']=True
+    assert not compare(rows)['strict_gain_without_loss']
+    rows['h1-e1']['valid_complete']=True
+    assert compare(rows)['strict_gain_without_loss']
+    rows['h2-j']['valid_complete']=True
+    assert compare(rows)['valid_losses']==['h2']
+    assert not compare(rows)['strict_gain_without_loss']
+
+
+def test_pre_resume_accounting():
+    old=read(OUT/'before_resume/results.json')
+    first=read(OUT/'before_resume/runs/c1-b0-r/audit.json')
+    assert old['tickets']==280 and sum(t['micro'] for t in old['ledger'])==old['micro']==5166142
+    assert first['attempts'][0]['fault']==402 and first['summary']['total_micro']==131858
+    assert not first['experiments']

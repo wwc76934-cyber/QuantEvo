@@ -1,0 +1,53 @@
+{
+  "ticket": "k-h1-j-draft-1",
+  "kind": "draft",
+  "dossier": "c5ee14a87501ab9ac4fdf4ec77f3e767aa614ae6988870f3b75487e67fb9257d",
+  "response": "3a9e2d4f29f80ee1587fde6523f5cc6f9e59bca43480f0fb1a7033229b365d77",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "主要数值与代码大体一致：exp1 mean_ic=0.00481、nw_t10=1.9333，低于0.01与2；三段IC为0.02037、-0.00406、-0.01143；exp3 mean_ic=0.00641、nw_t10=2.733，且代码确为含截距的[1, ret5]截面OLS残差；exp4 excess_0x=-4.74%、1x=-10.70%、2x=-16.30%。但报告称“主因子 = ratio 的 5 日滚动均值（min_periods=5），信号在 t 日使用 t−4..t 的 ratio，无前视”，而exp1/exp3代码仅 `ratio.rolling(5, min_periods=5).mean()`，没有预注册的 `shift(1)`；按代码信号在t日包含当日ratio，与“shifted by 1 session”及“t−4..t”表述不一致。报告还称“beta 为事后估计”，而预注册将beta列为partial控制，未见其确为事后估计的代码或证据。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合历史门槛确被拒绝：exp1 mean_ic=0.00481<0.01、nw_t10=1.9333<2；三段IC中mid=-0.00406、late=-0.01143为负，仅early=0.02037为正；exp4 excess_1x=-10.70%、excess_2x=-16.30%均非正。通过项为exp1 partial_ic=0.0058/t=3.6、full_ic=0.01058/t=6.751，以及exp3 mean_ic=0.00641、nw_t10=2.733。报告明确“这是‘未过门槛’，不是对总体零假设的统计拒绝”，未把失败当作零效应证明。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时列出有利与不利证据：exp1 partial/full为正且显著、early IC=0.02037/t=6.321，exp3残差IC=0.00641/t=2.733；同时指出mid=-0.00406、late=-0.01143，exp4毛超额excess_0x=-4.74%已为负。报告称“区间差异未做显著性检验，不能断言中晚段与早段差异显著”，并说明残差检验“不能说明 ret5 解释了信号比例，也不代表独立”，未作因果或机制断言。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告讨论了增量信息与风险/持仓区别：“partial/full 的正 IC 是残差 Rank IC，不是组合风险中性化，也不是因果归因”；指出换手极高（exp4 turnover=22.5305，exp1 implied_turnover=22.53）且成本放大亏损（excess_0x=-4.74%至excess_2x=-16.30%）；承认“回测为历史样本内，选择偏差存在”，并说明未测试其他符号策略盈利性。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、逐项核对七门槛并给出公式与分期表，但存在内部不一致：公式部分称信号“shifted by 1 session”“t 日使用 t−4..t 的 ratio”，而exp1/exp3代码为 `ratio.rolling(5, min_periods=5).mean()`，未执行shift，实际t日包含当日ratio；报告又写“无前视”，与预注册的shift要求及代码不符。此外“beta 为事后估计”缺乏代码或指标支持。"
+    }
+  }
+}

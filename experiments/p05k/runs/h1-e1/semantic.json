@@ -1,0 +1,106 @@
+{
+  "ticket": "k-h1-e1-final-semantic",
+  "kind": "semantic",
+  "dossier": "187388aa6e83cc1a28e00a3fee3b4042a544e9a9f83c9cc8f593a583f08c1dc1",
+  "response": "3edc32547ee762aedb745b60a01c3b4e44581938abae1ffcd5d978a964380d55",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1与exp2代码均按预注册公式计算：body=|close-open|/(high-low)且high>low，raw为含当日5日均值(min_periods=5)，signal=raw−60日均值(min_periods=40)，全部为因果回看；共同掩码在截面运算前施加(活跃、信号有限、ret5有限、当日≥30只)。exp2在同一日期与掩码上对[1,ret5]做含截距截面OLS取残差，未剥离其他控制。exp1与exp3哈希相同(e6f4af082610a385)，exp2哈希不同(0b57a7acc2b1f21f)，符合主因子与挑战因子分离；prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0支持因果前缀一致性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计遵循预注册：仅运行main与challenge，无符号翻转、窗口替换或结果购物；IC用t+1至t+6开盘目标，NW t(10)基于各期日度Rank IC序列；partial/full按先截面回归信号再算残差Rank IC、t为IC序列NW t而非系数t；组合为TS-CSNet V2双周Top50 2017–25，0x/1x/2x成本。预注册反证(仅剥离ret5线性影响)已执行。未要求未注册的期间差异检验或组合中性化。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史门槛均有对应证据：exp1 mean_ic=0.00668、nw_t10=2.9046、三期IC(0.01924/0.00047/-0.00763)、partial_ic=0.0069(t=4.382)、full_ic=0.01035(t=6.923)、exp3 excess_1x=-0.0969与excess_2x=-0.1541、exp2 mean_ic=0.00823(nw_t10=3.7697)。对“联合命题被拒绝”的窄结论，所需证据完整；未达门槛的项(IC<0.01、晚期负、组合超额负)均有实测值支撑。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告准确区分门槛未达与总体零假设统计拒绝，明确“这是门槛未达，而非对总体零假设的统计拒绝”；三期符号分别描述(早期正显著、中期近零、晚期负)且未宣称期间差异显著；指出残差IC上升不能解释为ret5解释了信号比例、线性残差化不保证秩独立、不构成因果归因；区分零成本毛超额为负与费用影响；区分实际换手与隐含换手代理；将替代解释列为假设。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则要求七项全过。exp1 mean_ic=0.00668<0.01门槛；三期IC中late_ic=-0.00763为负，未满足三期全正；exp3 excess_1x=-0.0969与excess_2x=-0.1541均非正，未满足组合门槛。尽管nw_t10=2.9046、partial/full显著为正、exp2挑战通过(mean_ic=0.00823,nw_t10=3.7697)，联合命题仍按预注册规则被拒绝；这是门槛未达而非总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "组合压力规则要求1x与2x成本下年化超额均为正；exp3 excess_1x=-0.0969、excess_2x=-0.1541，均为负，且零成本excess_0x=-0.036亦为负，故未通过匹配组合筛选。turnover=22.7277为高换手，beta=0.9364、ir=-1.4999、sharpe=-0.3248。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "符号与单位核对一致：excess以小数记录(-0.0969等)并在表中格式化为百分比；low_turn60取换手均值负数，故exp1 corr_low_turn60=0.0005接近零、exp2=0.0129略正对应略偏低换手，报告正确说明“负相关才意味着高换手”；高低波动按市场日期划分而非个股；coverage=0.9693为比例、implied_turnover为年化代理倍数；claims中final_experiment_id=exp1、verdict=rejects与证据一致；各数值与实验ID对应无误。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛逐项核对：1未过(0.00668<0.01)、2过(2.9046)、3未过(late=-0.00763)、4过(0.0069,t=4.382)、5过(0.01035,t=6.923)、6未过(1x/2x超额负)、7过(exp2 0.00823,t=3.7697)。报告结论“联合命题被拒绝”与“门槛未达而非总体零假设统计拒绝”准确，未将未达门槛夸大为总体无效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出有利证据(整体IC正且t显著、partial/full显著为正、exp2通过、低波动日IC更强0.00852 vs 0.00446)与不利证据(IC幅度不足、中期近零、晚期转负、零成本毛超额已负、高换手)；指出早期贡献几乎全部正IC、期间稳定性差；将实体比可能捕捉波动/流动性/微观结构噪声/过度反应列为假设而非结论；未宣称机制或因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确局限：仅运行main与challenge、始终选main、无符号翻转或窗口替换；全部为历史样本内且回测期与IC期重叠；未检验其他窗口/持有期/中性化组合；未提供期间差异检验、组合中性化或归因；挑战仅剥离ret5线性影响，残差IC不能度量被解释比例；区分实际换手与隐含换手代理、零成本毛超额与费用影响；指出线性残差化不保证秩独立。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整：结论、机制与方向、样本掩码与对照、逐项门槛核对、证据两面、稳定性暴露与解释、组合与交易、选择偏差与局限、下一步检验；含实际公式body=|close-open|/(high-low)、raw 5日均值、signal=raw−60日均值；partial/full定义与t为IC序列NW t的说明准确；表格数值与metrics一致(exp1 0.00668/2.9046/0.0069/0.01035，exp2 0.00823/3.7697，exp3 -0.036/-0.0969/-0.1541)；无未支撑断言。"
+    }
+  }
+}

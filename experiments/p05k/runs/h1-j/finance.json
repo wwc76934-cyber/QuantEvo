@@ -1,0 +1,97 @@
+{
+  "ticket": "k-h1-j-final-finance",
+  "kind": "finance",
+  "dossier": "3387cc71db5e234b5d1d351b575c7ef88095f5deabca6562574f2b11603887d3",
+  "response": "09829eeb234ff0f49d3d92d6fe716156670f1a7600338939e2e15bd96ee0c860",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "预注册笔记明确要求主因子为 ratio 的5日滚动均值并“shifted by 1 session”，但 exp1/exp3 实际代码均未执行 shift，报告也承认“实际提交并冻结的 exp1/exp3 代码未执行 shift”。这改变了信号在 t 日可用的信息集（使用 t-4..t 而非 t-5..t-1），与预注册的因果时点不一致，属于执行与预注册不符。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "设计包含主因子、共同掩码、含截距的 ret5 截面 OLS 残差挑战、三段分期、partial/full 控制与 0x/1x/2x 成本回测，并按七项预注册门槛逐项判定；报告明确“区间差异未做显著性检验，不能断言中晚段与早段差异显著”，未把未过门槛当作总体零假设的统计拒绝，也未事后改符号或窗口。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项门槛所需证据均已报告：exp1 的 mean_ic=0.00481、nw_t10=1.9333、三段 IC（0.02037/-0.00406/-0.01143）、partial_ic=0.0058/t=3.6、full_ic=0.01058/t=6.751；exp3 的 mean_ic=0.00641、nw_t10=2.733；exp4 的 excess_0x=-0.0474、excess_1x=-0.107、excess_2x=-0.163。报告结论为“联合命题被拒绝”，所需证据足以支持该窄结论。"
+    },
+    "interpretation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "报告称挑战残差“说明在剥离 ret5 线性影响后信号仍有一定截面预测力”，但 exp1 的 corr_ret5=0.0009、exp3 的 corr_ret5=-0.0269，且 exp3 的 mean_ic=0.00641 高于 exp1 的 0.00481，残差检验不能说明 ret5 解释了信号比例或独立性；报告虽在局限中承认“不能说明 ret5 解释了信号比例，也不代表独立”，但“剥离 ret5 线性影响后信号仍有一定截面预测力”的表述仍把残差 IC 当作对 ret5 作用的证据，与数据不符。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "按预注册七项联合门槛：exp1 mean_ic=0.00481<0.01、nw_t10=1.9333<2；三段 IC 中 mid=-0.00406、late=-0.01143 为负；exp4 excess_1x=-0.107、excess_2x=-0.163 均非正。多项门槛未过，按“Any failed gate rejects the joint proposition”整体拒绝；这是未过门槛而非总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "匹配组合压力规则要求 1x 与 2x 年化超额均严格为正；exp4 excess_1x=-0.107、excess_2x=-0.163，且 excess_0x=-0.0474 亦为负，turnover=22.5305，故组合筛选不通过。"
+    },
+    "preregistration": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "预注册笔记写明主因子“shifted by 1 session so that only information up to and including day t is used for the signal formed at t (signal at t uses ratios t-4..t)”，但 exp1/exp3 代码未执行 shift，报告承认“实际提交并冻结的 exp1/exp3 代码未执行 shift”。信号时点与预注册不一致。"
+    },
+    "implementation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "exp1/exp3 代码中 prim = ratio.rolling(5, min_periods=5).mean() 后未 shift，信号在 t 日使用 ratios t-4..t，而预注册要求 shift(1) 后使用 t-5..t-1；此外 exp1 代码中 ratio = body / rng.where(rng > 0) 后再次 ratio.where(rng > 0) 属冗余但无害。掩码、ret5 定义、含截距 OLS 残差与共同掩码日期一致，prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致性，但 shift 缺失是实质性实现偏差。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 与 exp1 使用相同主因子计算、相同掩码与日期（days=3880、coverage=0.9834 一致），在共同掩码上对 [1, ret5] 做含截距截面 OLS 并返回残差，符合“同样本反证仅剥离过去五日收盘收益 ret5 的截面线性影响，含截距”的密封设计；exp3 mean_ic=0.00641、nw_t10=2.733 通过附加门槛。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "partial（size、industry、beta）IC=0.0058、t=3.6；full（size、industry、low_turn60、vol10、ret5，不含 beta）IC=0.01058、t=6.751，均为残差 Rank IC 的 NW t 而非系数 t；报告明确“partial/full 的正 IC 是残差 Rank IC，不是组合风险中性化，也不是因果归因”，未声称持有中性或归因。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "exp4 与主因子同哈希 f4f61de0ea4b9e30，TS-CSNet V2 2017–2025 双周 Top50，报告 0x/1x/2x 超额（-0.0474/-0.107/-0.163）、turnover=22.5305、beta=0.9855、ir=-1.6078，未发现前视或收益挑选；组合筛选因 1x/2x 超额非正而不通过，但组合评估本身执行正确。"
+    }
+  }
+}
