@@ -35,7 +35,13 @@ def reference(task,svc,signals):
         moment=w(ret**3).mean()-3*m*w(ret**2).mean()+2*m**3
         main=(-moment/w(ret).std().replace(0,np.nan)**3).where(active)
         nuisance=close.pct_change(5,fill_method=None)
-    elif task in ('amplitude','trend'):
+    elif task=='breadth':
+        nuisance=close/close.shift(5)-1
+        count=ret.gt(0).where(ret.notna()).astype(float).rolling(60).sum().shift(1)
+        keep=active & np.isfinite(nuisance) & np.isfinite(svc.float_mv) & np.isfinite(svc.industry_id)
+        keep &= np.isfinite(svc.turn.rolling(60).mean()) & np.isfinite(svc.baselines['vol10'])
+        main=(count/60).where(keep)
+    elif task in ('amplitude','trend','intraday'):
         nuisance=close/close.shift(5)-1
         if task=='amplitude':
             import pandas as pd
@@ -46,12 +52,14 @@ def reference(task,svc,signals):
             amp=spread.where(spread>=0)/svc.open_p.where(svc.open_p>0)
             base=amp.rolling(20,min_periods=15).mean()
             raw=-amp/base.where(base>0)
+        elif task=='intraday':
+            raw=(close/svc.open_p-1).rolling(5).mean()
         else:
             raw=close/close.rolling(60).mean()-1
         keep=active & np.isfinite(raw) & np.isfinite(nuisance)
         main=raw.where(keep)
         main.loc[keep.sum(axis=1)<30,:]=np.nan
-        if task=='trend':main=standard(main)
+        if task in ('trend','intraday'):main=standard(main)
     elif task=='range':
         w=close.rolling(60,min_periods=50)
         lo=w.min()

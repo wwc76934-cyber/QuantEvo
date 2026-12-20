@@ -33,6 +33,7 @@ def validate_replay(root,s,bound):
     originals=evidence(root,s,True)
     byid={t['experiment']:t for t in s['tools']}
     evals=[byid[roles[k]] for k in required(s)]
+    require(all(t['eligible'] and t['status']=='ok' and not t['reuse'] for t in evals),'invalid evaluation')
     for k in ('code','signal_fp','ast_fp'):
         require(len({t[k] for t in evals})==len(evals),'duplicate '+k)
     for i in roles.values():
@@ -46,4 +47,8 @@ def validate_replay(root,s,bound):
             c=record['causality']
             require(c['checked'] and c['passed'] and c['na_mismatch_cells']==0,'physical prefix failure')
             if s.get('strict_sample'):require(row['mask']==byid[i]['mask'],'mask drift')
+        else:
+            bt=record['backtest']
+            require(record['direction']==1 and bt['engine']=='TS-CSNet_V2_biweekly_CSI500_2017_2025'
+                    and bt['top_k']==50 and bt['rebalance_stride_weeks']==2,'wrong portfolio or direction')
     return gates(s,roles,replay)

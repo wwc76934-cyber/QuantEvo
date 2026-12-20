@@ -6,7 +6,7 @@ from quantevo.p05h.speed import init
 from . import OUT,LAB,read,digest,save,fingerprint
 from .pilot import config,TASKS,UNIT_TASKS
 from .audit import require
-from .control import sample_fp,signal_fp
+from .control import sample_fp,signal_fp,tests
 from .replicate import reference
 from .verify import FIELDS
 from .binding import metrics,bind
@@ -51,12 +51,28 @@ def reproduce(task):
         require(hashes[roles['main']]==hashes[roles['bt']],'backtest mismatch')
         report,_,errors=bind((dest/'raw.md').read_text('utf8'),receipts,hashes,roles,extended=task in UNIT_TASKS)
         require(not errors and report==(dest/'report.md').read_text('utf8'),'report drift')
+        v={i:metrics(r) for i,r in receipts.items()}
+        joint=tests(dict(mechanism=False),roles,v)
+        require(joint==data['summary']['joint'],'decision drift')
+        claims=read(dest/'claims.json')
+        require(claims['verdict']==('supports' if all(joint.values()) else 'rejects'),'verdict drift')
+        package=dict(report=report,roles=roles,claims=claims,checks=joint,citations=read(dest/'bindings.json'),
+                     metrics=v,hashes={t['experiment']:t['code'] for t in data['experiments']})
+        require(fingerprint(package)==data['package']['package'],'submission drift')
         ref=reference(task,svc,signals)
         baseline=read(dest/'replication.json')
         require(set(ref)==set(signals) and all(r['agrees'] for r in ref.values()),'formula mismatch')
         require(all(baseline['outcomes'][i]['mask']==m for i,m in masks.items()),'mask drift')
         common=len(set(masks.values()))==1
         require(common==data['summary']['checks']['common_sample'],'sample decision drift')
+        if task=='volume':
+            mismatch=(signals['main'].notna() ^ signals['challenge'].notna()) & svc.active_mask
+            actual=dict(main=masks[roles['main']],challenge=masks[roles['challenge']],
+                different=int(mismatch.values.sum()),since2010=int(mismatch.loc['2010':].values.sum()),
+                days=int(mismatch.loc['2010':].any(axis=1).sum()),
+                labelled=int((mismatch & svc.fwd5.notna()).loc['2010':].values.sum()),
+                since2017=int(mismatch.loc['2017':].values.sum()))
+            require(actual==read(dest/'sample_audit.json'),'diagnostic drift')
         result=dict(reproduced=True,common_sample=common,reference=ref,
                     original_grade=data['summary']['valid_complete'])
         save(LAB/('offline-'+task+'.json'),result)

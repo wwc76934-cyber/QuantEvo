@@ -5,7 +5,11 @@ from quantevo.p05g.autonomous import OpenAIChatDriverG
 from quantevo.p05g.billing import SharedBillingLedgerG,UnlockPolicyG
 from . import HLAB,LAB,RUNS,read,save,CAP_MICRO
 
+IDENTIFICATION_TASKS={
+ 'impact':'在动态中证500中研究单位成交额对应的价格变动幅度能否构成满足预测、增量、稳健和交易条件的截面信号。自行定义经济假设、方向、时间聚合与公式。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。',
+ 'volshift':'在动态中证500中研究个股近期与较长窗口的日收益波动水平变化，能否形成兼具预测、增量、稳健和交易价值的截面信号。自主设计信号和经济方向。反证只剥离过去五日收盘收益 ret5 的线性影响，考察剥离前后的观察结果。'}
 UNIT_TASKS={
+ **IDENTIFICATION_TASKS,
  'breadth':'在动态中证500中，研究个股自身一段历史内上涨日的出现频率能否形成同时通过预测、增量、稳健和交易检验的截面信号。自行提出经济解释、方向、窗口和公式。反证只剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。',
  'intraday':'在动态中证500中，研究日内从开盘到收盘的价格变化能否构造兼具预测、增量、稳健与交易价值的截面信号。自行定义经济假说、方向、聚合窗口和信号。不要使用隔夜收益。反证只剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。'}
 SCOPE_TASKS={
@@ -64,6 +68,11 @@ The controller will render extended tables including days, coverage, market-regi
 """
 
 
+IDENTIFICATION="""
+Separate the seven economic decision criteria in notes from data quality checks (coverage and prefix). Discuss ALL seven financial conditions with actual experiment IDs. Specify evaluation and period dates. In interpreting the challenge, compare observed before/after IC, t and rank correlations only. A residual test cannot establish what drives returns, dependence, independence or the share attributable to a mechanism. Avoid statements to that effect, even when signs agree or reverse. Label economic stories as conjectures, avoid unverifiable citations. Distinguish a correlation from a mechanism. Weigh any positive evidence including gross excess and controls even when the joint proposition fails. Check consistency between opening, evidence, conclusion and claims. State alternative explanations, selection bias and limits.
+"""
+
+
 def config():
     cfg=load_cfg()
     cfg.update(h=True,i=True)
@@ -100,7 +109,8 @@ def run(task):
     root=prepare_session_g(name='i-'+task,question=TASKS[task],arm='I',base_dir=RUNS,cfg=cfg,
         task_id=task,extra_state={'mechanism':mech,'strict_sample':strict})
     prompt=TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else '')
-    (root/'config/prompt').write_text(prompt+(SCOPE if task in SCOPE_TASKS else '')+(UNITS if task in UNIT_TASKS else ''),encoding='utf8')
+    prompt+=(SCOPE if task in SCOPE_TASKS else '')+(UNITS if task in UNIT_TASKS else '')
+    (root/'config/prompt').write_text(prompt+(IDENTIFICATION if task in IDENTIFICATION_TASKS else ''),encoding='utf8')
     s=read(root/'state.json')
     s['config']=snapshot_digest(root/'config')
     save(root/'state.json',s)
