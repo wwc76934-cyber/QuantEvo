@@ -22,7 +22,11 @@ def metrics(r):
                       if type(p.get(k)) in (float,int)}
 
 
-def bind(raw,records,hashes,roles,strict=True):
+EXTRA=('days','coverage','causal_high_vol_ic','causal_low_vol_ic','corr_log_float_mv','corr_mom_230_20',
+       'prefix_max_abs_diff','prefix_na_mismatch_cells')
+
+
+def bind(raw,records,hashes,roles,strict=True,extended=False):
     """Keep the source and origin of each cell, independent of nearby row/column labels."""
     errors=[]
     cells=[]
@@ -47,6 +51,14 @@ def bind(raw,records,hashes,roles,strict=True):
             return 'UNBOUND'
         keys=BT if records[i]['receipt_kind']=='strategy_backtest' else EVAL
         lines=[f'| {label} · {i} | 数值 |','|---|---:|']
+        if extended:
+            if keys==BT:
+                legend='回测单独计量。turnover 为实际年化单边换手倍数。ann_return 是标准费率绝对年化收益，excess 是各档年化超额收益。beta 为事后估计。'
+                keys+=('sharpe',)
+            else:
+                legend='该行组的 corr 均为此实验输出的截面秩相关，low_turn60 取换手均值的负数。高低波动按市场日期划分。coverage 为比例，implied_turnover 仅为年化换手代理倍数。'
+                keys+=EXTRA
+            lines=[legend,'']+lines
         lines.extend('| '+k+' | '+cell(i,k)+' |' for k in keys)
         return '\n'+'\n'.join(lines)+'\n'
     report=TOKEN.sub(replace,raw)

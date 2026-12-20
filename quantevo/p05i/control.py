@@ -129,8 +129,9 @@ def inspect(root,s,archive=False):
         if not pr['preregistered_before_first_eval'] or not getfile(p) or digest(p)!=pr['first_notes_sha256']:errors.append('preregistration drift')
     if any(t['status']=='ok' and not t['eligible'] for t in s['tools']):errors.append('failed prefix remains')
     raw=getfile(ws/'report.md')
-    report,cites,bad=bind(raw,records,hashes,r)
-    if s['task_id'] in ('amplitude','trend') and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
+    from .pilot import UNIT_TASKS,SCOPE_TASKS
+    report,cites,bad=bind(raw,records,hashes,r,extended=s['task_id'] in UNIT_TASKS)
+    if s['task_id'] in SCOPE_TASKS and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
         errors.append('market regimes are dates, not a security sort')
     errors+=bad
     try:

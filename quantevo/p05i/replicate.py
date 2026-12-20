@@ -35,6 +35,23 @@ def reference(task,svc,signals):
         moment=w(ret**3).mean()-3*m*w(ret**2).mean()+2*m**3
         main=(-moment/w(ret).std().replace(0,np.nan)**3).where(active)
         nuisance=close.pct_change(5,fill_method=None)
+    elif task in ('amplitude','trend'):
+        nuisance=close/close.shift(5)-1
+        if task=='amplitude':
+            import pandas as pd
+            with np.load(svc.full_npz,allow_pickle=False) as f:
+                def frame(field):
+                    return pd.DataFrame(f[field].astype(float),index=close.index,columns=close.columns)
+                spread=frame('hfq_high')-frame('hfq_low')
+            amp=spread.where(spread>=0)/svc.open_p.where(svc.open_p>0)
+            base=amp.rolling(20,min_periods=15).mean()
+            raw=-amp/base.where(base>0)
+        else:
+            raw=close/close.rolling(60).mean()-1
+        keep=active & np.isfinite(raw) & np.isfinite(nuisance)
+        main=raw.where(keep)
+        main.loc[keep.sum(axis=1)<30,:]=np.nan
+        if task=='trend':main=standard(main)
     elif task=='range':
         w=close.rolling(60,min_periods=50)
         lo=w.min()
