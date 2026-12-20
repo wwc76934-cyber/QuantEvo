@@ -555,12 +555,16 @@ def _run_session_locked_g(
 
             if endpoint == "/v1/chat/completions":
                 if cfg.get("i"):
-                    from quantevo.p05i.control import checkpoint
+                    if cfg.get("j"):
+                        from quantevo.p05j.review import checkpoint
+                    else:
+                        from quantevo.p05i.control import checkpoint
                     checkpoint(root, s, elapsed_total)
+                    elapsed_total = float(s.get("elapsed", 0.0)) + (time.monotonic() - start)
                 if cfg.get("i") and s.get("submitted") and elapsed_total < max_s:
                     # Local terminal acknowledgement only. Never inject a research answer.
                     answer = {"content": "Submission received for independent verification."}
-                elif s["calls"] >= s["limit"] or elapsed_total >= max_s:
+                elif s["calls"] >= s["limit"] or elapsed_total >= max_s or s.get("draft_stop"):
                     s["status"] = "exhausted"
                     answer: dict[str, Any] = {"interrupt": True}
                 else:

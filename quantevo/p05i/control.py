@@ -131,8 +131,8 @@ def inspect(root,s,archive=False):
     if any(t['status']=='ok' and not t['eligible'] for t in s['tools']):errors.append('failed prefix remains')
     raw=getfile(ws/'report.md')
     from .pilot import UNIT_TASKS,SCOPE_TASKS
-    report,cites,bad=bind(raw,records,hashes,r,extended=s['task_id'] in UNIT_TASKS)
-    if s['task_id'] in SCOPE_TASKS and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
+    report,cites,bad=bind(raw,records,hashes,r,extended=s.get('j') or s['task_id'] in UNIT_TASKS)
+    if (s.get('j') or s['task_id'] in SCOPE_TASKS) and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
         errors.append('market regimes are dates, not a security sort')
     errors+=bad
     try:
@@ -153,7 +153,16 @@ def inspect(root,s,archive=False):
     if c.get('verdict')!=('supports' if all(checks.values()) else 'rejects'):errors.append('verdict inconsistent with joint gates')
     if c and not c['support']+c['against']:errors.append('explain evidence direction')
     if c and not all(checks.values()) and not c['against']:errors.append('cite adverse evidence')
-    return sorted(set(errors)),dict(report=report,roles=r,claims=c,checks=checks,citations=cites,metrics=v,hashes=hashes)
+    package=dict(report=report,roles=r,claims=c,checks=checks,citations=cites,metrics=v,hashes=hashes)
+    if s.get('j'):
+        from quantevo.p05j.facts import add_periods,issues,method_errors
+        try:
+            add_periods(package,records)
+            errors+=issues(raw,records[eid],records[r['challenge']])
+            errors+=method_errors(getfile(root/'preregistered.md'))
+        except (TypeError,ValueError,KeyError):
+            errors.append('missing or inconsistent period evidence')
+    return sorted(set(errors)),package
 
 
 def checkpoint(root,s,elapsed):
@@ -180,6 +189,12 @@ def project(root,s,clean,elapsed):
     plan.update(next=action,missing_roles=missing)
     s.setdefault('plans',[]).append(plan)
     board={i:metrics(rec[i]) for i in r.values()}
+    if s.get('j'):
+        from quantevo.p05j.facts import periods
+        for role in required(s):
+            if role in r:
+                i=r[role]
+                board[i]['signed_periods']=periods(rec[i])
     packet=dict(roles=r,verified_metrics=board,remaining=plan,corrections=s.get('corrections',[]))
     if s['tools'] and s['tools'][-1]['status']!='ok':packet['last_error']=h.diagnosis(rec[s['tools'][-1]['experiment']])
     if s['tools'] and s['tools'][-1].get('different_sample'):
