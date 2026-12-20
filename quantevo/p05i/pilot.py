@@ -5,7 +5,11 @@ from quantevo.p05g.autonomous import OpenAIChatDriverG
 from quantevo.p05g.billing import SharedBillingLedgerG,UnlockPolicyG
 from . import HLAB,LAB,RUNS,read,save,CAP_MICRO
 
+SCOPE_TASKS={
+ 'amplitude':'在动态中证500中，自主研究日内最高价与最低价之间的振幅特征能否同时满足正向截面预测、增量、稳健性和交易条件。自行定义基于相对振幅的信号及经济方向，先预注册。反证仅剥离过去五日收盘收益 ret5 的线性影响，检验信号是否依赖短期反转。',
+ 'trend':'在动态中证500中，自主提出一个基于收盘价相对自身历史移动均价偏离的截面假说，研究是否同时满足预测、增量、稳健性和交易条件。自行定义偏离度、经济解释与方向。反证仅剥离过去五日收盘收益 ret5 的线性影响，检验是否依赖短期反转。'}
 TASKS={
+ **SCOPE_TASKS,
  'range':'在动态中证500中，自主构造一个描述收盘价在自身近期历史价格区间中相对位置的截面指标。提出经济解释、方向与否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离过去五日收盘收益 ret5 的线性影响作为反证，检验与短期反转的关系。',
  'liquidity':'在动态中证500中，自主定义一个刻画近期成交额在较长历史窗口内时间分布特征的截面指标。先给出经济假说、方向和否证条件，研究它能否同时满足预测、增量、稳健性与交易要求。只剥离近期日收益实现波动率 vol10 的线性影响作为反证，检验和风险暴露的关系。不可使用换手率。',
  'path':'在动态中证500中，自主构造一个以日收益分布的不对称性为核心、具有行为金融解释的截面指标，研究它能否同时满足预测、增量、稳健性与交易条件。先提出可证伪的假设。反证实验只剥离过去五日收益的线性影响，判断结果是否依赖短期反转。不可使用未来信息、隔夜买压或既有研究答案。',
@@ -45,6 +49,12 @@ Pre-register precise minimum observations, missingness, nuisance definition and 
 """
 
 
+SCOPE="""
+Measurement dictionary. ret5 is adjusted close / adjusted close shifted five sessions minus one. vol10 in controls is rolling 10-session standard deviation of daily LOG returns, min 10. low_turn60 is NEGATIVE rolling mean turnover. corr_* are cross-sectional rank correlations. causal_high_vol_ic and causal_low_vol_ic partition DATES by market volatility (20-day rolling volatility of active mean return vs its trailing 252-day median), NEVER individual high/low volatility stocks. Period IC columns are point estimates without tests of differences. Only interpret metrics in the report's rendered tables. Do not infer subsample significance, neutrality, economic causality, or an opposite strategy's profitability from them. Distinguish actual annual one-way turnover from implied turnover. IC target = adjusted open at t+6 divided by adjusted open at t+1 minus one, on tradable endpoints.
+Check the actual return statement: main returns the original signed primary only. Mask on ret5 availability but do NOT remove its effect in main. Challenge alone returns OLS residuals. Use one eval at a time. Check each table's units and signs against claims before submitting.
+"""
+
+
 def config():
     cfg=load_cfg()
     cfg.update(h=True,i=True)
@@ -77,10 +87,11 @@ def run(task):
     d=driver('research')
     if d.ledger.summary()['remaining_cny']<2:raise PermissionError('reserve for review')
     mech=task=='interaction'
-    strict=task in ('range','liquidity')
+    strict=task in ('range','liquidity') or task in SCOPE_TASKS
     root=prepare_session_g(name='i-'+task,question=TASKS[task],arm='I',base_dir=RUNS,cfg=cfg,
         task_id=task,extra_state={'mechanism':mech,'strict_sample':strict})
-    (root/'config/prompt').write_text(TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else ''),encoding='utf8')
+    prompt=TASKS[task]+'\n'+COMMON+(MECH if mech else OPEN)+(MATCHED if strict else '')
+    (root/'config/prompt').write_text(prompt+(SCOPE if task in SCOPE_TASKS else ''),encoding='utf8')
     s=read(root/'state.json')
     s['config']=snapshot_digest(root/'config')
     save(root/'state.json',s)

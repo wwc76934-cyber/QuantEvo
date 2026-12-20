@@ -49,6 +49,8 @@ def dispatch(root,s,cfg,b,svc,elapsed):
     if digest(ws/'notes.md')!=s['preregistration']['first_notes_sha256']:return deny('notes.md is sealed, restore original')
     plan=h.budget(s,elapsed)
     if a=='eval':
+        if s.get('strict_sample') and sum(bool(t.get('duplicate_of')) for t in s['tools'])>=2:
+            return deny('repeated equivalent factors; no further evaluation')
         if not plan['allow_eval']:return deny('reserve for complete delivery')
         if role not in required(s) or role in got:return deny('use each required role once')
         code=getfile(ws/'factor.py')
@@ -128,6 +130,8 @@ def inspect(root,s,archive=False):
     if any(t['status']=='ok' and not t['eligible'] for t in s['tools']):errors.append('failed prefix remains')
     raw=getfile(ws/'report.md')
     report,cites,bad=bind(raw,records,hashes,r)
+    if s['task_id'] in ('amplitude','trend') and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
+        errors.append('market regimes are dates, not a security sort')
     errors+=bad
     try:
         c=json.loads(getfile(ws/'claims.json'))
@@ -175,6 +179,8 @@ def project(root,s,clean,elapsed):
     if s['tools'] and s['tools'][-1]['status']!='ok':packet['last_error']=h.diagnosis(rec[s['tools'][-1]['experiment']])
     if s['tools'] and s['tools'][-1].get('different_sample'):
         packet['last_error']='Rejected: sample mismatch. Keep the original design, check missing values.'
+    if s['tools'] and s['tools'][-1].get('duplicate_of'):
+        packet['last_error']='Rejected: same implementation or rankings. Verify the actual main and challenge return statements. Do not evade the duplicate check.'
     if s['tools'] and rec[s['tools'][-1]['experiment']].get('statistics',{}).get('days')==0:
         packet['hint']='No valid dates. Check axis alignment: a date Series aligns to columns in ordinary binary operations. Use axis=0 for row operations.'
     if scan_json_for_egress(packet,'controller',allow_synthetic_ids=False):raise PermissionError('blocked projection')

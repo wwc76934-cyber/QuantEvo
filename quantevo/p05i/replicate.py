@@ -1,5 +1,5 @@
 """Fresh service + fresh isolated factors for every experimental receipt including BT."""
-import sys,time,secrets,gc,hashlib
+import sys,time,secrets,gc
 import numpy as np
 from . import RUNS,LAB,read,save,digest,fingerprint
 from .control import inspect,evidence,signal_fp,sample_fp
@@ -35,6 +35,21 @@ def reference(task,svc,signals):
         moment=w(ret**3).mean()-3*m*w(ret**2).mean()+2*m**3
         main=(-moment/w(ret).std().replace(0,np.nan)**3).where(active)
         nuisance=close.pct_change(5,fill_method=None)
+    elif task=='range':
+        w=close.rolling(60,min_periods=50)
+        lo=w.min()
+        spread=w.max()-lo
+        nuisance=close/close.shift(5)-1
+        main=((close-lo)/spread.where(spread>0)).where(active & np.isfinite(nuisance))
+    elif task=='liquidity':
+        import pandas as pd
+        with np.load(svc.full_npz,allow_pickle=False) as f:
+            amt=pd.DataFrame(f['amount'].astype(float),index=close.index,columns=close.columns)
+        amt=amt.where(amt>0)
+        nuisance=ret.rolling(10).std()
+        ratio=amt.rolling(5).mean()/amt.rolling(60,min_periods=55).mean()
+        raw=np.log(ratio).where(active & np.isfinite(nuisance))
+        main=raw.clip(lower=raw.quantile(.01,axis=1),upper=raw.quantile(.99,axis=1),axis=0)
     elif task=='volume':
         u=svc.turn.where(svc.turn>0)
         ratio=u/u.rolling(60,min_periods=40).mean()
