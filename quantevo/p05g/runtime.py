@@ -393,6 +393,8 @@ def _observe_preregistration(root: Path, state: dict[str, Any]) -> None:
                 state["plan_error"] = problem
                 return
             state.pop("plan_error", None)
+        if state.get("pair_preview") and not state.get("candidate_ready"):
+            return
         pr["first_notes_utc"] = _utc()
         pr["first_notes_sha256"] = digest(notes_p)
         if pr.get("first_experiment_utc") is None:

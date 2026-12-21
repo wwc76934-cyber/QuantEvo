@@ -6,7 +6,7 @@ from quantevo.p05i.finalize import publish
 
 
 def failed_ticket(db,uid,role,n,req,ans,model):
-    payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=req.get('max_tokens',4096),
+    payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=min(req.get('max_tokens') or 4096,4096),
         stream=True,stream_options={'include_usage':True},enable_thinking=False)
     if req.get('tools'):payload['tools']=req['tools']
     row=db.execute('select request_fp,role,model,state,charged_micro,reserved_micro from tickets where run_id=? and attempt_index=?',(uid,n)).fetchone()
@@ -16,6 +16,25 @@ def failed_ticket(db,uid,role,n,req,ans,model):
             and row[3]==y['state'] and row[3].startswith('uncertain') and y['run_id']==uid
             and y['attempt_index']==n and row[4]==row[5]==x['reserved_micro']==y['charged_micro'],'fault mismatch')
     return row[4]
+
+
+def denied_last(db,root,s):
+    """A pre-transport budget denial has a request but no response or ticket."""
+    from quantevo.p05g.billing import compute_client_conservative_reserve_micro
+    n=s['calls']
+    if s['status']!='budget_stopped' or (root/f'answers/{n}.json').exists():return None
+    req=read(root/f'requests/{n}.json')
+    model=s['model']
+    payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=min(req.get('max_tokens') or 4096,4096),
+                 stream=True,stream_options={'include_usage':True},enable_thinking=False)
+    if req.get('tools'):payload['tools']=req['tools']
+    reserve=compute_client_conservative_reserve_micro(model_id=model,payload=payload)['reserved_micro']
+    count,used,last=db.execute('select count(*),sum(charged_micro),max(attempt_index) from tickets where chain_id=?',
+                               (s['chain_id'],)).fetchone()
+    cap=round(s['chain_cap']*1e6)
+    require(count==last==n-1 and used+reserve>cap and s['stop_reason'].endswith(
+        f"Chain budget exceeded ({s['chain_id']}): used={used} + reserve={reserve} > cap={cap}"),'unexplained missing reply')
+    return dict(call=n,request=fingerprint(req),used=used,reserve=reserve,cap=cap,dispatched=False)
 
 
 def run():

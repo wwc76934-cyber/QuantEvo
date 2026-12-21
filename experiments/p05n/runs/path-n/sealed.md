@@ -1,0 +1,19 @@
+{
+ "fields": [
+  "hfq_close"
+ ],
+ "history": "current",
+ "lookback": 21,
+ "min_names": 40,
+ "target": "open(t+6)/open(t+1)-1",
+ "hypothesis": "Underreaction to information arriving in a burst: when a stock's recent up and down days are clustered in time (long runs of same-sign days, few sign switches), the market has absorbed the news slowly and the drift continues, so clustered sign patterns predict higher future five-day relative returns; the rival is a short-term reversal / overreaction story in which clustered runs mark stretched prices that subsequently revert, predicting the opposite sign.",
+ "signal": "main = -(number of sign changes in the sequence of daily close-to-close returns r_s = hfq_close_s/hfq_close_{s-1}-1 over t-19..t) / 19, where sign change counts days k in t-18..t with sign(r_k) != sign(r_{k-1}), sign(0)=0; fewer switches (more clustered up/down days) gives a higher signal. Computed on the 20 daily returns ending at t, needing 21 hfq_close rows.",
+ "challenge": "challenge = -(number of sign changes in the sequence of daily close-to-close returns r_s = hfq_close_s/hfq_close_{s-1}-1 over t-19..t) / 19 MINUS the same statistic computed on the 20 daily returns ending at t-5, so it tests whether the predictive content is in the freshest arrangement of up/down days rather than a persistent, slow-moving clustering trait of the stock; if the main signal only reflects a stable trait, the differenced challenge should carry no information.",
+ "timing": "Signal at close of day t uses hfq_close up to and including t only; target is open(t+6)/open(t+1)-1, i.e. entry at the open of t+1 and exit at the open of t+6; no data after t enters the signal.",
+ "sample": "Dynamic CSI500 membership, current active at t (in_csi500 and tradable true at t), 2010-2025 for IC, subperiods 2010-2016, 2017-2021, 2022-2025; cross-section requires at least 40 names with finite signal and target.",
+ "missing": "Any missing or non-finite hfq_close leaves the return and hence the signal NaN; sign changes involving a NaN return are NaN and propagate to the count, so the signal is NaN unless all 21 closes are present; zero returns are assigned sign 0 and count as a sign change against any non-zero neighbour; no filling.",
+ "order": "Daily returns r_s = hfq_close_s/hfq_close_{s-1}-1 via pct_change(fill_method=None); sign via np.sign; sign changes via (sign(r_s) != sign(r_{s-1})) summed over the 19 adjacent pairs inside the 20-return window; rolling windows use min_periods equal to window and ddof=1 where a standard deviation is taken (none in the signal itself).",
+ "controls": "Partial IC regresses the signal cross-sectionally each day on intercept, log float_mv, industry_id dummies and beta (60-day rolling covariance of stock daily return with cross-sectional mean return over variance of market return, min_periods 60, ddof=1) and takes the Rank IC of residuals; full IC adds low_turn60 (mean turn over 60 days), vol10 (std of daily returns over 10 days, ddof=1) and ret5 (hfq_close_t/hfq_close_{t-5}-1) without beta; no portfolio neutralization.",
+ "degenerate": "If fewer than 40 names have finite signal and target on a day, that day is dropped; if the cross-sectional signal has zero variance or the regression is singular, that day's IC is NaN and excluded; zero-return days are treated as sign 0 rather than dropped.",
+ "decision": "Ex ante main is the clustering signal with positive sign. Joint screen: main mean daily Rank IC >= 0.01, NW t(10) >= 2, all three period ICs positive, partial IC positive with t >= 2, full IC positive with t >= 2, main portfolio annual excess positive at both 1x and 2x costs, and challenge mean IC positive with t >= 2. All required; otherwise reject. No post hoc changes."
+}

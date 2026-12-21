@@ -129,8 +129,11 @@ def dispatch(root,s,cfg,b,svc,elapsed):
                 error='need accepted main, factor.py and variant.py defining challenge(d,primary)'
             else:p.write_bytes(compose(main,variant).encode())
         source=control.getfile(p)
-        if not error and source and len(source)<=30000 and s['preregistration']['preregistered_before_first_eval']:
+        preview=s.get('pair_preview',False)
+        if preview and not error and (not source or len(source)>30000):error='factor.py must fit 30 KB'
+        if not error and source and len(source)<=30000 and (preview or s['preregistration']['preregistered_before_first_eval']):
             key=normalized(source)
+            if preview:key=fingerprint([key,digest(ws/'notes.md')])
             cache=s.setdefault('tested',{})
             if key in cache:error=cache[key] or 'identical source, no new experiment'
             else:
@@ -147,6 +150,9 @@ def dispatch(root,s,cfg,b,svc,elapsed):
                 s.setdefault('synthetic',[]).append(dict(call=s['calls'],code=digest(p),
                     seconds=round(time.monotonic()-start,3),**result))
                 if not re.search('Timeout|worker failed',error,re.I):cache[key]=error
+                if preview and not error:
+                    from quantevo.p05n.workbench import seal
+                    error=seal(root,s,role,source,key)
     if s.get('plan_error'):op,file='plan','notes.md'
     code=control.getfile(ws/file)
     if error:ans=dict(error=error)

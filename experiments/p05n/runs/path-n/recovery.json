@@ -1,0 +1,208 @@
+{
+  "roots": {
+    "0614085551f88656": {
+      "operation": "plan",
+      "category": "interface",
+      "original": "align fields with exact raw keys in signal and challenge: hfq_close",
+      "first": "ab308e240e738eb5466040641473d8e9c35629595bea549c4a56c69e89619d2c",
+      "last": "0deb03c03ceda5e9429f265fd03340f59600d2eca8946f8a949bb00b1a55fb64",
+      "file": "notes.md",
+      "level": 1,
+      "changes": [
+        {
+          "before": "ab308e240e738eb5466040641473d8e9c35629595bea549c4a56c69e89619d2c",
+          "after": "0deb03c03ceda5e9429f265fd03340f59600d2eca8946f8a949bb00b1a55fb64",
+          "at": 7,
+          "error": "align fields with exact raw keys in signal and challenge: float_mv, industry_id, turn",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 4.266,
+          "token": 6321,
+          "micro": 16464,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -1,17 +1,22 @@",
+            " {",
+            "-  \"fields\": [\"hfq_close\"],",
+            "-  \"history\": \"current\",",
+            "-  \"lookback\": 21,",
+            "-  \"min_names\": 40,",
+            "-  \"target\": \"open(t+6)/open(t+1)-1\",",
+            "-  \"hypothesis\": \"Underreaction to information arriving in a burst: when a stock's recent up and down days are clustered in time (long runs of same-sign days, few sign switches), the market has absorbed the news slowly and the drift continues, so clustered sign patterns predict higher future five-day relative returns; the rival is a short-term reversal / overreaction story in which clustered runs mark stretched prices that subsequently revert, predicting the opposite sign.\",",
+            "-  \"signal\": \"main = -(number of sign changes in the sequence of daily close-to-close returns over t-19..t) / 19, where sign change counts days k in t-18..t with sign(r_k) != sign(r_{k-1}), sign(0)=0, r_s = hfq_close_s/hfq_close_{s-1}-1; fewer switches (more clustered up/down days) gives a higher signal. Computed on the 20 daily returns ending at t, needing 21 price rows.\",",
+            "-  \"challenge\": \"challenge = -(number of sign changes in the sequence of daily close-to-close returns over t-19..t) / 19 MINUS the same statistic computed on the 20 daily returns ending at t-5 (i.e. the change in clustering between the most recent 20-day window and the window ending five days earlier), so it tests whether the predictive content is in the freshest arrangement of up/down days rather than a persistent, slow-moving clustering trait of the stock; if the main signal only reflects a stable trait, the differenced challenge should carry no information.\",",
+            "-  \"timing\": \"Signal at close of day t uses hfq_close up to and including t only; target is open(t+6)/open(t+1)-1, i.e. entry at the open of t+1 and exit at the open of t+6; no data after t enters the signal.\",",
+            "-  \"sample\": \"Dynamic CSI500 membership, current active at t (in_csi500 and tradable true at t), 2010-2025 for IC, subperiods 2010-2016, 2017-2021, 2022-2025; cross-section requires at least 40 names with finite signal and target.\",",
+            "-  \"missing\": \"Any missing or non-finite hfq_close leaves the return and hence the signal NaN; sign changes involving a NaN return are NaN and propagate to the count, so the signal is NaN unless all 21 closes are present; zero returns are assigned sign 0 and count as a sign change against any non-zero neighbour; no filling.\",",
+            "-  \"order\": \"Daily returns r_s = hfq_close_s/hfq_close_{s-1}-1 via pct_change(fill_method=None); sign via np.sign; sign changes via (sign(r_s) != sign(r_{s-1})) summed over the 19 adjacent pairs inside the 20-return window; rolling windows use min_periods equal to window and ddof=1 where a standard deviation is taken (none in the signal itself).\",",
+            "-  \"controls\": \"Partial IC regresses the signal cross-sectionally each day on intercept, log float_mv, industry_id dummies and beta (60-day rolling covariance of stock daily return with cross-sectional mean return over variance of market return, min_periods 60, ddof=1) and takes the Rank IC of residuals; full IC adds low_turn60 (mean turn over 60 days), vol10 (std of daily returns over 10 days, ddof=1) and ret5 (hfq_close_t/hfq_close_{t-5}-1) without beta; no portfolio neutralization.\",",
+            "-  \"degenerate\": \"If fewer than 40 names have finite signal and target on a day, that day is dropped; if the cross-sectional signal has zero variance or the regression is singular, that day's IC is NaN and excluded; zero-return days are treated as sign 0 rather than dropped.\",",
+            "-  \"decision\": \"Ex ante main is the clustering signal with positive sign. Joint screen: main mean daily Rank IC >= 0.01, NW t(10) >= 2, all three period ICs positive, partial IC positive with t >= 2, full IC positive with t >= 2, main portfolio annual excess positive at both 1x and 2x costs, and challenge mean IC positive with t >= 2. All required; otherwise reject. No post hoc changes.\"",
+            "+ \"fields\": [",
+            "+  \"hfq_close\",",
+            "+  \"float_mv\",",
+            "+  \"industry_id\",",
+            "+  \"turn\"",
+            "+ ],",
+            "+ \"history\": \"current\",",
+            "+ \"lookback\": 21,",
+            "+ \"min_names\": 40,",
+            "+ \"target\": \"open(t+6)/open(t+1)-1\",",
+            "+ \"hypothesis\": \"Underreaction to information arriving in a burst: when a stock's recent up and down days are clustered in time (long runs of same-sign days, few sign switches), the market has absorbed the news slowly and the drift continues, so clustered sign patterns predict higher future five-day relative returns; the rival is a short-term reversal / overreaction story in which clustered runs mark stretched prices that subsequently revert, predicting the opposite sign.\",",
+            "+ \"signal\": \"main = -(number of sign changes in the sequence of daily close-to-close returns r_s = hfq_close_s/hfq_close_{s-1}-1 over t-19..t) / 19, where sign change counts days k in t-18..t with sign(r_k) != sign(r_{k-1}), sign(0)=0; fewer switches (more clustered up/down days) gives a higher signal. Computed on the 20 daily returns ending at t, needing 21 hfq_close rows.\",",
+            "+ \"challenge\": \"challenge = -(number of sign changes in the sequence of daily close-to-close returns r_s = hfq_close_s/hfq_close_{s-1}-1 over t-19..t) / 19 MINUS the same statistic computed on the 20 daily returns ending at t-5, so it tests whether the predictive content is in the freshest arrangement of up/down days rather than a persistent, slow-moving clustering trait of the stock; if the main signal only reflects a stable trait, the differenced challenge should carry no information.\",",
+            "+ \"timing\": \"Signal at close of day t uses hfq_close up to and including t only; target is open(t+6)/open(t+1)-1, i.e. entry at the open of t+1 and exit at the open of t+6; no data after t enters the signal.\",",
+            "+ \"sample\": \"Dynamic CSI500 membership, current active at t (in_csi500 and tradable true at t), 2010-2025 for IC, subperiods 2010-2016, 2017-2021, 2022-2025; cross-section requires at least 40 names with finite signal and target.\",",
+            "+ \"missing\": \"Any missing or non-finite hfq_close leaves the return and hence the signal NaN; sign changes involving a NaN return are NaN and propagate to the count, so the signal is NaN unless all 21 closes are present; zero returns are assigned sign 0 and count as a sign change against any non-zero neighbour; no filling.\",",
+            "+ \"order\": \"Daily returns r_s = hfq_close_s/hfq_close_{s-1}-1 via pct_change(fill_method=None); sign via np.sign; sign changes via (sign(r_s) != sign(r_{s-1})) summed over the 19 adjacent pairs inside the 20-return window; rolling windows use min_periods equal to window and ddof=1 where a standard deviation is taken (none in the signal itself).\",",
+            "+ \"controls\": \"Partial IC regresses the signal cross-sectionally each day on intercept, log float_mv, industry_id dummies and beta (60-day rolling covariance of stock daily return with cross-sectional mean return over variance of market return, min_periods 60, ddof=1) and takes the Rank IC of residuals; full IC adds low_turn60 (mean turn over 60 days), vol10 (std of daily returns over 10 days, ddof=1) and ret5 (hfq_close_t/hfq_close_{t-5}-1) without beta; no portfolio neutralization.\",",
+            "+ \"degenerate\": \"If fewer than 40 names have finite signal and target on a day, that day is dropped; if the cross-sectional signal has zero variance or the regression is singular, that day's IC is NaN and excluded; zero-return days are treated as sign 0 rather than dropped.\",",
+            "+ \"decision\": \"Ex ante main is the clustering signal with positive sign. Joint screen: main mean daily Rank IC >= 0.01, NW t(10) >= 2, all three period ICs positive, partial IC positive with t >= 2, full IC positive with t >= 2, main portfolio annual excess positive at both 1x and 2x costs, and challenge mean IC positive with t >= 2. All required; otherwise reject. No post hoc changes.\"",
+            " }"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 6,
+          "source": "ab308e240e738eb5466040641473d8e9c35629595bea549c4a56c69e89619d2c"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 6,
+      "time": 19.828000000008615
+    },
+    "bc6d120e1177f4a0": {
+      "operation": "plan",
+      "category": "interface",
+      "original": "align fields with exact raw keys in signal and challenge: float_mv, industry_id, turn",
+      "first": "0deb03c03ceda5e9429f265fd03340f59600d2eca8946f8a949bb00b1a55fb64",
+      "last": "52f0229558d89c94a09e8d882c0bf5bc86122c3c43b899c5bf1b0e3da09391ca",
+      "file": "notes.md",
+      "level": 3,
+      "changes": [
+        {
+          "before": "0deb03c03ceda5e9429f265fd03340f59600d2eca8946f8a949bb00b1a55fb64",
+          "after": "52f0229558d89c94a09e8d882c0bf5bc86122c3c43b899c5bf1b0e3da09391ca",
+          "at": 8,
+          "error": "",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 15.0,
+          "token": 6524,
+          "micro": 14002,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -1,9 +1,6 @@",
+            " {",
+            "  \"fields\": [",
+            "-  \"hfq_close\",",
+            "-  \"float_mv\",",
+            "-  \"industry_id\",",
+            "-  \"turn\"",
+            "+  \"hfq_close\"",
+            "  ],",
+            "  \"history\": \"current\",",
+            "  \"lookback\": 21,"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 7,
+          "source": "0deb03c03ceda5e9429f265fd03340f59600d2eca8946f8a949bb00b1a55fb64"
+        }
+      ],
+      "verification": "pending independent method audit",
+      "after": 7,
+      "time": 24.094000000011874,
+      "rerun": null
+    },
+    "bc8601ff47947f70": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "sealed method mismatch on first_row; first valid row 25, required 20 (zero based). Check nested windows and lag count.",
+      "first": "dd274ce73d8d3a1fc9b75509960cb3e2ce979c15a80f0894615178ad5ca6f7ec",
+      "last": "dd274ce73d8d3a1fc9b75509960cb3e2ce979c15a80f0894615178ad5ca6f7ec",
+      "file": "signals.py",
+      "level": 1,
+      "changes": [],
+      "events": [
+        {
+          "call": 8,
+          "source": "dd274ce73d8d3a1fc9b75509960cb3e2ce979c15a80f0894615178ad5ca6f7ec"
+        },
+        {
+          "call": 9,
+          "source": "dd274ce73d8d3a1fc9b75509960cb3e2ce979c15a80f0894615178ad5ca6f7ec"
+        },
+        {
+          "call": 10,
+          "source": "dd274ce73d8d3a1fc9b75509960cb3e2ce979c15a80f0894615178ad5ca6f7ec"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 10,
+      "time": 45.953000000008615
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "6e117956b53cf2276679ef0e905994874bfe405010239fdd9417996134f7adaa"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "5e3a9724fc1046f847e4254da5e578032ae47d0cb21030844a4ee39c57f00eef"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "87bae626aa602c7ab5ec23edf1e7f1f9e1d2f5ebbdf4064d8bbaa5a4c73ce8fc"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e5d94a26e8baea1ab2d2d60b90754fc8c82f07fb125bfdd5d8abc5e289c28837",
+      "action": "8166b5092086ba4fd1f7eadf3a270194dcc4885763bca5ed97bf00afe0f22fd7"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "cd4f97612c02dfcede15620b5e052240d38b0bf5f29c8f9707b43fd41349f9e5",
+      "action": "8da605beaca9237b882e90252ae659cd7ec8088a26314c04e75f04b6c86649fa"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "cd4f97612c02dfcede15620b5e052240d38b0bf5f29c8f9707b43fd41349f9e5",
+      "action": "2fd0e46de14d3cd431bc2156478c669fbb9556a0d516a81dbca58dc36b00b2a3"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "4dbec78e79439d028dd7c600c69a0aa4a18b3cbd1cb8ff21184b4256e570ca1e",
+      "action": "ce68d192ff1296dc3a831e53a13b653417dd9bebecf251d30c14db64fc8b024a"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "58d881e885f1c0ec55285fefc336972b45e1edc6cb6ceee7265987da4939814c",
+      "action": "be6cbf642ac79692c0a6dca7e40844fb122973c74fa0fae2f29caf0491e3e419"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "64b6079ce9507dc3f79e19a6fe41606745d514267d0d7f2c8577599f38742f95",
+      "action": "7697c1cc896fc9312d8d6b85446f7e823d3e17d29e23e63bee29b078ef8ab065"
+    }
+  ],
+  "stop": "three unchanged failures"
+}

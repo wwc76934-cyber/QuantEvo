@@ -10,10 +10,10 @@ from . import fingerprint,read
 PAIR=('N','T')
 
 
-def instructions(question,budget,arm):
+def instructions(question,budget,arm,*,preview=False):
     guide="""
 Synthetic preflight isolates method failures before the first measurement. Write only raw time-series signals, no membership filtering, filling, future filters or extra rolling validity gates. A lag adds to the required rows. A rolling statistic of daily changes needs one more price than the window. Missing inputs remain NaN. Use shift(1), rolling(w,min_periods=w), explicit ddof, pct_change(fill_method=None). DataFrames align by labels. For cross-sectional transforms define optional transform(a,b) returning both frames, after the common mask, preserving missingness. Inspect the first actual failure before editing. Do not change registered choices to make a test pass.""" if arm=='N' else ''
-    return question+f"""
+    text=question+f"""
 You are the autonomous researcher. Choose the economic hypothesis, direction, window, mathematical formulas and substantive matched challenge. Historical screen only, no search. Work in /workspace via Pi. No external access. {budget:.2f} yuan, 24 requests, 1200s, 16 heavy calls. Read /data/schema.json.
 1. Write notes.md once, plain JSON in English. Required keys ONLY:
 fields (array of exact raw keys used in formula strings, excluding membership and controls), history ("current" active at t or "continuous" active on all lookback rows), lookback (int 1..252 first possible observation count incl t), min_names (int 30..60), target (literal "open(t+6)/open(t+1)-1", adjusted tradable endpoints handled solely by evaluator).
@@ -26,6 +26,11 @@ python3 /tools/research.py eval --role challenge --hypothesis 'your discriminati
 python3 /tools/research.py select ID --reason 'your ex ante rationale and selection limitations'
 python3 /tools/research.py bt ID --label primary
 4. After bt write discussion.json only. Chinese professional analysis, JSON keys {','.join(SECTIONS)}. Each value is a pair [array of one or more relevant signed keys like "main.mean_ic", Chinese paragraph of 30+ characters]. At least 500 Chinese characters total. All references must be available on the board, using main, challenge, bt. Reference favorable and adverse evidence separately. Include precise formulas, sign, sample, competing mechanism, counterevidence, controls, period stability, costs, turnover, exposure, selection, limits and a discriminating next test. TS-CSNet V2 biweekly Top50 2017–25. State uncertainty. No unsupported causal, attribution or period difference claims. Empirical numbers, signs, gate verdict and source tables are rendered from your references automatically. Do NOT transcribe metrics, numeric decimals, percentages or repeat signs in prose. Explain economic meaning and trade-offs. No manual report.md or claims.json. Independent readers check reasoning. If rejected revise discussion.json only and wait for automatic submission."""
+    if not preview:return text
+    return (text.replace('Write notes.md once','Draft notes.md')
+        .replace('Valid notes seal immediately.', 'Plan and code freeze together after paired synthetic checks, BEFORE any real evaluation. Until then fix mismatches in both files. Write raw keys as standalone words with bracketed time indices.')
+        .replace('Seal notes','Draft notes')
+        .replace('All references must be available on the board','Use the exact references listed on the board. Method may also cite plan.signal, plan.challenge and plan.target. All references must be available on the board'))
 
 
 def compile_pair(code,plan):
@@ -68,6 +73,27 @@ def prepare(root,s,role,main):
     write(ws,'factor.py',a if role=='main' else b)
 
 
+def seal(root,s,role,src,key):
+    from quantevo.p05g.runtime import _observe_preregistration
+    from quantevo.p05l.recovery import normalized
+    from . import digest
+    ws=root/'workspace'
+    pr=s['preregistration']
+    if role not in ('main','challenge'):return 'unknown paired role'
+    if not pr['first_notes_utc'] and (role!='main' or s['tools']):return 'pre-register main before any measurements'
+    if fingerprint([normalized(src),digest(ws/'notes.md')])!=key:return 'plan changed during check'
+    prepared=compile_pair(control.getfile(ws/'signals.py'),read(ws/'notes.md'))
+    if src!=prepared[int(role=='challenge')] or src!=control.getfile(ws/'factor.py'):
+        return 'expression changed during check'
+    package=fingerprint(prepared)
+    if s.get('candidate_ready') not in (None,package):return 'registered code changed'
+    s['candidate_ready']=package
+    _observe_preregistration(root,s)
+    if not pr['preregistered_before_first_eval'] or pr['first_notes_sha256']!=digest(ws/'notes.md'):
+        return 'registration failed or changed'
+    return ''
+
+
 def preflight(code,main,notes,s):
     from quantevo.p05m.method import check,dense,execute
     import numpy as np
@@ -98,6 +124,8 @@ def artifacts(root,s,records=None):
     if records is None:records=control.evidence(root,s)
     hashes={t['experiment']:t['code'] for t in s['tools']}
     raw=control.getfile(root/'workspace/discussion.json')
+    if s.get('pair_preview'):
+        return render(raw,roles,records,hashes,plan=read(root/'preregistered.md'))
     return render(raw,roles,records,hashes)
 
 
@@ -133,6 +161,13 @@ def project(s,board):
     elif not s.get('selected'):step='select '+r['main']+' with rationale'
     elif 'bt' not in r:step='bt '+r['main']
     else:step='Revise discussion.json' if board['corrections'] else 'Write discussion.json'
+    if s.get('pair_preview'):
+        step=step.replace('Seal notes','Draft notes')
+        board['sealed']=s['preregistration']['preregistered_before_first_eval']
+        if 'bt' in r:
+            board['references']={k:sorted(x for x,v in board['verified_metrics'][i].items()
+                if type(v) in (int,float)) for k,i in r.items()}
+            board['references']['plan']=['signal','challenge','target']
     board['remaining']['next']=step
     if s.get('notice') and not board['corrections']:board['problem']=s['notice']['error']
     if s.get('outer_notice'):board['warning']=s['outer_notice']

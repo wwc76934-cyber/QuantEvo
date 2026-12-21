@@ -1,0 +1,26 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    close = d['hfq_close'].astype('float64')
+    n = 20
+    w = np.array([(n - k) / 210.0 for k in range(n)], dtype='float64')
+    # daily returns aligned to row t: r_t = close_t / close_{t-1} - 1
+    ret = close / close.shift(1) - 1.0
+    ret = ret.where(np.isfinite(ret), 0.0)
+    up = (ret > 0).astype('float64')
+    # weighted sums over k=0..19 of value at t-k
+    A = pd.DataFrame(0.0, index=close.index, columns=close.columns)
+    B = pd.DataFrame(0.0, index=close.index, columns=close.columns)
+    for k in range(n):
+        A = A + w[k] * up.shift(k).fillna(0.0)
+        B = B + w[k] * ret.shift(k).fillna(0.0)
+    main = 2.0 * A - 1.0
+    challenge = -B
+    # require 21 finite closes in window (rows t-20..t)
+    cnt = close.notna().astype('float64').rolling(21, min_periods=21).sum()
+    valid = cnt == 21
+    main = main.where(valid)
+    challenge = challenge.where(valid)
+    return main.astype('float64'), challenge.astype('float64')

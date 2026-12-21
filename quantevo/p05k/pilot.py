@@ -75,10 +75,10 @@ def once(uid,role,prompt):
     return record['answer']
 
 
-def prompt(question,arm,mode,budget):
+def prompt(question,arm,mode,budget,*,preview=False):
     if arm in ('N','T'):
         from quantevo.p05n.workbench import instructions
-        return instructions(question,budget,arm)
+        return instructions(question,budget,arm,preview=preview)
     if arm=='M':
         from quantevo.p05m.contract import instructions
         return instructions(question,budget)
@@ -103,9 +103,10 @@ def location(slug):
     return RUNS/('k-'+slug)
 
 
-def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None):
+def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None,preview=False):
     path=location(slug)
-    text=safe(prompt(question,arm,mode,budget))
+    if preview:require(arm=='N' and LAB.name=='p05n','preview for N only')
+    text=safe(prompt(question,arm,mode,budget,preview=preview))
     d=driver('research',budget,strong=LAB.name=='p05n' and slug.endswith('-pro'))
     require(d.ledger.summary()['remaining_cny']>=budget+.35,'insufficient reserve')
     root=prepare_session_g(name=path.name,question=question,arm=arm,base_dir=RUNS,cfg=config(),model_id=d.model_id,
@@ -114,6 +115,7 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
     if revision:state['revision']=revision
+    if preview:state['pair_preview']=True
     if arm in ('M','N','T'):state.update(metric_sign_guard=True,method_scope_v2=True)
     state['config']=snapshot_digest(root/'config')
     save(root/'state.json',state)

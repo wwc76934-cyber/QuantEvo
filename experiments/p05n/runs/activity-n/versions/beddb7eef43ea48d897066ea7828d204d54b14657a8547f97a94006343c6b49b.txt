@@ -1,0 +1,14 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    amount = d['amount'].astype('float64')
+    pos = amount.where(amount > 0)
+    s = pos.rolling(20, min_periods=20).sum()
+    sq = (pos ** 2).rolling(20, min_periods=20).sum()
+    hhi = sq / (s ** 2)
+    hhi = hhi.where(s > 0)
+    main = -hhi
+    chal = -hhi
+    return main.astype('float64'), chal.astype('float64')

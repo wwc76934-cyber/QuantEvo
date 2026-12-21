@@ -90,9 +90,12 @@ def ledger(r,records,hashes):
     return dict(facts=rows,gates=gates,verdict=verdict)
 
 
-def render(raw,r,records,hashes):
+def render(raw,r,records,hashes,*,plan=None):
     book=ledger(r,records,hashes)
     f=book['facts']
+    if plan is not None:
+        book['sealed_plan']={k:dict(kind='preregistered',value=plan[k],source=fingerprint(plan))
+                             for k in ('signal','challenge','target')}
     doc=json.loads(raw,object_pairs_hook=unique)
     if type(doc)!=dict or set(doc)!=set(SECTIONS):raise ValueError('need all discussion keys '+','.join(SECTIONS))
     body=[]
@@ -101,6 +104,16 @@ def render(raw,r,records,hashes):
         item=doc[key]
         if not isinstance(item,list) or len(item)!=2:raise ValueError(key+' needs [refs,text]')
         refs,text=item
+        if plan is not None:
+            if not isinstance(refs,list):raise ValueError(key+' expects [[role.metric,...],paragraph], use a list even for one reference')
+            allowed=set(f)
+            if key=='method':allowed.update('plan.'+k for k in book['sealed_plan'])
+            invalid=[x for x in refs if type(x)!=str or x not in allowed]
+            if invalid:raise ValueError(key+' unknown reference '+str(invalid)[:90]+'; use exact board keys')
+            if key=='method' and refs and isinstance(text,str) and len(text.strip())>=30 and '{{' not in text and '}}' not in text:
+                arguments.append(dict(section=key,kind=kind,refs=refs,prose=text))
+                body.extend(['## '+heading,text,'依据　'+' · '.join(refs)])
+                continue
         if (not isinstance(refs,list) or not refs or any(type(t)!=str or t not in f for t in refs)
                 or not isinstance(text,str) or len(text.strip())<30 or '{{' in text or '}}' in text):
             raise ValueError(key+' needs verified role.metric references and original discussion')

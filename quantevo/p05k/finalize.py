@@ -119,9 +119,17 @@ def grade(db,task,output=OUT):
     dest=output/'runs'/task
     s,b,errors=check(root)
     require(s['run']=='k-'+task and s['task_id']==task and s['strict_sample'] and s['j'] and s['inference_checks'],'wrong study')
-    require((root/'config/prompt').read_text('utf8')==study_prompt(s['question'],s['arm'],s['mode'],s['chain_cap']),'prompt drift')
+    require((root/'config/prompt').read_text('utf8')==study_prompt(s['question'],s['arm'],s['mode'],s['chain_cap'],
+        preview=s.get('pair_preview',False)),'prompt drift')
     require(s['cny']<=s['chain_cap']<=1.5,'budget')
     require((not errors)==read(root/'engineering.json')['engineering'],'engineering drift')
+    if OUT.name=='p05n':
+        from quantevo.p05n.diagnostics import denied_last
+        denied=denied_last(db,root,s)
+        if denied:
+            require(errors and not s.get('submitted'),'cannot promote halted job')
+            publish(dest/'denied.json',denied)
+            s=dict(s,calls=s['calls']-1)
     cost=research(db,root,s)
     records=evidence(root,s,True)
     if s['arm'] in ('N','T'):

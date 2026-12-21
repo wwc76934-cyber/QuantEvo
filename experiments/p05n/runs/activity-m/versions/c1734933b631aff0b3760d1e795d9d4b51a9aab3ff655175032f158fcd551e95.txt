@@ -1,0 +1,45 @@
+import numpy as np
+import pandas as pd
+
+W = 21
+MIN_NAMES = 40
+
+
+def _common(d):
+    amt = d['amount']
+    flags = (d['in_csi500'] == 1) & (d['tradable'] == 1)
+    ok = flags & np.isfinite(amt) & (amt > 0)
+    okw = ok.rolling(W, min_periods=W).sum() == W
+    a = amt.where(okw)
+    return a, okw
+
+
+def _hhi(a):
+    s = a.rolling(W, min_periods=W).sum()
+    p = a / s
+    return (p * p).rolling(W, min_periods=W).sum()
+
+
+def _cv(a):
+    m = a.rolling(W, min_periods=W).mean()
+    sd = a.rolling(W, min_periods=W).std(ddof=1)
+    return sd / m
+
+
+def compute(d):
+    a, okw = _common(d)
+    s = -_hhi(a)
+    s = s.where(okw & np.isfinite(s))
+    n = s.notna().sum(axis=1)
+    s = s.where(n >= MIN_NAMES, axis=0)
+    return s.astype('float64')
+
+
+def challenge(d, primary):
+    a, okw = _common(d)
+    c = -_cv(a)
+    c = c.where(okw & np.isfinite(c))
+    c = c.where(primary.notna())
+    n = c.notna().sum(axis=1)
+    c = c.where(n >= MIN_NAMES, axis=0)
+    return c.astype('float64')

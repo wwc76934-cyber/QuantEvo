@@ -1,0 +1,56 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(d):
+    close = d['hfq_close']
+    turn = d['turn']
+    in500 = d['in_csi500']
+    trad = d['tradable']
+
+    # daily returns, causal, no filling
+    ret = close.pct_change(fill_method=None)
+
+    # trailing 20 returns: rows t-19..t
+    r20 = ret.iloc[-20:]
+    # 21 close rows t-20..t must all be finite
+    c21 = close.iloc[-21:]
+    close_ok = np.isfinite(c21).all(axis=0)
+
+    pos = (r20 > 0).sum(axis=0)
+    neg = (r20 < 0).sum(axis=0)
+    n = pos + neg
+    breadth = (pos - neg) / n.replace(0, np.nan)
+
+    abs_sum = r20.abs().sum(axis=0)
+    sq_sum = (r20 ** 2).sum(axis=0)
+    conc = sq_sum / (abs_sum ** 2).replace(0, np.nan)
+
+    score = breadth * (1.0 - conc)
+
+    # challenge: trailing 5-session return
+    c5 = close.iloc[-6]
+    c0 = close.iloc[-1]
+    mom = c0 / c5 - 1.0
+
+    # common mask
+    mask = (
+        (in500.iloc[-1] == 1)
+        & (trad.iloc[-1] == 1)
+        & close_ok
+        & np.isfinite(turn.iloc[-1])
+        & np.isfinite(mom)
+        & np.isfinite(score)
+    )
+    mask = mask.fillna(False).astype(bool)
+
+    score = score.where(mask)
+    if int(mask.sum()) < 40:
+        score = score * np.nan
+
+    out = pd.DataFrame(
+        score.values.astype(np.float64),
+        index=close.index[-1:],
+        columns=close.columns,
+    )
+    return out

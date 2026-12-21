@@ -71,3 +71,45 @@ def test_prior_gate(monkeypatch):
     monkeypatch.setenv('P05M_AUTHORIZED','8')
     monkeypatch.delenv('P05N_AUTHORIZED',raising=False)
     with pytest.raises(PermissionError):pilot.driver('research',strong=True)
+
+
+def test_preview_is_explicit_and_seals_before_data(tmp_path):
+    from quantevo.p05g.runtime import _observe_preregistration
+    from quantevo.p05l.recovery import normalized
+    from quantevo.p05n import digest,fingerprint
+    from quantevo.p05n.workbench import seal
+    question='成交股数'
+    ws=tmp_path/'workspace'
+    ws.mkdir()
+    state=dict(arm='N',pair_preview=True,method_scope_v2=True,tools=[],question=question)
+    notes=(OUT.parent/'p05m/runs/shares-m/notes.md').read_text('utf8')
+    write(ws,'notes.md',notes)
+    _observe_preregistration(tmp_path,state)
+    assert not state['preregistration']['first_notes_utc']
+    code='def signals(d): return d["volume"],d["volume"].diff()'
+    write(ws,'signals.py',code)
+    a,b=compile_pair(code,json.loads(notes))
+    write(ws,'factor.py',a)
+    key=fingerprint([normalized(a),digest(ws/'notes.md')])
+    assert seal(tmp_path,state,'main',a,'changed')
+    assert not seal(tmp_path,state,'main',a,key)
+    assert state['preregistration']['preregistered_before_first_eval']
+    write(ws,'notes.md',notes+' ')
+    write(ws,'factor.py',b)
+    key=fingerprint([normalized(b),digest(ws/'notes.md')])
+    assert seal(tmp_path,state,'challenge',b,key)
+    assert 'freeze together' in instructions(question,1.5,'N',preview=True)
+    assert 'seal immediately' in instructions(question,1.5,'N')
+
+
+def test_no_approval_from_partial_results():
+    from quantevo.p05n import read
+    table=read(OUT/'summary.json')
+    assert table['tickets']==181 and table['micro']==3684234
+    assert table['cumulative_micro']==14027472
+    assert not table['unstarted'] and len(table['cases'])==14
+    assert sum(r['level']==2 for r in table['cases'])==3
+    assert not any(r['level']>2 or r['submitted'] for r in table['cases'])
+    assert sum(r['local_denials'] for r in table['cases'])==1
+    assert sum(r['calls'] for r in table['cases'])==163
+    assert sum(r['micro'] for r in table['cases'])+table['diagnostic_micro']==table['micro']

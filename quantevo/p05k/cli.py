@@ -15,6 +15,7 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     r=sub.add_parser('research')
     r.add_argument('question')
+    if OUT.name=='p05n':r.add_argument('--preflight-plan',action='store_true')
     if OUT.name in ('p05l','p05m','p05n'):
         r.add_argument('--harness',choices=['M','N','T'] if OUT.name=='p05n' else ['L','M'] if OUT.name=='p05m' else ['K','L'],required=True)
         r.add_argument('--supersedes')
@@ -35,7 +36,9 @@ def main():
         if a.cmd in ('evolve','challenge','contrast','trial'):p.error('use research in this study')
         if a.cmd=='research':
             from quantevo.p05l.design import revision
-            return launch(a.id,a.question,a.mode,a.harness,a.budget,workbench=True,revision=revision(a))
+            preview=getattr(a,'preflight_plan',False)
+            if preview and a.harness!='N':p.error('--preflight-plan requires N')
+            return launch(a.id,a.question,a.mode,a.harness,a.budget,workbench=True,revision=revision(a),preview=preview)
     if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget,workbench=True)
     if a.cmd=='contrast':
         from .contrast import run
