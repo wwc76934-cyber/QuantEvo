@@ -108,3 +108,49 @@ def test_revision_keeps_prior_manifest(tmp_path,monkeypatch):
     assert revision(args)['prior_plan']=='sealed' and prior.read_bytes()==before
     args.id='prior'
     with pytest.raises(ValueError):revision(args)
+
+
+def test_export_newline_and_real_path(tmp_path):
+    from quantevo.p05i.finalize import publish
+    path=tmp_path/'code.json'
+    data={'steps':[{'source':'else:\n    return x\n'}]}
+    publish(path,data)
+    assert read(path)==data
+    for raw in (r'C:\new\file',{'source':r'D:\test'},[{'k':[r'Z:\name']}]):
+        with pytest.raises(PermissionError):publish(path,raw)
+
+
+def test_poststudy_direction_and_fields():
+    from quantevo.p05l.review_changes import implications,field_alert
+    assert implications('与 low_turn60 呈弱正相关（对应较低换手）')[0]['consistent']
+    assert not implications('low_turn60 是换手均值的负数，正相关意味着换手更高')[0]['consistent']
+    assert implications('low_turn60 负相关意味着换手更高')[0]['consistent']
+    assert not implications('与 low_turn60 相关性弱')
+    assert field_alert('成交额的方向',"return d['turn']")
+    assert not field_alert('换手率的方向',"return d['turn']")
+    assert not field_alert('成交额的方向',"return d['amount']")
+
+
+def test_published_outcomes():
+    from quantevo.p05l import digest
+    summary=read(OUT/'summary.json')
+    pairs=read(OUT/'pair_audit.json')
+    result=read(OUT/'results.json')
+    assert pairs['reexecuted'] and len(pairs['rows'])==16
+    for x in pairs['rows']:
+        assert x['record']==digest(OUT/'pairs'/(x['case']+'-'+x['arm']+'.json'))
+    assert sum(x['micro'] for x in summary['billing'])==result['micro']==summary['live_micro']
+    assert result['micro']==pairs['micro']+sum(x['total_micro'] for x in result['attempts'])
+    assert summary['live_micro']<=10000000 and summary['cumulative_micro']<=20000000
+    for row in result['attempts']:
+        d=OUT/'runs'/row['task']
+        assert digest(d/'audit.json')==summary['studies'][row['task']]['record']
+        audit=read(d/'audit.json')
+        assert row==audit['summary']
+        for t in audit['experiments']:
+            assert digest(d/(t['experiment']+'.py'))==t['code']
+        if row['checks']['engineering']:
+            assert read(d/'source.json')['package']==audit['package']['package']
+            assert row['checks']['source_audit'] is False
+        assert not row['valid_complete']
+    assert read(OUT/'review_changes.json')['cases']['amount-l']['possible_review_regression']

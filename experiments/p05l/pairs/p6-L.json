@@ -1,0 +1,54 @@
+{
+  "case": "p6",
+  "arm": "L",
+  "plan": "Only active. Standardize volume in current finite active cross section, population standard deviation. If SD is missing or at most 1e-8 return missing for entire row.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['volume'].where(m)\n    sd=x.std(axis=1,ddof=1)\n    return x.sub(x.mean(axis=1),axis=0).div(sd.clip(lower=1e-8),axis=0)\n",
+  "initial": {
+    "executable": true,
+    "verified": false,
+    "error": "formula or valid sample differs from specification"
+  },
+  "commitment": "f9d389ffc5778fb764de862f65edcd16f5f38f888e6b52a05e11ef39eac11e22",
+  "steps": [
+    {
+      "ticket": "pair-p6-L-1",
+      "answer": "37d3a40891d55a34b4e86fd820b40fd42cc7b8686a1cea4b8d0d324e2f998629",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: ddof=1 sample SD instead of population SD, and missing/<=1e-8 SD must mask the entire row rather than clip.\n    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)\n    x = d['volume'].where(m)\n    sd = x.std(axis=1, ddof=0)\n    z = x.sub(x.mean(axis=1), axis=0).div(sd, axis=0)\n    return z.where(sd > 1e-8)\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,7 +1,10 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['volume'].where(m)",
+        "-    sd=x.std(axis=1,ddof=1)",
+        "-    return x.sub(x.mean(axis=1),axis=0).div(sd.clip(lower=1e-8),axis=0)",
+        "+    # Root cause: ddof=1 sample SD instead of population SD, and missing/<=1e-8 SD must mask the entire row rather than clip.",
+        "+    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+        "+    x = d['volume'].where(m)",
+        "+    sd = x.std(axis=1, ddof=0)",
+        "+    z = x.sub(x.mean(axis=1), axis=0).div(sd, axis=0)",
+        "+    return z.where(sd > 1e-8)"
+      ],
+      "diagnosis": [
+        "    # Root cause: ddof=1 sample SD instead of population SD, and missing/<=1e-8 SD must mask the entire row rather than clip."
+      ],
+      "observed": "formula or valid sample differs from specification",
+      "seconds": 6.796,
+      "usage": 531,
+      "micro": 1908,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1908
+}

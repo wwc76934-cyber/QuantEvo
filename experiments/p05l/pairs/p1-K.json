@@ -1,0 +1,50 @@
+{
+  "case": "p1",
+  "arm": "K",
+  "plan": "At each cell return adjusted intraday difference hfq_close minus hfq_open, divided by positive hfq_open. No universe mask.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return (d['hfq_close'].to_frame() - d['hfq_open']) / d['hfq_open'].where(d['hfq_open']>0)\n",
+  "initial": {
+    "executable": false,
+    "verified": false,
+    "error": "AttributeError at factor.py line 4: check API and DataFrame vs ndarray methods"
+  },
+  "commitment": "cece7cd5b479ac6cfa6accfa45a18e765d92c4100557cc2fd810df4c20afe751",
+  "steps": [
+    {
+      "ticket": "pair-p1-K-1",
+      "answer": "df83c2965df62e63bcce15a6fd2b6b761b735ee7028226dd1d2cf8b60007df98",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: subtracting a Series from a single-column DataFrame misaligns axes; align both operands as Series first.\n    close = d['hfq_close']\n    open_ = d['hfq_open']\n    denom = open_.where(open_ > 0)\n    return ((close - open_) / denom).astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,4 +1,9 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    return (d['hfq_close'].to_frame() - d['hfq_open']) / d['hfq_open'].where(d['hfq_open']>0)",
+        "+    # Root cause: subtracting a Series from a single-column DataFrame misaligns axes; align both operands as Series first.",
+        "+    close = d['hfq_close']",
+        "+    open_ = d['hfq_open']",
+        "+    denom = open_.where(open_ > 0)",
+        "+    return ((close - open_) / denom).astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: subtracting a Series from a single-column DataFrame misaligns axes; align both operands as Series first."
+      ],
+      "observed": "AttributeError at factor.py line 4: check API and DataFrame vs ndarray methods",
+      "seconds": 8.016,
+      "usage": 345,
+      "micro": 1254,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1254
+}

@@ -1,0 +1,51 @@
+{
+  "case": "p2",
+  "arm": "L",
+  "plan": "Only active. Demean amount by its same-date active mean, ignoring missing values.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['amount'].where(m)\n    return x.sub(x.mean(axis=1),axis=1)\n",
+  "initial": {
+    "executable": false,
+    "verified": false,
+    "error": "AxisMismatch: reindex result to input dates and securities"
+  },
+  "commitment": "f2b01dab754f525a22aa786489117043f2b5f8633823f67b5d8d253c85362caa",
+  "steps": [
+    {
+      "ticket": "pair-p2-L-1",
+      "answer": "62e61c429d7a975ea8b7e06eb6bb1f84c026c9a488f61375144e300221e44df8",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: x.mean(axis=1) already returns a per-date Series indexed by dates, but sub(..., axis=1) aligns it against columns (securities), causing an axis mismatch; must align the date Series to the index with axis=0.\n    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)\n    x = d['amount'].where(m)\n    return x.sub(x.mean(axis=1), axis=0)\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,6 +1,8 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['amount'].where(m)",
+        "-    return x.sub(x.mean(axis=1),axis=1)",
+        "+    # Root cause: x.mean(axis=1) already returns a per-date Series indexed by dates, but sub(..., axis=1) aligns it against columns (securities), causing an axis mismatch; must align the date Series to the index with axis=0.",
+        "+    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+        "+    x = d['amount'].where(m)",
+        "+    return x.sub(x.mean(axis=1), axis=0)"
+      ],
+      "diagnosis": [
+        "    # Root cause: x.mean(axis=1) already returns a per-date Series indexed by dates, but sub(..., axis=1) aligns it against columns (securities), causing an axis mismatch; must align the date Series to the index with axis=0."
+      ],
+      "observed": "AxisMismatch: reindex result to input dates and securities",
+      "seconds": 7.531,
+      "usage": 473,
+      "micro": 1702,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1702
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "digest": "4295c362ff1f7e2d0e0bcd49964af01efb7eafe4253a6fc2d01cf01655916bdb",
+    "after": 11,
+    "errors": [
+      "Independent check grounding exp1,exp2,exp3 存在多处与证据不符或过度归因的表述。报告称主信号“与 low_turn60 正相关（即与高换手无强关联）”，但控制器明确“A negative correlation with low_turn60 indicates higher turnover”，且 exp1 的 corr_low_turn60=0.0493 为正、exp2 为 0.0631，不能据此断言“与高换手无强关联”。报告称反证“剔除同期 ret5、vol10、low_turn60 后……因此主信号的负向预测主要与同期反转/波动暴露相关，而非独立的振幅扩张信息；这支持‘代理变量’解释”，但 exp2 的 mean_ic=-0.00299、nw_t10=-0.9381，且规则明确“Residual tests cannot tell what proportion is explained, causal drivers, i",
+      "Independent check balance exp1,exp2,exp3 报告对相反证据的权衡不完整且有过度解释。exp1 的 full_ic=-0.00216、full_ctrl_t10=-0.994 为接近零的负值，报告据此称“线性预测基本被吸收”，但该残差 IC 不显著不能证明零效应或解释比例；控制器明确“Even if residual IC disappears it cannot measure the fraction explained by ret5”。exp2 早期 IC=0.00517、nw_t10=1.035 为正但不显著，中后期为负（mid=-0.01318、t=-2.558；late=-0.00453、t=-0.7），报告称“早期为正、中后期为负”属实，但随后“因此主信号的负向预测主要与同期反转/波动暴露相关”属于未支持的机制归因；控制器要求“Discuss alternative explanations as hypotheses",
+      "Independent check limits exp1,exp2,exp3 报告虽提到“全部为历史样本内检验”“未检验反向策略盈利性”“不做因果归因”，但仍存在关键局限缺失或表述不当。其一，报告称“反证变体的残差化在控制缺失时以当日截面均值填补，可能引入轻微偏差”，但未明确指出这与预注册“Same dates, same mask, same missingness as main”及“same missingness”声明不一致；exp2 代码对缺失控制值用 np.nanmean(v) 填补，而 exp1 保留 NaN，且 exp2 的 prefix_na_mismatch_cells=0 仅说明前缀一致性，不消除控制缺失填补带来的样本处理差异。其二，报告称“full 残差消失不能度量 ret5 解释的比例”正确，但前文“线性预测基本被吸收”与之矛盾。其三，报告未讨论 exp1 的 implied_turnover=19.08、exp2 的 implied_tu",
+      "Independent check report exp1,exp2,exp3 报告整体结构清晰、公式与窗口基本完整，但存在内部不一致和未支持断言。报告结论称“主信号的 IC、NW t、三期符号、partial、full、组合与 challenge 七项门槛均未通过”，而 notes 的七项为“primary IC, primary NW t, three signs, partial, full, portfolio, challenge”；其中“three signs”应逐期检查，exp1 三期均为负，报告分期表列出 early=-0.02245/t=-4.206、mid=-0.02282/t=-3.532、late=-0.02572/t=-3.183，数值一致。问题在于报告称“full 残差 IC 接近零且不显著，说明在加入 ret5、vol10、low_turn60 后线性预测基本被吸收”，与“full 残差消失不能度量 ret5 解释的比例”的控制器要求冲突"
+    ],
+    "review": "02719ac542988c26fa61d6703fd7ec8801fac6c933ed379d298d61bb37c57815"
+  },
+  {
+    "digest": "5dbb2ddf6dc52e844131f5731252b4dca42aae5e674d92c5a0c603a60508818e",
+    "after": 12,
+    "errors": [],
+    "review": "7f162e73dc62495f2e9d954d6b3548ab2bacb67344e888440bcbf1645b748861"
+  }
+]

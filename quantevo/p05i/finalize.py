@@ -24,7 +24,13 @@ def publish(path,x):
         raw=x.decode('utf8')
     else:
         raw=json.dumps(x,ensure_ascii=False,indent=2,allow_nan=False)+'\n' if not isinstance(x,str) else x
-    if scan_json_for_egress(raw,'case',allow_synthetic_ids=False) or re.search(r'(?i)sk-[a-z0-9]{16}|[a-z]:\\|\b\d{6}\.(?:SZ|SH)\b',raw):
+    # In serialized JSON a newline after "else:" is not a drive path.
+    # A literal backslash remains doubled. Scan every original string as well.
+    def unsafe(value):
+        if isinstance(value,dict):return any(unsafe(k) or unsafe(v) for k,v in value.items())
+        if isinstance(value,(list,tuple)):return any(unsafe(v) for v in value)
+        return isinstance(value,str) and re.search(r'(?i)sk-[a-z0-9]{16}|[a-z]:\\|\b\d{6}\.(?:SZ|SH)\b',value)
+    if scan_json_for_egress(raw,'case',allow_synthetic_ids=False) or unsafe(raw if isinstance(x,(str,bytes)) else x):
         raise PermissionError(path.name)
     path.write_bytes(raw.encode('utf8'))
 

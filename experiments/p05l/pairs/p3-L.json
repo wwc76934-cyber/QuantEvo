@@ -1,0 +1,118 @@
+{
+  "case": "p3",
+  "arm": "L",
+  "plan": "All names. Trailing median of turnover turn over exactly four sessions ending today, require all four finite.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['turn'].rolling(4,min_periods=4).median()\n",
+  "initial": {
+    "executable": true,
+    "verified": true,
+    "error": ""
+  },
+  "commitment": "a2ebd76b0ecda118207dba68dd21833a546a92416a31d51158167f4f55f12103",
+  "steps": [
+    {
+      "ticket": "pair-p3-L-1",
+      "answer": "516998dfbdeb0a0f1bf6636b3a0562e273b4cebda5173adfe0d6036dc0fd5877",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements.\n    fields = ['hfq_high', 'hfq_low', 'hfq_close', 'hfq_open', 'amount', 'turn', 'volume', 'tradable', 'in_csi500']\n    frames = {k: d[k] for k in fields}\n    idx = frames['turn'].index\n    cols = frames['turn'].columns\n    out = {}\n    for k in fields:\n        f = frames[k].reindex(index=idx, columns=cols)\n        out[k] = f.astype('float64')\n    active = (out['tradable'] == 1) & (out['in_csi500'] == 1)\n    turn = out['turn'].where(active)\n    med = turn.rolling(4, min_periods=4).median()\n    out['turn_median_4'] = med.astype('float64')\n    return pd.DataFrame(out)\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,4 +1,18 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    return d['turn'].rolling(4,min_periods=4).median()",
+        "+    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements.",
+        "+    fields = ['hfq_high', 'hfq_low', 'hfq_close', 'hfq_open', 'amount', 'turn', 'volume', 'tradable', 'in_csi500']",
+        "+    frames = {k: d[k] for k in fields}",
+        "+    idx = frames['turn'].index",
+        "+    cols = frames['turn'].columns",
+        "+    out = {}",
+        "+    for k in fields:",
+        "+        f = frames[k].reindex(index=idx, columns=cols)",
+        "+        out[k] = f.astype('float64')",
+        "+    active = (out['tradable'] == 1) & (out['in_csi500'] == 1)",
+        "+    turn = out['turn'].where(active)",
+        "+    med = turn.rolling(4, min_periods=4).median()",
+        "+    out['turn_median_4'] = med.astype('float64')",
+        "+    return pd.DataFrame(out)"
+      ],
+      "diagnosis": [
+        "    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements."
+      ],
+      "observed": "No runtime error. Inspect conformance.",
+      "seconds": 3.312,
+      "usage": 556,
+      "micro": 2552,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 18: check shapes, axis alignment, broadcasting and rolling min_periods"
+    },
+    {
+      "ticket": "pair-p3-L-2",
+      "answer": "53b74a4662faa7b0def564b051970450639061363461f37198b9167d384cb032",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements.\n    fields = ['hfq_high', 'hfq_low', 'hfq_close', 'hfq_open', 'amount', 'turn', 'volume', 'tradable', 'in_csi500']\n    frames = {k: d[k] for k in fields}\n    idx = frames['turn'].index\n    cols = frames['turn'].columns\n    out = {}\n    for k in fields:\n        f = frames[k].reindex(index=idx, columns=cols)\n        out[k] = f.astype('float64')\n    active = (out['tradable'] == 1) & (out['in_csi500'] == 1)\n    turn = out['turn'].where(active)\n    med = turn.rolling(4, min_periods=4).median()\n    out['turn_median_4'] = med.astype('float64')\n    return pd.DataFrame(out)\n",
+      "changed": false,
+      "diff": [],
+      "diagnosis": [
+        "    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements."
+      ],
+      "observed": "ValueError at factor.py line 18: check shapes, axis alignment, broadcasting and rolling min_periods",
+      "seconds": 4.11,
+      "usage": 772,
+      "micro": 2984,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 18: check shapes, axis alignment, broadcasting and rolling min_periods"
+    },
+    {
+      "ticket": "pair-p3-L-3",
+      "answer": "9354d63162c41f16fb9f89092256a0cac45211079bcdddf051495898d063b951",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: d maps field names to date-by-security DataFrames; the original built a dict of DataFrames and then passed that dict to pd.DataFrame, which fails because the values are 2-D frames rather than 1-D columns, and it also ignored the required active mask and four-session finite requirement.\n    fields = ['hfq_high', 'hfq_low', 'hfq_close', 'hfq_open', 'amount', 'turn', 'volume', 'tradable', 'in_csi500']\n    idx = d['turn'].index\n    cols = d['turn'].columns\n    out = {}\n    for k in fields:\n        out[k] = d[k].reindex(index=idx, columns=cols).astype('float64')\n    active = (out['tradable'] == 1) & (out['in_csi500'] == 1)\n    turn = out['turn'].where(active)\n    med = turn.rolling(4, min_periods=4).median()\n    out['turn_median_4'] = med.astype('float64')\n    return pd.DataFrame(out)\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -2,15 +2,13 @@",
+        " import pandas as pd",
+        " ",
+        " def compute(d):",
+        "-    # Root cause: original returned only turn's rolling median, ignoring all other fields and the active/date-alignment requirements.",
+        "+    # Root cause: d maps field names to date-by-security DataFrames; the original built a dict of DataFrames and then passed that dict to pd.DataFrame, which fails because the values are 2-D frames rather than 1-D columns, and it also ignored the required active mask and four-session finite requirement.",
+        "     fields = ['hfq_high', 'hfq_low', 'hfq_close', 'hfq_open', 'amount', 'turn', 'volume', 'tradable', 'in_csi500']",
+        "-    frames = {k: d[k] for k in fields}",
+        "-    idx = frames['turn'].index",
+        "-    cols = frames['turn'].columns",
+        "+    idx = d['turn'].index",
+        "+    cols = d['turn'].columns",
+        "     out = {}",
+        "     for k in fields:",
+        "-        f = frames[k].reindex(index=idx, columns=cols)",
+        "-        out[k] = f.astype('float64')",
+        "+        out[k] = d[k].reindex(index=idx, columns=cols).astype('float64')",
+        "     active = (out['tradable'] == 1) & (out['in_csi500'] == 1)",
+        "     turn = out['turn'].where(active)",
+        "     med = turn.rolling(4, min_periods=4).median()"
+      ],
+      "diagnosis": [
+        "    # Root cause: d maps field names to date-by-security DataFrames; the original built a dict of DataFrames and then passed that dict to pd.DataFrame, which fails because the values are 2-D frames rather than 1-D columns, and it also ignored the required active mask and four-session finite requirement."
+      ],
+      "observed": "ValueError at factor.py line 18: check shapes, axis alignment, broadcasting and rolling min_periods",
+      "seconds": 4.954,
+      "usage": 794,
+      "micro": 3160,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 16: check shapes, axis alignment, broadcasting and rolling min_periods"
+    }
+  ],
+  "first": false,
+  "last": false,
+  "modified": true,
+  "micro": 8696
+}

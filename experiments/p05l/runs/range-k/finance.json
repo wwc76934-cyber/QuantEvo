@@ -1,0 +1,101 @@
+{
+  "ticket": "k-range-k-final-finance",
+  "kind": "finance",
+  "dossier": "018e586bbdf79b5135c18ee7f21e46188aa86b4b9a5985d15765311998b4bf73",
+  "response": "fcbe0c5f48efe057a8ab26669bb48fda3eab3a80e13594badfa7ec932439ee1e",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按前收盘价计算振幅并截断非负，5日/60日滚动均值分别设min_periods=5/40，信号为短/长-1，掩码为in_csi500==1且tradable==1，缺失保留NaN；exp2在同一主信号上按日截面OLS对ret5、vol10、low_turn60取残差；exp3与exp1共享主哈希7443af0513025e6b，组合为双周Top50。前缀检查prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0，coverage=0.9997，days=3880，表明实现可复现且因果时点一致。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册正向主信号、三子期、partial/full残差IC、组合1x/2x成本与challenge正向门槛均被执行；exp1三期IC分别为-0.02245、-0.02282、-0.02572且各期NW t为-4.206、-3.532、-3.183；exp2早期IC=0.00517(t=1.035)、中期-0.01318(t=-2.558)、后期-0.00453(t=-0.7)，报告未把早期正号当作保留正向证据；exp3给出0x/1x/2x超额-0.0863/-0.1317/-0.1731。设计包含匹配反证与成本压力，未发现事后改号或结果挑选。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史门槛均有对应证据：主IC=-0.02338、NW t=-6.3354、三期符号均负、partial_ic=-0.02226(t=-8.681)、full_ic=-0.00216(t=-0.994)、组合1x/2x超额均负、challenge mean_ic=-0.00299(t=-0.9381)。报告结论为拒绝联合命题而非证明无效应，且明确未检验期间差异、未做反向策略盈利推断，证据足以支持该窄结论。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项引用实际值并正确区分：exp1方向与预注册正向相反；exp2“未达到保留正向信号的门槛”且“残差检验不能度量被解释的比例、不能识别因果驱动因素，也不能证明残差为零”；exp3“负超额在零成本下已存在，因此不能归因于费用”；对low_turn60正相关0.0493正确说明“负相关才表示与高换手相关”；明确期间差异未检验、full不显著不等于零效应、OLS线性残差不等于秩中性。未发现把不显著解释为无机制或把残差消失解释为独立性的表述。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合命题要求主IC>=0.01且NW t>=2、三期IC均正、partial/full均正且t>=2、组合1x与2x超额均正、challenge mean_ic>0且t>=2。实际exp1 mean_ic=-0.02338、nw_t10=-6.3354、三期均负；partial_ic=-0.02226、full_ic=-0.00216；exp3 excess_1x=-0.1317、excess_2x=-0.1731；exp2 mean_ic=-0.00299、nw_t10=-0.9381。多项门槛失败，按预注册“Any failure rejects the joint proposition”应拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3为TS-CSNet V2双周Top50、2017–25，与exp1同主哈希7443af0513025e6b；年化单边换手17.6801，excess_1x=-0.1317、excess_2x=-0.1731，均非正，未满足“annual excess positive at BOTH 1x and 2x costs”。0x超额-0.0863亦为负。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "sealed_notes在评估前固定了正向假说、range公式与前收盘分母、S=5/L=60及min_periods、动态中证500掩码、t+1至t+6开盘目标、三期间、partial/full控制清单、challenge对ret5/vol10/low_turn60的残差化、七项联合门槛与“Any failure rejects”；实际exp1/exp2/exp3及报告结论与这些设定一致，未见事后改号或换公式。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码使用hfq_close.shift(1)作分母并where>0，rng.clip(lower=0)，rolling(5,min_periods=5)与rolling(60,min_periods=40)，long.where(long>0)后short/long-1，掩码后replace inf为NaN；exp2在同一primary有效单元上按日OLS含截距取残差，控制列标准化且缺失以当日均值填补；exp3与exp1同哈希。前缀一致性0.0、NA不匹配0、coverage 0.9997支持无前视与可复现。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2是预注册的匹配反证：在同一日期、同一掩码、同一主信号有效单元上对ret5、vol10、low_turn60做截面OLS含截距取残差，days=3880与exp1相同、coverage=0.9997、prefix_max_abs_diff=0.0。结果mean_ic=-0.00299、nw_t10=-0.9381，未保留正向信号；报告同时承认控制缺失均值填补与“same missingness”声明不完全一致，仅作解释边界参考，未据此作因果或比例断言。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial按size(log float_mv)+行业哑变量含截距回归信号后取残差Rank IC，partial_ic=-0.02226、partial_t=-8.681；full按size+行业+low_turn60+vol10+ret5（无beta）同法，full_ic=-0.00216、full_ctrl_t10=-0.994。报告明确OLS只去线性暴露、不等于秩中性，full不显著不证明零效应，也不度量ret5解释比例；未声称组合beta中性或归因。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3与主信号同哈希7443af0513025e6b，STRATEGY为top_k=50、biweekly，报告区间2017–25；实际年化单边换手17.6801，excess_0x=-0.0863、excess_1x=-0.1317、excess_2x=-0.1731，beta=0.9123、ir=-1.4267、ann_return=-0.1035、sharpe=-0.4816。成本压力与换手均已评估，负超额在零成本已存在，未见前视或收益挑选；组合筛选失败不构成质量否决。"
+    }
+  }
+}

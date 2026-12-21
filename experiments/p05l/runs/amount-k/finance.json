@@ -1,0 +1,101 @@
+{
+  "ticket": "k-amount-k-final-finance",
+  "kind": "finance",
+  "dossier": "e295a334b79650321edd101c984d0ef1bc46856d62831fe6f0ab1055d7c8bf2f",
+  "response": "8247c33a1b743d84945db98dae33aa585f13355360383fa8827f8a9edcc7a91b",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码用 rolling(20,min_periods=20) 计算 sum(x) 与 sum(x^2)，HHI=sum(x^2)/sum(x)^2，分母<=0 时置 NaN，再取负并施加 active 掩码，窗口截至 t 且无未来信息；exp2 在同一 primary 有效掩码上对 20 日均换手做截面 z 分数（ddof=1，sd=0 置 NaN）并取负；exp3 使用与 exp1 相同的哈希 c8210a2d2fd6d426，回测规格为 TS-CSNet V2 2017–2025 双周 Top50。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存规则预先固定了主因子（-HHI）、对照（-zscore(mean_20(turn))）、方向、窗口、掩码、IC 目标 hfq_open(t+6)/hfq_open(t+1)-1 与联合门槛；实际执行与之一致。exp2 作为同样本、同掩码的竞争解释对照，exp3 作为成本压力测试，均按预注册运行，未见事后更换窗口或符号。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=0.0373、nw_t10=12.3033、三期 IC 0.04694/0.0298/0.02974 均为正、partial_ic=0.03129（partial_t=14.748）、full_ic=0.02272（full_ctrl_t10=10.729）；exp2 mean_ic=0.05033、nw_t10=9.1769；exp3 提供 0x/1x/2x 超额与 turnover=16.9252。exp3 的 1x=-0.0367、2x=-0.0824 未过组合门槛，故联合命题被拒绝的证据充分。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确写“联合命题被拒绝”“这不是对总体零假设的统计拒绝”，并逐条列出 exp3 的 1x/2x 净超额为负导致失败；对 exp2 写“未能区分形状与水平”“不能归因于时间集中度本身”，未把对照通过当作形状独立证据；对 partial/full 明确为残差日度 Rank IC 的 NW t 而非系数 t，并声明“残差检验不能测量控制变量解释或吸收了多少信息”；对期间差异写“未提供期间差异检验，不能断言差异显著”；对 low_turn60 零相关写“零相关不等于独立”。未发现把不显著当零效应或把毛超额当可投资性的表述。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按封存联合规则，exp1 与 exp2 的统计门槛均通过，但 exp3 excess_1x=-0.0367、excess_2x=-0.0824 均非严格为正，组合门槛失败；规则规定任一门槛失败即拒绝联合命题，故联合假设状态为 rejects。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合压力规则要求 1x 与 2x 成本下年化超额均严格为正；exp3 excess_1x=-0.0367、excess_2x=-0.0824，仅 excess_0x=0.0117 为正，且 turnover=16.9252、ir=-0.6067，故组合筛选失败。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "sealed_notes 预先固定经济方向（负集中度、预期正 IC）、公式（-HHI、-zscore(mean_20)）、20 日窗口、掩码、IC 目标、三期划分、回测规格与联合拒绝规则；selection 与 roles 固定 main=exp1、challenge=exp2、bt=exp3，实际代码与哈希一致，未见事后改符号或换窗口。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 的 rolling(20,min_periods=20) 保证不足 20 个有效观测为 NaN，denom.where(denom>0) 避免除零，hhi 与 f 均保留 NaN 并施加 active；exp2 用 primary.notna() 与 lvl.notna() 构造同一掩码，sd>0 才标准化；exp3 哈希与 exp1 相同，回测为 2017–2025 双周 Top50。prefix 检查 0 差异支持无前视。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2 是封存设计的同样本、同日期、同掩码竞争解释对照：20 日均换手负 z 分数，用于区分水平与形状；其 mean_ic=0.05033、nw_t10=9.1769，与 exp1 同日数 3880、同 coverage 0.939，符合匹配反证要求。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp1 提供 partial_ic=0.03129（partial_t=14.748）与 full_ic=0.02272（full_ctrl_t10=10.729），报告明确 partial 控制 size、industry、beta，full 控制 size、industry、low_turn60、vol10、ret5 且不含 beta，并说明是先截面回归取残差再算日度 Rank IC 的 NW t；同时明确残差检验不能测量解释比例、不能做因果归因、不等于组合中性化。exp2 的 corr_low_turn60=0.9204 被正确解读为与换手水平高度相关而非证明其“主要”捕捉水平。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 使用与 exp1 相同主哈希 c8210a2d2fd6d426，规格为 TS-CSNet V2 2017–2025 双周 Top50，报告 turnover=16.9252、beta=0.9386、excess_0x=0.0117、excess_1x=-0.0367、excess_2x=-0.0824；报告明确组合非市场中性、未测试其他持有期或构建、不能推断盈利性，未把毛超额当可投资性。"
+    }
+  }
+}

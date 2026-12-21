@@ -1,0 +1,56 @@
+{
+  "case": "p7",
+  "arm": "L",
+  "plan": "Only active. Return negative of current adjusted range hfq_high minus hfq_low, missing when either missing.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    return (d['hfq_low']-d['hfq_high']).where(m)\n",
+  "initial": {
+    "executable": true,
+    "verified": true,
+    "error": ""
+  },
+  "commitment": "6ce99e7fb660b37e9d89e577750a3cdfaba580d0ce3784051918891e8918e5bd",
+  "steps": [
+    {
+      "ticket": "pair-p7-L-1",
+      "answer": "214305a66cbd44d8372f6f7f32ff251bec7bdc68f2dd1660631aac30b42cdc46",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: the mask was built from per-field DataFrames without aligning them to a common date index, so the active filter could be misaligned or broadcast incorrectly.\n    idx = d['hfq_high'].index\n    cols = d['hfq_high'].columns\n    tradable = d['tradable'].reindex(index=idx, columns=cols)\n    in_csi500 = d['in_csi500'].reindex(index=idx, columns=cols)\n    active = (tradable == 1) & (in_csi500 == 1)\n    high = d['hfq_high'].reindex(index=idx, columns=cols).astype('float64')\n    low = d['hfq_low'].reindex(index=idx, columns=cols).astype('float64')\n    out = (low - high).where(active)\n    return out.astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,5 +1,14 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    return (d['hfq_low']-d['hfq_high']).where(m)",
+        "+    # Root cause: the mask was built from per-field DataFrames without aligning them to a common date index, so the active filter could be misaligned or broadcast incorrectly.",
+        "+    idx = d['hfq_high'].index",
+        "+    cols = d['hfq_high'].columns",
+        "+    tradable = d['tradable'].reindex(index=idx, columns=cols)",
+        "+    in_csi500 = d['in_csi500'].reindex(index=idx, columns=cols)",
+        "+    active = (tradable == 1) & (in_csi500 == 1)",
+        "+    high = d['hfq_high'].reindex(index=idx, columns=cols).astype('float64')",
+        "+    low = d['hfq_low'].reindex(index=idx, columns=cols).astype('float64')",
+        "+    out = (low - high).where(active)",
+        "+    return out.astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: the mask was built from per-field DataFrames without aligning them to a common date index, so the active filter could be misaligned or broadcast incorrectly."
+      ],
+      "observed": "No runtime error. Inspect conformance.",
+      "seconds": 6.001,
+      "usage": 566,
+      "micro": 2434,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 2434
+}

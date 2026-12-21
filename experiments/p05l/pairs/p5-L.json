@@ -1,0 +1,64 @@
+{
+  "case": "p5",
+  "arm": "L",
+  "plan": "Only active. Signal amount minus date mean amount. Use only names with BOTH amount and turn finite for every step and output.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['amount'].where(m)\n    return x.sub(x.mean(axis=1),axis=0).where(d['turn'].notna())\n",
+  "initial": {
+    "executable": true,
+    "verified": false,
+    "error": "formula or valid sample differs from specification"
+  },
+  "commitment": "181e63260e39378483c5058660739449a50d02230b7761ee0866ff7aed1c6305",
+  "steps": [
+    {
+      "ticket": "pair-p5-L-1",
+      "answer": "45988c6912cf7052cc6a9e992410b230745fbb89b69c2d2d08c18b3e94acbf06",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: the original masked amount by active status but computed the date mean over\n    # all columns (including inactive/NaN), and only checked turn finiteness at output rather\n    # than requiring both amount and turn finite at every step before the cross-sectional mean.\n    amount = d['amount']\n    turn = d['turn']\n    tradable = d['tradable']\n    in_csi500 = d['in_csi500']\n\n    active = (tradable == 1) & (in_csi500 == 1)\n    valid = active & np.isfinite(amount) & np.isfinite(turn)\n\n    x = amount.where(valid)\n    mean = x.mean(axis=1)\n    signal = x.sub(mean, axis=0)\n    return signal.where(valid).astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,6 +1,19 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['amount'].where(m)",
+        "-    return x.sub(x.mean(axis=1),axis=0).where(d['turn'].notna())",
+        "+    # Root cause: the original masked amount by active status but computed the date mean over",
+        "+    # all columns (including inactive/NaN), and only checked turn finiteness at output rather",
+        "+    # than requiring both amount and turn finite at every step before the cross-sectional mean.",
+        "+    amount = d['amount']",
+        "+    turn = d['turn']",
+        "+    tradable = d['tradable']",
+        "+    in_csi500 = d['in_csi500']",
+        "+",
+        "+    active = (tradable == 1) & (in_csi500 == 1)",
+        "+    valid = active & np.isfinite(amount) & np.isfinite(turn)",
+        "+",
+        "+    x = amount.where(valid)",
+        "+    mean = x.mean(axis=1)",
+        "+    signal = x.sub(mean, axis=0)",
+        "+    return signal.where(valid).astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: the original masked amount by active status but computed the date mean over",
+        "    # all columns (including inactive/NaN), and only checked turn finiteness at output rather",
+        "    # than requiring both amount and turn finite at every step before the cross-sectional mean."
+      ],
+      "observed": "formula or valid sample differs from specification",
+      "seconds": 7.297,
+      "usage": 554,
+      "micro": 2284,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 2284
+}

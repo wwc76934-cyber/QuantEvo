@@ -31,3 +31,17 @@ python -m quantevo.p05l.commands
 ```
 
 history 需要本地 K 的原始签名回执和账本。regress 使用公开 K 代码与合成面板。offline 和 commands 在真实 Pi 内使用脚本动作，无模型请求。私有数值答案、真实面板、原始请求、私钥、费用凭据均不公开。外部读者可审阅冻结摘要和公开聚合，不能凭公开包重新构造隐藏测试或向供应商核账。
+
+## 本轮已完成的实证复核
+
+```powershell
+python -m quantevo assess amount-l --study-l
+python -m quantevo ask amount-l "主信号与反证的证据，组合交易成本" --study-l
+python -m quantevo.p05l.pair_audit --reexecute
+python -m quantevo.p05l.postmortem
+python -m quantevo.p05l.amount_checks
+python -m quantevo.p05l.review_changes
+python -m quantevo.p05l.summary
+```
+
+有完整本机运行档案时，pair_audit 校验全部配对输入、付费响应、停止和数值输出，不重新请求模型。postmortem 和 amount_checks 只运行现有源码。review_changes 只需公开归档即可比较草稿方向与题面字段，输出的是复核线索，不重新评级。summary 依赖原始票据与文件时间。原授权下的实验已结束，保留历史 ID，不为通过而重抽。
