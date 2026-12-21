@@ -29,7 +29,7 @@ def observe(root,s):
     ws=root/'workspace'
     progress=fingerprint([control.roles(s),bool(s.get('selected')),bool(s.get('submitted'))])
     files={f:fingerprint(control.getfile(ws/f).strip()) for f in
-           ('notes.md','factor.py','variant.py','claims.json','report.md') if control.getfile(ws/f)}
+           ('notes.md','factor.py','variant.py','claims.json','report.md','signals.py','discussion.json') if control.getfile(ws/f)}
     entry=dict(call=n,progress=progress,files=fingerprint(files),action=fingerprint(actions))
     history.append(entry)
     recent=[]
@@ -118,6 +118,11 @@ def dispatch(root,s,cfg,b,svc,elapsed):
         elif not plan['allow_eval']:
             stop(root,s,'reserve for close')
             return dict(error='reserve for close'),svc
+        elif s['arm'] in ('N','T'):
+            from quantevo.p05n.workbench import prepare
+            file='signals.py'
+            try:prepare(root,s,role,main)
+            except (TypeError,SyntaxError,ValueError,KeyError) as exc:error=str(exc)[:220]
         elif role=='challenge':
             variant=control.getfile(ws/'variant.py')
             if not main or not variant or p.is_symlink() or not p.is_file():
@@ -129,7 +134,10 @@ def dispatch(root,s,cfg,b,svc,elapsed):
             cache=s.setdefault('tested',{})
             if key in cache:error=cache[key] or 'identical source, no new experiment'
             else:
-                if s['arm']=='M':
+                if s['arm'] in ('N','T'):
+                    from quantevo.p05n.workbench import preflight
+                    result=preflight(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s)
+                elif s['arm']=='M':
                     from quantevo.p05m.method import check
                     result=check(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s['question'],
                                  strict=s.get('method_scope_v2',False))
@@ -158,6 +166,9 @@ def checkpoint(root,s,elapsed):
     if not s.get('plan_error') and 'plan' in s.get('pending',{}):
         record(root,s,'plan','notes.md',control.getfile(root/'workspace/notes.md'),'',elapsed)
     before=len(s.get('drafts',{}))
+    if s['arm'] in ('N','T'):
+        from quantevo.p05n.workbench import build
+        if not build(root,s):return
     review(root,s,elapsed)
     if len(s.get('drafts',{}))>before:
         text=control.getfile(root/'workspace/report.md')+'\n'+control.getfile(root/'workspace/claims.json')
@@ -169,6 +180,11 @@ def project(root,s,clean,elapsed):
     m=clean['messages'][-1]
     intro,data=m['content'].split('task. ',1)
     board=json.loads(data)
+    if s['arm'] in ('N','T'):
+        from quantevo.p05n.workbench import project as focused
+        focused(s,board)
+        m['content']=intro+'task. '+json.dumps(safe(board),ensure_ascii=False,separators=(',',':'))
+        return packet
     if s['arm']=='M' and board['verified_metrics']:
         from quantevo.p05m.review import facts
         board['evidence_checks']=facts(board['roles'],board['verified_metrics'])

@@ -19,8 +19,10 @@ def config():
     c=base()
     c['k']=True
     for a in ('K','E1'):c['arms'][a]=dict(c['arms']['B0'])
-    if LAB.name in ('p05l','p05m'):c['arms']['L']=dict(c['arms']['B0'])
-    if LAB.name=='p05m':c['arms']['M']=dict(c['arms']['B0'])
+    if LAB.name in ('p05l','p05m','p05n'):c['arms']['L']=dict(c['arms']['B0'])
+    if LAB.name in ('p05m','p05n'):c['arms']['M']=dict(c['arms']['B0'])
+    if LAB.name=='p05n':
+        for a in ('N','T'):c['arms'][a]=dict(c['arms']['B0'])
     c['billing']['authorized_paid_cny']=CAP
     return c
 
@@ -39,12 +41,17 @@ class GuardedDriver(OpenAIChatDriverG):
         return super().complete(**kwargs)
 
 
-def driver(role,budget=1.5):
+def driver(role,budget=1.5,*,strong=False):
     if os.getenv(LAB.name.upper()+'_AUTHORIZED')!=str(CAP):raise PermissionError(LAB.name+' authorization required')
     require(.01<=budget<=1.5,'chain limit')
     cfg=config()
     model=cfg['billing']['primary_model']
     require(model=='deepseek-ai/DeepSeek-V4.1-Flash','model')
+    if LAB.name=='p05n':
+        from quantevo.p05n import DESIGN
+        require(DESIGN['prior_micro']==read(OUT.parent/'p05m/final.json')['cumulative_micro']
+                and DESIGN['prior_micro']+CAP*1000000<=20000000,'prior costs')
+        if strong:model=DESIGN['strong']
     db=SharedBillingLedgerG(DB,global_cap_cny=CAP,per_run_cap_cny=budget,cfg=cfg)
     payment_guard(DB)
     return GuardedDriver(model_id=model,ledger=db,cfg=cfg,
@@ -69,6 +76,9 @@ def once(uid,role,prompt):
 
 
 def prompt(question,arm,mode,budget):
+    if arm in ('N','T'):
+        from quantevo.p05n.workbench import instructions
+        return instructions(question,budget,arm)
     if arm=='M':
         from quantevo.p05m.contract import instructions
         return instructions(question,budget)
@@ -96,15 +106,15 @@ def location(slug):
 def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None):
     path=location(slug)
     text=safe(prompt(question,arm,mode,budget))
-    d=driver('research',budget)
+    d=driver('research',budget,strong=LAB.name=='p05n' and slug.endswith('-pro'))
     require(d.ledger.summary()['remaining_cny']>=budget+.35,'insufficient reserve')
-    root=prepare_session_g(name=path.name,question=question,arm=arm,base_dir=RUNS,cfg=config(),
+    root=prepare_session_g(name=path.name,question=question,arm=arm,base_dir=RUNS,cfg=config(),model_id=d.model_id,
         task_id=slug,extra_state=dict(mechanism=False,strict_sample=True,inference_checks=True,j=True,k=True,
                  prefix_claim_check=True,mode=mode,chain_cap=budget,remaining_cny=budget,workbench=workbench))
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
     if revision:state['revision']=revision
-    if arm=='M':state.update(metric_sign_guard=True,method_scope_v2=True)
+    if arm in ('M','N','T'):state.update(metric_sign_guard=True,method_scope_v2=True)
     state['config']=snapshot_digest(root/'config')
     save(root/'state.json',state)
     execute(root)
@@ -113,7 +123,7 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
 def execute(root):
     state=read(root/'state.json')
     print('start',root.name,flush=True)
-    result=run_session_g(root,driver=driver('research',state['chain_cap']),cfg=config())
+    result=run_session_g(root,driver=driver('research',state['chain_cap'],strong=LAB.name=='p05n' and root.name.endswith('-pro')),cfg=config())
     s=result['state']
     print(root.name,s['calls'],s['status'],result['acceptance'],flush=True)
     if result['acceptance']['engineering']:
@@ -122,7 +132,7 @@ def execute(root):
         if s.get('workbench'):
             from .reference import replay
             replay(s['task_id'])
-            if LAB.name=='p05m':
+            if LAB.name in ('p05m','p05n'):
                 from quantevo.p05l.stress import check_task
                 check_task(s['task_id'])
             print(read(root/'bound.json')['report'],flush=True)

@@ -20,7 +20,7 @@ FACTS="""For this study metrics are authenticated. IC uses t+1 to t+6 opens, 201
 
 def dossier(root,s,b):
     data=parent.dossier(root,s,b)
-    if s['arm']=='M':data['review_protocol']='M'
+    if s['arm'] in ('M','N','T'):data['review_protocol']='M'
     return data
 
 
@@ -126,7 +126,7 @@ def checkpoint(root,s,elapsed):
                 s['draft_stop']=True
             for label,finding in result.get('findings',{}).items():
                 if not finding['pass']:
-                    if s['arm']=='M':
+                    if s['arm'] in ('M','N','T'):
                         from quantevo.p05m.review import feedback
                         errors.append(feedback(label,finding))
                     else:
