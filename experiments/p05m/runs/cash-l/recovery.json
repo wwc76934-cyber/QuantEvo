@@ -1,0 +1,161 @@
+{
+  "roots": {
+    "6dcea8df3e1a29b4": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "causal violation in formula",
+      "first": "41d8816905c41b1aed21e93b6eb1c2da12ea9a541259ac9b22c6ef781e3bab5a",
+      "last": "d625d9c898362f498f0d77cef9b8a82046933583465005653469fae534335ca0",
+      "file": "factor.py",
+      "level": 2,
+      "changes": [
+        {
+          "before": "41d8816905c41b1aed21e93b6eb1c2da12ea9a541259ac9b22c6ef781e3bab5a",
+          "after": "d625d9c898362f498f0d77cef9b8a82046933583465005653469fae534335ca0",
+          "at": 9,
+          "error": "no active synthetic output on dense test day; check axis and history",
+          "experiment": null,
+          "diagnosis": [
+            "    # mask first, then transforms; causal windows only",
+            "    # common finite mask across signal and controls only (no future target in signal)"
+          ],
+          "seconds": 16.156,
+          "token": 21460,
+          "micro": 50120,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -3,12 +3,11 @@",
+            " ",
+            " ",
+            " def _mask(d):",
+            "-    active = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+            "-    return active",
+            "+    return (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+            " ",
+            " ",
+            " def _log_ratio(x, active, eps=1e-12):",
+            "-    # mask first, then transforms",
+            "+    # mask first, then transforms; causal windows only",
+            "     xm = x.where(active)",
+            "     recent = xm.rolling(5, min_periods=5).mean()",
+            "     base = xm.shift(5).rolling(60, min_periods=60).mean()",
+            "@@ -33,13 +32,10 @@",
+            "     sig = _log_ratio(turn, active)",
+            "     vol10, low_turn60, ret5, size = _controls(d, active)",
+            "     ind = d['industry_id'].where(active)",
+            "-    # common finite mask across signal, controls, target",
+            "-    close = d['hfq_close'].where(active)",
+            "-    fwd = close.shift(-5) / close - 1.0",
+            "-    common = sig.notna() & vol10.notna() & low_turn60.notna() & ret5.notna() & size.notna() & ind.notna() & fwd.notna()",
+            "+    # common finite mask across signal and controls only (no future target in signal)",
+            "+    common = sig.notna() & vol10.notna() & low_turn60.notna() & ret5.notna() & size.notna() & ind.notna()",
+            "     common = common & active",
+            "     out = sig.where(common)",
+            "-    # require minimum cross-section count 30 per date",
+            "     cnt = common.sum(axis=1)",
+            "     out = out.where(cnt >= 30, axis=0)",
+            "     return out.astype('float64')"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 6,
+          "source": "41d8816905c41b1aed21e93b6eb1c2da12ea9a541259ac9b22c6ef781e3bab5a"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 6,
+      "time": 29.20299999997951
+    },
+    "0055691e2fb7c52c": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "no active synthetic output on dense test day; check axis and history",
+      "first": "d625d9c898362f498f0d77cef9b8a82046933583465005653469fae534335ca0",
+      "last": "d625d9c898362f498f0d77cef9b8a82046933583465005653469fae534335ca0",
+      "file": "factor.py",
+      "level": 1,
+      "changes": [],
+      "events": [
+        {
+          "call": 9,
+          "source": "d625d9c898362f498f0d77cef9b8a82046933583465005653469fae534335ca0"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 9,
+      "time": 45.35899999999674
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "3534b3ff438de17b3b901d527e421b7a44681444af2420962b0798078973c5a6"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "17b25aedaaad74e16444500acc4a1e06e6f61d9fff5dcf4975a26bb7a00851cb"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "a9ac663f3ccaab502788ec1c29ee6649d1f603b1c5b89b78d97246faeb10163d"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "9aa32a9f7fafff367f6206888b02eabb50f0c96758b9109e3fab00d3afafd163",
+      "action": "aecbe8fbd7eb8bae342a0eaef41cde279ab615e91e5ee868e71addf3cdb0d78c"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "19d9121f668f9b452220ba5a28d36322afc6d18124d806c38c77a83ec32948b5",
+      "action": "743a861b9ac02023259545d98fa7a220d71e672119f6742bfd72ff9440d4667e"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "19d9121f668f9b452220ba5a28d36322afc6d18124d806c38c77a83ec32948b5",
+      "action": "0949990f8a36fef602fe55bd986c0e4ad5faae65560f03819443df56ddccb9b4"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e9b11f921cbd610dd46a945189c43464e4cd350698a3341edcf6e2c691cddd7f",
+      "action": "376feb9d0a977d55b8862fd8b00f09ff6ba1bd5d41d5eb553abb870164de6935"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "288eaa1a352a3548c62df554b9fbe7b3381799dceebab09b882f349404bf952e",
+      "action": "d0eb324e8d9a5d358a224824a8ec8da1bf0669b42ce12d3ed9c77578619d02ed"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "288eaa1a352a3548c62df554b9fbe7b3381799dceebab09b882f349404bf952e",
+      "action": "0949990f8a36fef602fe55bd986c0e4ad5faae65560f03819443df56ddccb9b4"
+    },
+    {
+      "call": 10,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "288eaa1a352a3548c62df554b9fbe7b3381799dceebab09b882f349404bf952e",
+      "action": "d0eb324e8d9a5d358a224824a8ec8da1bf0669b42ce12d3ed9c77578619d02ed"
+    },
+    {
+      "call": 11,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "288eaa1a352a3548c62df554b9fbe7b3381799dceebab09b882f349404bf952e",
+      "action": "d0eb324e8d9a5d358a224824a8ec8da1bf0669b42ce12d3ed9c77578619d02ed"
+    }
+  ],
+  "stop": "repeated tool or cyclic artifact without progress"
+}

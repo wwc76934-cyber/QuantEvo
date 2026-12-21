@@ -1,0 +1,35 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(d):
+    o = d['hfq_open']
+    c = d['hfq_close']
+    mask = (d['in_csi500'] == 1) & (d['tradable'] == 1)
+    mask &= np.isfinite(o) & np.isfinite(c) & (o > 0) & (c > 0)
+    s = c / o - 1.0
+    s = s.where(mask)
+    s = s.astype('float64')
+    s = s.where(s.notna().sum(axis=1) >= 40, np.nan)
+    return s
+
+_k_primary = compute
+import numpy as np
+import pandas as pd
+
+
+def challenge(d, primary):
+    # Overnight-gap complement: open(t)/close(t) - 1, a distinct signed formula
+    # on the identical sample and mask as the primary.
+    o = d['hfq_open']
+    c = d['hfq_close']
+    mask = (d['in_csi500'] == 1) & (d['tradable'] == 1)
+    mask &= np.isfinite(o) & np.isfinite(c) & (o > 0) & (c > 0)
+    ch = o / c - 1.0
+    ch = ch.where(mask)
+    ch = ch.astype('float64')
+    ch = ch.where(ch.notna().sum(axis=1) >= 40, np.nan)
+    return ch
+
+def compute(d):
+    return challenge(d, _k_primary(d))

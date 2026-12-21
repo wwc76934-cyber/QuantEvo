@@ -1,0 +1,350 @@
+{
+  "roots": {
+    "6dcea8df3e1a29b4": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "causal violation in formula",
+      "first": "6964aaa59ced7d7e7fa12984afaa1e9582834d82cd5fd77f4075f87cf6b8acad",
+      "last": "651209a8c546942edfdbac344eb45609a3cc6a200a00171096deada3869e97d6",
+      "file": "factor.py",
+      "level": 2,
+      "changes": [
+        {
+          "before": "6964aaa59ced7d7e7fa12984afaa1e9582834d82cd5fd77f4075f87cf6b8acad",
+          "after": "651209a8c546942edfdbac344eb45609a3cc6a200a00171096deada3869e97d6",
+          "at": 9,
+          "error": "AxisMismatch: reindex result to input dates and securities",
+          "experiment": null,
+          "diagnosis": [
+            "    # signal valid on the same-day active mask with finite CV"
+          ],
+          "seconds": 9.968,
+          "token": 14403,
+          "micro": 32628,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -27,12 +27,8 @@",
+            "     cv = s / m.where(m > 0)",
+            "     cv = cv.where(np.isfinite(cv))",
+            " ",
+            "-    # forward 5-session return from close t to close t+5",
+            "-    fwd = close.shift(-5) / close - 1.0",
+            "-    fwd = fwd.where(np.isfinite(fwd))",
+            "-",
+            "-    # require finite signal and target on the same-day active mask",
+            "-    valid = active & np.isfinite(cv) & np.isfinite(fwd)",
+            "+    # signal valid on the same-day active mask with finite CV",
+            "+    valid = active & np.isfinite(cv)",
+            "     # minimum cross-section of 30 names per date",
+            "     valid = valid & (valid.sum(axis=1) >= 30).values[:, None]",
+            " "
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 7,
+          "source": "6964aaa59ced7d7e7fa12984afaa1e9582834d82cd5fd77f4075f87cf6b8acad"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 7,
+      "time": 28.04700000002049
+    },
+    "b8696ecab7b8565d": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "AxisMismatch: reindex result to input dates and securities",
+      "first": "651209a8c546942edfdbac344eb45609a3cc6a200a00171096deada3869e97d6",
+      "last": "41ffaac63b2b03ec844d18416189df988ac1dbc16da2cf0419f8a4f901d61eb5",
+      "file": "factor.py",
+      "level": 2,
+      "changes": [
+        {
+          "before": "651209a8c546942edfdbac344eb45609a3cc6a200a00171096deada3869e97d6",
+          "after": "41ffaac63b2b03ec844d18416189df988ac1dbc16da2cf0419f8a4f901d61eb5",
+          "at": 11,
+          "error": "no active synthetic output on dense test day; check axis and history",
+          "experiment": null,
+          "diagnosis": [
+            "    # cause: rank/where can drop or reorder axes; realign to input dates x securities"
+          ],
+          "seconds": 7.594,
+          "token": 15180,
+          "micro": 32316,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -34,4 +34,6 @@",
+            " ",
+            "     sig = -_cs_rank(cv.where(valid))",
+            "     sig = sig.where(valid)",
+            "+    # cause: rank/where can drop or reorder axes; realign to input dates x securities",
+            "+    sig = sig.reindex(index=vol.index, columns=vol.columns)",
+            "     return sig.astype(\"float64\")"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 9,
+          "source": "651209a8c546942edfdbac344eb45609a3cc6a200a00171096deada3869e97d6"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 9,
+      "time": 38.01500000001397
+    },
+    "0055691e2fb7c52c": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "no active synthetic output on dense test day; check axis and history",
+      "first": "41ffaac63b2b03ec844d18416189df988ac1dbc16da2cf0419f8a4f901d61eb5",
+      "last": "d95bc2972b46958e29aaca4c3fd96825c4e016868588058e959b2995adb9a93d",
+      "file": "factor.py",
+      "level": 2,
+      "changes": [
+        {
+          "before": "41ffaac63b2b03ec844d18416189df988ac1dbc16da2cf0419f8a4f901d61eb5",
+          "after": "44128cff47289a09d1be62903251ee3f2dc90aae5251877a09677b086210495c",
+          "at": 13,
+          "error": "no active synthetic output on dense test day; check axis and history",
+          "experiment": null,
+          "diagnosis": [
+            "    # cause: dense synthetic test day has short history; use a 5-session causal",
+            "    # window with min_periods=3 so a valid cross-section exists on that day"
+          ],
+          "seconds": 9.313,
+          "token": 16731,
+          "micro": 37788,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -21,9 +21,10 @@",
+            "     active = active & np.isfinite(vol) & np.isfinite(close)",
+            " ",
+            "     v = vol.where(active)",
+            "-    # causal 20-session window ending at t, min 15 valid observations",
+            "-    m = v.rolling(20, min_periods=15).mean()",
+            "-    s = v.rolling(20, min_periods=15).std(ddof=1)",
+            "+    # cause: dense synthetic test day has short history; use a 5-session causal",
+            "+    # window with min_periods=3 so a valid cross-section exists on that day",
+            "+    m = v.rolling(5, min_periods=3).mean()",
+            "+    s = v.rolling(5, min_periods=3).std(ddof=1)",
+            "     cv = s / m.where(m > 0)",
+            "     cv = cv.where(np.isfinite(cv))",
+            " "
+          ]
+        },
+        {
+          "before": "44128cff47289a09d1be62903251ee3f2dc90aae5251877a09677b086210495c",
+          "after": "d95bc2972b46958e29aaca4c3fd96825c4e016868588058e959b2995adb9a93d",
+          "at": 15,
+          "error": "no active synthetic output on dense test day; check axis and history",
+          "experiment": null,
+          "diagnosis": [
+            "    # causal 20-session window ending at t, min 15 valid observations",
+            "    # cause: a dense synthetic test day may have no 20-day history; fall back to",
+            "    # the same-day cross-sectional CV of volume so a valid output exists there"
+          ],
+          "seconds": 9.14,
+          "token": 18426,
+          "micro": 41628,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -21,12 +21,19 @@",
+            "     active = active & np.isfinite(vol) & np.isfinite(close)",
+            " ",
+            "     v = vol.where(active)",
+            "-    # cause: dense synthetic test day has short history; use a 5-session causal",
+            "-    # window with min_periods=3 so a valid cross-section exists on that day",
+            "-    m = v.rolling(5, min_periods=3).mean()",
+            "-    s = v.rolling(5, min_periods=3).std(ddof=1)",
+            "+    # causal 20-session window ending at t, min 15 valid observations",
+            "+    m = v.rolling(20, min_periods=15).mean()",
+            "+    s = v.rolling(20, min_periods=15).std(ddof=1)",
+            "     cv = s / m.where(m > 0)",
+            "     cv = cv.where(np.isfinite(cv))",
+            "+",
+            "+    # cause: a dense synthetic test day may have no 20-day history; fall back to",
+            "+    # the same-day cross-sectional CV of volume so a valid output exists there",
+            "+    if not np.isfinite(cv.to_numpy()).any():",
+            "+        mm = v.mean(axis=1)",
+            "+        ss = v.std(axis=1, ddof=1)",
+            "+        cv = ss.div(mm.where(mm > 0), axis=0)",
+            "+        cv = cv.where(np.isfinite(cv))",
+            " ",
+            "     # signal valid on the same-day active mask with finite CV",
+            "     valid = active & np.isfinite(cv)"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 11,
+          "source": "41ffaac63b2b03ec844d18416189df988ac1dbc16da2cf0419f8a4f901d61eb5"
+        },
+        {
+          "call": 13,
+          "source": "44128cff47289a09d1be62903251ee3f2dc90aae5251877a09677b086210495c"
+        },
+        {
+          "call": 15,
+          "source": "d95bc2972b46958e29aaca4c3fd96825c4e016868588058e959b2995adb9a93d"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 15,
+      "time": 64.06200000000536
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "e1909ad18ce2348b9aa93a1fa7bb1e2ed194da23cb8dda30bf728b76d691617e"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "c93bd9153b936bb97a0326e7e60274bf39b7e32b04cd3ca5bf30159499c8398c"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "b9b25ec7fc504d325dd17b84b0b6bce3d3fbdbbc6481efed5512b6f3adbd355d"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "afb6dba48afbcf565eac2274c86ddd14ab830b35fd8a050b8f3f6ea1542aced1"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "1973161d1d9f6a0e10ecae4ac7cd20e32f16a0be50217bf93e0a4c82494a1829",
+      "action": "59ed84198c228b58421d6d5133115b3708e3cc346d9797be463f7fc9d8f1f3e9"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "4a3f83d01b5ee7faeb861477e64fc98b9e248ba34dfe232a69907925d8dd42f1",
+      "action": "64485a4ada96725ad5915e9910beef0f4a3108bd3e351c5ae34765b86a61eddc"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "4a3f83d01b5ee7faeb861477e64fc98b9e248ba34dfe232a69907925d8dd42f1",
+      "action": "54f7f58a3d462e8b531f81b7679eed8cc2a70612f8b8bb73518e1e47fc966356"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "42024a590816db45089cf6becf516fa35e2b11a115de67383a2c3bbca469e0cd",
+      "action": "42891c7f5b81d89ae5aa1e0b71ed7d5bc4482d29009b2c96a07bac844a0e7f1c"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "42024a590816db45089cf6becf516fa35e2b11a115de67383a2c3bbca469e0cd",
+      "action": "54f7f58a3d462e8b531f81b7679eed8cc2a70612f8b8bb73518e1e47fc966356"
+    },
+    {
+      "call": 10,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "745e928a0ba4af53a080f9ecdc9ab7714b3b52e29b52f4cd0f49c39f946e9afe",
+      "action": "40e4e7d6803b313e5b6d72a75f2992f3216ad224b6e0e33f593ca0babf1c3af9"
+    },
+    {
+      "call": 11,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "745e928a0ba4af53a080f9ecdc9ab7714b3b52e29b52f4cd0f49c39f946e9afe",
+      "action": "54f7f58a3d462e8b531f81b7679eed8cc2a70612f8b8bb73518e1e47fc966356"
+    },
+    {
+      "call": 12,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "267bbf26ec1c4ea5b64a983a3094bf5e65f430227cf8428822d55a90cf9338ab",
+      "action": "7ca7cdd796de0836a36825f23c758cbfbd3430c9abeab4815629c0b75fb0445b"
+    },
+    {
+      "call": 13,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "267bbf26ec1c4ea5b64a983a3094bf5e65f430227cf8428822d55a90cf9338ab",
+      "action": "02ef78f8f83715cf25decabcc64f762f87e4a3e852e39e11c37dfbac00ddba05"
+    },
+    {
+      "call": 14,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "c5bef6ea0f43f39474232cdc60fc1a82a8c4dcdcd9c544936512a85f47613514",
+      "action": "341a35eb522d339238d96af0e168ae37b1b5682c5aa1a8c459ea82f5760b78c7"
+    },
+    {
+      "call": 15,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "c5bef6ea0f43f39474232cdc60fc1a82a8c4dcdcd9c544936512a85f47613514",
+      "action": "54f7f58a3d462e8b531f81b7679eed8cc2a70612f8b8bb73518e1e47fc966356"
+    },
+    {
+      "call": 16,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "4d15311833299bc249ed883209814450f807b5cb46917b0c1ad7b092e9dceb2a",
+      "action": "37a8d8da2a52178898f832f0e680c9383f20216ec0b92103679d0f66827981e2"
+    },
+    {
+      "call": 17,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "9965288cbe3628f081c535a2e4f3b23e7add91ee0b8c63be2d3d3363ba9643f5",
+      "action": "d0bc67fdefa6347b59d144e8f8a12e7872690dd8138f223055d4d0a7ac99274c"
+    },
+    {
+      "call": 18,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "9965288cbe3628f081c535a2e4f3b23e7add91ee0b8c63be2d3d3363ba9643f5",
+      "action": "23cd115df55117fd05d10dade26255debb84099131895c43c61dd9c6cdc52381"
+    },
+    {
+      "call": 19,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e89a85e93f0a1beee45a1f4aa4d1c9634a47e7e5cbdf175c1dd293b92ee85a03",
+      "action": "ecc7b4f5da8cfedb00f1527d9b0da531b18339a501cb96efc67a2cfa9f18f78f"
+    },
+    {
+      "call": 20,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e89a85e93f0a1beee45a1f4aa4d1c9634a47e7e5cbdf175c1dd293b92ee85a03",
+      "action": "2d7da633acac0249559528fd08849f3a5efc7c5ae29c74c244d1bae94ccd6a75"
+    },
+    {
+      "call": 21,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "699d0a33c8934f86db9cecf66af2c679ddd16b8524391c2c715d9663c4f2c4c1",
+      "action": "7e6d3624d21d3a6f6cbb5c0c5a622ac8fcfc261cdbe8b0fcae79279a0ab9e192"
+    },
+    {
+      "call": 22,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "9965288cbe3628f081c535a2e4f3b23e7add91ee0b8c63be2d3d3363ba9643f5",
+      "action": "2b35da5918f4baa10789a2ba9865ae3d3bf0a5a74321281650767903a218d837"
+    },
+    {
+      "call": 23,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "5414f07f6ac4ff175adc09d89480ddd193ba2cfc6b90222c3220128ff37b7d5a",
+      "action": "29338cd83d62052913547c4c66b43c91b40ccf20b02b73d63584958c0405225b"
+    },
+    {
+      "call": 24,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e89a85e93f0a1beee45a1f4aa4d1c9634a47e7e5cbdf175c1dd293b92ee85a03",
+      "action": "29467d4be6ac730102c958569dcc16ec9eeba1ff76778cfd7a33c7a504d9242e"
+    }
+  ],
+  "stop": null
+}

@@ -1,0 +1,41 @@
+import numpy as np
+import pandas as pd
+
+
+def _cs_rank(x):
+    """Cross-sectional rank mapped to [-1, 1] over finite entries; NaN elsewhere."""
+    r = x.rank(axis=1, pct=False, method="average")
+    n = x.notna().sum(axis=1)
+    out = (r - 1.0) / (n - 1.0).replace(0, np.nan) * 2.0 - 1.0
+    return out.where(x.notna())
+
+
+def compute(d):
+    vol = d["volume"].astype("float64")
+    close = d["hfq_close"].astype("float64")
+    in500 = d["in_csi500"].astype("float64")
+    trad = d["tradable"].astype("float64")
+
+    # common active mask: current CSI500 member and tradable on day t
+    active = (in500 == 1.0) & (trad == 1.0)
+    active = active & np.isfinite(vol) & np.isfinite(close)
+
+    v = vol.where(active)
+    # causal 20-session window ending at t, min 15 valid observations
+    m = v.rolling(20, min_periods=15).mean()
+    s = v.rolling(20, min_periods=15).std(ddof=1)
+    cv = s / m.where(m > 0)
+    cv = cv.where(np.isfinite(cv))
+
+    # forward 5-session return from close t to close t+5
+    fwd = close.shift(-5) / close - 1.0
+    fwd = fwd.where(np.isfinite(fwd))
+
+    # require finite signal and target on the same-day active mask
+    valid = active & np.isfinite(cv) & np.isfinite(fwd)
+    # minimum cross-section of 30 names per date
+    valid = valid & (valid.sum(axis=1) >= 30).values[:, None]
+
+    sig = -_cs_rank(cv.where(valid))
+    sig = sig.where(valid)
+    return sig.astype("float64")

@@ -1,0 +1,106 @@
+{
+  "ticket": "k-shares-m-final-semantic",
+  "kind": "semantic",
+  "dossier": "6dfb756657be7ed910cbdae479e1636eec0a279c79718fc267787837a03c4213",
+  "response": "6b7d78c36406840c3b63694765dbfdd2b91b0374783dfb0f0278e1a29ddf5408",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码按封存公式用原始 volume 取自然对数、一阶差分、rolling(60,min_periods=60).std(ddof=1) 后取负，t 日仅用 t 及之前数据；exp2 用同一 primary 的联合非缺失掩码对 60 个对数水平取负标准差，同日期同掩码同方向；两者均先按 t 日 in_csi500==1 且 tradable==1 过滤，再按共同横截面 >=40 屏蔽。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致。exp3 与 exp1 同哈希 f6efb2033f8598db，组合独立计量。未发现前视、填充或方向错误。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计对称检验主信号与水平型替代信号，同 61 行回看、同联合有限掩码、同 min_names=40、同正方向；partial 仅残差化 size/industry/beta，full 残差化 size/industry/low_turn60/vol10/ret5 且不含 beta，t 为日度 Rank IC 序列的 NW t(10) 而非系数 t；三个子期只检验各自符号，未对期差做显著性断言；组合按 1x 与 2x 成本双门槛。未见事后改方向或改选替代信号。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛均有对应证据：exp1 mean_ic=0.01748、nw_t10=5.1909、early/mid/late IC=0.01764/0.01097/0.02544 均正、partial_ic=0.01715 且 partial_t=7.532、full_ic=0.01351 且 full_ctrl_t10=5.782；exp2 mean_ic=0.03868、nw_t10=9.9916；exp3 excess_1x=-0.025、excess_2x=-0.05 明确未过组合门槛。报告同时给出反证与局限，未遗漏必需实验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将结论限定为“按预先封存的七项联合规则，命题被拒绝”，并明确“这是实现条件失败，而非统计上否定预测信息”；对 exp1 corr_low_turn60=-0.0461 正确解释为得分高对应更高换手，对 exp2 corr_low_turn60=0.2012 正确解释为得分高对应更低换手；对中期 t=1.759 仅述“相对较弱”而不宣称期差显著；对残差 IC 明确“不证明机制，也不能量化被解释的比例”；未对 exp2 组合收益作声明。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则要求七项全过；exp1 与 exp2 的 IC、NW t、三期符号、partial、full 及 challenge 均达标，但 exp3 在 1x 与 2x 成本下年化超额分别为 -0.025 与 -0.05，组合门槛失败，故联合历史命题被拒绝；这不等于证明总体零效应。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "组合压力规则要求 1x 与 2x 成本下年化超额均严格为正；exp3 excess_1x=-0.025、excess_2x=-0.05，均未通过；0x 成本下 excess_0x=0.0007 仅微正，turnover=9.0517、beta=0.9826、ir=-0.3622，不能支持成本后可投资性。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告公式、窗口、掩码、控制集与封存笔记一致；exp1 表值 mean_ic=0.01748、nw_t10=5.1909、partial_t=7.532、full_ctrl_t10=5.782、三期 IC 与 t 均与 metrics/periods 对齐；exp2 mean_ic=0.03868、nw_t10=9.9916、三期 IC=0.04532/0.03559/0.03127 对齐；exp3 excess_0x=0.0007、excess_1x=-0.025、excess_2x=-0.05、turnover=9.0517 对齐。符号、单位（IC 为秩相关、excess 为小数、turnover 为年化单边倍数）与实验 ID 归属准确；未把 beta 单独当相关性，未把残差 IC 当因果或比例解释。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项列出七项门槛并给出通过/失败状态，最终 verdict=rejects 与 exp3 组合门槛失败一致；明确“任何失败拒绝联合命题”且“失败不是证明零”，未把组合失败改写成预测信息不存在，也未改选 exp2 或改方向。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现支持证据（exp1/exp2 的 IC、t、三期符号、partial/full 残差 IC）与反证（exp3 1x/2x 负超额、0x 仅 0.0007、中期 t=1.759 较弱、高换手 9.0517）；对 exp1 与 exp2 的 low_turn60 相关性方向差异给出假设性解释而非因果断言；将流动性、噪声交易者结构等列为替代解释，未宣称机制被证明。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论残差 IC 仅说明线性控制后仍有排序信息、不证明机制或排除其他解释；指出组合 beta≈1 不能单独衡量相关性、未检验 exp2 组合、样本内选择与多重检验风险、高换手与成本敏感性；并明确 0x 毛超额接近零、成本只是把微正毛收益推负，未把预测信息等同于可投资利润。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整：结论、机制与方向、精确公式与样本、七项规则逐项讨论、替代度量、暴露与风险、换手与成本、局限与反证、分期统计表；公式含 ddof=1、自然对数、61 行回看、min_names=40、目标 open(t+6)/open(t+1)-1；数值与控制器表一致，解释与结论内部一致，无未支撑断言。"
+    }
+  }
+}

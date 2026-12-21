@@ -1,0 +1,17 @@
+{
+"fields": ["amount"],
+"history": "current",
+"lookback": 61,
+"min_names": 40,
+"target": "open(t+6)/open(t+1)-1",
+"hypothesis": "Attention/liquidity-shock hypothesis: a stock whose recent turnover value (amount) is unusually high relative to its own normal level attracts temporary attention-driven buying pressure that is not fully absorbed within a few days, so its next five-day relative return is higher. Predicted direction: positive. Competing explanation: the same elevated-amount signal is merely a proxy for recent price momentum (ret5) or for a liquidity/volatility/turnover style exposure, so any predictive content is subsumed by those characteristics rather than reflecting an attention shock.",
+"signal": "primary = log(MA20(amount_t) / MA60(amount_t)), where MA20 and MA60 are simple means of the raw amount field over the trailing 20 and 60 sessions ending at t inclusive (both fully observed, no fill). Signed positive: higher score = recent amount elevated relative to own baseline.",
+"timing": "Signal uses amount at sessions t-59..t only (as of close of t). Target is open(t+6)/open(t+1)-1 on adjusted opens with tradable endpoints, handled by the evaluator. First possible output at row lookback-1 = row 60. Both signals require 60 consecutive finite amount observations ending at t.",
+"sample": "Dynamic CSI500: in_csi500 == 1 and tradable == 1 at t only (history=current). Common cross section requires both primary and challenge signals finite and at least min_names=40 names; days with fewer names are masked to NaN for both outputs.",
+"missing": "Complete case: any non-finite amount in the trailing 60 sessions makes both signals NaN at t; no filling, no forward-looking mask. Joint finite mask applied before any cross-sectional operation.",
+"order": "Filter to active and tradable names at t, require 60 finite amount rows, compute both signals on the identical masked panel, then mask days with fewer than 40 valid names.",
+"controls": "Evaluator partial: size, industry, beta. Evaluator full: size, industry, low_turn60, vol10, ret5 (without beta). No additional controls.",
+"degenerate": "If MA60(amount) <= 0 or any of the 60 trailing amounts is non-finite, the signal is undefined (NaN). Ratio is computed only when the denominator is strictly positive; no clipping or winsorization.",
+"challenge": "challenge = log(MA20(amount_t) / MA60(amount_t)) - log(MA5(amount_t) / MA60(amount_t)) = log(MA20/MA5), a short-horizon amount acceleration measure on the identical sample and mask. Rationale: if the primary signal works only because it captures a very recent (last-week) burst of trading activity, the short-window acceleration should retain positive predictive signal; if the primary reflects a slower 20-day attention build-up, the short-window variant should be weaker. Challenge is tested for retained positive signal (mean IC positive and NW t >= 2).",
+"decision": "Fixed joint rule: primary five-day mean Rank IC >= 0.01 AND NW t(10) >= 2; all three period ICs (2010-16, 2017-21, 2022-25) positive; partial_ic and full_ic both positive with respective NW t >= 2; annual excess strictly positive at both 1x and 2x costs; AND challenge mean_ic positive with NW t(10) >= 2. Any failed gate rejects the joint proposition. Selection: main is always selected; challenge is a prespecified discriminating control, not an alternative pick. Failure of a hurdle is not a claim of statistical rejection of a population null."
+}

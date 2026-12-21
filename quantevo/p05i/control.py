@@ -161,11 +161,18 @@ def inspect(root,s,archive=False):
             errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M'))
             if s.get('arm') in ('L','M'):
                 from quantevo.p05l.design import meaning,validate
-                errors+=meaning(raw,package)
+                exposure_input=raw
+                if s.get('metric_sign_guard'):
+                    from quantevo.p05m.metric_signs import exposure_text
+                    exposure_input=exposure_text(raw,package['roles'])
+                errors+=meaning(exposure_input,package)
                 notes=getfile(root/'preregistered.md')
                 if s['arm']=='M':
                     from quantevo.p05m.review import issues as review_issues
                     errors+=review_issues(raw,package,notes,s['question'])
+                    if s.get('metric_sign_guard'):
+                        from quantevo.p05m.metric_signs import check as metric_signs
+                        errors+=metric_signs(raw,package)
                 else:
                     problem=validate(notes)
                     if problem:errors.append(problem)

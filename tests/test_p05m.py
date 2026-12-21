@@ -66,3 +66,45 @@ def test_isolation(monkeypatch):
     for q in read(OUT/'protocol.json')['questions'].values():
         text=pilot.safe(pilot.prompt(q,'M','semi-open',1.5))
         assert q in text and '1200s' in text and '16 expensive' in text and '{{challenge.table}}' in text
+
+
+def test_metric_signs():
+    from quantevo.p05m.metric_signs import check
+    b=dict(roles={'bt':'exp3'},metrics={'exp3':dict(ir=-.3622,sharpe=.0307)})
+    for text in ('IR 与 Sharpe 为负','夏普比率及信息比率均为负','IR、Sharpe皆为负'):
+        bad=check(text,b)
+        assert len(bad)==1 and 'exp3.sharpe' in bad[0]
+    assert not check('IR 为负，Sharpe 为正',b)
+    assert not check('若 IR 与 Sharpe 均为负则需要重新评估',b)
+    assert not check('不能断言夏普比率为负',b)
+    assert not check('IR 与 Sharpe 符号不同',b)
+    assert len(check('IR和Sharpe均为正',b))==1
+
+
+def test_score_adjectives_and_comparison_subject():
+    from quantevo.p05m.metric_signs import exposure_text
+    from quantevo.p05l.design import meaning
+    b=dict(roles=dict(main='exp1',challenge='exp2'),metrics={
+        'exp1':dict(corr_low_turn60=.06,corr_vol10=-.07),
+        'exp2':dict(corr_low_turn60=-.18,corr_vol10=.27)})
+    raw='## 对照结果（exp2）\n其暴露方向与主信号相反：与 low_turn60 负相关，意味着得分越高换手率越高；与 vol10 正相关意味着得分越高波动率越高。'
+    assert not meaning(exposure_text(raw,b['roles']),b)
+    for altered in (raw.replace('负相关','正相关'),raw.replace('波动率越高','波动率越低')):
+        assert meaning(exposure_text(altered,b['roles']),b)
+    text='与vol10负相关，意味着得分越高波动率越低'
+    assert not meaning(exposure_text(text,b['roles']),b)
+    assert meaning(exposure_text(text.replace('越低','越高'),b['roles']),b)
+
+
+def test_prospective_guard_on_archives():
+    from quantevo.p05m.metric_signs import check,portfolio
+    s=OUT/'runs/shares-m'
+    a=read(s/'audit.json')
+    b=dict(roles=a['roles'],metrics={t['experiment']:t['metrics'] for t in a['experiments']})
+    item=portfolio(b['metrics'][b['roles']['bt']])
+    assert item['ir']=='negative' and item['sharpe']=='positive'
+    assert len(check((s/'raw.md').read_text('utf8'),b))==1
+    v=read(OUT/'verified.json')
+    assert v['runs']['gap-m']['post_study_only']['adjusted_scope']==[]
+    assert v['runs']['gap-m']['post_study_only']['retained_issues']
+    assert not v['runs']['shares-m']['valid'] and v['runs']['shares-m']['offline']['reproduced']

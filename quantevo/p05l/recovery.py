@@ -171,6 +171,10 @@ def project(root,s,clean,elapsed):
     if s['arm']=='M' and board['verified_metrics']:
         from quantevo.p05m.review import facts
         board['evidence_checks']=facts(board['roles'],board['verified_metrics'])
+        if s.get('metric_sign_guard') and 'bt' in board['roles']:
+            from quantevo.p05m.metric_signs import portfolio
+            eid=board['roles']['bt']
+            board['portfolio_signs']={eid:portfolio(board['verified_metrics'][eid])}
     if s.get('plan_error'):board['remaining']['next']='Before sealing, correct '+s['plan_error']
     elif 'main' in board['roles'] and 'challenge' not in board['roles']:
         board['remaining']['next']='Write variant.py defining challenge(d, primary). eval --role challenge'
