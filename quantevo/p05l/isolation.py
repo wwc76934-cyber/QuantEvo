@@ -37,9 +37,9 @@ def agrees(a,b,tol=1e-9):
     return a.shape==b.shape and bool(np.allclose(a,b,equal_nan=True,rtol=tol,atol=tol))
 
 
-def probes(source, primary=None, warmup=0):
+def probes(source, primary=None, warmup=0, *, fixture=None):
     """Perturb the current day only. Earlier inactive history can legitimately be used."""
-    d = panel()
+    d = panel() if fixture is None else fixture
     d['in_csi500'][-1,:10] = 0
     d['tradable'][-1,10:15] = 0
     active = (d['in_csi500']==1)&(d['tradable']==1)

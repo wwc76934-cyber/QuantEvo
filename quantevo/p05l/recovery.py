@@ -129,7 +129,11 @@ def dispatch(root,s,cfg,b,svc,elapsed):
             cache=s.setdefault('tested',{})
             if key in cache:error=cache[key] or 'identical source, no new experiment'
             else:
-                result=probes(source,main if role=='challenge' else None)
+                if s['arm']=='M':
+                    from quantevo.p05m.method import check
+                    result=check(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s['question'])
+                else:
+                    result=probes(source,main if role=='challenge' else None)
                 error=result['error']
                 s.setdefault('synthetic',[]).append(dict(call=s['calls'],code=digest(p),
                     seconds=round(time.monotonic()-start,3),**result))
@@ -164,6 +168,9 @@ def project(root,s,clean,elapsed):
     m=clean['messages'][-1]
     intro,data=m['content'].split('task. ',1)
     board=json.loads(data)
+    if s['arm']=='M' and board['verified_metrics']:
+        from quantevo.p05m.review import facts
+        board['evidence_checks']=facts(board['roles'],board['verified_metrics'])
     if s.get('plan_error'):board['remaining']['next']='Before sealing, correct '+s['plan_error']
     elif 'main' in board['roles'] and 'challenge' not in board['roles']:
         board['remaining']['next']='Write variant.py defining challenge(d, primary). eval --role challenge'

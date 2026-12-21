@@ -3,7 +3,13 @@ import sys
 
 
 def main():
-    if '--study-l' in sys.argv[2:]:
+    if '--study-m' in sys.argv[2:]:
+        if '--study-l' in sys.argv[2:]:
+            raise SystemExit('Choose one study')
+        from quantevo.p05m import activate
+        activate()
+        sys.argv.remove('--study-m')
+    elif '--study-l' in sys.argv[2:]:
         from quantevo.p05l import activate
         activate()
         sys.argv.remove('--study-l')

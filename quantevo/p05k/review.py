@@ -6,7 +6,7 @@ from quantevo.p05i.control import inspect,getfile
 from quantevo.p05i.referee import RUBRICS
 from quantevo.p05i.replicate import check
 from quantevo.p05j import review as parent
-from quantevo.p05j.review import dossier,AUDIT
+from quantevo.p05j.review import AUDIT
 from .pilot import METHOD,once
 from . import save,fingerprint
 
@@ -18,7 +18,20 @@ Reply ONLY as one JSON object. Each key maps to {"status":"...","ids":["expN"],"
 FACTS="""For this study metrics are authenticated. IC uses t+1 to t+6 opens, 2010–25. The portfolio has its own ID, same selected primary hash, TS-CSNet V2 biweekly Top50 2017–25. Turnover is annual one-way multiple. Excess is decimal before formatting. Periods 2010–16, 2017–21, 2022–25. Partial controls size, industry, beta. Full controls size, industry, low_turn60, vol10 and ret5 without beta. Joint economic screen per notes. Portfolio screen requires annual excess positive at BOTH 1x and 2x costs. Check missing values and min observations, denominator, log vs simple returns, sign, rank and equal masks. Require execution of precommitted falsification, no post-hoc result shopping. Do not require a particular control unless specified in the question or sealed notes."""
 
 
+def dossier(root,s,b):
+    data=parent.dossier(root,s,b)
+    if s['arm']=='M':data['review_protocol']='M'
+    return data
+
+
 def prompt(data,kind):
+    if data.get('review_protocol')=='M':
+        from quantevo.p05m.review import guidance
+        return guidance(data)+base_prompt({k:v for k,v in data.items() if k!='review_protocol'},kind)
+    return base_prompt(data,kind)
+
+
+def base_prompt(data,kind):
     if kind=='draft':return parent.request(data,kind)['messages'][0]['content']
     rubric=dict(RUBRICS[kind])
     if kind=='finance':
@@ -40,6 +53,14 @@ def parse(raw,ids,extra=()):
 
 
 def decode(data,kind,uid,ans):
+    result=base_decode(data,kind,uid,ans)
+    if data.get('review_protocol')=='M':
+        from quantevo.p05m.review import record_review
+        return record_review(result)
+    return result
+
+
+def base_decode(data,kind,uid,ans):
     if kind=='draft':return parent.decode(data,kind,uid,ans)
     out=dict(ticket=uid,kind=kind,dossier=fingerprint(data),response=fingerprint(ans),passed=False)
     try:
@@ -105,7 +126,11 @@ def checkpoint(root,s,elapsed):
                 s['draft_stop']=True
             for label,finding in result.get('findings',{}).items():
                 if not finding['pass']:
-                    errors.append('Independent check '+label+' '+','.join(finding['ids'])+' '+finding['evidence'][:400])
+                    if s['arm']=='M':
+                        from quantevo.p05m.review import feedback
+                        errors.append(feedback(label,finding))
+                    else:
+                        errors.append('Independent check '+label+' '+','.join(finding['ids'])+' '+finding['evidence'][:400])
             if result['passed'] and not errors:
                 s['submitted']=dict(package=fingerprint(b),workspace=snapshot_digest(ws),
                                     seconds=round(elapsed,2),after=s['calls'],draft=key,review=row['review'])

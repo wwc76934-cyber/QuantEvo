@@ -19,7 +19,8 @@ def config():
     c=base()
     c['k']=True
     for a in ('K','E1'):c['arms'][a]=dict(c['arms']['B0'])
-    if LAB.name=='p05l':c['arms']['L']=dict(c['arms']['B0'])
+    if LAB.name in ('p05l','p05m'):c['arms']['L']=dict(c['arms']['B0'])
+    if LAB.name=='p05m':c['arms']['M']=dict(c['arms']['B0'])
     c['billing']['authorized_paid_cny']=CAP
     return c
 
@@ -68,6 +69,9 @@ def once(uid,role,prompt):
 
 
 def prompt(question,arm,mode,budget):
+    if arm=='M':
+        from quantevo.p05m.contract import instructions
+        return instructions(question,budget)
     if arm=='L':
         from quantevo.p05l.design import instructions
         return instructions(question,budget)
@@ -117,4 +121,7 @@ def execute(root):
         if s.get('workbench'):
             from .reference import replay
             replay(s['task_id'])
+            if LAB.name=='p05m':
+                from quantevo.p05l.stress import check_task
+                check_task(s['task_id'])
             print(read(root/'bound.json')['report'],flush=True)
