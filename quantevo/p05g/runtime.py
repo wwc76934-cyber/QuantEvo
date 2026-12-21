@@ -386,7 +386,7 @@ def _observe_preregistration(root: Path, state: dict[str, Any]) -> None:
             from quantevo.p05i.control import getfile
             if state["arm"] == "M":
                 from quantevo.p05m.contract import validate as validate_m
-                problem = validate_m(getfile(notes_p), state["question"])
+                problem = validate_m(getfile(notes_p), state["question"], strict=state.get("method_scope_v2", False))
             else:
                 problem = validate(getfile(notes_p))
             if problem:

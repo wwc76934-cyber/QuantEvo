@@ -108,3 +108,56 @@ def test_prospective_guard_on_archives():
     assert v['runs']['gap-m']['post_study_only']['adjusted_scope']==[]
     assert v['runs']['gap-m']['post_study_only']['retained_issues']
     assert not v['runs']['shares-m']['valid'] and v['runs']['shares-m']['offline']['reproduced']
+
+
+def test_prospective_scope():
+    from quantevo.p05m.metric_signs import check,stock_scope,portfolio
+    from quantevo.p05j.facts import market_context
+    root=OUT/'runs/risk-m'
+    a=read(root/'audit.json')
+    b=dict(roles=a['roles'],metrics={t['experiment']:t['metrics'] for t in a['experiments']})
+    notes=(root/'notes.md').read_text('utf8')
+    assert stock_scope(a['question'],notes)
+    assert not stock_scope('市场波动状态下个股波动有差异吗',notes)
+    assert not stock_scope(a['question'],json.dumps(design()))
+    assert market_context('市场分期中的高波动股票')
+    assert not market_context('高波动股票可能被高估')
+    raw=(root/'raw.md').read_text('utf8')
+    assert not check(raw,b)
+    assert portfolio(b['metrics']['exp3'],beta=True)['beta']=='positive'
+    assert check(raw,b,beta=True)==['Check exp3.beta sign against the portfolio receipt individually.']
+    assert not check('组合 β 为正，IR 和 Sharpe 均为负',b,beta=True)
+    assert not check('若组合 beta 与 IR 均为负',b,beta=True)
+    assert 'turn' in validate(notes,a['question'],strict=True)
+
+
+def test_two_cohorts():
+    initial=read(OUT/'initial_results.json')
+    res=read(OUT/'results.json')
+    f=read(OUT/'final.json')
+    assert [x for x in res['attempts'] if x['task']!=f['prospective']]==initial['attempts']
+    assert f['initial_count']==6 and len(res['attempts'])==7
+    assert f['micro']==res['micro']==sum(x['total_micro'] for x in res['attempts'])<=8000000
+    assert f['cumulative_micro']==read(OUT.parent/'p05l/summary.json')['cumulative_micro']+f['micro']<=20000000
+    assert all(x['state']=='settled' for x in res['ledger'])
+    assert sum(x['count'] for x in res['ledger'])==f['tickets']
+    assert not f['prospective_valid'] and not f['initial_valid']
+    assert not f['post_study_only']['perturbations']['used_turn']
+    assert not f['post_study_only']['perturbations']['common_mask_hfq_low']
+    assert not f['post_study_only']['perturbations']['common_mask_hfq_high']
+
+
+def test_field_perturbations(monkeypatch):
+    import numpy as np
+    from quantevo.p05m import method
+    table={k:np.ones((30,60)) for k in ('volume','amount','turn')}
+    monkeypatch.setattr(method,'dense',lambda:table)
+    def execute(src,d):
+        if src=='unmatched':return d['volume']
+        mask=np.isfinite(d['amount']) & np.isfinite(d['volume'])
+        return np.where(mask,d[src],np.nan)
+    monkeypatch.setattr(method,'execute',execute)
+    plan={'fields':list(table)}
+    x=method.paired_inputs('volume','amount',plan)
+    assert not x.pop('used_turn') and all(x.values())
+    assert not method.paired_inputs('unmatched','amount',plan)['common_mask_amount']

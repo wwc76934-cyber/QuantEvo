@@ -132,7 +132,15 @@ def inspect(root,s,archive=False):
     raw=getfile(ws/'report.md')
     from .pilot import UNIT_TASKS,SCOPE_TASKS
     report,cites,bad=bind(raw,records,hashes,r,extended=s.get('j') or s['task_id'] in UNIT_TASKS)
-    if (s.get('j') or s['task_id'] in SCOPE_TASKS) and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',raw):
+    stock_volatility=False
+    regime_input=raw
+    if s.get('method_scope_v2'):
+        from quantevo.p05m.metric_signs import stock_scope
+        from quantevo.p05j.facts import market_context
+        stock_volatility=stock_scope(s['question'],getfile(root/'preregistered.md'))
+        if stock_volatility:
+            regime_input='。'.join(line for line in re.split('[。！？；\n]',raw) if market_context(line))
+    if (s.get('j') or s['task_id'] in SCOPE_TASKS) and re.search(r'[高低]波动(?:率)?(?:的)?(?:股票|个股|证券)',regime_input):
         errors.append('market regimes are dates, not a security sort')
     errors+=bad
     try:
@@ -158,7 +166,8 @@ def inspect(root,s,archive=False):
         from quantevo.p05j.facts import add_periods,issues,method_errors,prefix_claims
         try:
             add_periods(package,records)
-            errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M'))
+            errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M'),
+                           stock_volatility=stock_volatility)
             if s.get('arm') in ('L','M'):
                 from quantevo.p05l.design import meaning,validate
                 exposure_input=raw
@@ -172,7 +181,7 @@ def inspect(root,s,archive=False):
                     errors+=review_issues(raw,package,notes,s['question'])
                     if s.get('metric_sign_guard'):
                         from quantevo.p05m.metric_signs import check as metric_signs
-                        errors+=metric_signs(raw,package)
+                        errors+=metric_signs(raw,package,beta=s.get('method_scope_v2',False))
                 else:
                     problem=validate(notes)
                     if problem:errors.append(problem)

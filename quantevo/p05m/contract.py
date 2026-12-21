@@ -38,7 +38,7 @@ def instructions(question,budget):
     return question+'\n'+base+FLEX+METHOD+RULES+"""
 Use free Python. d is dict[str,pandas.DataFrame]. Each d['field'] is already float64 date rows x security columns, identical labels. axis=0 down time, axis=1 across securities. Compute only as of t. Use literal d['field'] access. amount=成交额, volume=成交股数, turn=换手率. Do not substitute. Mandatory inputs for this question: """+json.dumps(sorted(required(question)))+"""
 First write notes.md as plain JSON with EXACTLY these keys. Use English, no markdown. Choose your formula, sign, window and meaningful challenge. Use unambiguous algebra, short and implementable. Specify any ddof, intercept, tie method, thresholds and sign of the challenge.
-fields: array of actual financial input field names, no membership flags
+fields: exact union of actual financial input field names, no membership flags. Each must be named in signal or challenge and affect a value or eligibility. Do not list competing explanations or evaluator controls.
 history: "current" or "continuous"
 lookback: integer 1..252 including all lags, count rows, first possible output at row lookback-1
 min_names: integer 30..60
@@ -64,7 +64,7 @@ def unique(pairs):
     return obj
 
 
-def validate(raw,question):
+def validate(raw,question,*,strict=False):
     try:plan=json.loads(raw,object_pairs_hook=unique)
     except (ValueError,TypeError):return 'notes.md needs one JSON object, unique keys, no fences'
     if type(plan)!=dict:return 'notes.md needs a JSON object'
@@ -78,6 +78,10 @@ def validate(raw,question):
     for field in required(question):
         if field not in fields or not re.search(r'\b'+field+r'\b',plan['signal']+' '+plan['challenge']):
             return 'question requires literal field '+field+' in fields and formula'
+    if strict:
+        terms=set(re.findall(r'\b(?:'+'|'.join(FIELDS)+r')\b',plan['signal']+' '+plan['challenge']))
+        if terms!=set(fields):
+            return 'align fields with exact raw keys in signal and challenge: '+', '.join(sorted(terms^set(fields)))
     if plan['target']!=CLOCK:return 'use target '+CLOCK+' only, adjusted opens'
     if type(plan['lookback'])!=int or not 1<=plan['lookback']<=252:return 'specify lookback in rows 1..252'
     if type(plan['min_names'])!=int or not 30<=plan['min_names']<=60:return 'min_names integer 30..60'

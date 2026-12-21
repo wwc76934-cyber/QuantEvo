@@ -104,7 +104,7 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
     if revision:state['revision']=revision
-    if arm=='M':state['metric_sign_guard']=True
+    if arm=='M':state.update(metric_sign_guard=True,method_scope_v2=True)
     state['config']=snapshot_digest(root/'config')
     save(root/'state.json',state)
     execute(root)

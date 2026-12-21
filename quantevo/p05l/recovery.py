@@ -131,7 +131,8 @@ def dispatch(root,s,cfg,b,svc,elapsed):
             else:
                 if s['arm']=='M':
                     from quantevo.p05m.method import check
-                    result=check(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s['question'])
+                    result=check(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s['question'],
+                                 strict=s.get('method_scope_v2',False))
                 else:
                     result=probes(source,main if role=='challenge' else None)
                 error=result['error']
@@ -174,7 +175,7 @@ def project(root,s,clean,elapsed):
         if s.get('metric_sign_guard') and 'bt' in board['roles']:
             from quantevo.p05m.metric_signs import portfolio
             eid=board['roles']['bt']
-            board['portfolio_signs']={eid:portfolio(board['verified_metrics'][eid])}
+            board['portfolio_signs']={eid:portfolio(board['verified_metrics'][eid],beta=s.get('method_scope_v2',False))}
     if s.get('plan_error'):board['remaining']['next']='Before sealing, correct '+s['plan_error']
     elif 'main' in board['roles'] and 'challenge' not in board['roles']:
         board['remaining']['next']='Write variant.py defining challenge(d, primary). eval --role challenge'

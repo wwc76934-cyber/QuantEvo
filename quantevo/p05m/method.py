@@ -44,9 +44,30 @@ def diagnostics(source,plan,required_inputs):
     return checks
 
 
-def check(code,main,raw,question):
+def paired_inputs(main,code,plan):
+    """Test input use and sample alignment independently of code spelling."""
+    d=dense()
+    base=[execute(src,d) for src in (main,code)]
+    checks={}
+    for field in sorted(plan['fields']):
+        original=d[field]
+        variant=original.copy()
+        rng=np.random.default_rng(600)
+        if field=='industry_id':
+            variant=variant[:,::-1].copy()
+        else:
+            variant*=rng.uniform(.75,1.25,original.shape)
+        # Exercise missingness separately in the later half of the panel.
+        variant[len(variant)//2:,20:25]=np.nan
+        changed=[execute(src,{**d,field:variant}) for src in (main,code)]
+        checks['used_'+field]=any(not agrees(x,y,1e-12) for x,y in zip(base,changed))
+        checks['common_mask_'+field]=bool(np.array_equal(*[np.isfinite(y) for y in changed]))
+    return checks
+
+
+def check(code,main,raw,question,*,strict=False):
     from .contract import required
-    error=validate(raw,question)
+    error=validate(raw,question,strict=strict)
     if error:return dict(error=error)
     plan=json.loads(raw)
     error=inspect_fields(plan,question,code,bool(main))
@@ -56,6 +77,8 @@ def check(code,main,raw,question):
     if row['error']:return row
     try:
         extra=diagnostics(code,plan,set() if main else required(question))
+        if strict and main:
+            extra.update(paired_inputs(main,code,plan))
     except ValueError as exc:
         row['error']=str(exc)[:220]
         return row

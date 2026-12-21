@@ -1,0 +1,460 @@
+{
+  "summary": {
+    "task": "risk-m",
+    "arm": "M",
+    "mode": "semi-open",
+    "process": {
+      "errors": 4,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 0,
+      "max_streak": 1,
+      "rejected_repeats": 2,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 71.968,
+      "synthetic_seconds": 22.578,
+      "calls_left": 6,
+      "remaining": 1.209186,
+      "model_seconds": 57.814,
+      "derived": true,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 18,
+    "status": "exhausted",
+    "seconds": 158.77,
+    "research_micro": 290814,
+    "draft_micro": 0,
+    "final_micro": 0,
+    "total_micro": 290814,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "Market volatility regimes partition dates, not individual stocks.",
+      "market regimes are dates, not a security sort",
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": true,
+      "stability": true,
+      "risk": true,
+      "incremental": true,
+      "portfolio": false,
+      "countertest": true
+    },
+    "financial_conditions": null,
+    "source_status": "not_submitted",
+    "research_status": "not_validated",
+    "revision": null
+  },
+  "question": "在动态中证500中，近期股价波动较低的股票和波动较高的股票，未来五日的相对表现是否有可交易的差异？请自主提出经济解释、方向、度量和时间窗口，用同一样本上的另一种波动度量检验结论是否依赖定义，并讨论交易成本。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "b6e25cfb8cf97f0334edcdc20b65ace32f204fe2c73372650d9d58558ab829cb",
+  "config": "5d455ed7e2c9ef1d38058313b7e89970c99af7bd18d12013e7d4529dda395a43",
+  "history": "b114642dc150782cde4c4c26fdbc9934e2c4ab7db3484d3603f058161d74a17f",
+  "preregistration": {
+    "first_notes_utc": "2026-12-21T07:56:19Z",
+    "first_notes_sha256": "885612ee6c052a3f05db7468bd2bbec67c0cd168018bf34a50aaa902994a0197",
+    "first_experiment_utc": "2026-12-21T07:56:35Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "81a3338f0dd4d013c4015243cb00ad84cdb56b6b7e1e6b4579312fd5af9e0aa0",
+      "hypothesis": "Low-volatility anomaly: negative vol20 predicts higher forward 5-day returns; signed signal = -vol20",
+      "source": "77109ffc2740dc92ada20c3931c8175e66b217882728c75b2d202ae474eb236b",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 34.265,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "06f3857058087d6b5e02a4a71b88f52b7b83c1b336af17599bb2672eaf301d1b",
+      "signal_fp": "4a406080f23c1321eedee6a8fc5ca8b83d341a635d7d7663baaf3f97858398fd",
+      "ast_fp": "1f4a83cdb7aaaae68064",
+      "metrics": {
+        "mean_ic": 0.04439,
+        "nw_t10": 7.6223,
+        "full_ctrl_t10": 7.215,
+        "implied_turnover": 11.09,
+        "low_turn_corr": 0.5071,
+        "early_ic": 0.03559,
+        "mid_ic": 0.04483,
+        "late_ic": 0.05934,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.04287,
+        "partial_t": 13.674,
+        "full_ic": 0.01519,
+        "corr_ret5": -0.0177,
+        "corr_vol10": -0.8331,
+        "corr_low_turn60": 0.5071,
+        "corr_mom_230_20": -0.196,
+        "corr_log_float_mv": -0.1149,
+        "corr_rolling_beta60": -0.4514,
+        "causal_high_vol_ic": 0.03325,
+        "causal_low_vol_ic": 0.0536,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.03559,
+          "nw_t10": 4.453,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.04483,
+          "nw_t10": 4.64,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.05934,
+          "nw_t10": 4.23,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "33767c3a0c681d0e5238cf65e91cc32140905b98251482851b1f41da6f8c7cf4"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "37a982261e75ece231801508162242002affa8c3b08d5510fedad470e91e3772",
+      "hypothesis": "Low-volatility by intraday range: -mean20((high-low)/close) predicts higher forward 5-day returns on same sample",
+      "source": "c7614fa5521bba3046626ab10122204efe389da9c33d25ee4591b28fbc65e3a9",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 23.078,
+      "reuse": false,
+      "at_call": 8,
+      "mask": "06f3857058087d6b5e02a4a71b88f52b7b83c1b336af17599bb2672eaf301d1b",
+      "signal_fp": "8c9b640caf639ce1d7d920550990a9e0c514b44786e96cfa2830d2a8e3ceb0f6",
+      "ast_fp": "3ae55d60dced17850a43",
+      "metrics": {
+        "mean_ic": 0.04763,
+        "nw_t10": 7.7993,
+        "full_ctrl_t10": 8.147,
+        "implied_turnover": 8.78,
+        "low_turn_corr": 0.5108,
+        "early_ic": 0.04184,
+        "mid_ic": 0.04059,
+        "late_ic": 0.06674,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.0441,
+        "partial_t": 12.665,
+        "full_ic": 0.02088,
+        "corr_ret5": -0.0151,
+        "corr_vol10": -0.7244,
+        "corr_low_turn60": 0.5108,
+        "corr_mom_230_20": -0.261,
+        "corr_log_float_mv": -0.1555,
+        "corr_rolling_beta60": -0.4086,
+        "causal_high_vol_ic": 0.04294,
+        "causal_low_vol_ic": 0.05151,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.04184,
+          "nw_t10": 5.169,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.04059,
+          "nw_t10": 3.991,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.06674,
+          "nw_t10": 4.42,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "e5c98ffbacdaa950598fcf1d284aef542eb82c28417d568d3dd724589caf8349"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "81a3338f0dd4d013c4015243cb00ad84cdb56b6b7e1e6b4579312fd5af9e0aa0",
+      "hypothesis": "primary",
+      "source": "fd6ae0708734891f083191155140c7285c2de60ccc314b215a65b8b36e2cc1c5",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 14.625,
+      "reuse": false,
+      "at_call": 10,
+      "metrics": {
+        "excess_1x": -0.04,
+        "excess_0x": -0.012,
+        "excess_2x": -0.0671,
+        "beta": 0.6323,
+        "turnover": 10.0437,
+        "ir": -0.4294,
+        "ann_return": -0.0088,
+        "sharpe": -0.0552
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "750b5c6c2bcdaedcc82ead9de03cb6bb28930a69638071b36b5a9dcdfebc77da"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 12,
+      "draft": "049f6bde4861c257b49c2972e237add290f92e8349a286f705194830899f3bf1",
+      "errors": [
+        "Market volatility regimes partition dates, not individual stocks.",
+        "market regimes are dates, not a security sort"
+      ]
+    },
+    {
+      "after": 13,
+      "draft": "f1b43e71eb219cf2973e6f4a6b22611aa9d75945006f69c46cb8fc91a5e23d4e",
+      "errors": [
+        "Market volatility regimes partition dates, not individual stocks.",
+        "market regimes are dates, not a security sort"
+      ]
+    },
+    {
+      "after": 15,
+      "draft": "b6b7157533f822dbcdf1ce52a95a4ea0a92e0a0e6910e5a23835b85536d012d8",
+      "errors": [
+        "Market volatility regimes partition dates, not individual stocks.",
+        "market regimes are dates, not a security sort"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "eval challenge",
+      "kind": "evidence missing",
+      "root": "8d2869cc8395d64d",
+      "after": 6,
+      "repeat": 0,
+      "source": "809452975fcdceb0d4c50dacd8c58ed031447981cf85ff50e965946fb269bb45",
+      "observed": "missing bound fields turn"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "0e9c066e19d3d794",
+      "after": 12,
+      "repeat": 0,
+      "source": "0545e52f18c7d3d76d442ab68abab49f654258560d0a88bc3641ff604aa3b6d3",
+      "observed": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "0e9c066e19d3d794",
+      "after": 13,
+      "repeat": 1,
+      "source": "5b86d926b52278eb38d0bb0308595f1c6a0124d9185c05b288622d18fd783bce",
+      "observed": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "0e9c066e19d3d794",
+      "after": 15,
+      "repeat": 2,
+      "source": "d65670c61bf5ba91cc81fd7b875acc5ebf3610e93c4372e062ac5a4ac66fa979",
+      "observed": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort"
+    }
+  ],
+  "probes": [
+    {
+      "call": 4,
+      "code": "81a3338f0dd4d013c4015243cb00ad84cdb56b6b7e1e6b4579312fd5af9e0aa0",
+      "seconds": 10.5,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true
+      },
+      "error": "",
+      "design": "1109fe25d7a3011cac265021aedfb58330ce9fc6d84dca88326b6702bacfb52e"
+    },
+    {
+      "call": 6,
+      "code": "f840bdb159570d765902447f8e2bd574840a968103288c67c74a12535a4336a8",
+      "seconds": 0.015,
+      "error": "missing bound fields turn"
+    },
+    {
+      "call": 8,
+      "code": "37a982261e75ece231801508162242002affa8c3b08d5510fedad470e91e3772",
+      "seconds": 12.063,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "joint_sample": true,
+        "distinct": true,
+        "not_rank_flip": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true
+      },
+      "error": "",
+      "design": "1109fe25d7a3011cac265021aedfb58330ce9fc6d84dca88326b6702bacfb52e"
+    }
+  ],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "536ac8c1bc6f191dc3f5634047499c933ebf969e1ba17e8a2e44503cc08808cb",
+      "answer": "2f571552f6f3d28c76ffba2451d279716b12ac63759c1077f1837048e456b29c",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "6c13578610a5310e435677eee30c10b1bc516820b981b976580b99f5008f7ab2",
+      "answer": "6ba1696c7191dbe8cdc395962b7290be4c5013693d0d037b1c2399334824eee0",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "8796e6de1743165304aa95d173f55b116cebbc6ae354347f17a90a37698f161c",
+      "answer": "783ffd318d079ac43e31b715d74821830007e7fe4962b9258063fc74cc2290a1",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "a726a6f50f0ec3b58f34de7d557e91371ec7defcc0f22aa21ccb56639d44970b",
+      "answer": "e13e72d3ec55e534a81e17f5045724265a832bf0e543d51e983bebf21224d260",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "eec04febe3131129f1367ed0544fa644d9535434202f044c7562176431070029",
+      "answer": "55c110d6626bb43725bc448cba25cd44ce514cb6654e7e6db788d3e42d3282e9",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "c8136b2ac2d30a82a16b656b76a1704a76867ac4cac17be1d46c240384cdd0f0",
+      "answer": "cba3dbf38dff551cafbe47c9422a51747021116c7c03c1b9605266ff7710a6d5",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "7906e81138beca8e4841dea8d033d9ebc2632202aefb3a3103c31f92a5848ad0",
+      "answer": "c7995e4c7231463805f2360c9c022ddf2b6b2bad780542d4ab0893aa9785488d",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "fb03617e662300cf4510119a4ad048e536cdc01fec34451ec82229907ef42396",
+      "answer": "d03744a83e3d3bc22b4d025c52c0578f77910b2fe5fff39e48e2a4a9fed8d5d7",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "ed4b1afc70e488ca7f62863b17ec0304858c7961286dbf38fe4db1785377970d",
+      "answer": "854ff4fb9b935a3f9ffab6cab5cce5906867a96b24808cd4ab1a34e9499ecff3",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "bc5b5585fef1c703b08b9c5e44eb56b466ebd4376137a29a3c0f5145ddce72bb",
+      "answer": "fa5c597bfed1a356ee0b20267da5662e91c0a66b5ccdb3491171f6b75a38086d",
+      "fault": null
+    },
+    {
+      "call": 11,
+      "request": "971f08e5a3ce8efe24d917ed93b233247387bdd29b33626238a2a9f5382268f5",
+      "answer": "233211b66c44783184f66d382fddf161630f1f7b849615ad1baae8b54c131e96",
+      "fault": null
+    },
+    {
+      "call": 12,
+      "request": "68c63f50fda4b0fbfc266677a7c0d7d2980c0aa940d715afa81265ccf1805a39",
+      "answer": "7e139431bc0c6c240f10bdc83961048496aa836434388da4198b54b7602b3e7f",
+      "fault": null
+    },
+    {
+      "call": 13,
+      "request": "54e836609a1fa42068d5230d0ca162028fcd9bba49e63f51844856b134d80d18",
+      "answer": "1f1f1168791b4948fd3b942063933b0cef6d478d80270b187d0b3bb597071db1",
+      "fault": null
+    },
+    {
+      "call": 14,
+      "request": "841080d283d1532733aba5e8f2e700e33bc2f7327ef77cbae1174219981577e9",
+      "answer": "5cb274f620b485e25cea5108d2c88d35b102d444d8192cd7f0b2981fb7be1282",
+      "fault": null
+    },
+    {
+      "call": 15,
+      "request": "38bb5f9bd40399e39082b3d36bc20e85dba76810cc1722e8cbda1d4ebbd79071",
+      "answer": "67b4346ef68160dc4ae4e82ba5395e6d543fe6bf46793ca2ff9e7bdf1e6a792a",
+      "fault": null
+    },
+    {
+      "call": 16,
+      "request": "d02dec4419458eed8b84b5d021c0f0b1c005622f7b230a4d59b92915afbbd595",
+      "answer": "968e2a47cc74c8e3e8a96672c98949ff6e8240beec51db820151ad06cdae5631",
+      "fault": null
+    },
+    {
+      "call": 17,
+      "request": "02c713b3d13f7e1ed58e29dcbd101c2f24973376e19b85b35775b54614acfe5a",
+      "answer": "7c01c1260136ac136a943c6cc96720e5cd7f1f8c35ae8996d80b818158106870",
+      "fault": null
+    },
+    {
+      "call": 18,
+      "request": "576ac3098119ae550c13fe9c72616788f4072cf34760169e9b5b05d77332348c",
+      "answer": "ca2afb2c055a9824ce6e1a23c3c64fff1c84d85b81d7cf5b3e7da53044ed34bb",
+      "fault": null
+    }
+  ]
+}
