@@ -11,7 +11,7 @@ Before closing, explicitly check primary early/mid/late point estimates individu
 """
 
 
-def consistency(raw,values):
+def consistency(raw,values,*,negation=False):
     errors=[]
     periods=[values.get(k) for k in ('early_ic','mid_ic','late_ic')]
     if None in periods:return ['missing primary period IC']
@@ -22,7 +22,8 @@ def consistency(raw,values):
         matched=re.search(r'(?:三(?:个)?(?:子期|时期|期|段)|早[、/中晚]+期?)[^。]{0,10}?(?:均|都|全都|全部)(?:为|是)?(非正|非负|正|负)',line)
         if matched:
             valid={'非正':max(periods)<=0,'非负':min(periods)>=0,'正':min(periods)>0,'负':max(periods)<0}
-            if not valid[matched[1]]:errors.append('recheck primary early/mid/late signs against the signed table')
+            inverse=negation and bool(re.search('(?:并非|并不|不是)(?:均|都|全都|全部)',matched[0]))
+            if valid[matched[1]]==inverse:errors.append('recheck primary early/mid/late signs against the signed table')
         if re.search(r'low_turn60.{0,12}正相关.{0,9}(?:与|偏向)高换手.{0,4}(?:正相关|相关)',line):
             errors.append('low_turn60 is NEGATIVE average turnover. Check sign interpretation.')
         if re.search(r'不依赖短期反转|排除.{0,5}反转|完全由.{0,8}驱动',line) and not re.search(r'不能|无法|不可',line):

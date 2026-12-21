@@ -158,7 +158,12 @@ def inspect(root,s,archive=False):
         from quantevo.p05j.facts import add_periods,issues,method_errors,prefix_claims
         try:
             add_periods(package,records)
-            errors+=issues(raw,records[eid],records[r['challenge']])
+            errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm')=='L')
+            if s.get('arm')=='L':
+                from quantevo.p05l.design import meaning,validate
+                errors+=meaning(raw,package)
+                problem=validate(getfile(root/'preregistered.md'))
+                if problem:errors.append(problem)
             errors+=method_errors(getfile(root/'preregistered.md'))
             if s.get('prefix_claim_check'):
                 errors+=prefix_claims(raw)

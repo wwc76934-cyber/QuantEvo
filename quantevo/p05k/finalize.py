@@ -134,10 +134,17 @@ def grade(db,task,output=OUT):
         for role in ('finance','semantic'):
             verdict=read(root/(role+'.json'))
             final_cost+=reader(db,data,verdict,role,s['run']+'-final-'+role)
-            flags[role]=verdict['passed']
+            flags[role]=None if OUT.name=='p05l' and verdict.get('fault') else verdict['passed']
             publish(dest/(role+'.json'),verdict)
         source=read(OUT/'source_audit.json').get(task,{}) if (OUT/'source_audit.json').exists() else {}
         flags['source_audit']=source.get('package')==fingerprint(b) and source.get('pass') is True and bool(source.get('reason'))
+        if OUT.name=='p05l':
+            if not source:flags['source_audit']=None
+            path=OUT/'stress'/(task+'.json')
+            stress=read(path) if path.exists() else {}
+            if flags['source_audit']:
+                require(stress.get('package')==fingerprint(b) and stress['reference']==digest(root/'reference.py') and
+                    all(stress['checks'][k]['match'] is True for k in ('main','challenge')),'missing method stress check')
         publish(dest/'report.md',b['report'])
         publish(dest/'bindings.json',b['citations'])
     experiments=[]
@@ -154,6 +161,9 @@ def grade(db,task,output=OUT):
         draft_micro=pre_cost,final_micro=final_cost,total_micro=cost+pre_cost+final_cost+ref_cost,
         checks=flags,draft_approved=pre,errors=errors,valid_complete=pre and complete(flags),
         verdict=b.get('claims',{}).get('verdict'),joint=b.get('checks'),financial_conditions=decisions)
+    if OUT.name=='p05l':
+        from quantevo.p05l.audit import extend
+        extend(root,s,summary,dest)
     publish(dest/'audit.json',dict(summary=summary,question=s['question'],model=s['model'],panel_sha256=s['panel_sha256'],
         roles=b.get('roles'),package=s.get('submitted'),workspace=s['snapshot'],config=s['config'],history=s['history'],
         preregistration=s['preregistration'],experiments=experiments,denials=s.get('denials',[]),

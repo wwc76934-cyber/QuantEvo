@@ -19,6 +19,7 @@ def config():
     c=base()
     c['k']=True
     for a in ('K','E1'):c['arms'][a]=dict(c['arms']['B0'])
+    if LAB.name=='p05l':c['arms']['L']=dict(c['arms']['B0'])
     c['billing']['authorized_paid_cny']=CAP
     return c
 
@@ -27,7 +28,7 @@ def payment_guard(path):
     if not path.exists():return
     with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
         row=db.execute("select max(rowid) from tickets where state='uncertain_http_402'").fetchone()[0]
-    if row and os.getenv('P05K_RESTORED_AFTER')!=str(row):
+    if row and os.getenv(LAB.name.upper()+'_RESTORED_AFTER')!=str(row):
         raise PermissionError(f'HTTP 402. Check account before resuming. Last payment failure ticket {row}.')
 
 
@@ -38,7 +39,7 @@ class GuardedDriver(OpenAIChatDriverG):
 
 
 def driver(role,budget=1.5):
-    if os.getenv('P05K_AUTHORIZED')!='20':raise PermissionError('P05-K authorization required')
+    if os.getenv(LAB.name.upper()+'_AUTHORIZED')!=str(CAP):raise PermissionError(LAB.name+' authorization required')
     require(.01<=budget<=1.5,'chain limit')
     cfg=config()
     model=cfg['billing']['primary_model']
@@ -67,6 +68,9 @@ def once(uid,role,prompt):
 
 
 def prompt(question,arm,mode,budget):
+    if arm=='L':
+        from quantevo.p05l.design import instructions
+        return instructions(question,budget)
     text=question+'\n'+COMMON.replace('1.50 yuan',f'{budget:.2f} yuan')
     if arm in ('J','E1'):
         text+=OPEN+MATCHED+SCOPE+UNITS+METHOD+INSTRUCTIONS
@@ -85,7 +89,7 @@ def location(slug):
     return RUNS/('k-'+slug)
 
 
-def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False):
+def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None):
     path=location(slug)
     text=safe(prompt(question,arm,mode,budget))
     d=driver('research',budget)
@@ -95,6 +99,7 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False):
                  prefix_claim_check=True,mode=mode,chain_cap=budget,remaining_cny=budget,workbench=workbench))
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
+    if revision:state['revision']=revision
     state['config']=snapshot_digest(root/'config')
     save(root/'state.json',state)
     execute(root)

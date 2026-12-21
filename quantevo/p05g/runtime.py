@@ -381,6 +381,14 @@ def _observe_preregistration(root: Path, state: dict[str, Any]) -> None:
     })
     notes_p = root / "workspace" / "notes.md"
     if pr.get("first_notes_utc") is None and notes_p.is_file() and notes_p.stat().st_size > 0:
+        if state.get("arm") == "L":
+            from quantevo.p05l.design import validate
+            from quantevo.p05i.control import getfile
+            problem = validate(getfile(notes_p))
+            if problem:
+                state["plan_error"] = problem
+                return
+            state.pop("plan_error", None)
         pr["first_notes_utc"] = _utc()
         pr["first_notes_sha256"] = digest(notes_p)
         if pr.get("first_experiment_utc") is None:
@@ -557,6 +565,8 @@ def _run_session_locked_g(
                 if cfg.get("i"):
                     if cfg.get("k"):
                         from quantevo.p05k.recovery import checkpoint
+                        if s["arm"] == "L":
+                            from quantevo.p05l.recovery import checkpoint
                     elif cfg.get("j"):
                         from quantevo.p05j.review import checkpoint
                     else:
@@ -588,6 +598,8 @@ def _run_session_locked_g(
                         )
                         if cfg.get("k"):
                             from quantevo.p05k.recovery import project
+                            if s["arm"] == "L":
+                                from quantevo.p05l.recovery import project
                             packet = project(root, s, clean, elapsed_total)
                         elif cfg.get("i"):
                             from quantevo.p05i.control import project
@@ -684,6 +696,8 @@ def _run_session_locked_g(
             elif endpoint == "/research" and cfg.get("h"):
                 if cfg.get("k"):
                     from quantevo.p05k.recovery import dispatch
+                    if s["arm"] == "L":
+                        from quantevo.p05l.recovery import dispatch
                 elif cfg.get("i"):
                     from quantevo.p05i.control import dispatch
                 else:

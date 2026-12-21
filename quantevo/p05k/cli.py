@@ -15,6 +15,10 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     r=sub.add_parser('research')
     r.add_argument('question')
+    if OUT.name=='p05l':
+        r.add_argument('--harness',choices=['K','L'],required=True)
+        r.add_argument('--supersedes')
+        r.add_argument('--reason')
     r.add_argument('--id',default='job-'+uuid.uuid4().hex[:10])
     r.add_argument('--mode',choices=['controlled','semi-open','open'],default='semi-open')
     r.add_argument('--budget',type=float,default=1.5,help='researcher chain CNY; audit chains charged separately')
@@ -27,6 +31,11 @@ def main():
         if cmd=='ask':q.add_argument('question')
         if cmd=='export':q.add_argument('dest')
     a=p.parse_args()
+    if OUT.name=='p05l':
+        if a.cmd in ('evolve','challenge','contrast','trial'):p.error('use research in P05-L')
+        if a.cmd=='research':
+            from quantevo.p05l.design import revision
+            return launch(a.id,a.question,a.mode,a.harness,a.budget,workbench=True,revision=revision(a))
     if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget,workbench=True)
     if a.cmd=='contrast':
         from .contrast import run

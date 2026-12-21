@@ -35,10 +35,10 @@ def add_periods(package,records):
     package['report']=package['report'].rstrip()+'\n\n'+'\n'.join(rows)+'\n'
 
 
-def issues(raw,main,challenge):
+def issues(raw,main,challenge,*,negation=False):
     # Keep a stated requirement distinct from a reported observation.
     assertions=re.sub(r'[^。\n：:]*[：:]\s*\**(?:失败|未通过)','',raw)
-    errors=consistency(assertions,metrics(main))
+    errors=consistency(assertions,metrics(main),negation=negation)
     plain=re.sub(r'[*_` ]','',raw)
     for line in re.split('[。！？；\n]',plain):
         if re.search('(?:不能|无法|不足以|不能据此|并不|不可|未能|不意味着|不代表|不等于|不支持).{0,20}(?:断言|归因|证明|排除|驱动|解释|独立|表明|导致|依赖|显著|说明)',line):
