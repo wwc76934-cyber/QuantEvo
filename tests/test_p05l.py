@@ -71,3 +71,40 @@ def test_fixture():
     assert len(lock['cases'])==8 and lock['controls']==2
     assert lock['rounds']==3 and lock['temperature']==.4
     assert lock['model']=='deepseek-ai/DeepSeek-V4.1-Flash'
+
+
+def test_stage_ledger_separation(monkeypatch):
+    from quantevo.p05k import pilot
+    from quantevo.p05l import LAB
+    monkeypatch.setattr(pilot,'LAB',LAB)
+    monkeypatch.setattr(pilot,'CAP',10)
+    monkeypatch.setenv('P05K_AUTHORIZED','20')
+    monkeypatch.delenv('P05L_AUTHORIZED',raising=False)
+    with pytest.raises(PermissionError,match='p05l authorization'):
+        pilot.driver('research')
+
+
+def test_egress_and_bindings():
+    from quantevo.p05k.pilot import prompt,safe
+    from quantevo.p05l.pairs import QUESTIONS
+    for question in QUESTIONS:
+        for arm in ('K','L'):
+            message=safe(prompt(question,arm,'semi-open',1.5))
+            assert message.startswith(question)
+            assert '24 calls, 1200s, 16 expensive tools, 1.50 yuan' in message
+            assert ('Timing: information' in message)==(arm=='L')
+            assert '{{challenge.table}}' in message
+
+
+def test_revision_keeps_prior_manifest(tmp_path,monkeypatch):
+    from argparse import Namespace
+    from quantevo.p05k import pilot
+    from quantevo.p05l.design import revision
+    monkeypatch.setattr(pilot,'RUNS',tmp_path)
+    prior=tmp_path/'k-prior/state.json'
+    save(prior,dict(status='exhausted',preregistration=dict(first_notes_sha256='sealed')))
+    args=Namespace(id='fresh',supersedes='prior',reason='use a new window and isolate the question')
+    before=prior.read_bytes()
+    assert revision(args)['prior_plan']=='sealed' and prior.read_bytes()==before
+    args.id='prior'
+    with pytest.raises(ValueError):revision(args)
