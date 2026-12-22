@@ -381,10 +381,10 @@ def _observe_preregistration(root: Path, state: dict[str, Any]) -> None:
     })
     notes_p = root / "workspace" / "notes.md"
     if pr.get("first_notes_utc") is None and notes_p.is_file() and notes_p.stat().st_size > 0:
-        if state.get("arm") in ("L", "M", "N", "T"):
+        if state.get("arm") in ("L", "M", "N", "T", "O"):
             from quantevo.p05l.design import validate
             from quantevo.p05i.control import getfile
-            if state["arm"] in ("M", "N", "T"):
+            if state["arm"] in ("M", "N", "T", "O"):
                 from quantevo.p05m.contract import validate as validate_m
                 problem = validate_m(getfile(notes_p), state["question"], strict=state.get("method_scope_v2", False))
             else:
@@ -571,7 +571,7 @@ def _run_session_locked_g(
                 if cfg.get("i"):
                     if cfg.get("k"):
                         from quantevo.p05k.recovery import checkpoint
-                        if s["arm"] in ("L", "M", "N", "T"):
+                        if s["arm"] in ("L", "M", "N", "T", "O"):
                             from quantevo.p05l.recovery import checkpoint
                     elif cfg.get("j"):
                         from quantevo.p05j.review import checkpoint
@@ -604,7 +604,7 @@ def _run_session_locked_g(
                         )
                         if cfg.get("k"):
                             from quantevo.p05k.recovery import project
-                            if s["arm"] in ("L", "M", "N", "T"):
+                            if s["arm"] in ("L", "M", "N", "T", "O"):
                                 from quantevo.p05l.recovery import project
                             packet = project(root, s, clean, elapsed_total)
                         elif cfg.get("i"):
@@ -702,12 +702,14 @@ def _run_session_locked_g(
             elif endpoint == "/research" and cfg.get("h"):
                 if cfg.get("k"):
                     from quantevo.p05k.recovery import dispatch
-                    if s["arm"] in ("L", "M", "N", "T"):
+                    if s["arm"] in ("L", "M", "N", "T", "O"):
                         from quantevo.p05l.recovery import dispatch
                 elif cfg.get("i"):
                     from quantevo.p05i.control import dispatch
                 else:
                     from quantevo.p05h.controller import dispatch
+                if s["arm"]=="O":
+                    from quantevo.p05o.native import dispatch
                 answer, svc = dispatch(root, s, cfg, body, svc, elapsed_total)
                 atomic(root / "state.json", s)
             elif endpoint in ("/evaluate", "/backtest") and not cfg.get("h"):

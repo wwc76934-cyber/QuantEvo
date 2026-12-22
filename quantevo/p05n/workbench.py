@@ -33,13 +33,15 @@ python3 /tools/research.py bt ID --label primary
         .replace('All references must be available on the board','Use the exact references listed on the board. Method may also cite plan.signal, plan.challenge and plan.target. All references must be available on the board'))
 
 
-def compile_pair(code,plan):
+def compile_pair(code,plan,*,native=False):
     tree=ast.parse(code)
     defs=[x.name for x in tree.body if isinstance(x,ast.FunctionDef)]
     if defs.count('signals')!=1 or 'compute' in defs:raise ValueError('define signals(d) once, no compute')
     n=plan['lookback']
     active=f'active.rolling({n},min_periods={n}).sum()=={n}' if plan['history']=='continuous' else 'active'
     transform='a,b=transform(a,b)' if 'transform' in defs else ''
+    if native and any(isinstance(x,ast.FunctionDef) and x.name=='transform' and len(x.args.args)==3 for x in tree.body):
+        transform='a,b=transform(a,b,d)'
     prefix=code.strip()+f"""
 
 import numpy as np
@@ -68,7 +70,7 @@ def prepare(root,s,role,main):
     src=control.getfile(ws/'signals.py')
     notes=control.getfile(ws/'notes.md')
     if not src or not notes:raise ValueError('need notes.md and signals.py')
-    a,b=compile_pair(src,json.loads(notes))
+    a,b=compile_pair(src,json.loads(notes),native=s.get('arm')=='O')
     if role=='challenge' and main!=a:raise ValueError('both formulas are frozen with main')
     write(ws,'factor.py',a if role=='main' else b)
 
@@ -82,7 +84,7 @@ def seal(root,s,role,src,key):
     if role not in ('main','challenge'):return 'unknown paired role'
     if not pr['first_notes_utc'] and (role!='main' or s['tools']):return 'pre-register main before any measurements'
     if fingerprint([normalized(src),digest(ws/'notes.md')])!=key:return 'plan changed during check'
-    prepared=compile_pair(control.getfile(ws/'signals.py'),read(ws/'notes.md'))
+    prepared=compile_pair(control.getfile(ws/'signals.py'),read(ws/'notes.md'),native=s.get('arm')=='O')
     if src!=prepared[int(role=='challenge')] or src!=control.getfile(ws/'factor.py'):
         return 'expression changed during check'
     package=fingerprint(prepared)
@@ -105,6 +107,10 @@ def preflight(code,main,notes,s):
         if len(alt)!=2:return dict(error='missing paired wrapper')
         second=check('    return b.where(joint)'.join(alt),code,notes,s['question'],strict=True)
         result['challenge_checks']=second
+        if s['arm']=='O' and not second['error']:
+            from quantevo.p05o.native import equivalent
+            if equivalent(execute(code,dense()),execute('    return b.where(joint)'.join(alt),dense())):
+                second['error']='rank equivalent: choose a discriminating challenge'
         if second['error']:result['error']='challenge: '+second['error']
     if s['arm']=='N' and result['error']:
         msg=result['error']
@@ -125,7 +131,12 @@ def artifacts(root,s,records=None):
     hashes={t['experiment']:t['code'] for t in s['tools']}
     raw=control.getfile(root/'workspace/discussion.json')
     if s.get('pair_preview'):
-        return render(raw,roles,records,hashes,plan=read(root/'preregistered.md'))
+        plan=read(root/'preregistered.md')
+        result=render(raw,roles,records,hashes,plan=plan)
+        if s['arm']=='O':
+            from quantevo.p05o.native import enrich
+            return enrich(plan,result)
+        return result
     return render(raw,roles,records,hashes)
 
 

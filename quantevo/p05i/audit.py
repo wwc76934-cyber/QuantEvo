@@ -13,10 +13,10 @@ def database():
     return sqlite3.connect((LAB/'ledger/shared.sqlite3').resolve().as_uri()+'?mode=ro',uri=True)
 
 
-def ticket(db,name,role,n,req,ans,*,expected_model=None):
+def ticket(db,name,role,n,req,ans,*,expected_model=None,thinking=False):
     model=expected_model or config()['billing']['primary_model']
     payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=min(req.get('max_tokens') or 4096,4096),
-                 stream=True,stream_options={'include_usage':True},enable_thinking=False)
+                 stream=True,stream_options={'include_usage':True},enable_thinking=thinking)
     if req.get('tools'):payload['tools']=req['tools']
     fp=fingerprint(payload)
     row=db.execute('select request_fp,role,model,observed_model,state,charged_micro,reserved_micro from tickets '

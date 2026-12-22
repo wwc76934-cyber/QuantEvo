@@ -12,7 +12,7 @@ SPEC="""Independently reconstruct the two factor matrices from the sealed specif
 
 
 def request(notes):
-    if LAB.name in ('p05m','p05n') and notes.lstrip().startswith('{'):
+    if LAB.name in ('p05m','p05n','p05o') and notes.lstrip().startswith('{'):
         from quantevo.p05m.contract import RULES
         return (SPEC+json.dumps(list(PANEL_FIELDS))+RULES+
             '\nUse the exact signed formulas from JSON. Reconstruct BOTH matrices and no evaluator controls. '

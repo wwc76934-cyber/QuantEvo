@@ -5,9 +5,9 @@ from quantevo.p05i.audit import require
 from quantevo.p05i.finalize import publish
 
 
-def failed_ticket(db,uid,role,n,req,ans,model):
+def failed_ticket(db,uid,role,n,req,ans,model,*,thinking=False):
     payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=min(req.get('max_tokens') or 4096,4096),
-        stream=True,stream_options={'include_usage':True},enable_thinking=False)
+        stream=True,stream_options={'include_usage':True},enable_thinking=thinking)
     if req.get('tools'):payload['tools']=req['tools']
     row=db.execute('select request_fp,role,model,state,charged_micro,reserved_micro from tickets where run_id=? and attempt_index=?',(uid,n)).fetchone()
     x,y=ans['reservation'],ans['settlement']
@@ -20,13 +20,14 @@ def failed_ticket(db,uid,role,n,req,ans,model):
 
 def denied_last(db,root,s):
     """A pre-transport budget denial has a request but no response or ticket."""
+    thinking=False
     from quantevo.p05g.billing import compute_client_conservative_reserve_micro
     n=s['calls']
     if s['status']!='budget_stopped' or (root/f'answers/{n}.json').exists():return None
     req=read(root/f'requests/{n}.json')
     model=s['model']
     payload=dict(model=model,messages=req['messages'],temperature=.4,max_tokens=min(req.get('max_tokens') or 4096,4096),
-                 stream=True,stream_options={'include_usage':True},enable_thinking=False)
+                 stream=True,stream_options={'include_usage':True},enable_thinking=thinking)
     if req.get('tools'):payload['tools']=req['tools']
     reserve=compute_client_conservative_reserve_micro(model_id=model,payload=payload)['reserved_micro']
     count,used,last=db.execute('select count(*),sum(charged_micro),max(attempt_index) from tickets where chain_id=?',

@@ -19,10 +19,10 @@ def config():
     c=base()
     c['k']=True
     for a in ('K','E1'):c['arms'][a]=dict(c['arms']['B0'])
-    if LAB.name in ('p05l','p05m','p05n'):c['arms']['L']=dict(c['arms']['B0'])
-    if LAB.name in ('p05m','p05n'):c['arms']['M']=dict(c['arms']['B0'])
-    if LAB.name=='p05n':
-        for a in ('N','T'):c['arms'][a]=dict(c['arms']['B0'])
+    if LAB.name in ('p05l','p05m','p05n','p05o'):c['arms']['L']=dict(c['arms']['B0'])
+    if LAB.name in ('p05m','p05n','p05o'):c['arms']['M']=dict(c['arms']['B0'])
+    if LAB.name in ('p05n','p05o'):
+        for a in (('N','T','O') if LAB.name=='p05o' else ('N','T')):c['arms'][a]=dict(c['arms']['B0'])
     c['billing']['authorized_paid_cny']=CAP
     return c
 
@@ -47,10 +47,12 @@ def driver(role,budget=1.5,*,strong=False):
     cfg=config()
     model=cfg['billing']['primary_model']
     require(model=='deepseek-ai/DeepSeek-V4.1-Flash','model')
-    if LAB.name=='p05n':
-        from quantevo.p05n import DESIGN
-        require(DESIGN['prior_micro']==read(OUT.parent/'p05m/final.json')['cumulative_micro']
-                and DESIGN['prior_micro']+CAP*1000000<=20000000,'prior costs')
+    if LAB.name in ('p05n','p05o'):
+        if LAB.name=='p05n':from quantevo.p05n import DESIGN
+        else:from quantevo.p05o import DESIGN
+        prior='p05n/summary.json' if LAB.name=='p05o' else 'p05m/final.json'
+        require(DESIGN.get('prior_micro',DESIGN.get('prior'))==read(OUT.parent/prior)['cumulative_micro']
+                and DESIGN.get('prior_micro',DESIGN.get('prior'))+CAP*1000000<=20000000,'prior costs')
         if strong:model=DESIGN['strong']
     db=SharedBillingLedgerG(DB,global_cap_cny=CAP,per_run_cap_cny=budget,cfg=cfg)
     payment_guard(DB)
@@ -76,6 +78,9 @@ def once(uid,role,prompt):
 
 
 def prompt(question,arm,mode,budget,*,preview=False):
+    if arm=='O':
+        from quantevo.p05o.native import prompt as runtime_prompt
+        return runtime_prompt(question,budget)
     if arm in ('N','T'):
         from quantevo.p05n.workbench import instructions
         return instructions(question,budget,arm,preview=preview)
@@ -105,7 +110,7 @@ def location(slug):
 
 def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None,preview=False):
     path=location(slug)
-    if preview:require(arm=='N' and LAB.name=='p05n','preview for N only')
+    if preview:require(arm=='N' and LAB.name in ('p05n','p05o'),'preview for N only')
     text=safe(prompt(question,arm,mode,budget,preview=preview))
     d=driver('research',budget,strong=LAB.name=='p05n' and slug.endswith('-pro'))
     require(d.ledger.summary()['remaining_cny']>=budget+.35,'insufficient reserve')
@@ -115,8 +120,11 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
     if revision:state['revision']=revision
-    if preview:state['pair_preview']=True
-    if arm in ('M','N','T'):state.update(metric_sign_guard=True,method_scope_v2=True)
+    if preview or arm=='O':state['pair_preview']=True
+    if arm=='O':
+        from quantevo.p05o.native import install
+        install(root)
+    if arm in ('M','N','T','O'):state.update(metric_sign_guard=True,method_scope_v2=True)
     state['config']=snapshot_digest(root/'config')
     save(root/'state.json',state)
     execute(root)
@@ -124,6 +132,9 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
 
 def execute(root):
     state=read(root/'state.json')
+    if state['arm']=='O':
+        from quantevo.p05o.native import enable
+        enable()
     print('start',root.name,flush=True)
     result=run_session_g(root,driver=driver('research',state['chain_cap'],strong=LAB.name=='p05n' and root.name.endswith('-pro')),cfg=config())
     s=result['state']
@@ -134,7 +145,7 @@ def execute(root):
         if s.get('workbench'):
             from .reference import replay
             replay(s['task_id'])
-            if LAB.name in ('p05m','p05n'):
+            if LAB.name in ('p05m','p05n','p05o'):
                 from quantevo.p05l.stress import check_task
                 check_task(s['task_id'])
             print(read(root/'bound.json')['report'],flush=True)

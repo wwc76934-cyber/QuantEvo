@@ -118,7 +118,7 @@ def dispatch(root,s,cfg,b,svc,elapsed):
         elif not plan['allow_eval']:
             stop(root,s,'reserve for close')
             return dict(error='reserve for close'),svc
-        elif s['arm'] in ('N','T'):
+        elif s['arm'] in ('N','T','O'):
             from quantevo.p05n.workbench import prepare
             file='signals.py'
             try:prepare(root,s,role,main)
@@ -137,7 +137,7 @@ def dispatch(root,s,cfg,b,svc,elapsed):
             cache=s.setdefault('tested',{})
             if key in cache:error=cache[key] or 'identical source, no new experiment'
             else:
-                if s['arm'] in ('N','T'):
+                if s['arm'] in ('N','T','O'):
                     from quantevo.p05n.workbench import preflight
                     result=preflight(source,main if role=='challenge' else None,control.getfile(ws/'notes.md'),s)
                 elif s['arm']=='M':
@@ -172,7 +172,7 @@ def checkpoint(root,s,elapsed):
     if not s.get('plan_error') and 'plan' in s.get('pending',{}):
         record(root,s,'plan','notes.md',control.getfile(root/'workspace/notes.md'),'',elapsed)
     before=len(s.get('drafts',{}))
-    if s['arm'] in ('N','T'):
+    if s['arm'] in ('N','T','O'):
         from quantevo.p05n.workbench import build
         if not build(root,s):return
     review(root,s,elapsed)
@@ -186,9 +186,12 @@ def project(root,s,clean,elapsed):
     m=clean['messages'][-1]
     intro,data=m['content'].split('task. ',1)
     board=json.loads(data)
-    if s['arm'] in ('N','T'):
+    if s['arm'] in ('N','T','O'):
         from quantevo.p05n.workbench import project as focused
         focused(s,board)
+        if s['arm']=='O':
+            from quantevo.p05o.native import focus
+            focus(s,board)
         m['content']=intro+'task. '+json.dumps(safe(board),ensure_ascii=False,separators=(',',':'))
         return packet
     if s['arm']=='M' and board['verified_metrics']:

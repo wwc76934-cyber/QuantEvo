@@ -132,7 +132,7 @@ def inspect(root,s,archive=False):
     raw=getfile(ws/'report.md')
     from .pilot import UNIT_TASKS,SCOPE_TASKS
     report,cites,bad=bind(raw,records,hashes,r,extended=s.get('j') or s['task_id'] in UNIT_TASKS)
-    if s['arm'] in ('N','T'):
+    if s['arm'] in ('N','T','O'):
         from quantevo.p05n.workbench import verify
         errors+=verify(root,s,records)
     stock_volatility=False
@@ -169,9 +169,9 @@ def inspect(root,s,archive=False):
         from quantevo.p05j.facts import add_periods,issues,method_errors,prefix_claims
         try:
             add_periods(package,records)
-            errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M','N','T'),
+            errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M','N','T','O'),
                            stock_volatility=stock_volatility)
-            if s.get('arm') in ('L','M','N','T'):
+            if s.get('arm') in ('L','M','N','T','O'):
                 from quantevo.p05l.design import meaning,validate
                 exposure_input=raw
                 if s.get('metric_sign_guard'):
@@ -179,7 +179,7 @@ def inspect(root,s,archive=False):
                     exposure_input=exposure_text(raw,package['roles'])
                 errors+=meaning(exposure_input,package)
                 notes=getfile(root/'preregistered.md')
-                if s['arm'] in ('M','N','T'):
+                if s['arm'] in ('M','N','T','O'):
                     from quantevo.p05m.review import issues as review_issues
                     errors+=review_issues(raw,package,notes,s['question'])
                     if s.get('metric_sign_guard'):

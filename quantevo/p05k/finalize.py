@@ -16,13 +16,15 @@ from quantevo.p05j.facts import add_periods,gate_audit
 
 
 def ticket(db,uid,role,n,req,ans):
-    if OUT.name=='p05n':
-        from quantevo.p05n import DESIGN
+    if OUT.name in ('p05n','p05o'):
+        if OUT.name=='p05o':from quantevo.p05o import DESIGN
+        else:from quantevo.p05n import DESIGN
+        thinking=OUT.name=='p05o' and role=='n_design' and uid=='o-short-thinking'
         model=DESIGN['strong' if uid.endswith('-pro') else 'model']
         if not ans.get('fault'):
-            return parent_ticket(db,uid,role,n,req,ans,expected_model=model)
+            return parent_ticket(db,uid,role,n,req,ans,expected_model=model,thinking=thinking)
         from quantevo.p05n.diagnostics import failed_ticket
-        return failed_ticket(db,uid,role,n,req,ans,model)
+        return failed_ticket(db,uid,role,n,req,ans,model,thinking=thinking)
     if ans.get('fault')!=402:return parent_ticket(db,uid,role,n,req,ans)
     require(set(ans)=={'fault','model_wait_s','settlement','reservation'},'nonempty payment failure')
     model='deepseek-ai/DeepSeek-V4.1-Flash'
@@ -47,7 +49,7 @@ def research(db,root,s):
     for n in range(1,s['calls']+1):
         req=read(root/f'requests/{n}.json')
         ans=read(root/f'answers/{n}.json')
-        if OUT.name!='p05n' and ans.get('fault') in (502,504) and ans['settlement']['observed_models']==[s['model']]:
+        if OUT.name not in ('p05n','p05o') and ans.get('fault') in (502,504) and ans['settlement']['observed_models']==[s['model']]:
             # An interrupted stream may identify its model before returning no usable answer.
             require(set(ans)=={'fault','model_wait_s','settlement','reservation'},'nonempty fault')
             payload=dict(model=s['model'],messages=req['messages'],temperature=.4,
@@ -123,7 +125,7 @@ def grade(db,task,output=OUT):
         preview=s.get('pair_preview',False)),'prompt drift')
     require(s['cny']<=s['chain_cap']<=1.5,'budget')
     require((not errors)==read(root/'engineering.json')['engineering'],'engineering drift')
-    if OUT.name=='p05n':
+    if OUT.name in ('p05n','p05o'):
         from quantevo.p05n.diagnostics import denied_last
         denied=denied_last(db,root,s)
         if denied:
@@ -132,7 +134,7 @@ def grade(db,task,output=OUT):
             s=dict(s,calls=s['calls']-1)
     cost=research(db,root,s)
     records=evidence(root,s,True)
-    if s['arm'] in ('N','T'):
+    if s['arm'] in ('N','T','O'):
         from quantevo.p05n.workbench import artifacts
         for name in ('discussion.json','signals.py'):
             file=root/'workspace'/name
@@ -156,11 +158,11 @@ def grade(db,task,output=OUT):
         for role in ('finance','semantic'):
             verdict=read(root/(role+'.json'))
             final_cost+=reader(db,data,verdict,role,s['run']+'-final-'+role)
-            flags[role]=None if OUT.name in ('p05l','p05m','p05n') and verdict.get('fault') else verdict['passed']
+            flags[role]=None if OUT.name in ('p05l','p05m','p05n','p05o') and verdict.get('fault') else verdict['passed']
             publish(dest/(role+'.json'),verdict)
         source=read(OUT/'source_audit.json').get(task,{}) if (OUT/'source_audit.json').exists() else {}
         flags['source_audit']=source.get('package')==fingerprint(b) and source.get('pass') is True and bool(source.get('reason'))
-        if OUT.name in ('p05l','p05m','p05n'):
+        if OUT.name in ('p05l','p05m','p05n','p05o'):
             if not source:flags['source_audit']=None
             path=OUT/'stress'/(task+'.json')
             stress=read(path) if path.exists() else {}
@@ -183,7 +185,7 @@ def grade(db,task,output=OUT):
         draft_micro=pre_cost,final_micro=final_cost,total_micro=cost+pre_cost+final_cost+ref_cost,
         checks=flags,draft_approved=pre,errors=errors,valid_complete=pre and complete(flags),
         verdict=b.get('claims',{}).get('verdict'),joint=b.get('checks'),financial_conditions=decisions)
-    if OUT.name in ('p05l','p05m','p05n'):
+    if OUT.name in ('p05l','p05m','p05n','p05o'):
         from quantevo.p05l.audit import extend
         extend(root,s,summary,dest)
     publish(dest/'audit.json',dict(summary=summary,question=s['question'],model=s['model'],panel_sha256=s['panel_sha256'],

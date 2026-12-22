@@ -15,9 +15,9 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     r=sub.add_parser('research')
     r.add_argument('question')
-    if OUT.name=='p05n':r.add_argument('--preflight-plan',action='store_true')
-    if OUT.name in ('p05l','p05m','p05n'):
-        r.add_argument('--harness',choices=['M','N','T'] if OUT.name=='p05n' else ['L','M'] if OUT.name=='p05m' else ['K','L'],required=True)
+    if OUT.name in ('p05n','p05o'):r.add_argument('--preflight-plan',action='store_true')
+    if OUT.name in ('p05l','p05m','p05n','p05o'):
+        r.add_argument('--harness',choices=['N','O'] if OUT.name=='p05o' else ['M','N','T'] if OUT.name=='p05n' else ['L','M'] if OUT.name=='p05m' else ['K','L'],required=True)
         r.add_argument('--supersedes')
         r.add_argument('--reason')
     r.add_argument('--id',default='job-'+uuid.uuid4().hex[:10])
@@ -32,7 +32,7 @@ def main():
         if cmd=='ask':q.add_argument('question')
         if cmd=='export':q.add_argument('dest')
     a=p.parse_args()
-    if OUT.name in ('p05l','p05m','p05n'):
+    if OUT.name in ('p05l','p05m','p05n','p05o'):
         if a.cmd in ('evolve','challenge','contrast','trial'):p.error('use research in this study')
         if a.cmd=='research':
             from quantevo.p05l.design import revision
