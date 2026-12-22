@@ -35,7 +35,7 @@ class ErrorBoundary extends React.Component<
               padding: "8px 14px",
               borderRadius: 8,
               border: "1px solid #d2cfc6",
-              background: "#0f5c58",
+              background: "#18181b",
               color: "#fff",
               cursor: "pointer",
             }}

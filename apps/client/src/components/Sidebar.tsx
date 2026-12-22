@@ -4,6 +4,7 @@ import {
   BookOpen,
   Check,
   Edit3,
+  GitCompareArrows,
   Home,
   Moon,
   PanelLeftClose,
@@ -19,7 +20,7 @@ import {
 import type { ProductSession, RunSummary } from "../types/api";
 import { BrandMark } from "./BrandMark";
 
-export type ActiveNav = "home" | "workspace" | "archive" | "settings";
+export type ActiveNav = "home" | "workspace" | "archive" | "compare" | "settings";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -124,7 +125,7 @@ export function Sidebar({
             onClick={onNewResearch}
             title="新建研究"
             className="p-2 rounded-lg cursor-pointer transition-colors"
-            style={{ background: "var(--accent)", color: "#FAF9F6" }}
+            style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
           >
             <Plus size={17} />
           </button>
@@ -311,6 +312,7 @@ export function Sidebar({
         {[
           { id: "home" as const, icon: Home, label: "研究首页", count: undefined },
           { id: "archive" as const, icon: BookOpen, label: "研究档案", count: archiveTotal },
+          { id: "compare" as const, icon: GitCompareArrows, label: "研究对比", count: undefined },
           { id: "settings" as const, icon: Settings, label: "设置与环境", count: undefined },
         ].map(({ id, icon: Icon, label, count }) => {
           const active = activeNav === id;

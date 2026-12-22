@@ -14,9 +14,12 @@ import {
   Copy,
   FileText,
   FlaskConical,
+  GitCompareArrows,
   GitFork,
   PanelRightOpen,
+  Pause,
   Play,
+  RotateCcw,
   ShieldCheck,
   XCircle,
 } from "lucide-react";
@@ -36,6 +39,11 @@ interface WorkspaceViewProps {
   onOpenLaunchModal: (question: string, mode: string, harness: string, budget: number) => void;
   onExportMarkdown: (runId: string) => void;
   onCloneDraft: (run: RunDetail) => void;
+  onCompareRun?: (runId: string) => void;
+  onRecomputeNav?: (runId: string) => Promise<void>;
+  onPauseRun?: (runId: string) => Promise<void>;
+  onResumeRun?: (runId: string) => Promise<void>;
+  onRefreshRun?: (runId: string) => void;
 }
 
 function ToolEventRow({ ev }: { ev: ProcessEvent }) {
@@ -96,6 +104,11 @@ export function WorkspaceView({
   onOpenLaunchModal,
   onExportMarkdown,
   onCloneDraft,
+  onCompareRun,
+  onRecomputeNav,
+  onPauseRun,
+  onResumeRun,
+  onRefreshRun,
 }: WorkspaceViewProps) {
   const [panelOpen, setPanelOpen] = useState(true);
   const [panelTab, setPanelTab] = useState<ArtifactTab>("overview");
@@ -105,6 +118,9 @@ export function WorkspaceView({
   const [asking, setAsking] = useState(false);
   const [askHistory, setAskHistory] = useState<{ q: string; res: AskResponse }[]>([]);
   const [askErr, setAskErr] = useState<string | null>(null);
+  const [navLoading, setNavLoading] = useState(false);
+  const [navError, setNavError] = useState<string | null>(null);
+  const [liveEvents, setLiveEvents] = useState<ProcessEvent[] | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -113,6 +129,9 @@ export function WorkspaceView({
   useEffect(() => {
     setAskHistory([]);
     setAskErr(null);
+    setNavError(null);
+    setNavLoading(false);
+    setLiveEvents(null);
     setFullscreen(false);
     if (run) {
       setPanelOpen(true);
@@ -121,6 +140,54 @@ export function WorkspaceView({
       setPanelOpen(false);
     }
   }, [run?.id, session?.id]);
+
+  // Live SSE streaming for personal active runs
+  useEffect(() => {
+    if (!run || run.origin !== "live" || !["queued", "running", "pausing"].includes(run.status_raw || "")) {
+      return;
+    }
+    const es = new EventSource(`/api/runs/${encodeURIComponent(run.id)}/events`);
+    es.addEventListener("step", (ev) => {
+      try {
+        const parsed = JSON.parse((ev as MessageEvent).data) as ProcessEvent;
+        setLiveEvents((prev) => {
+          const base = prev || [];
+          if (base.some((x) => x.id === parsed.id)) return base;
+          return [...base, parsed];
+        });
+      } catch {
+        // ignore malformed event
+      }
+    });
+    es.addEventListener("complete", () => {
+      es.close();
+      onRefreshRun?.(run.id);
+    });
+    es.onerror = () => {
+      es.close();
+    };
+    return () => es.close();
+  }, [run?.id, run?.origin, run?.status_raw, onRefreshRun]);
+
+  const handleComputeNav = async () => {
+    if (!run || !onRecomputeNav || navLoading) return;
+    setNavLoading(true);
+    setNavError(null);
+    try {
+      await onRecomputeNav(run.id);
+    } catch (err) {
+      setNavError(err instanceof Error ? err.message : "本地复算逐日净值失败");
+    } finally {
+      setNavLoading(false);
+    }
+  };
+
+  const canRecomputeNav = Boolean(
+    run &&
+      capabilities?.nav_recompute_ready &&
+      run.code_files.some((cf) => cf.filename === "exp1.py" && cf.content.includes("def compute("))
+  );
+  const displayEvents = liveEvents && liveEvents.length > (run?.events.length || 0) ? liveEvents : run?.events || [];
 
   const handleScroll = () => {
     const el = scrollRef.current;
@@ -207,6 +274,11 @@ export function WorkspaceView({
           onClose={() => { setFullscreen(false); setPanelOpen(false); }}
           onExportMarkdown={() => onExportMarkdown(run.id)}
           onCloneDraft={onCloneDraft}
+          onCompareRun={onCompareRun}
+          canRecomputeNav={canRecomputeNav}
+          navLoading={navLoading}
+          navError={navError}
+          onRecomputeNav={handleComputeNav}
           theme={theme}
         />
       </div>
@@ -266,6 +338,28 @@ export function WorkspaceView({
                   <Coins size={12.5} />
                   ¥{run.cost_cny.toFixed(4)}
                 </span>
+                {run.can_pause && onPauseRun && (
+                  <button
+                    type="button"
+                    onClick={() => onPauseRun(run.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer hover:bg-[var(--bg-hover)]"
+                    style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}
+                  >
+                    <Pause size={12.5} />
+                    <span>安全暂停</span>
+                  </button>
+                )}
+                {run.can_resume && onResumeRun && (
+                  <button
+                    type="button"
+                    onClick={() => onResumeRun(run.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer"
+                    style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
+                  >
+                    <RotateCcw size={12.5} />
+                    <span>恢复运行</span>
+                  </button>
+                )}
                 {!panelOpen && (
                   <button
                     type="button"
@@ -273,7 +367,7 @@ export function WorkspaceView({
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer hover:bg-[var(--bg-hover)]"
                     style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}
                   >
-                    <PanelRightOpen size={13.5} style={{ color: "var(--accent)" }} />
+                    <PanelRightOpen size={13.5} style={{ color: "var(--text-primary)" }} />
                     <span>打开成果面板</span>
                   </button>
                 )}
@@ -284,7 +378,7 @@ export function WorkspaceView({
                 type="button"
                 onClick={() => onOpenLaunchModal(session.question, session.mode, session.harness, session.budget_cny)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[12px] font-medium cursor-pointer"
-                style={{ background: "var(--accent)", color: "#FAF9F6" }}
+                style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
               >
                 <Play size={12.5} />
                 <span>启动真实研究</span>
@@ -316,10 +410,10 @@ export function WorkspaceView({
                   <div className="flex-1 min-w-0 space-y-4">
                     <div className="space-y-1.5">
                       <div className="text-[12px] font-medium" style={{ color: "var(--text-muted)" }}>
-                        研究执行过程（{run.events.length} 项可审计步骤 · 模型 {run.model || "DeepSeek-V4.1-Flash"}）
+                        研究执行过程（{displayEvents.length} 项可审计步骤 · 模型 {run.model || "DeepSeek-V4.1-Flash"}）
                       </div>
                       <div className="space-y-1.5">
-                        {run.events.map((ev) => (
+                        {displayEvents.map((ev) => (
                           <ToolEventRow key={ev.id} ev={ev} />
                         ))}
                       </div>
@@ -347,6 +441,17 @@ export function WorkspaceView({
                           <GitFork size={12} />
                           <span>基于此创建新研究草稿</span>
                         </button>
+                        {onCompareRun && (
+                          <button
+                            type="button"
+                            onClick={() => onCompareRun(run.id)}
+                            className="inline-flex items-center gap-1 text-[11.5px] px-2 py-0.5 rounded hover:bg-[var(--bg-hover)] cursor-pointer"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            <GitCompareArrows size={12} />
+                            <span>对比其他版本</span>
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -499,7 +604,7 @@ export function WorkspaceView({
                 disabled={!input.trim() || asking}
                 onClick={handleFollowUp}
                 className="p-2 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                style={{ background: "var(--accent)", color: "#FAF9F6" }}
+                style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
               >
                 <ArrowUp size={14} />
               </button>
@@ -531,6 +636,11 @@ export function WorkspaceView({
               onClose={() => setPanelOpen(false)}
               onExportMarkdown={() => onExportMarkdown(run.id)}
               onCloneDraft={onCloneDraft}
+              onCompareRun={onCompareRun}
+              canRecomputeNav={canRecomputeNav}
+              navLoading={navLoading}
+              navError={navError}
+              onRecomputeNav={handleComputeNav}
               theme={theme}
             />
           </div>

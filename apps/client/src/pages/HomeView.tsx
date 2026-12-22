@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from "react";
-import { ArrowUp, ArrowUpRight, Paperclip, Sparkles } from "lucide-react";
-import type { Capabilities, RunSummary } from "../types/api";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight, FileCode2, FileSpreadsheet, FileText, Paperclip, Sparkles, X } from "lucide-react";
+import type { AttachmentItem, Capabilities, RunSummary } from "../types/api";
 import { BrandMark, StatusBadge } from "../components/BrandMark";
 
 const EXAMPLE_PROMPTS = [
@@ -21,6 +21,9 @@ interface HomeViewProps {
   onBudgetChange: (v: number) => void;
   capabilities: Capabilities | null;
   recentRuns: RunSummary[];
+  attachments: AttachmentItem[];
+  onUploadAttachment: (file: File) => Promise<void>;
+  onRemoveAttachment: (id: string) => void;
   onSubmitDraft: () => void;
   onRequestLiveLaunch: () => void;
   onOpenRun: (runId: string) => void;
@@ -38,12 +41,17 @@ export function HomeView({
   onBudgetChange,
   capabilities,
   recentRuns,
+  attachments,
+  onUploadAttachment,
+  onRemoveAttachment,
   onSubmitDraft,
   onRequestLiveLaunch,
   onOpenRun,
   onOpenArchive,
 }: HomeViewProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -61,6 +69,18 @@ export function HomeView({
     }
   };
 
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploading(true);
+    try {
+      await onUploadAttachment(file);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const pickExample = (q: string) => {
     onDraftChange(q);
     setTimeout(() => {
@@ -74,7 +94,7 @@ export function HomeView({
   return (
     <div className="flex-1 overflow-y-auto px-6 py-10 sm:py-14">
       <div className="mx-auto w-full max-w-[760px] flex flex-col">
-        {/* Calm Brand & Greeting */}
+        {/* Crisp Brand & Greeting */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="mb-3.5">
             <BrandMark size={38} />
@@ -107,15 +127,49 @@ export function HomeView({
               className="w-full resize-none bg-transparent outline-none text-[14.5px] leading-relaxed"
               style={{ color: "var(--text-primary)", minHeight: 84 }}
             />
+
+            {/* Attached Local Context Chips */}
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-2">
+                {attachments.map((att) => (
+                  <span
+                    key={att.id}
+                    title={att.analysis.summary + (att.analysis.privacy_note ? `\n${att.analysis.privacy_note}` : "")}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12px]"
+                    style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}
+                  >
+                    {att.ext === ".csv" ? (
+                      <FileSpreadsheet size={12.5} style={{ color: "var(--text-secondary)" }} />
+                    ) : att.ext === ".py" ? (
+                      <FileCode2 size={12.5} style={{ color: "var(--text-secondary)" }} />
+                    ) : (
+                      <FileText size={12.5} style={{ color: "var(--text-secondary)" }} />
+                    )}
+                    <span className="max-w-[160px] truncate font-medium">{att.filename}</span>
+                    <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                      {att.analysis.rows != null ? `${att.analysis.rows}行` : att.analysis.lines != null ? `${att.analysis.lines}行` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveAttachment(att.id)}
+                      className="p-0.5 rounded hover:bg-[var(--bg-hover)] cursor-pointer"
+                      style={{ color: "var(--text-muted)" }}
+                      title="移除附件"
+                    >
+                      <X size={11.5} />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Composer Toolbar */}
           <div
             className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-b-2xl"
-            style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--bg-canvas)" }}
+            style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--bg-sidebar)" }}
           >
             <div className="flex flex-wrap items-center gap-2 text-[12px]">
-              {/* Mode selector */}
               <select
                 aria-label="研究模式"
                 value={mode}
@@ -128,7 +182,6 @@ export function HomeView({
                 <option value="open">开放探索</option>
               </select>
 
-              {/* Harness selector */}
               <select
                 aria-label="执行方案"
                 value={harness}
@@ -140,7 +193,6 @@ export function HomeView({
                 <option value="N">自由 Python (N)</option>
               </select>
 
-              {/* Budget selector */}
               <select
                 aria-label="单次预算"
                 value={budgetCny}
@@ -153,25 +205,33 @@ export function HomeView({
                 <option value={1.5}>预算 ¥1.50</option>
               </select>
 
-              {/* Real Model Pill */}
               <span
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg"
-                style={{ background: "var(--bg-subtle)", color: "var(--text-secondary)" }}
+                style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}
                 title={primaryModel?.note || "已验证研究模型"}
               >
-                <Sparkles size={12} style={{ color: "var(--accent)" }} />
+                <Sparkles size={12} style={{ color: "var(--text-primary)" }} />
                 <span>{primaryModel?.name || "DeepSeek V4.1 Flash"}</span>
               </span>
 
-              {/* Future file upload slot — explicitly disabled, honest tooltip */}
+              {/* Real local dataset / research context attachment upload */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".md,.txt,.py,.csv,.json"
+                onChange={handleFileChange}
+                className="hidden"
+              />
               <button
                 type="button"
-                disabled
-                title="自定义数据文件上传将在后续版本开放"
-                className="p-1.5 rounded-lg opacity-40 cursor-not-allowed"
-                style={{ color: "var(--text-muted)" }}
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+                title="导入本地研究笔记、因子代码或 CSV 结构摘要（支持 .md / .txt / .py / .csv / .json，最大 5MB）"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg cursor-pointer hover:bg-[var(--bg-hover)] transition-colors disabled:opacity-50"
+                style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}
               >
-                <Paperclip size={14} />
+                <Paperclip size={13} />
+                <span>{uploading ? "解析中…" : "附件"}</span>
               </button>
             </div>
 
@@ -181,8 +241,8 @@ export function HomeView({
                 disabled={draftText.trim().length < 6}
                 onClick={onRequestLiveLaunch}
                 className="px-3 py-1.5 rounded-lg text-[12.5px] font-medium transition-opacity cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", color: "var(--text-secondary)" }}
-                title={liveReady ? "确认预算后启动本地真实研究" : "查看真实研究启动条件与安全隔离状态"}
+                style={{ background: "var(--bg-surface)", border: "1px solid var(--border-strong)", color: "var(--text-primary)" }}
+                title={liveReady ? "确认个人独立预算后启动本地真实研究" : "查看真实研究启动条件与个人预算隔离状态"}
               >
                 真实运行…
               </button>
@@ -192,7 +252,7 @@ export function HomeView({
                 onClick={onSubmitDraft}
                 title="创建研究草稿会话（Enter 发送，Shift+Enter 换行，不产生模型费用）"
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[12.5px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ background: "var(--accent)", color: "#FAF9F6" }}
+                style={{ background: "var(--accent)", color: "var(--accent-fg)" }}
               >
                 <span>创建研究</span>
                 <ArrowUp size={14} />
@@ -203,13 +263,15 @@ export function HomeView({
 
         {/* Subtle hint bar */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mt-2.5 px-1 text-[11.5px]" style={{ color: "var(--text-muted)" }}>
-          <span>Enter 创建研究草稿 · Shift + Enter 换行 · 草稿自动保存且零费用</span>
+          <span>Enter 创建研究草稿 · Shift + Enter 换行 · 支持导入本地研究附件（不外发行级明细）</span>
           <span>
-            {liveReady ? "本地真实运行就绪" : "当前为离线档案与草稿模式（已保护 P05-O 预算）"}
+            {liveReady
+              ? `个人独立账本就绪（余额 ¥${(capabilities?.personal_budget?.remaining_cny ?? 0).toFixed(2)}）`
+              : "当前为离线档案与草稿模式（已保护 P05-O 预算）"}
           </span>
         </div>
 
-        {/* Curated Example Prompts (click populates only — NEVER auto-submits!) */}
+        {/* Curated Example Prompts */}
         <div className="mt-8">
           <div className="text-[12px] font-medium mb-2.5 px-0.5" style={{ color: "var(--text-muted)" }}>
             精选研究示例（点击填入输入框，可自由编辑）
@@ -240,7 +302,7 @@ export function HomeView({
                 type="button"
                 onClick={onOpenArchive}
                 className="inline-flex items-center gap-1 text-[12px] font-medium cursor-pointer hover:underline"
-                style={{ color: "var(--accent)" }}
+                style={{ color: "var(--text-primary)" }}
               >
                 <span>查看全部档案</span>
                 <ArrowUpRight size={13} />

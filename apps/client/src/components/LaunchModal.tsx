@@ -10,6 +10,7 @@ interface LaunchModalProps {
   harness: string;
   model: string;
   budgetCny: number;
+  attachmentCount?: number;
   capabilities: Capabilities | null;
   onSaveDraft: () => void;
   onConfirmLive: () => void;
@@ -23,6 +24,7 @@ export function LaunchModal({
   harness,
   model,
   budgetCny,
+  attachmentCount = 0,
   capabilities,
   onSaveDraft,
   onConfirmLive,
@@ -41,6 +43,7 @@ export function LaunchModal({
   if (!open) return null;
   const ready = Boolean(capabilities?.live_research_ready);
   const blockers = capabilities?.blockers || [];
+  const pbudget = capabilities?.personal_budget;
 
   return (
     <div
@@ -48,7 +51,7 @@ export function LaunchModal({
       aria-modal="true"
       aria-label="发起真实本地研究确认"
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(18, 19, 21, 0.45)" }}
+      style={{ background: "rgba(9, 9, 11, 0.42)" }}
       onClick={onClose}
     >
       <div
@@ -65,7 +68,9 @@ export function LaunchModal({
 
         <div className="px-5 py-4 space-y-4 text-[13px]">
           <div className="p-3 rounded-lg" style={{ background: "var(--bg-subtle)" }}>
-            <div className="text-[11.5px] mb-1" style={{ color: "var(--text-muted)" }}>研究问题</div>
+            <div className="text-[11.5px] mb-1" style={{ color: "var(--text-muted)" }}>
+              研究问题{attachmentCount > 0 ? ` · 附带 ${attachmentCount} 份本地研究上下文` : ""}
+            </div>
             <div className="leading-relaxed">{question}</div>
           </div>
 
@@ -76,22 +81,27 @@ export function LaunchModal({
             </div>
             <div>
               <span style={{ color: "var(--text-muted)" }}>模型：</span>
-              <span className="font-medium">DeepSeek V4.1 Flash</span>
+              <span className="font-medium">{model === "deepseek-ai/DeepSeek-V4.1-Flash" ? "DeepSeek V4.1 Flash" : model}</span>
             </div>
             <div>
-              <span style={{ color: "var(--text-muted)" }}>主研究预算上限：</span>
+              <span style={{ color: "var(--text-muted)" }}>本次预算上限：</span>
               <span className="font-semibold tabular-nums">¥{budgetCny.toFixed(2)}</span>
             </div>
             <div>
-              <span style={{ color: "var(--text-muted)" }}>独立审查预估额外费：</span>
-              <span className="tabular-nums">约 ¥0.10–0.20</span>
+              <span style={{ color: "var(--text-muted)" }}>个人账本余额：</span>
+              <span className="tabular-nums font-medium">
+                {pbudget?.enabled ? `¥${pbudget.remaining_cny.toFixed(2)} / ¥${pbudget.cap_cny.toFixed(2)}` : "未开启"}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-[12px] p-3 rounded-lg" style={{ background: "var(--info-bg)", color: "var(--info)" }}>
-            <ShieldAlert size={15} className="shrink-0 mt-0.5" />
+          <div
+            className="flex items-start gap-2 text-[12px] p-3 rounded-lg"
+            style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}
+          >
+            <ShieldAlert size={15} className="shrink-0 mt-0.5" style={{ color: "var(--text-primary)" }} />
             <span>
-              严格隔离承诺：客户端不会复用 P05-O 正式实验授权，也不会写入或消耗 P05-O 正式实验账本。
+              严格隔离承诺：运行于独立个人账本（<code className="font-mono-code">personal.sqlite3</code>）与独立运行目录，绝不共享或扣减 P05-O 正式实验账本。
             </span>
           </div>
 
@@ -103,8 +113,12 @@ export function LaunchModal({
               </div>
               <div className="space-y-1.5">
                 {blockers.map((b) => (
-                  <div key={b.code} className="p-2.5 rounded-lg text-[12px]" style={{ background: "var(--warn-bg)" }}>
-                    <div className="font-medium" style={{ color: "var(--warn)" }}>{b.title}</div>
+                  <div
+                    key={b.code}
+                    className="p-2.5 rounded-lg text-[12px]"
+                    style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-subtle)" }}
+                  >
+                    <div className="font-medium" style={{ color: "var(--text-primary)" }}>{b.title}</div>
                     <div className="mt-0.5" style={{ color: "var(--text-secondary)" }}>{b.detail}</div>
                   </div>
                 ))}
@@ -115,14 +129,14 @@ export function LaunchModal({
           {ready && (
             <label className="flex items-start gap-2 text-[12.5px] cursor-pointer">
               <input type="checkbox" checked={ackBudget} onChange={(e) => setAckBudget(e.target.checked)} className="mt-1" />
-              <span>我已知晓本次研究将调用模型 API 并产生费用（上限 ¥{budgetCny.toFixed(2)} + 独立审查费）。</span>
+              <span>我已知晓本次研究将调用模型 API 并记入独立个人账本（本次上限 ¥{budgetCny.toFixed(2)}）。</span>
             </label>
           )}
         </div>
 
         <div
           className="flex items-center justify-end gap-2.5 px-5 py-3.5"
-          style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--bg-canvas)" }}
+          style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--bg-sidebar)" }}
         >
           <button
             type="button"
@@ -139,8 +153,8 @@ export function LaunchModal({
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-opacity"
             style={{
               background: "var(--accent)",
-              color: "#FAF9F6",
-              opacity: ready && ackBudget ? 1 : 0.45,
+              color: "var(--accent-fg)",
+              opacity: ready && ackBudget ? 1 : 0.4,
               cursor: ready && ackBudget ? "pointer" : "not-allowed",
             }}
           >

@@ -11,6 +11,7 @@ import {
   Download,
   FileText,
   FlaskConical,
+  GitCompareArrows,
   GitFork,
   ListChecks,
   Maximize2,
@@ -36,6 +37,11 @@ interface ArtifactPanelProps {
   onClose: () => void;
   onExportMarkdown: () => void;
   onCloneDraft: (run: RunDetail) => void;
+  onCompareRun?: (runId: string) => void;
+  canRecomputeNav?: boolean;
+  navLoading?: boolean;
+  navError?: string | null;
+  onRecomputeNav?: () => void;
   theme: "light" | "dark";
 }
 
@@ -86,6 +92,11 @@ export function ArtifactPanel({
   onClose,
   onExportMarkdown,
   onCloneDraft,
+  onCompareRun,
+  canRecomputeNav = false,
+  navLoading = false,
+  navError = null,
+  onRecomputeNav,
   theme,
 }: ArtifactPanelProps) {
   const [selectedCodeId, setSelectedCodeId] = useState<string>(run.code_files[0]?.id || "");
@@ -119,6 +130,17 @@ export function ArtifactPanel({
           <StatusBadge status={run.status_info} compact />
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          {onCompareRun && (
+            <button
+              type="button"
+              onClick={() => onCompareRun(run.id)}
+              title="与其他研究进行指标与代码 Diff 对比"
+              className="p-1.5 rounded-md cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <GitCompareArrows size={14} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onCloneDraft(run)}
@@ -439,7 +461,16 @@ export function ArtifactPanel({
         )}
 
         {/* 4. CHARTS */}
-        {activeTab === "charts" && <ResearchCharts charts={run.charts} theme={theme} />}
+        {activeTab === "charts" && (
+          <ResearchCharts
+            charts={run.charts}
+            theme={theme}
+            canRecomputeNav={canRecomputeNav}
+            navLoading={navLoading}
+            navError={navError}
+            onRecomputeNav={onRecomputeNav}
+          />
+        )}
 
         {/* 5. CODE */}
         {activeTab === "code" && (

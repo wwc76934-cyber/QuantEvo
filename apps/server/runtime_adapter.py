@@ -103,14 +103,23 @@ def _read_p05o_ledger_readonly(repo_root: Path) -> dict[str, Any]:
 
 def _check_panel(repo_root: Path) -> dict[str, Any]:
     candidates = [
+        repo_root / ".lab" / "p04d" / "panel_long_2009_2025.parquet",
+        Path(r"D:\QuantProjects\QuantEvo\.lab\p04d\panel_long_2009_2025.parquet"),
         repo_root / ".lab" / "p04d" / "csi500_long_2009_2025.parquet",
         Path(r"D:\QuantProjects\QuantEvo\.lab\p04d\csi500_long_2009_2025.parquet"),
     ]
+    npz_candidates = [
+        repo_root / ".lab" / "p04d" / "wide_cache_2009_2025.npz",
+        Path(r"D:\QuantProjects\QuantEvo\.lab\p04d\wide_cache_2009_2025.npz"),
+    ]
     panel = next((p for p in candidates if p.is_file()), None)
+    wide_npz = next((p for p in npz_candidates if p.is_file()), None)
     return {
         "available": panel is not None,
         "dataset": "中证500动态历史面板 (2009–2025)",
         "size_mb": round(panel.stat().st_size / (1024 * 1024), 1) if panel else None,
+        "wide_cache_ready": wide_npz is not None,
+        "wide_cache_mb": round(wide_npz.stat().st_size / (1024 * 1024), 1) if wide_npz else None,
     }
 
 
@@ -146,10 +155,11 @@ def _git_info(repo_root: Path) -> dict[str, Any]:
 class RuntimeAdapter:
     """Inspects local capabilities and provides safe, isolated control-plane hooks."""
 
-    def __init__(self, repo_root: Path, personal_lab_dir: Path):
+    def __init__(self, repo_root: Path, personal_lab_dir: Path, personal_budget: Any = None):
         self.repo_root = Path(repo_root)
         self.personal_lab_dir = Path(personal_lab_dir)
         self.personal_lab_dir.mkdir(parents=True, exist_ok=True)
+        self.personal_budget = personal_budget
         self._processes: dict[str, subprocess.Popen[Any]] = {}
 
     def get_capabilities(self) -> dict[str, Any]:
@@ -159,18 +169,39 @@ class RuntimeAdapter:
         p05o_ledger = _read_p05o_ledger_readonly(self.repo_root)
         git = _git_info(self.repo_root)
 
-        allow_paid_flag = os.environ.get("QUANTEVO_UI_ALLOW_PERSONAL_PAID", "").strip() == "1"
-        try:
-            personal_cap = float(os.environ.get("QUANTEVO_UI_PERSONAL_BUDGET_CNY", "0") or 0.0)
-        except ValueError:
-            personal_cap = 0.0
+        if self.personal_budget is not None:
+            pbudget = self.personal_budget.get_status()
+            allow_paid_flag = bool(pbudget["enabled"])
+            personal_cap = float(pbudget["cap_cny"])
+        else:
+            allow_paid_flag = os.environ.get("QUANTEVO_UI_ALLOW_PERSONAL_PAID", "").strip() == "1"
+            try:
+                personal_cap = float(os.environ.get("QUANTEVO_UI_PERSONAL_BUDGET_CNY", "0") or 0.0)
+            except ValueError:
+                personal_cap = 0.0
+            pbudget = {
+                "enabled": allow_paid_flag and personal_cap > 0,
+                "cap_cny": personal_cap if allow_paid_flag else 0.0,
+                "per_run_default_cny": 1.0,
+                "spent_cny": 0.0,
+                "remaining_cny": personal_cap if allow_paid_flag else 0.0,
+                "tickets": 0,
+                "ledger_name": "personal.sqlite3",
+                "isolated_from_p05o": True,
+            }
 
         blockers: list[dict[str, str]] = []
         if not allow_paid_flag or personal_cap <= 0:
             blockers.append({
                 "code": "PERSONAL_PAID_AUTHORIZATION_LOCKED",
-                "title": "真实付费研究默认关闭（保护 P05-O 研究预算）",
-                "detail": "UI 客户端不复用 P05-O 正式实验授权，也不会写入 .lab/p05o 账本。如需发起个人付费研究，请在独立个人预算目录下显式设置 QUANTEVO_UI_ALLOW_PERSONAL_PAID=1 与 QUANTEVO_UI_PERSONAL_BUDGET_CNY。",
+                "title": "个人独立预算未开启（保护 P05-O 研究预算）",
+                "detail": "UI 客户端严禁共享或写入 .lab/p05o 正式账本。如需发起个人付费研究，请在「设置与环境」开启独立个人预算并设定额度上限（将单独记入 personal.sqlite3）。",
+            })
+        elif float(pbudget.get("remaining_cny", 0.0)) < 0.10:
+            blockers.append({
+                "code": "PERSONAL_BUDGET_EXHAUSTED",
+                "title": "个人独立账本余额不足",
+                "detail": f"个人账本已使用 ¥{pbudget['spent_cny']:.4f} / 上限 ¥{pbudget['cap_cny']:.2f}，请调整个人上限后再启动。",
             })
         if not secret["configured"]:
             blockers.append({
@@ -200,14 +231,16 @@ class RuntimeAdapter:
         can_launch_live = len(blockers) == 0
         return {
             "checked_utc": _utc(),
-            "app_version": "QuantEvo UI-01 (Stage 1)",
+            "app_version": "QuantEvo UI-02 (Stage 2)",
             "workspace_name": self.repo_root.name,
             "git": git,
             "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
             "offline_archive_ready": True,
             "live_research_ready": can_launch_live,
+            "nav_recompute_ready": bool(docker["running"] and docker["pi_image_ready"] and panel.get("wide_cache_ready")),
             "paid_execution_enabled": allow_paid_flag and personal_cap > 0,
             "personal_budget_cap_cny": personal_cap if allow_paid_flag else 0.0,
+            "personal_budget": pbudget,
             "p05o_isolation": {
                 "isolated": True,
                 "note": "产品层运行在独立 worktree 与独立 SQLite 会话库，严格禁止读写或共享 P05-O 正式实验账本与运行目录。",

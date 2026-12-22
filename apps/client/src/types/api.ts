@@ -83,6 +83,41 @@ export interface CodeFile {
   content: string;
 }
 
+export interface DailyNavPayload {
+  run_id: string;
+  code_sha256: string;
+  computed_utc: string;
+  engine: string;
+  benchmark_name: string;
+  total_trading_days: number;
+  sampled_points: number;
+  start_date: string;
+  end_date: string;
+  summary: {
+    final_nav: number;
+    final_bench_nav: number;
+    final_excess_nav: number;
+    max_drawdown: number;
+    max_drawdown_date: string;
+    excess_max_drawdown: number;
+    excess_max_drawdown_date: string;
+    recomputed_ann_excess: number | null;
+    archived_ann_excess: number | null;
+    consistent_with_archive: boolean | null;
+    recomputed_ir: number | null;
+    recomputed_sharpe: number | null;
+  };
+  series: {
+    dates: string[];
+    nav: number[];
+    bench_nav: number[];
+    excess_nav: number[];
+    drawdown: number[];
+    excess_drawdown: number[];
+  };
+  yearly_table: Record<string, unknown>[];
+}
+
 export interface ChartsPayload {
   period_ic: {
     categories: string[];
@@ -112,6 +147,7 @@ export interface ChartsPayload {
     sample_period: string;
   } | null;
   has_daily_nav: boolean;
+  daily_nav?: DailyNavPayload | null;
   nav_notice: string;
 }
 
@@ -119,6 +155,9 @@ export interface RunDetail extends RunSummary {
   panel_sha256: string | null;
   roles: Record<string, string>;
   preregistration: Record<string, unknown>;
+  can_pause?: boolean;
+  can_resume?: boolean;
+  attachments?: AttachmentItem[];
   cost_breakdown: {
     research_cny: number;
     reference_cny: number;
@@ -180,8 +219,44 @@ export interface ProductSession {
   starred: boolean;
   archived: boolean;
   messages: SessionMessage[];
+  attachment_ids?: string[];
   created_utc: string;
   updated_utc: string;
+}
+
+export interface AttachmentItem {
+  id: string;
+  filename: string;
+  ext: string;
+  size_bytes: number;
+  sha256: string;
+  uploaded_utc: string;
+  analysis: {
+    kind: string;
+    summary: string;
+    rows?: number;
+    cols?: number;
+    columns?: string[];
+    numeric_columns?: string[];
+    date_range?: [string, string] | null;
+    lines?: number;
+    functions?: string[];
+    syntax_ok?: boolean;
+    preview?: string;
+    privacy_note?: string;
+  };
+}
+
+export interface PersonalBudgetStatus {
+  enabled: boolean;
+  cap_cny: number;
+  per_run_default_cny: number;
+  spent_cny: number;
+  remaining_cny: number;
+  tickets: number;
+  ledger_name: string;
+  isolated_from_p05o: boolean;
+  updated_utc?: string | null;
 }
 
 export interface Capabilities {
@@ -192,8 +267,10 @@ export interface Capabilities {
   python_version: string;
   offline_archive_ready: boolean;
   live_research_ready: boolean;
+  nav_recompute_ready?: boolean;
   paid_execution_enabled: boolean;
   personal_budget_cap_cny: number;
+  personal_budget?: PersonalBudgetStatus;
   p05o_isolation: {
     isolated: boolean;
     note: string;
@@ -217,6 +294,8 @@ export interface Capabilities {
     available: boolean;
     dataset: string;
     size_mb: number | null;
+    wide_cache_ready?: boolean;
+    wide_cache_mb?: number | null;
   };
   api_credentials: {
     configured: boolean;
@@ -238,13 +317,59 @@ export interface Capabilities {
   blockers: { code: string; title: string; detail: string }[];
 }
 
+export interface CompareResponse {
+  runs: {
+    id: string;
+    slug: string;
+    stage: string;
+    title: string;
+    question: string;
+    harness: string | null;
+    model: string | null;
+    status_info: StatusInfo;
+    verdict: string | null;
+    valid_complete: boolean;
+    checks_passed: number;
+    checks_total: number;
+    checks: Record<string, boolean>;
+    cost_cny: number | null;
+    seconds: number | null;
+    calls: number | null;
+  }[];
+  metric_rows: {
+    key: string;
+    label: string;
+    format: "ic" | "pct" | "num" | "turn" | "cny" | "sec";
+    higher_better: boolean;
+    values: (number | null)[];
+    delta_b_minus_a: number | null;
+  }[];
+  period_overlay: {
+    categories: string[];
+    series: { run_id: string; label: string; values: (number | null)[] }[];
+  };
+  check_keys: { key: string; label: string }[];
+  code_diff: {
+    left_run: string;
+    right_run: string;
+    left_file: string;
+    right_file: string;
+    identical: boolean;
+    added_lines: number;
+    removed_lines: number;
+    unified_lines: string[];
+    left_code: string;
+    right_code: string;
+  } | null;
+}
+
 export interface AskResponse {
   run_id: string;
   question: string;
   answer_markdown: string;
-  evidence: Record<string, unknown>;
-  gates: { label: string; comparison: string; passed: boolean }[];
-  verdict: string | null;
-  status_info: StatusInfo;
+  evidence: Record<string, unknown> | string[];
+  gates?: { label: string; comparison: string; passed: boolean }[];
+  verdict?: string | null;
+  status_info?: StatusInfo;
   scope: string;
 }

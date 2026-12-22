@@ -136,4 +136,51 @@ describe("QuantEvo Client UI-01", () => {
     render(<App />);
     expect(await screen.findByText("本地研究草稿已就绪（零费用）")).toBeInTheDocument();
   });
+
+  it("navigates to Compare view and Settings personal budget panel cleanly", async () => {
+    const mockCompare = {
+      runs: [
+        { ...mockRuns.runs[0], harness: "E1", checks_passed: 7, checks_total: 7 },
+        { ...mockRuns.runs[0], id: "p05o:trend-c", slug: "trend-c", stage: "p05o", title: "趋势平滑度对比", harness: "O", checks_passed: 5, checks_total: 7 },
+      ],
+      metric_rows: [{ key: "mean_ic", label: "主因子全期 Rank IC", format: "ic", higher_better: true, values: [0.00668, 0.01412], delta_b_minus_a: 0.00744 }],
+      period_overlay: { categories: ["全期"], series: [] },
+      check_keys: [{ key: "engineering", label: "工程与格式校验" }],
+      code_diff: {
+        left_run: "p05k:h1-e1",
+        right_run: "p05o:trend-c",
+        left_file: "h1-e1/exp1.py",
+        right_file: "trend-c/exp1.py",
+        identical: false,
+        added_lines: 3,
+        removed_lines: 2,
+        unified_lines: ["@@ -1,2 +1,3 @@", "-old = 1", "+new = 2"],
+        left_code: "",
+        right_code: "",
+      },
+    };
+    const twoRuns = {
+      ...mockRuns,
+      total: 2,
+      runs: [mockRuns.runs[0], { ...mockRuns.runs[0], id: "p05o:trend-c", slug: "trend-c", stage: "p05o", title: "趋势平滑度对比" }],
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const u = String(url);
+        if (u.includes("/api/capabilities")) return new Response(JSON.stringify(mockCaps), { status: 200, headers: { "Content-Type": "application/json" } });
+        if (u.includes("/api/compare")) return new Response(JSON.stringify(mockCompare), { status: 200, headers: { "Content-Type": "application/json" } });
+        if (u.includes("/api/runs")) return new Response(JSON.stringify(twoRuns), { status: 200, headers: { "Content-Type": "application/json" } });
+        if (u.includes("/api/sessions")) return new Response(JSON.stringify({ sessions: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+        return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+      })
+    );
+    render(<App />);
+    fireEvent.click(await screen.findByText("研究对比"));
+    expect(await screen.findByText("研究版本对比与代码差异")).toBeInTheDocument();
+    expect(await screen.findByText("主因子源码差异（A vs B）")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("设置与环境"));
+    expect(await screen.findByText("个人独立预算账本（与 P05-O 完全解耦）")).toBeInTheDocument();
+  });
 });

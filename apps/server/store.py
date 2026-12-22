@@ -40,10 +40,14 @@ class SessionStore:
                     archived INTEGER NOT NULL DEFAULT 0,
                     deleted INTEGER NOT NULL DEFAULT 0,
                     messages_json TEXT NOT NULL DEFAULT '[]',
+                    attachments_json TEXT NOT NULL DEFAULT '[]',
                     created_utc TEXT NOT NULL,
                     updated_utc TEXT NOT NULL
                 )"""
             )
+            cols = {r[1] for r in db.execute("PRAGMA table_info(sessions)").fetchall()}
+            if "attachments_json" not in cols:
+                db.execute("ALTER TABLE sessions ADD COLUMN attachments_json TEXT NOT NULL DEFAULT '[]'")
 
     def _row_to_dict(self, row: sqlite3.Row) -> dict[str, Any]:
         return {
@@ -59,6 +63,7 @@ class SessionStore:
             "starred": bool(row["starred"]),
             "archived": bool(row["archived"]),
             "messages": json.loads(row["messages_json"] or "[]"),
+            "attachment_ids": json.loads(row["attachments_json"] or "[]") if "attachments_json" in row.keys() else [],
             "created_utc": row["created_utc"],
             "updated_utc": row["updated_utc"],
         }
@@ -97,6 +102,7 @@ class SessionStore:
         model: str = "deepseek-ai/DeepSeek-V4.1-Flash",
         budget_cny: float = 1.5,
         messages: list[dict[str, Any]] | None = None,
+        attachment_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         sid = f"s-{secrets.token_hex(5)}"
         now = _utc()
@@ -105,14 +111,15 @@ class SessionStore:
         init_msgs = messages if messages is not None else [
             {"id": f"m-{secrets.token_hex(4)}", "role": "user", "content": clean_q, "created_utc": now}
         ]
+        atts = list(attachment_ids or [])
         with closing(sqlite3.connect(self.db_path, timeout=15)) as db, db:
             db.execute(
                 """INSERT INTO sessions
-                   (id, title, question, kind, linked_run_id, mode, harness, model, budget_cny, starred, archived, deleted, messages_json, created_utc, updated_utc)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?)""",
+                   (id, title, question, kind, linked_run_id, mode, harness, model, budget_cny, starred, archived, deleted, messages_json, attachments_json, created_utc, updated_utc)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, ?)""",
                 (
                     sid, auto_title, clean_q, kind, linked_run_id, mode, harness, model,
-                    float(budget_cny), json.dumps(init_msgs, ensure_ascii=False), now, now,
+                    float(budget_cny), json.dumps(init_msgs, ensure_ascii=False), json.dumps(atts, ensure_ascii=False), now, now,
                 ),
             )
         return self.get_session(sid)  # type: ignore[return-value]
@@ -127,15 +134,17 @@ class SessionStore:
         question: str | None = None,
         linked_run_id: str | None = None,
         kind: str | None = None,
+        attachment_ids: list[str] | None = None,
     ) -> dict[str, Any] | None:
         cur = self.get_session(session_id)
         if not cur:
             return None
         now = _utc()
+        atts = list(attachment_ids) if attachment_ids is not None else cur.get("attachment_ids", [])
         with closing(sqlite3.connect(self.db_path, timeout=15)) as db, db:
             db.execute(
                 """UPDATE sessions SET
-                    title = ?, question = ?, kind = ?, linked_run_id = ?, starred = ?, archived = ?, updated_utc = ?
+                    title = ?, question = ?, kind = ?, linked_run_id = ?, starred = ?, archived = ?, attachments_json = ?, updated_utc = ?
                    WHERE id = ? AND deleted = 0""",
                 (
                     title.strip() if title is not None else cur["title"],
@@ -144,6 +153,7 @@ class SessionStore:
                     linked_run_id if linked_run_id is not None else cur["linked_run_id"],
                     int(starred) if starred is not None else int(cur["starred"]),
                     int(archived) if archived is not None else int(cur["archived"]),
+                    json.dumps(atts, ensure_ascii=False),
                     now,
                     session_id,
                 ),
