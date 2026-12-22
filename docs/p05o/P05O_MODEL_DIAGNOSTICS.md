@@ -1,9 +1,26 @@
-# 模型诊断
+# 模型与推理预算诊断
 
-[只读目录快照](../../experiments/p05o/available.json)记录 92 个条目，其中包括 deepseek-ai/DeepSeek-V4.1-Flash、DeepSeek-V4-Pro、GLM-5.2、GLM-5.3 及 GLM-5.3-Flash。目录可见仅能证明列出该型号。未验证余额、付费推理、工具调用或实际响应模型，不推断模型优劣。
+[免费目录](../../experiments/p05o/available.json)共 92 个条目，含 DeepSeek V4.1 Flash、V4 Pro、GLM-5.2、GLM-5.3 与 GLM-5.3-Flash。核对 [SiliconFlow 接口](https://docs.siliconflow.cn/docs/api/chat-completions-post)、[Flash 模型页](https://cloud-rd.siliconflow.cn/models/deepseek-ai%2FDeepSeek-V4.1-Flash)与[价格页](https://www.siliconflow.cn/pricing)。GLM 只核对目录，没有执行付费探测。未用 V3.2 或 Qwen2。
 
-核对 [SiliconFlow 对话接口](https://docs.siliconflow.cn/docs/api/chat-completions-post)、[Flash 模型页](https://cloud-rd.siliconflow.cn/models/deepseek-ai%2FDeepSeek-V4.1-Flash) 和 [价格页](https://www.siliconflow.cn/pricing)。本阶段只为 Flash 短诊断显式开启 enable_thinking，正式研究均关闭。Pro 为优先高能力候选。GLM 仅核对目录，未纳入付费清单。未使用 DeepSeek V3.2 或 Qwen2。
+在十二场研究结束后，三种模式各收到同一份[短题和 submit 工具定义](../../quantevo/p05o/diagnostics.py)，要求设计成交股数延迟效应、给出公式、反证和窗口，处理字段冲突并解读合成组合。三次均返回预期模型身份和完整工具参数，未见中断。可见自由文本均为零，答案在参数里。
 
-[诊断程序](../../quantevo/p05o/diagnostics.py)在正式对照后运行。每种模式一个相同的合成工具请求，最多 4096 输出 token，观察经济假设、表达式、嵌套窗口、反证、结构化调用、字段冲突修复和组合解释。分别存储请求 token、总输出 token、供应商报告的推理 token、可见字符、参数字符、调用次数与结算金额。未报告推理细分时留空。工具参数长度不等同于 token。响应中断或工具参数不全如实保留，不补抽。
+|模式|输入 token|总生成 token|推理 token|非推理差额|参数字符|秒|元|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|Flash 关|528|455|0|455|691|4.375|0.004696|
+|Flash 开|552|7409|6848|561|828|44.532|0.060376|
+|V4 Pro 关|537|469|0|469|746|11.703|0.017700|
 
-当前三种模式均未发起计费请求，费用为零。未测量推理开关效果，不能判定模型能力是否仍是主要瓶颈。
+请求的 max_tokens 为 4096。开启思考时供应商报告的总生成量包含 6848 个推理 token，超出该参数的数字。上表保留原始计数，按差额列示非推理部分，未将字符数换算成工具 token。三笔均低于单次保守预占，诊断总计 0.082772 元。
+
+|核对项|Flash 关|Flash 开|V4 Pro 关|
+|---|---|---|---|
+|经济假设|提出成交扩张后定价延迟|明确数量与价格冲击的竞争解释|提出滞后量价关联|
+|工具及两条公式|调用完整，使用不支持的回归符号 ~|调用完整，两式均可解析，各需 15 行|调用完整，使用 ~，表达式未直接实现文字中的滞后|
+|另问 20 日波动再滞后 5 日|26，正确|26，正确|46，错误|
+|反证设计|换成金额，仍混合量价|金额变化减股数变化，构造均价竞争项|拟将金额加入回归，接口不能直接执行|
+|字段冲突|提出补声明，亦建议改用金额，后者将改变题意|要求补声明并重算，无法取得则标注代理并降级|建议金额除以后复权收盘价近似股数，口径不成立|
+|组合解释|区分毛超额已负、成本侵蚀及未测反向|边界较完整，Beta 接近一仍不能单独排除风险解释|混淆基准超额与无风险收益，过度外推策略无价值|
+
+仅 Flash 开启思考同时满足本次可解析公式与独立窗口问题，费用约为关闭时的 12.9 倍。一次合成题不支持模型优劣排序。对两个相关系数各自的显著性作比较，也不能代替直接检验两者之差。正式批次未使用这些回答。
+
+[脱敏回答与用量](../../experiments/p05o/diagnostics.json) · [独立解析结果](../../experiments/p05o/reconciliation.json)

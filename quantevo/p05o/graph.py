@@ -37,7 +37,9 @@ class Graph:
 
     def walk(self,t,outer=False):
         if isinstance(t,ast.Name) and t.id in FIELDS and t.id!='industry_id':
-            return self.emit("d["+repr(t.id)+"]",1,frozenset([t.id]))
+            # The physical cache stores most columns as float32. Promote before
+            # doing arithmetic, since casts after rolling/ranking are too late.
+            return self.emit("d["+repr(t.id)+"].astype(\"float64\")",1,frozenset([t.id]))
         if isinstance(t,ast.Constant) and type(t.value) in (int,float) and abs(t.value)<=1e8:
             return Node(repr(t.value),0,frozenset())
         if isinstance(t,ast.UnaryOp) and isinstance(t.op,ast.USub):

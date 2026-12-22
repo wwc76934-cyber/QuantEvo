@@ -21,7 +21,8 @@ def observed(task,row):
     failed={e['after'] for e in s.get('failures',[])}
     failed.update(e['call'] for e in events if e.get('error'))
     failed.update(e['after'] for e in s.get('drafts',{}).values() if e.get('errors'))
-    failed.update(t['call'] for t in s['tools'] if 'call' in t and not t['eligible'])
+    failed.update(t['at_call'] for t in s['tools'] if not t['eligible'] or t.get('duplicate_of') or t.get('different_sample'))
+    failed.update(n for n,_ in s.get('denials',[]))
     invalid=[(e['action'],e['error']) for e in events if e.get('error')]
     repeat=max(sum(e['repeat']>0 for e in s.get('failures',[])),len(invalid)-len(set(invalid)))
     dest=OUT/'runs'/task

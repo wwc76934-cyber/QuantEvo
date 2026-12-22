@@ -1,0 +1,17 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    high = d['hfq_high'].astype('float64')
+    low = d['hfq_low'].astype('float64')
+    close = d['hfq_close'].astype('float64')
+    w = 20
+    hi = high.rolling(w, min_periods=w).max()
+    lo = low.rolling(w, min_periods=w).min()
+    rng = hi - lo
+    pos = (close - lo) / rng.where(rng != 0)
+    pos = pos.where(np.isfinite(pos))
+    main = (-pos).astype('float64')
+    challenge = pos.astype('float64')
+    return main, challenge

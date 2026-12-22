@@ -1,0 +1,54 @@
+{
+  "ticket": "k-shock-c-draft-1",
+  "kind": "draft",
+  "dossier": "65af7ad6fa2d9e011fb35e35c49c34c767395a6f7493cdd4130d9d5b57f6cd9b",
+  "response": "df69297378fffe3140930bbd98bc1f3f90aba53fe6bbef24e595e921a04b6028",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将 exp1 与 exp2 的 corr_low_turn60 正相关正确解释为高分对应较低原始换手，但“主项与五日反转相关约零点二七、与十日波动相关约零点三三……说明其负向预测很大程度与短期反转和波动暴露重叠”把相关暴露当作重叠比例证据；exp1 的 corr_ret5=0.267、corr_vol10=0.3346 只说明信号与这些变量相关，不能说明“很大程度”或解释比例。报告还称“组合贝塔约零点九八，接近市场暴露，超额为负并非来自低贝塔，而是选股方向本身错误”，但 exp3 的 beta=0.9781 是事后估计，不能据此排除低贝塔或其他风险暴露对超额的解释。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛被逐项核对：exp1 mean_ic=-0.02985、nw_t10=-7.4224、early/mid/late 均为负（-0.03348/-0.02655/-0.02777）、partial_ic=-0.02706、partial_t=-9.424、full_ic=-0.0126、full_ctrl_t10=-5.21，均未通过；exp3 excess_1x=-0.1279、excess_2x=-0.1704 未通过；仅 exp2 challenge.mean_ic=0.02555、nw_t10=8.5645 通过。因此拒绝的是事前联合历史命题，而非证明总体零效应。"
+    },
+    "balance": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告正确列出 exp2 的早期/中期/晚期 IC 为 0.03336/0.02252/0.01595 且均显著，也承认“反证本身也只是同一比值的变换，不能独立证明因果”；但“说明数据更支持过度反应与低换手溢价，而非信息持续扩散”把同一比值变换后的符号结果提升为对竞争机制的偏好，超出证据。exp1 的 corr_low_turn60=0.0988、exp2 的 corr_low_turn60=0.0898 只支持与低换手指标的正相关，不能单独证明低换手溢价机制；exp1 的 causal_high_vol_ic=-0.04116 与 causal_low_vol_ic=-0.02036 也只是按市场日期分组的观察，不能证明波动机制。"
+    },
+    "limits": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告提到 coverage=0.8378、未做前瞻可用性掩码、成分调整可能机械抬高换手率，也列出 exp3 turnover=17.7149、excess_0x=-0.0821、excess_1x=-0.1279、excess_2x=-0.1704，覆盖了部分风险与成本；但“控制后系数明显缩小”把 exp1 full_ic=-0.0126 相对 mean_ic=-0.02985 的下降表述为系数解释，而合同规定 partial/full 是信号残差后的 Rank IC，不是回归系数，也不能衡量 ret5 等解释的比例。报告未明确说明 exp2 的 full_ctrl_t10=6.429 是残差 IC 的 NW t 而非系数 t，也未充分限定“低换手溢价”与“过度反应”只是替代解释假设。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告完整列出七项门槛、分期 NW t 与 exp3 成本档位，并正确写明“每个 t 值只检验对应时期内的日度 Rank IC 均值。期间差异未检验”；但“控制后系数明显缩小”与合同“Partial/full：先回归信号……再计算残差 Rank IC……t 是 NW t of that IC series，never a coefficient t”不一致。报告还称“超额为负并非来自低贝塔，而是选股方向本身错误”，把事后 beta=0.9781 与负超额作因果归因，属于未支持断言。"
+    }
+  }
+}

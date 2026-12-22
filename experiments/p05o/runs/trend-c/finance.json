@@ -1,0 +1,100 @@
+{
+  "ticket": "k-trend-c-final-finance",
+  "kind": "finance",
+  "dossier": "c5437531706f48f00d26c471dcdd86abd6374ac1af21d71acb813ef0ad9b5486",
+  "response": "7236e10f644e4c75b372f3297ad3c96e8baf5346b859cd43ab7656efa4d03aab",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "源码与封存定义一致：exp1 为 rank(mean(abs(ret1),20)/std(ret1,20))，exp2 为 rank(-abs(mean(ret1,20)/std(ret1,20)))，均用 hfq_close 的简单日收益、20 日完整窗口、ddof=1、零分母置缺失、无 epsilon；先按 active 与两信号有限性构造共同掩码，再排名并二次要求共同截面≥40，保留 NaN。目标为 open(t+6)/open(t+1)-1，信号仅用 t 及以前收盘信息，无前视可用性掩码。exp3 与 exp1 哈希相同，回测为同一主项。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计对称：主项与同样本反证共用活跃样本、共同有限掩码、20 日窗口与同一前瞻标签；部分控制（规模、行业、beta）与完整控制（规模、行业、low_turn60、vol10、ret5，不含 beta）均先对信号做截面回归取残差再算 Rank IC，t 为日度 IC 的 NW t(10)，不是系数 t。分期仅报告各期符号与各自 NW t，未声称期间差异显著。组合为 2017–25 双周 Top50，含 0x/1x/2x 成本与换手。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项事前门槛均有对应证据：主项 mean_ic=0.00516<0.01、nw_t10=1.8444<2；三期符号为 +0.01368、-0.00379、+0.00144，中期为负；partial_ic=0.00616、partial_t=3.108 通过；full_ic=0.00452、full_ctrl_t10=2.507 通过；excess_1x=-0.094、excess_2x=-0.1376 均未通过；反证 mean_ic=0.01505、nw_t10=4.0073 通过。覆盖 3880 日、coverage=1.0、prefix 差异为 0，缺失与 min_names 处理可核对。"
+    },
+    "interpretation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "总体拒绝七项联合门槛的窄结论有据，但报告存在超出证据的表述：称反证“直接支持非单调竞争解释，即方向性漂移而非无符号效率才是信息载体”，以及“更倾向认为效率本身并非独立信息源”。exp2 的 full_ctrl_t10=1.046、full_ic=0.0025 并不显著，且残差 IC 不能度量 ret5 等控制解释的比例，也不能证明独立信息源或因果载体；exp1 的 full_ctrl_t10=2.507 反而显示完整控制后仍有残余。报告称“主项虽在完整控制后仍显著”与自身门槛一致，但“效率本身并非独立信息源”属于未检验的独立性/机制断言。另“组合贝塔接近一，未做中性化，因此负超额不能简单归因于成本，选股方向本身即不利”中，0x 超额 -0.0473 支持成本前已为负，但 beta=0.9563 不能单独证明选股方向不利或排除市场暴露。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按封存七项联合历史门槛，主项未过 mean_ic≥0.01（0.00516）、nw_t10≥2（1.8444）、三期均正（中期 -0.00379）与组合 1x/2x 超额为正（-0.094/-0.1376）；虽 partial 与 full 通过、反证通过，七项未全部满足，故联合命题被拒绝。此为门槛判定，不是总体零假设检验，也不证明无机制。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合 exp3 与主项同哈希，2017–25 双周 Top50；excess_1x=-0.094、excess_2x=-0.1376，均不为正，且 excess_0x=-0.0473、turnover=17.3262、ir=-1.376、sharpe=-0.3027、beta=0.9563。按“1x 与 2x 成本下年化超额均为正”的组合压力规则，未通过。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存笔记事前固定了主项与反证公式、方向（高分预测高收益）、目标 open(t+6)/open(t+1)-1、21 行窗口、current 历史、min_names=40、无插补与七项拒绝标准；实际源码、哈希与报告门槛逐项对应，未见结果后改目标或换主项。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "检查实际代码：ret1 用 hfq_close 与其 shift(1) 且分母非零；abs 后 20 日均值与 ddof=1 标准差；x4 为零时置缺失；漂移项为 mean(ret1,20)/std 后取负绝对值；rank 为 average pct；active=(in_csi500==1)&(tradable==1)，共同有限掩码在排名前构造，排名后再次要求≥40；返回 float64 且保留 NaN。未发现重复角色、前视或未登记填充。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2 为封存登记的同样本反证：同一 hfq_close、同一 20 日窗口、同一 active 与共同有限掩码、同一前瞻标签，仅将主项无符号效率替换为 -abs(mean(ret1,20)/std(ret1,20))；其 mean_ic=0.01505、nw_t10=4.0073，三期均正（0.02142、0.01443、0.00457），构成真实匹配对照而非事后替换样本。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "部分控制含规模、行业、beta；完整控制含规模、行业、low_turn60、vol10、ret5 且不含 beta，符合固定评估合同；控制只对信号截面回归取残差，未加入收益侧或改变 active 规则。exp1 partial_ic=0.00616、partial_t=3.108，full_ic=0.00452、full_ctrl_t10=2.507；exp2 full_ctrl_t10=1.046 不显著。报告未把残差 IC 当作系数 t，也未声称持有组合中性；但解释段对“独立信息源”的措辞超出控制检验能力，已在 interpretation 记录。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 与主项同哈希 007df6920e2af29d，为 2017–25 双周 Top50 多头组合；报告 turnover=17.3262、beta=0.9563、excess_0x=-0.0473、excess_1x=-0.094、excess_2x=-0.1376、ir=-1.376、sharpe=-0.3027，覆盖 0x/1x/2x 压力且未以正收益作为质量门槛。组合规则本身未通过，但执行与成本评估完整，无收益挑选迹象。"
+    }
+  }
+}

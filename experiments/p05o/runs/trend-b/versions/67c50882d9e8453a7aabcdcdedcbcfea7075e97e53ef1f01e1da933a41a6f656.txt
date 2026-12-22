@@ -1,0 +1,22 @@
+import numpy as np
+import pandas as pd
+
+
+def _efficiency(d):
+    close = d['hfq_close'].astype('float64')
+    ret = close.pct_change(fill_method=None)
+    absret = ret.abs()
+    var = absret.rolling(20, min_periods=20).sum()
+    net = close / close.shift(20) - 1.0
+    eff = net.abs() / var
+    eff = eff.where(var > 0)
+    sgn = np.sign(net)
+    sgn = sgn.where(net != 0)
+    return sgn * eff
+
+
+def signals(d):
+    e = _efficiency(d)
+    main = e.astype('float64')
+    challenge = (-e).astype('float64')
+    return main, challenge

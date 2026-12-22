@@ -17,3 +17,9 @@
 |[AlphaBench 31bb94b](https://github.com/CityU-MLO/AlphaBench/blob/31bb94bbb7744177c51c9d011e07c31e3092b93e/ffo/backtest/qlib/import_custom_factor.py) 和 [ICLR 2026 论文](https://proceedings.iclr.cc/paper_files/paper/2026/hash/4f3820576130a8f796ddbf204c841487-Abstract-Conference.html)|从表达式列表生成 Qlib handler。O 只在独立工作区生成执行文件，避免写入全局库。|
 
 以上是实现阅读与架构取舍，未引入外部框架、训练或复现其论文成绩。
+
+## 实测后的取舍
+
+在四道独立题面上，O 四次完成计算，联合预检三次，原 N 一次。原生工具减少了模型重复登记字段、计算窗口、维护 JSON 的负担。收益主要停在执行阶段。区间位置题暴露了反证预期方向与统一门槛之间的冲突，成交价格题暴露了缺少原始收盘价时的可识别性问题。两者需要在开题时明确，不能通过调整回测后的判据弥补。
+
+下一步优先给数据依赖附加单位与复权口径，在提交前把拒绝定位到具体段落和证据，并区分提议、已完成检验与机制断言。先在独立题面上验证，不能用本次错误直接生成答案。详见[逐场复盘](P05O_RESEARCH_CASES.md)。

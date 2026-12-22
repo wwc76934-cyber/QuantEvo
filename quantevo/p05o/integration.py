@@ -45,7 +45,7 @@ def run():
             assert 'method' in s['parts']
             log[arm]=dict(panel=s['panel_kind'],sealed=True,actions=s['native_calls'],
                           accepted=[t['name'] for t in s['tools']])
-    publish(OUT/'synthetic_pi.json',log)
+    publish(OUT/'post_study'/'synthetic_pi.json',log)
 
 
 if __name__=='__main__':run()

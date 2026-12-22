@@ -1,0 +1,29 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    high = d['hfq_high'].astype('float64')
+    low = d['hfq_low'].astype('float64')
+    close = d['hfq_close'].astype('float64')
+    w = 20
+    hi = high.rolling(w, min_periods=w).max()
+    lo = low.rolling(w, min_periods=w).min()
+    rng = hi - lo
+    pos = (close - lo) / rng.where(rng != 0)
+    pos = pos.where(np.isfinite(pos))
+    main = (-pos).astype('float64')
+    challenge = pos.astype('float64')
+    return main, challenge
+
+import numpy as np
+def compute(d):
+    a,b=signals(d)
+    active=(d['in_csi500']==1)&(d['tradable']==1)
+    joint=(active) & np.isfinite(a) & np.isfinite(b)
+    joint=joint.where(joint.sum(axis=1)>=40,False,axis=0)
+    a,b=a.where(joint),b.where(joint)
+    
+    joint=joint & np.isfinite(a) & np.isfinite(b)
+    joint=joint.where(joint.sum(axis=1)>=40,False,axis=0)
+    return a.where(joint).astype("float64")
