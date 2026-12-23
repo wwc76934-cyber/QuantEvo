@@ -1,0 +1,555 @@
+{
+  "research_id": "eval_r1_gap_reversal_fade_A1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，个股在发生隔夜跳空后当日日内收益朝相反方向回吐的耦合强度（即隔夜涨跌与同日日内修正的负向协同关系）是否具有独立于传统短期反转与换手率的五日预测价值？请自主设计可证伪假设、低换手表达、具有明确金融语义的反证实验，并检验真实双周交易成本。",
+  "mode": "A1_IndependentMultistart",
+  "created_utc": "2026-12-23T13:51:01Z",
+  "selected_experiment_id": "node-01",
+  "stop_reason": "round_2_retries_exhausted",
+  "node_count": 1,
+  "nodes": [
+    {
+      "research_id": "eval_r1_gap_reversal_fade_A1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股在发生隔夜跳空后当日日内收益朝相反方向回吐的耦合强度（即隔夜涨跌与同日日内修正的负向协同关系）是否具有独立于传统短期反转与换手率的五日预测价值？请自主设计可证伪假设、低换手表达、具有明确金融语义的反证实验，并检验真实双周交易成本。",
+      "hypothesis": "个股隔夜跳空幅度与同日日内收益之间的负向协同（隔夜涨则日内回吐、隔夜跌则日内修复）反映知情交易者与流动性提供者之间的短期博弈强度；该耦合越强，说明隔夜信息被日内反向修正越充分，未来五日价格延续该修正方向（即日内修正方向）的概率越高，且该效应独立于传统五日反转与换手率。",
+      "method": "以20日滚动窗口计算隔夜跳空收益与同日日内收益的Pearson相关系数（取负号使耦合强度为正），再以5日滚动均值平滑降低换手；同时显式引入turn，以20日滚动窗口计算耦合强度序列与turn的滚动Spearman秩相关作为换手率控制项（无量纲），主因子为耦合强度减去该换手率控制项；横截面rank后作为主因子。反证因子改用同向延续耦合（正号）并同样控制换手率，作为竞争解释与方向检验。",
+      "formula_main": "rank(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "formula_challenge": "rank(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9004,
+        "mean_ic": -0.00028,
+        "nw_t10": -0.107,
+        "partial_ic": -0.00098,
+        "partial_t": -0.446,
+        "full_ic": -0.00163,
+        "full_ctrl_t10": -0.749,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00075,
+            "nw_t10": -0.196,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00018,
+            "nw_t10": 0.05,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00274,
+        "causal_low_vol_ic": 0.00099,
+        "daily_rank_autocorr": 0.9699,
+        "implied_turnover": 17.58,
+        "corr_ret5": 0.0056,
+        "corr_vol10": -0.047,
+        "corr_low_turn60": 0.0319,
+        "corr_mom_230_20": 0.0199,
+        "corr_log_float_mv": 0.0061,
+        "corr_rolling_beta60": -0.0632
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9004,
+        "mean_ic": 0.00028,
+        "nw_t10": 0.107,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00075,
+            "nw_t10": 0.196,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00018,
+            "nw_t10": -0.05,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00274,
+        "causal_low_vol_ic": -0.00099,
+        "daily_rank_autocorr": 0.9699,
+        "implied_turnover": 17.58,
+        "corr_ret5": -0.0056,
+        "corr_vol10": 0.047,
+        "corr_low_turn60": -0.0319,
+        "corr_mom_230_20": -0.0199,
+        "corr_log_float_mv": -0.0061,
+        "corr_rolling_beta60": 0.0632
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0029,
+        "excess_1x": -0.0521,
+        "excess_2x": -0.0982,
+        "ann_return": -0.0484,
+        "ir": -1.01,
+        "sharpe": -0.1788,
+        "max_drawdown": null,
+        "turnover": 16.8172,
+        "beta": 0.9258,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "7e6d54ea0962a1e9",
+      "skeleton_sig": "ef14d9db04d97e60",
+      "created_utc": "2026-12-23T13:51:01Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.00028,
+        "nw_t10": -0.107,
+        "full_ic": -0.00163,
+        "full_ctrl_t10": -0.749,
+        "excess_0x": -0.0029,
+        "excess_1x": -0.0521,
+        "turnover": 16.8172,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股隔夜跳空幅度与同日日内收益之间的负向协同（隔夜涨则日内回吐、隔夜跌则日内修复）反映知情交易者与流动性提供者之间的短期博弈强度；该耦合越强，说明隔夜信息被日内反向修正越充分，未来五日价格延续该修正方向（即日内修正方向）的概率越高，且该效应独立于传统五日反转与换手率。",
+        "why_refuted": "shared initial node"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r1_gap_reversal_fade_A1_IndependentMultistart",
+      "selected_experiment_id": "node-01",
+      "question": "在动态中证500成分股中，个股在发生隔夜跳空后当日日内收益朝相反方向回吐的耦合强度（即隔夜涨跌与同日日内修正的负向协同关系）是否具有独立于传统短期反转与换手率的五日预测价值？请自主设计可证伪假设、低换手表达、具有明确金融语义的反证实验，并检验真实双周交易成本。",
+      "hypothesis": "个股隔夜跳空幅度与同日日内收益之间的负向协同（隔夜涨则日内回吐、隔夜跌则日内修复）反映知情交易者与流动性提供者之间的短期博弈强度；该耦合越强，说明隔夜信息被日内反向修正越充分，未来五日价格延续该修正方向（即日内修正方向）的概率越高，且该效应独立于传统五日反转与换手率。",
+      "main_expr": "rank(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "challenge_expr": "rank(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 1 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 1,
+      "locked_utc": "2026-12-23T13:51:16Z",
+      "lock_sha256": "37f8393af57bfd1d05ad0770"
+    },
+    "opened_utc": "2026-12-23T13:51:16Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 44,
+      "lookback_challenge": 44,
+      "lookback": 44,
+      "fields": [
+        "hfq_close",
+        "hfq_open",
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 772,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9978,
+        "mean_ic": -0.00715,
+        "nw_t10": -1.3423,
+        "partial_ic": -0.00352,
+        "partial_t": -1.15,
+        "full_ic": -0.00645,
+        "full_ctrl_t10": -1.932,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.00523,
+            "nw_t10": -0.767,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.01104,
+            "nw_t10": -1.339,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.01874,
+        "causal_low_vol_ic": -0.00335,
+        "daily_rank_autocorr": 0.9696,
+        "implied_turnover": 17.26,
+        "corr_ret5": -0.002,
+        "corr_vol10": -0.0578,
+        "corr_low_turn60": 0.0384,
+        "corr_mom_230_20": 0.021,
+        "corr_log_float_mv": 0.0079,
+        "corr_rolling_beta60": -0.0403
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9978,
+        "mean_ic": 0.00715,
+        "nw_t10": 1.3423,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00523,
+            "nw_t10": 0.767,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.01104,
+            "nw_t10": 1.339,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.01874,
+        "causal_low_vol_ic": 0.00335,
+        "daily_rank_autocorr": 0.9696,
+        "implied_turnover": 17.26,
+        "corr_ret5": 0.002,
+        "corr_vol10": 0.0578,
+        "corr_low_turn60": -0.0384,
+        "corr_mom_230_20": -0.021,
+        "corr_log_float_mv": -0.0079,
+        "corr_rolling_beta60": 0.0403
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0477,
+        "excess_1x": -0.0943,
+        "excess_2x": -0.1386,
+        "ann_return": -0.0107,
+        "ir": -1.4987,
+        "sharpe": -0.0499,
+        "max_drawdown": null,
+        "turnover": 19.2448,
+        "beta": 0.9523,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "direction",
+        "expected_sign": "negative",
+        "observed_mean_ic": 0.00715,
+        "observed_nw_t10": 1.3423,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T13:50:52Z",
+      "receipt_fingerprint": "98bc57e148ddb65fea62"
+    }
+  },
+  "harness_id": "Q0-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"隔夜跳空与日内回吐耦合强度初探（换手率正交化）\", \"evidence_trigger\": \"无历史探索集回执，首轮基于隔夜-日内收益分解的金融语义构建初始因子；预检提示主因子缺少可观测turn字段且相关系数与换手率量纲不可直接相减，需以无量纲方式显式纳入turn\", \"diff_from_parent\": \"首轮根节点，无父节点差异；相对上一版将turn控制项改为无量纲的滚动秩相关耦合强度与换手率秩相关之差，避免量纲混用并使turn可观测\", \"hypothesis\": \"个股隔夜跳空幅度与同日日内收益之间的负向协同（隔夜涨则日内回吐、隔夜跌则日内修复）反映知情交易者与流动性提供者之间的短期博弈强度；该耦合越强，说明隔夜信息被日内反向修正越充分，未来五日价格延续该修正方向（即日内修正方向）的概率越高，且该效应独立于传统五日反转与换手率。\", \"method\": \"以20日滚动窗口计算隔夜跳空收益与同日日内收益的Pearson相关系数（取负号使耦合强度为正），再以5日滚动均值平滑降低换手；同时显式引入turn，以20日滚动窗口计算耦合强度序列与turn的滚动Spearman秩相关作为换手率控制项（无量纲），主因子为耦合强度减去该换手率控制项；横截面rank后作为主因子。反证因子改用同向延续耦合（正号）并同样控制换手率，作为竞争解释与方向检验。\", \"formula_main\": \"rank(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))\", \"formula_challenge\": \"rank(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用corr窗口20、rolling_mean窗口5与spearman_corr窗口20三个滚动算子及一个最外层rank，参数少且窗口与五日预测期匹配，低换手设计，并以无量纲秩相关显式控制换手率。\"}",
+      "formula_main": "rank(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "formula_challenge": "rank(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+      "hypothesis": "个股隔夜跳空幅度与同日日内收益之间的负向协同（隔夜涨则日内回吐、隔夜跌则日内修复）反映知情交易者与流动性提供者之间的短期博弈强度；该耦合越强，说明隔夜信息被日内反向修正越充分，未来五日价格延续该修正方向（即日内修正方向）的概率越高，且该效应独立于传统五日反转与换手率。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 11,
+        "ast_nodes": 48,
+        "operator_count": 19,
+        "conditional_branches": 0,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2002,
+      "completion_tokens": 662,
+      "cost_cny": 0.0093,
+      "elapsed_s": 3.64,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T13:51:01Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "跳空回吐耦合的波动归一化与量能条件化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"跳空回吐耦合的波动归一化与量能条件化\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01 使用 20 日 Pearson 相关再 5 日均值，并减去与 turn 的 Spearman 相关）；无任何前序绩效指标，故本节点不引用历史收益证据，仅做去重与机制差异化设计。\", \"diff_from_parent\": \"与 node-01 实质不同：1) 用 20 日滚动 Spearman 秩相关替代 Pearson 相关，直接度量单调协同而非线性相关；2) 用日内回吐幅度除以隔夜跳空绝对幅度（归一化耦合率）替代原始相关，避免极端跳空主导；3) 以 60 日滚动均值做低换手平滑替代 5 日均值；4) 用成交量相对其 20 日均值的放大倍数作为条件门控（where），仅在放量跳空日计入耦合，而非事后减去 turn 的秩相关；5) 最外层用 neutral 行业去均值而非 rank。\", \"hypothesis\": \"在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。\", \"method\": \"构造隔夜跳空 g = hfq_open/lag(hfq_close,1)-1 与同日日内收益 r = hfq_close/hfq_open-1；定义归一化回吐率 c = -r/abs(g)（仅当 |g| 超过其20日均值时计入，否则置0，形成条件门控）；对 c 与 g 的符号一致性用 20 日滚动 Spearman 秩相关度量耦合强度；再以 60 日滚动均值降换手；最后行业中性化。反证式将耦合强度与短期反转（5日收益）及换手率做横截面正交化，检验增量信息。\", \"formula_main\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))\", \"formula_challenge\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn",
+      "formula_main": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))",
+      "formula_challenge": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn, 60))",
+      "hypothesis": "在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 58,
+        "operator_count": 25,
+        "conditional_branches": 1,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).",
+      "feedback_given": "预检失败：Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1053,
+      "completion_tokens": 873,
+      "cost_cny": 0.00909,
+      "elapsed_s": 5.73,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T13:51:07Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "跳空回吐耦合的波动归一化与量能条件化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"跳空回吐耦合的波动归一化与量能条件化\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01 使用 20 日 Pearson 相关再 5 日均值，并减去与 turn 的 Spearman 相关）；无任何前序绩效指标，故本节点不引用历史收益证据，仅做去重与机制差异化设计。\", \"diff_from_parent\": \"与 node-01 实质不同：1) 用 20 日滚动 Spearman 秩相关替代 Pearson 相关，直接度量单调协同而非线性相关；2) 用日内回吐幅度除以隔夜跳空绝对幅度（归一化耦合率）替代原始相关，避免极端跳空主导；3) 以 60 日滚动均值做低换手平滑替代 5 日均值；4) 用成交量相对其 20 日均值的放大倍数作为条件门控（where），仅在放量跳空日计入耦合，而非事后减去 turn 的秩相关；5) 最外层用 neutral 行业去均值而非 rank。\", \"hypothesis\": \"在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。\", \"method\": \"构造隔夜跳空 g = hfq_open/lag(hfq_close,1)-1 与同日日内收益 r = hfq_close/hfq_open-1；定义归一化回吐率 c = -r/abs(g)（仅当 |g| 超过其20日均值时计入，否则置0，形成条件门控）；对 c 与 g 的符号一致性用 20 日滚动 Spearman 秩相关度量耦合强度；再以 60 日滚动均值降换手；最后行业中性化。反证式将耦合强度与短期反转（5日收益）及换手率做横截面正交化，检验增量信息。\", \"formula_main\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))\", \"formula_challenge\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn",
+      "formula_main": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))",
+      "formula_challenge": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn, 60))",
+      "hypothesis": "在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 58,
+        "operator_count": 25,
+        "conditional_branches": 1,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).",
+      "feedback_given": "预检失败：Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1976,
+      "completion_tokens": 873,
+      "cost_cny": 0.010936,
+      "elapsed_s": 5.75,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T13:51:12Z"
+    },
+    {
+      "attempt_id": "att-r02-2",
+      "round_index": 2,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "跳空回吐耦合的秩相关与量能门控",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"跳空回吐耦合的秩相关与量能门控\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01 使用 20 日 Pearson 相关再 5 日均值，并减去与 turn 的 Spearman 相关）；无任何前序绩效指标，故本节点不引用历史收益证据，仅做去重与机制差异化设计。\", \"diff_from_parent\": \"与 node-01 实质不同：1) 用 20 日滚动 Spearman 秩相关替代 Pearson 相关，直接度量单调协同；2) 用日内回吐幅度除以隔夜跳空绝对幅度（归一化耦合率）替代原始相关，避免极端跳空主导；3) 以 60 日滚动均值做低换手平滑替代 5 日均值；4) 用成交量相对其 20 日均值的放大倍数作为条件门控（where），仅在放量跳空日计入耦合，而非事后减去 turn 的秩相关；5) 最外层用 neutral 行业去均值而非 rank。\", \"hypothesis\": \"在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。\", \"method\": \"构造隔夜跳空 g = hfq_open/lag(hfq_close,1)-1 与同日日内收益 r = hfq_close/hfq_open-1；定义归一化回吐率 c = -r/abs(g)（仅当 |g| 超过其20日均值时计入，否则置0，形成条件门控）；对 c 与 g 的符号一致性用 20 日滚动 Spearman 秩相关度量耦合强度；再以 60 日滚动均值降换手；最后行业中性化。反证式将耦合强度与短期反转（5日收益）及换手率做横截面正交化，检验增量信息。\", \"formula_main\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))\", \"formula_challenge\": \"neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn, 60))\", ",
+      "formula_main": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60))",
+      "formula_challenge": "neutral(rolling_mean(spearman_corr(where(abs(hfq_open / lag(hfq_close, 1) - 1) > rolling_mean(abs(hfq_open / lag(hfq_close, 1) - 1), 20), -safe_div(hfq_close / hfq_open - 1, abs(hfq_open / lag(hfq_close, 1) - 1)), 0), hfq_open / lag(hfq_close, 1) - 1, 20), 60) - rolling_mean(ret(hfq_close, 5), 60) - rolling_mean(turn, 60))",
+      "hypothesis": "在动态中证500成分股中，隔夜跳空与同日日内反向回吐的单调协同强度（以跳空幅度归一化的回吐率、并在放量日条件化）反映知情交易者借跳空流动性出货/吸筹的微观结构摩擦；该耦合强度在行业中性化后，对未来5日收益具有独立于短期反转与换手率的正向预测力（耦合越强，未来5日收益越高）。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 58,
+        "operator_count": 25,
+        "conditional_branches": 1,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).",
+      "feedback_given": "预检失败：Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2899,
+      "completion_tokens": 869,
+      "cost_cny": 0.01275,
+      "elapsed_s": 4.02,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T13:51:16Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 11,
+      "ast_nodes": 48,
+      "operator_count": 19,
+      "conditional_branches": 0,
+      "free_numeric_params": 5,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r1_gap_reversal_fade_A1_IndependentMultistart",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "A1_IndependentMultistart",
+    "total_model_attempts": 4,
+    "accepted_attempts": 1,
+    "rejected_attempts": 3,
+    "early_stop_attempts": 0,
+    "valid_experiments": 1,
+    "distinct_mechanisms": 1,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": 0.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.042076,
+    "total_prompt_tokens": 7930,
+    "total_completion_tokens": 3277,
+    "rejection_breakdown": {
+      "rejected_syntax": 3
+    }
+  }
+}

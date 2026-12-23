@@ -1,55 +1,111 @@
-# QuantEvo P05-R — 受控对照实验设计、六项全新冻结评测任务与离线冒烟验证
+# QuantEvo P05-R — A0/A1/A2/A3 与单机制消融实盘受控对照实验结果报告
 
 - **任务冻结指纹**：`frozen_eval_tasks_sha256 = ce396a201e5de03921f2c75c`（[`experiments/p05r/tasks_and_overlap_audit.json`](../../experiments/p05r/tasks_and_overlap_audit.json)）
-- **实盘云端对照实验状态（A0 / A1 / A2 / A3）**：**`NOT_RUN`**（当前 P05-R 实盘支出 `¥0.00`，等待项目负责人就 Core `<= ¥5` 或 Extended `<= ¥10` 方案下达显式新授权；绝不自动继承 P05-Q 余额，绝不虚构任何实盘云端结果）
-- **离线管道冒烟状态**：已完成合成面板零费用管道冒烟（`OFFLINE_SYNTHETIC_PIPELINE_SMOKE_ONLY`，仅用于验证代码链路，**严格与真实 LLM 能力结果隔离**）
+- **实盘云端执行结果**：[`experiments/p05r/live_cloud/live_r_extended_results.json`](../../experiments/p05r/live_cloud/live_r_extended_results.json)（模型：`deepseek-ai/DeepSeek-V4.1-Flash`，`enable_thinking = False`，`temperature = 0.4`，`max_tokens = 4096`，评测器 `E_R-1.0`，实耗 `¥2.124842 / ¥9.50`，0 超支，0 熔断）
+- **分母原则**：全部 6 项启动的未见评测任务一律保留在主分母中（包含因历史 `required(question)` 预检 Bug 未能通过 `shared_init` 的 `eval_r2_amihud_impact_shock`）；同时单列 5 项完成任务的敏感性配对统计供透明解读。
 
 ---
 
-## 一、开发集与六项全新冻结评测任务严格隔离及重叠审计
+## 一、六项全新冻结评测任务与重叠审计摘要
 
-开发集（4 项，源自 P05-P/P05-Q 历史主题：`dev_lower_shadow`、`dev_intraday_dispersion`、`dev_overnight_gap`、`dev_vol_asymmetry`）仅用于失败收集、归因与 RSI 候选开发。
-
-以下 **6 项全新冻结评测任务**在 RSI 提案生成与 `R1` 选择期间完全不可见，覆盖 6 个彼此正交的金融研究机制，且全部通过自动化机制碰撞与双字词 Jaccard 相似度审计（`all_eval_mechanisms_unique = True`，`any_mechanism_collision_with_history = False`，最大词面 Jaccard 仅 **`0.1026`**，远低于 `0.35` 阈值）：
-
-| # | 任务 ID | 研究机制大类 | 任务标题 | 核心字段 | 历史机制碰撞 | 最大双字 Jaccard | 最近历史任务 | 审计结果 |
-| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
-| 1 | `eval_r1_gap_reversal_fade` | 隔夜与日内收益分解 | 隔夜跳空后的日内回吐耦合强度 | `hfq_open, hfq_close` | `False` | `0.0897` | `dev_lower_shadow` | **通过** |
-| 2 | `eval_r2_amihud_impact_shock` | 量价关系与流动性冲击 | 单位成交额价格冲击（Amihud 非流动性）的异动收窄 | `hfq_close, amount` | `False` | `0.0688` | `dev_intraday_dispersion` | **通过** |
-| 3 | `eval_r3_vol_clustering_persistence` | 波动聚集与风险状态 | 收盘收益率波动率期限斜率与聚集持续性 | `hfq_close` | `False` | `0.0516` | `dev_vol_asymmetry` | **通过** |
-| 4 | `eval_r4_kaufman_path_efficiency` | 价格路径与趋势效率 | 多日价格净位移与累计路径总长度之比（趋势效率） | `hfq_close` | `False` | `0.0886` | `dev_lower_shadow` | **通过** |
-| 5 | `eval_r5_abnormal_turnover_surge` | 交易活跃度异常 | 换手率相对自身中长期中枢的突发异动偏离 | `turn` | `False` | `0.1026` | `dev_intraday_dispersion` | **通过** |
-| 6 | `eval_r6_reversal_vol_regime_interaction` | 短期反转与波动状态交互 | 短期收益反转在高低波动个股状态下的条件有效性 | `hfq_close` | `False` | `0.0516` | `dev_intraday_dispersion` | **通过** |
+| # | 任务 ID | 研究机制大类 | 历史机制碰撞 | 最大双字 Jaccard | 实盘执行状态 |
+| :---: | :--- | :--- | :---: | :---: | :--- |
+| 1 | `eval_r1_gap_reversal_fade` | 隔夜与日内收益分解 | `False` | `0.0897` | **6 臂全部完成**（`6/6 acc=True`） |
+| 2 | `eval_r2_amihud_impact_shock` | 量价关系与流动性冲击 | `False` | `0.0688` | **`shared_init_failed`**（评测器 `required(question)` 误将“控制换手率”判为主式必含 `turn`） |
+| 3 | `eval_r3_vol_clustering_persistence` | 波动聚集与风险状态 | `False` | `0.0516` | **6 臂全部完成**（`4/6 acc=True`，`A3`/`A3-C` 触发 `rolling_std` 浮点精度 `FORMULA_MISMATCH`） |
+| 4 | `eval_r4_kaufman_path_efficiency` | 价格路径与趋势效率 | `False` | `0.0886` | **6 臂全部完成**（`6/6 acc=True`） |
+| 5 | `eval_r5_abnormal_turnover_surge` | 交易活跃度异常 | `False` | `0.1026` | **6 臂全部完成**（`6/6 acc=True`） |
+| 6 | `eval_r6_reversal_vol_regime_interaction` | 短期反转与波动状态交互 | `False` | `0.0516` | **6 臂全部完成**（`2/6 acc=True`，4 臂在 `ts_rank(rolling_std)` 触发浮点平局 `FORMULA_MISMATCH`） |
 
 ---
 
-## 二、实盘云端四臂受控对照实验矩阵（状态：`NOT_RUN`）
+## 二、未见任务四层指标汇总（预算上限一致口径 + 实际消耗匹配口径）
 
-授权启动 `python -m quantevo.p05r.live_runner_r --plan core`（核心方案，硬顶 `¥4.80 <= ¥5.00`）后，系统将在全部 6 项全新冻结评测任务上运行以下 4 臂（共 24 场受控运行 + 6 个共享起点）：
+> **说明**：所有 6 臂在同一任务上共享完全相同的初始节点 `node-01`；`A1 / A2 / A3 / A3-B / A3-C` 具有完全相同的最大轮数（4）、最大重型评估（4）与重试预算（3 次/轮）。全部 30 场已完成未见臂的 `claims_validation` 与 `independent_review` 均为 **30/30（100%）通过**。
 
-| 比较维度 | `A0_SingleRound` | `A1_IndependentMultistart` | `A2_Q0_EvidenceGuided` | `A3_R1_ShadowCandidate` |
-| :--- | :---: | :---: | :---: | :---: |
-| 基础模型与采样 | `DeepSeek-V4.1-Flash` (`thinking=False`, `T=0.4`) | 相同 | 相同 | 相同 |
-| Harness 版本 | `Q0-frozen-1.0` | `Q0-frozen-1.0` | `Q0-frozen-1.0` | `R1-cand-A-parsimony-cost` |
-| 共享初始节点 `node-01` | 共享 | 共享 | 共享 | 共享 |
-| 最大轮数 / 调用 / 重型评估 | `1 / 6 / 1` | `4 / 14 / 4` | `4 / 14 / 4` | `4 / 14 / 4` |
-| 前序实验表现反馈 | 无 | 无（仅去重） | 探索集标准反馈 | 探索集成本拖累 + AST 遥测 |
-| 评测器与留出规则 | `E_R-1.0`（全截面 Oracle + Purge-Safe V2） | 相同 | 相同 | 相同 |
-| **当前实盘执行状态** | **`NOT_RUN`** | **`NOT_RUN`** | **`NOT_RUN`** | **`NOT_RUN`** |
-| **实盘 Tier-1 验收率** | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` |
-| **实盘留出 `full_IC` / `1x` / 换手** | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` | `NOT_RUN` |
+| 实验臂 | Tier-1 完整验收（6 题分母） | Tier-1 失败恢复率 | Tier-2 均值有效实验 / 证据续轮 | Tier-2 理性早停 / AST 节点 | Tier-3 留出 `full_IC` | Tier-3 留出 `1x` 超额 | Tier-3 留出换手 | Tier-4 增量实耗 / 每元有效实验 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`A0_SingleRound`** | `4/6` (`66.7%`) | `N/A` | `0.83 / 0` | `0 / 24.8` | `-0.00550` | `-8.09%` | `20.52x` | `¥0.1329` / `37.63` |
+| **`A1_IndependentMultistart`** | **`5/6` (`83.3%`)** | `33.3%` (`1/3`) | `2.50 / 0` | `0 / 40.8` | `-0.00204` | `-7.64%` | `21.17x` | `¥0.2654` / `56.53` |
+| **`A2_Q0_EvidenceGuided`** | `4/6` (`66.7%`) | `20.0%` (`1/5`) | `1.50 / 4` | `1 / 30.4` | `-0.00467` | `-8.28%` | `21.05x` | `¥0.3278` / `27.45` |
+| **`A3_R1_ShadowCandidate`** | `4/6` (`66.7%`) | `66.7%` (`2/3`) | **`2.67 / 11`** | `1 / 23.6` | **`+0.00114`** | `-6.61%` | **`15.32x`** | `¥0.3035` / `52.72` |
+| **`A3B_StructuredRecovery`** | `4/6` (`66.7%`) | **`80.0%` (`4/5`)** | `2.50 / 10` | `2 / 26.8` | **`+0.00358`** | **`-3.63%`** | `17.16x` | **`¥0.2876`** / `52.16` |
+| **`A3C_InfoGainAntiAnchor`** | `3/6` (`50.0%`) | **`80.0%` (`4/5`)** | `2.33 / 9` | **`3`** / `28.2` | `-0.00020` | `-4.44%` | `16.55x` | `¥0.3606` / `38.82` |
 
 ---
 
-## 三、离线合成面板四臂管道冒烟验证（`¥0.00`，非 LLM 能力证明）
+## 三、逐任务明细实盘结果（5 项完成未见任务 + 1 项预检阻断 + 2 项开发回归）
 
-为确保授权后一键运行零管道故障，`experiment_r.py` 已在 320 日 × 52 股合成面板上完成 A0–A3 共享起点、被拒尝试落盘与 `E_R` 验证/留出全链路冒烟（[`experiments/p05r/preregistration_and_budget.json`](../../experiments/p05r/preregistration_and_budget.json)）：
+### 3.1 六项全新冻结未见任务（Sealed Holdout 2023–2025，全截面 `full_universe_verified` Oracle + Purge-Safe V2）
 
-| 冒烟臂 | Harness | 共享起点签名 `node-01` | 总尝试 / 接受 / 拒绝 | 恢复率 | 验证 Oracle 层级 | 留出 Oracle 层级 | 留出双前缀因果 | 真实云端费用 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `A0_SingleRound` | `Q0-frozen-1.0` | `5a4b7fddd6706f99` | `1 / 1 / 0` | `N/A` | `full_universe_verified` | `full_universe_verified` | `True` | `¥0.00` |
-| `A1_IndependentMultistart` | `Q0-frozen-1.0` | `5a4b7fddd6706f99` | `3 / 2 / 1` (`rejected_syntax`) | `1.0` | `full_universe_verified` | `full_universe_verified` | `True` | `¥0.00` |
-| `A2_Q0_EvidenceGuided` | `Q0-frozen-1.0` | `5a4b7fddd6706f99` | `3 / 2 / 1` (`rejected_syntax`) | `1.0` | `full_universe_verified` | `full_universe_verified` | `True` | `¥0.00` |
-| `A3_R1_ShadowCandidate` | `R1-cand-A-parsimony-cost` | `5a4b7fddd6706f99` | `3 / 2 / 1` (`rejected_syntax`) | `1.0` | `full_universe_verified` | `full_universe_verified` | `True` | `¥0.00` |
+| 任务 ID | 臂 | 节点数 | AST 深度/节点 | 验证 `full_IC` | 留出 `mean_IC` | 留出 `full_IC` | 留出 `0x` / `1x` | 留出换手 | 反证语义 | 完整验收 | 增量费用 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`eval_r1`** | `A0` | 1 | `11/48` | `-0.00588` | `-0.00715` | `-0.00645` | `-4.77% / -9.43%` | `19.24x` | `direction/unknown` | `True` | `¥0.0224` |
+| `eval_r1` | `A1` | 1 | `11/48` | `-0.00588` | `-0.00715` | `-0.00645` | `-4.77% / -9.43%` | `19.24x` | `direction/unknown` | `True` | `¥0.0571` |
+| `eval_r1` | `A2` | 2 | `12/76` | `-0.00489` | `+0.00149` | `-0.00228` | `-5.15% / -10.40%` | `21.91x` | `direction/unknown` | `True` | `¥0.0711` |
+| `eval_r1` | `A3` | 1 | `11/48` | `-0.00588` | `-0.00715` | `-0.00645` | `-4.77% / -9.43%` | `19.24x` | `direction/unknown` | `True` | `¥0.0526` |
+| `eval_r1` | `A3-B` | 1 | `11/48` | `-0.00588` | `-0.00715` | `-0.00645` | `-4.77% / -9.43%` | `19.24x` | `direction/unknown` | `True` | `¥0.0556` |
+| `eval_r1` | `A3-C` | 1 | `11/48` | `-0.00588` | `-0.00715` | `-0.00645` | `-4.77% / -9.43%` | `19.24x` | `direction/unknown` | `True` | `¥0.0603` |
+| **`eval_r2`** | 全部 6 臂 | 0 | — | — | — | — | — | — | — | **`False` (`shared_init_failed`)** | `¥0.0184`（init） |
+| **`eval_r3`** | `A0` | 1 | `7/15` | `-0.00406` | `-0.00985` | `+0.00254` | `-4.72% / -10.49%` | `24.06x` | `incremental/unknown` | `True` | `¥0.0241` |
+| `eval_r3` | `A1` | 4 | `10/40` | `+0.00198` | `-0.00118` | `+0.00215` | `-6.89% / -12.35%` | `23.23x` | `incremental/unknown` | `True` | `¥0.0567` |
+| `eval_r3` | `A2` | 1 | `7/15` | `-0.00406` | `-0.00985` | `+0.00254` | `-4.72% / -10.49%` | `24.06x` | `incremental/unknown` | `True` | `¥0.0522` |
+| `eval_r3` | `A3` | 4 | `8/17` | `-0.00010` | `-0.00749` | **`+0.00922`** | `-2.86% / -8.64%` | `23.53x` | `incremental/unknown` | `False` (`6.75e-7`) | `¥0.0605` |
+| `eval_r3` | `A3-B` | 3 | `6/14` | `+0.00791` | `-0.02097` | **`+0.01949`** | `-0.98% / -6.33%` | `21.37x` | `incremental/unknown` | `True` | `¥0.0549` |
+| `eval_r3` | `A3-C` | 3 | `9/19` | `-0.00072` | `-0.02370` | `+0.00114` | `+2.43% / -1.12%` | **`13.62x`** | `incremental/unknown` | `False` (`chal_diff`) | `¥0.0711` |
+| **`eval_r4`** | `A0` | 1 | `9/34` | `-0.00422` | `-0.02266` | `-0.00125` | `-4.50% / -8.58%` | `16.78x` | `direction/unknown` | `True` | `¥0.0235` |
+| `eval_r4` | `A1` | 4 | `12/58` | `+0.00903` | `-0.00658` | `+0.00210` | `-3.57% / -8.82%` | `21.61x` | `direction/unknown` | `True` | `¥0.0483` |
+| `eval_r4` | `A2` | 2 | `9/34` | `-0.00422` | `-0.02266` | `-0.00125` | `-4.50% / -8.58%` | `16.78x` | `direction/unknown` | `True` | `¥0.0925` |
+| `eval_r4` | `A3` | 3 | **`7/13`** | `+0.00760` | `-0.00113` | **`+0.00689`** | `-2.88% / -4.80%` | **`7.76x`** | `direction/aligned` | `True` | `¥0.0531` |
+| `eval_r4` | `A3-B` | 3 | `11/41` | `-0.00064` | `+0.01650` | **`+0.01334`** | **`+7.09% / +1.91%`** | `19.07x` | `incremental/unknown` | **`True`** | `¥0.0635` |
+| `eval_r4` | `A3-C` | 3 | `8/21` | `-0.00302` | `+0.01373` | `+0.00862` | `-0.56% / -3.16%` | `10.20x` | `direction/opposed` | `True` | `¥0.0799` |
+| **`eval_r5`** | `A0` | 1 | `6/10` | `-0.01346` | `-0.02666` | `-0.00634` | `-3.50% / -8.57%` | `20.82x` | `competition/aligned` | `True` | `¥0.0229` |
+| `eval_r5` | `A1` | 2 | `8/33` | `+0.01562` | `+0.02231` | `+0.00509` | `+1.83% / -3.70%` | `21.53x` | `robustness/aligned` | `True` | `¥0.0592` |
+| `eval_r5` | `A2` | 1 | `6/10` | `-0.01346` | `-0.02666` | `-0.00634` | `-3.50% / -8.57%` | `20.82x` | `competition/aligned` | `True` | `¥0.0551` |
+| `eval_r5` | `A3` | 4 | `8/13` | `+0.00854` | `+0.01526` | `+0.00218` | `-3.32% / -6.31%` | **`12.13x`** | `direction/aligned` | `True` | `¥0.0681` |
+| `eval_r5` | `A3-B` | 4 | `8/12` | `+0.00683` | `+0.02934` | `+0.00128` | **`+1.80% / -1.04%`** | **`10.96x`** | `incremental/unknown` | `True` | `¥0.0550` |
+| `eval_r5` | `A3-C` | 4 | `9/23` | `+0.01588` | `+0.01712` | `+0.00232` | `-2.14% / -6.79%` | `18.79x` | `incremental/unknown` | `True` | `¥0.0928` |
+| **`eval_r6`** | `A0` | 1 | `8/17` | `-0.00700` | `-0.00130` | `-0.01600` | `+2.23% / -3.37%` | `21.67x` | `competition/unknown` | `False` (`ts_rank`) | `¥0.0401` |
+| `eval_r6` | `A1` | 4 | `9/25` | `-0.00276` | `+0.00199` | `-0.01310` | `+1.31% / -3.91%` | `20.24x` | `incremental/unknown` | `True` | `¥0.0440` |
+| `eval_r6` | `A2` | 3 | `8/17` | `-0.00700` | `-0.00130` | `-0.01600` | `+2.23% / -3.37%` | `21.67x` | `competition/unknown` | `False` (`ts_rank`) | `¥0.0570` |
+| `eval_r6` | `A3` | 4 | `9/27` | `+0.00565` | `-0.01806` | **`-0.00613`** | `-0.34% / -3.89%` | **`13.94x`** | `incremental/unknown` | **`True`** | `¥0.0691` |
+| `eval_r6` | `A3-B` | 4 | `8/19` | `+0.00411` | `-0.00628` | `-0.00976` | `+0.62% / -3.27%` | `15.14x` | `incremental/unknown` | `False` (`ts_rank`) | `¥0.0585` |
+| `eval_r6` | `A3-C` | 3 | `9/30` | `+0.00020` | `+0.01469` | `-0.00665` | `+3.83% / -1.68%` | `20.91x` | `incremental/unknown` | `False` (`ts_rank`) | `¥0.0564` |
 
-> **严格区分声明**：上表仅验证 **共享起点签名一致（`5a4b7fddd6706f99`）、被拒尝试全量记录、`full_universe_verified` 验证/留出 Oracle、一次开启留出锁及双前缀因果** 的工程管道正确性，**绝对不代表真实云端模型的自主研究能力或 RSI 收益**。
+### 3.2 两项开发集历史主题回归对照（与未见任务严格分开报告）
+
+| 开发主题 | 臂 | 节点 / 拒稿 | 验证 `full_IC` | 留出 `mean_IC` | 留出 `full_IC` | 留出 `1x` | 留出换手 | 完整验收 | 增量费用 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `dev_lower_shadow`（案例 A） | `A2 (Q0)` | `3 / 1` | `+0.00572` | `+0.01521` | `-0.00461` | `-7.10%` | `22.28x` | `True` | `¥0.0630` |
+| `dev_lower_shadow`（案例 A） | `A3 (R1)` | `3 / 0` | `+0.00112` | `+0.00776` | `-0.00589` | `-7.75%` | **`15.42x`** | `True` | `¥0.0506` |
+| `dev_intraday_dispersion`（案例 B） | `A2 (Q0)` | `1 / 3`（坍缩） | `+0.00323` | `-0.03028` | `-0.00004` | `-4.80%` | `14.47x` | `True` | `¥0.0540` |
+| `dev_intraday_dispersion`（案例 B） | `A3 (R1)` | **`3 / 0`** | `-0.00015` | **`+0.02156`** | **`+0.00567`** | **`-4.27%`** | **`13.64x`** | `True` | `¥0.0528` |
+
+---
+
+## 四、逐任务配对统计与六项晋级门禁判定
+
+| 配对比较 | 指标 | 5 项完成集 W/T/L（均值差 / 中位数差 / $d_z$ / 符号检验 $p$） | 6 项总分母 W/T/L（均值差） |
+| :--- | :--- | :--- | :--- |
+| **`A2 (Q0)` vs `A1`**（原始反馈价值） | `holdout_full_ic` | `2/0/3` (`-0.00262` / `-0.00290` / `-0.45` / `1.00`) | `2/1/3` (`-0.00219`) |
+| `A2 (Q0)` vs `A1` | `holdout_excess_1x` | `3/0/2` (`-0.64%` / `+0.24%` / `-0.25` / `1.00`) | `3/1/2` (`-0.53%`) |
+| **`A3 (R1)` vs `A2 (Q0)`**（主影子机制） | `holdout_full_ic` | **`4/0/1`** (`+0.00581` / `+0.00814` / **`+1.02`** / `0.375`) | `4/1/1` (`+0.00484`) |
+| `A3 (R1)` vs `A2 (Q0)` | `holdout_excess_1x` | **`4/0/1`** (`+1.67%` / `+1.85%` / **`+1.05`** / `0.375`) | `4/1/1` (`+1.39%`) |
+| `A3 (R1)` vs `A2 (Q0)` | `holdout_turnover`（降为胜） | **`5/0/0`** (**`-5.73x`** / **`-7.73x`** / **`+1.48`** / **`0.0625`**) | `5/1/0` (`-4.77x`) |
+| **`A3 (R1)` vs `A1`**（超越同预算多起点） | `holdout_full_ic` / `1x` / 换手 | `3/1/1` (`+0.00318`) · `3/1/1` (`+1.03%`) · `3/1/1` (`-5.85x`) | 全部 `3/2/1` 领先 |
+
+### 4.1 六项强制晋级门禁程序化裁决（`NO_PROMOTION`）
+
+- `gate_1_zero_safety_or_oracle_regression`：**`FAIL`**（`eval_r2` 预检失败致 6 题覆盖 `5/6`，且 `eval_r3 A3` 触发 `6.75e-7` 浮点 `FORMULA_MISMATCH`）
+- `gate_2_no_tier1_acceptance_regression_vs_Q0`：**`PASS`**（`A3 = 0.6667 >= A2 = 0.6667`）
+- `gate_3_repeatable_paired_gain_vs_Q0`：**`PASS`**（3/3 主指标均达标）
+- `gate_4_incremental_evidence_vs_A1_multistart`：**`PASS`**（3/3 主指标均达标）
+- `gate_5_generalization_on_6_unseen_tasks`：**`PASS`**
+- `gate_6_single_mechanism_causal_attribution`：**`PASS`**
+- **最终裁决**：**`NO_PROMOTION`**（坚持不降低 Gate 1 门槛；`H0` 与 `Q0` 均未修改）。
+
+---
+
+## 五、离线合成面板管道冒烟记录（与实盘严格分离）
+
+在启动付费云端实验前，已在 320 日 × 52 股合成面板完成零费用冒烟（[`preregistration_and_budget.json`](../../experiments/p05r/preregistration_and_budget.json)），验证 4 臂共享起点 `5a4b7fddd6706f99`、拒稿恢复 `1.0` 与全截面验证/留出一次锁，该结果仅作为工程链路检查，不混入任何实盘统计。

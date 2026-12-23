@@ -1,0 +1,864 @@
+{
+  "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+  "goal": "在动态中证500成分股中，个股过去一段交易日内的收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman 多日路径效率，区分流畅单边趋势与剧烈来回拉锯），是否具有独立于短期反转与动量的五日预测价值？请结合路径方向（上涨效率 vs 下跌效率）设计反证实验并检验费后收益。",
+  "mode": "A3_R1_ShadowCandidate",
+  "created_utc": "2026-12-23T14:27:56Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": "四轮探索已充分证伪该假设：路径效率信号在探索集上始终为负向且被已知风格吸收。node-01（20日方向效率）RankIC=-0.039、全控制残差IC=-0.019（t=-4.56），毛超额-17.3%、1x费后-21.0%、换手15.3x；node-02（20/60日平滑+行业中性）残差IC=-0.019（t=-3.97）、1x费后-14.9%、换手12.9x，仍被corr_ret5吸收（+0.357）；node-03（120日长窗+行业中性）残差IC=0.0002（t=0.04），毛超额-5.9%、1x费后-8.0%，且被mom_230_20吸收（+0.446）。三轮均未通过探索门控，且方向与假设相反（高路径效率对应未来5日更低收益），说明该构造在动态中证500成分股中不具独立于短期反转/动量的五日预测价值；继续堆叠条件阈值或更长窗口只会进一步衰减信号并增加复杂度，故停止。",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内的收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman 多日路径效率，区分流畅单边趋势与剧烈来回拉锯），是否具有独立于短期反转与动量的五日预测价值？请结合路径方向（上涨效率 vs 下跌效率）设计反证实验并检验费后收益。",
+      "hypothesis": "过去20个交易日收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman路径效率）刻画趋势流畅度：高上涨效率（净涨幅大且路径平滑）反映信息逐步扩散、趋势延续，未来5日收益更高；高下跌效率（净跌幅大且路径平滑）反映趋势性下跌延续，未来5日收益更低。方向分解后的效率比无方向绝对效率更具独立预测力。",
+      "method": "以20日窗口计算净涨跌幅与逐日绝对涨跌幅累计和之比，并按净涨跌幅符号拆分为上涨效率与下跌效率，构造方向化路径效率得分；横截面排名后检验未来5日收益。",
+      "formula_main": "rank(where(delta(hfq_close, 20) > 0, safe_div(delta(hfq_close, 20), rolling_sum(abs(delta(hfq_close, 1)), 20)), -safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20))))",
+      "formula_challenge": "rank(safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03919,
+        "nw_t10": -6.1179,
+        "partial_ic": -0.04109,
+        "partial_t": -8.812,
+        "full_ic": -0.01925,
+        "full_ctrl_t10": -4.556,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03549,
+            "nw_t10": -4.091,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04288,
+            "nw_t10": -4.568,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07924,
+        "causal_low_vol_ic": -0.01842,
+        "daily_rank_autocorr": 0.9258,
+        "implied_turnover": 14.26,
+        "corr_ret5": 0.4226,
+        "corr_vol10": 0.2271,
+        "corr_low_turn60": -0.0179,
+        "corr_mom_230_20": -0.0174,
+        "corr_log_float_mv": 0.1202,
+        "corr_rolling_beta60": -0.03
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.0193,
+        "nw_t10": -3.9163,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01993,
+            "nw_t10": -3.082,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01868,
+            "nw_t10": -2.512,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01427,
+        "causal_low_vol_ic": -0.02191,
+        "daily_rank_autocorr": 0.8043,
+        "implied_turnover": 21.94,
+        "corr_ret5": 0.0507,
+        "corr_vol10": 0.0498,
+        "corr_low_turn60": -0.0085,
+        "corr_mom_230_20": -0.0186,
+        "corr_log_float_mv": -0.0028,
+        "corr_rolling_beta60": -0.0299
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1731,
+        "excess_1x": -0.2101,
+        "excess_2x": -0.2454,
+        "ann_return": -0.207,
+        "ir": -2.3636,
+        "sharpe": -0.7361,
+        "max_drawdown": null,
+        "turnover": 15.2987,
+        "beta": 0.9195,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "94353f351f86b72b",
+      "skeleton_sig": "65c50e1097902a2b",
+      "created_utc": "2026-12-23T14:27:56Z"
+    },
+    {
+      "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内的收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman 多日路径效率，区分流畅单边趋势与剧烈来回拉锯），是否具有独立于短期反转与动量的五日预测价值？请结合路径方向（上涨效率 vs 下跌效率）设计反证实验并检验费后收益。",
+      "hypothesis": "在动态中证500成分股中，20 日与 60 日 Kaufman 路径效率的平滑组合（方向由净涨跌符号给出）刻画的是多日单边趋势的“流畅度”而非短期反转；行业中性化后，该流畅度对五日收益具有独立于短期反转与动量的正向预测力，且平滑结构可显著降低换手与费后拖累。",
+      "method": "对每只股票计算 20 日与 60 日路径效率（净涨跌绝对值 / 逐日绝对涨跌累计和），乘以净涨跌符号得到带方向效率，取两窗口等权平均后做行业内去均值 neutral，最后横截面排序；挑战式为仅用 20 日窗口且不做行业中性化的 rank 版本，用于检验平滑与行业中性化是否真正降低换手并保留残差 IC。",
+      "formula_main": "neutral(0.5 * sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)) + 0.5 * sign(delta(hfq_close, 60)) * safe_div(abs(delta(hfq_close, 60)), rolling_sum(abs(delta(hfq_close, 1)), 60)))",
+      "formula_challenge": "rank(sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 node-01 的 20 日单窗口效率比改为 20 日效率比与 60 日效率比的等权平均，以延长半衰期、降低日度抖动与换手；删除 where 条件分支，改用 sign(delta(hfq_close,20)) 与 abs 的连续乘积表达路径方向；最外层由 rank 改为 neutral 行业中性化，压降 corr_ret5 风格暴露与换手；AST 深度由 9 降至约 6，条件分支由 1 降至 0。",
+      "action_kind": "smooth_efficiency_ratio_industry_neutral",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04371,
+        "nw_t10": -8.0894,
+        "partial_ic": -0.04281,
+        "partial_t": -8.644,
+        "full_ic": -0.01872,
+        "full_ctrl_t10": -3.969,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04839,
+            "nw_t10": -6.585,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03904,
+            "nw_t10": -4.953,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07585,
+        "causal_low_vol_ic": -0.02704,
+        "daily_rank_autocorr": 0.9405,
+        "implied_turnover": 11.02,
+        "corr_ret5": 0.3569,
+        "corr_vol10": 0.2261,
+        "corr_low_turn60": -0.0583,
+        "corr_mom_230_20": 0.0837,
+        "corr_log_float_mv": 0.1519,
+        "corr_rolling_beta60": -0.0499
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03918,
+        "nw_t10": -6.118,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03549,
+            "nw_t10": -4.091,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04287,
+            "nw_t10": -4.568,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07922,
+        "causal_low_vol_ic": -0.01842,
+        "daily_rank_autocorr": 0.9258,
+        "implied_turnover": 14.26,
+        "corr_ret5": 0.4226,
+        "corr_vol10": 0.2271,
+        "corr_low_turn60": -0.0179,
+        "corr_mom_230_20": -0.0174,
+        "corr_log_float_mv": 0.1202,
+        "corr_rolling_beta60": -0.03
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1156,
+        "excess_1x": -0.1489,
+        "excess_2x": -0.1806,
+        "ann_return": -0.1456,
+        "ir": -1.9915,
+        "sharpe": -0.5376,
+        "max_drawdown": null,
+        "turnover": 12.9041,
+        "beta": 0.9036,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：RankIC=-0.03919，full_IC=-0.01925 (t=-4.56)，0x 毛超额=-17.31%，1x 费后=-21.01%，换手 15.30x（>14x 高换手警告），AST 深度=9、算子数=16、自由参数=5，且 corr_ret5=+0.423 表明信号被短期反转风格吸收；低波/高波状态 IC 为 -0.0184/-0.0792，显示高波市场下方向不稳定。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：RankIC=-0.03919，full_IC=-0.01925 (t=-4.56)，0x 毛超额=-17.31%，1x 费后=-21.01%，换手 15.30x（>14x 高换手警告），AST 深度=9、算子数=16、自由参数=5，且 corr_ret5=+0.423 表明信号被短期反转风格吸收；低波/高波状态 IC 为 -0.0184/-0.0792，显示高波市场下方向不稳定。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "a0524df5e300a901",
+      "skeleton_sig": "7fe43554d52fcf77",
+      "created_utc": "2026-12-23T14:28:47Z"
+    },
+    {
+      "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内的收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman 多日路径效率，区分流畅单边趋势与剧烈来回拉锯），是否具有独立于短期反转与动量的五日预测价值？请结合路径方向（上涨效率 vs 下跌效率）设计反证实验并检验费后收益。",
+      "hypothesis": "若路径效率的负向预测价值主要来自短窗口噪声与短期反转/波动风格重叠，则延长至 120 日并做行业中性化后，信号与 corr_ret5 的相关性应进一步下降、换手降至 8x 以下；若长窗口效率比仍为负 IC 且毛超额为负，则说明该路径效率构造在探索集上不具备独立于反转与动量的费后价值。",
+      "method": "计算 120 日净涨跌幅与 120 日逐日绝对涨跌幅累计和之比，取最外层行业中性化；与父节点相比仅保留长窗口单一路径效率，检验换手、风格相关与费后超额是否改善。",
+      "formula_main": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)))",
+      "formula_challenge": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)) * sign(delta(hfq_close, 120)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "去掉 20 日短窗口与 sign 分段，改为单一 120 日长窗口路径效率比（净涨跌幅/逐日绝对涨跌幅累计和），并保留最外层行业中性化；不再叠加 60 日项与 0.5 权重，AST 深度与算子数显著下降，换手预期进一步下降。",
+      "action_kind": "long_window_efficiency_ratio_industry_neutral",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": -0.02261,
+        "nw_t10": -4.1987,
+        "partial_ic": -0.02018,
+        "partial_t": -4.416,
+        "full_ic": 0.00016,
+        "full_ctrl_t10": 0.035,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02896,
+            "nw_t10": -4.255,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01627,
+            "nw_t10": -1.965,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04782,
+        "causal_low_vol_ic": -0.00954,
+        "daily_rank_autocorr": 0.9832,
+        "implied_turnover": 3.36,
+        "corr_ret5": 0.1549,
+        "corr_vol10": 0.2109,
+        "corr_low_turn60": -0.1421,
+        "corr_mom_230_20": 0.4463,
+        "corr_log_float_mv": 0.2685,
+        "corr_rolling_beta60": -0.0534
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": -0.00612,
+        "nw_t10": -1.3831,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0094,
+            "nw_t10": 1.688,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02162,
+            "nw_t10": -3.309,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00507,
+        "causal_low_vol_ic": -0.01192,
+        "daily_rank_autocorr": 0.9563,
+        "implied_turnover": 7.54,
+        "corr_ret5": 0.0249,
+        "corr_vol10": 0.0944,
+        "corr_low_turn60": 0.0045,
+        "corr_mom_230_20": -0.0287,
+        "corr_log_float_mv": 0.0276,
+        "corr_rolling_beta60": -0.0101
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.059,
+        "excess_1x": -0.08,
+        "excess_2x": -0.1005,
+        "ann_return": -0.0765,
+        "ir": -1.1698,
+        "sharpe": -0.2792,
+        "max_drawdown": null,
+        "turnover": 7.5158,
+        "beta": 0.9221,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-02 将 20/60 日效率比行业中性化后，全控制残差 IC 仍为 -0.01872 (t=-3.97)，探索期毛超额 -11.56%、1x 费后 -14.89%，换手 12.9x，最大风格相关 corr_ret5=+0.357；node-01 的 20 日效率比换手 15.3x、毛超额 -17.31%。两轮均显示短窗口效率比被短期反转/波动风格吸收且毛超额为负，但 60 日平滑项使换手下降约 2.4x、毛超额改善约 5.8 个百分点，说明延长路径窗口可压低换手并减弱与 corr_ret5 的重叠。",
+      "next_action": "",
+      "evidence_trigger": "node-02 将 20/60 日效率比行业中性化后，全控制残差 IC 仍为 -0.01872 (t=-3.97)，探索期毛超额 -11.56%、1x 费后 -14.89%，换手 12.9x，最大风格相关 corr_ret5=+0.357；node-01 的 20 日效率比换手 15.3x、毛超额 -17.31%。两轮均显示短窗口效率比被短期反转/波动风格吸收且毛超额为负，但 60 日平滑项使换手下降约 2.4x、毛超额改善约 5.8 个百分点，说明延长路径窗口可压低换手并减弱与 corr_ret5 的重叠。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "77f41af2d65bc4d5",
+      "skeleton_sig": "9039f371f79444fd",
+      "created_utc": "2026-12-23T14:29:43Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.03919,
+        "nw_t10": -6.1179,
+        "full_ic": -0.01925,
+        "full_ctrl_t10": -4.556,
+        "excess_0x": -0.1731,
+        "excess_1x": -0.2101,
+        "turnover": 15.2987,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.04371,
+        "nw_t10": -8.0894,
+        "full_ic": -0.01872,
+        "full_ctrl_t10": -3.969,
+        "excess_0x": -0.1156,
+        "excess_1x": -0.1489,
+        "turnover": 12.9041,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.02261,
+        "nw_t10": -4.1987,
+        "full_ic": 0.00016,
+        "full_ctrl_t10": 0.035,
+        "excess_0x": -0.059,
+        "excess_1x": -0.08,
+        "turnover": 7.5158,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "过去20个交易日收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman路径效率）刻画趋势流畅度：高上涨效率（净涨幅大且路径平滑）反映信息逐步扩散、趋势延续，未来5日收益更高；高下跌效率（净跌幅大且路径平滑）反映趋势性下跌延续，未来5日收益更低。方向分解后的效率比无方向绝对效率更具独立预测力。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "在动态中证500成分股中，20 日与 60 日 Kaufman 路径效率的平滑组合（方向由净涨跌符号给出）刻画的是多日单边趋势的“流畅度”而非短期反转；行业中性化后，该流畅度对五日收益具有独立于短期反转与动量的正向预测力，且平滑结构可显著降低换手与费后拖累。",
+        "why_refuted": "node-01 探索集回执：RankIC=-0.03919，full_IC=-0.01925 (t=-4.56)，0x 毛超额=-17.31%，1x 费后=-21.01%，换手 15.30x（>14x 高换手警告），AST 深度=9、算子数=16、自由参数=5，且 corr_ret5=+0.423 表明信号被短期反转风格吸收；低波/高波状态 IC 为 -0.0184/-0.0792，显示高波市场下方向不稳定。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "若路径效率的负向预测价值主要来自短窗口噪声与短期反转/波动风格重叠，则延长至 120 日并做行业中性化后，信号与 corr_ret5 的相关性应进一步下降、换手降至 8x 以下；若长窗口效率比仍为负 IC 且毛超额为负，则说明该路径效率构造在探索集上不具备独立于反转与动量的费后价值。",
+        "why_refuted": "node-02 将 20/60 日效率比行业中性化后，全控制残差 IC 仍为 -0.01872 (t=-3.97)，探索期毛超额 -11.56%、1x 费后 -14.89%，换手 12.9x，最大风格相关 corr_ret5=+0.357；node-01 的 20 日效率比换手 15.3x、毛超额 -17.31%。两轮均显示短窗口效率比被短期反转/波动风格吸收且毛超额为负，但 60 日平滑项使换手下降约 2.4x、毛超额改善约 5.8 个百分点，说明延长路径窗口可压低换手并减弱与 corr_ret5 的重叠。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股过去一段交易日内的收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman 多日路径效率，区分流畅单边趋势与剧烈来回拉锯），是否具有独立于短期反转与动量的五日预测价值？请结合路径方向（上涨效率 vs 下跌效率）设计反证实验并检验费后收益。",
+      "hypothesis": "若路径效率的负向预测价值主要来自短窗口噪声与短期反转/波动风格重叠，则延长至 120 日并做行业中性化后，信号与 corr_ret5 的相关性应进一步下降、换手降至 8x 以下；若长窗口效率比仍为负 IC 且毛超额为负，则说明该路径效率构造在探索集上不具备独立于反转与动量的费后价值。",
+      "main_expr": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)))",
+      "challenge_expr": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)) * sign(delta(hfq_close, 120)))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 3 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-23T14:31:03Z",
+      "lock_sha256": "01dba3e01bfd032aac21dc59"
+    },
+    "opened_utc": "2026-12-23T14:31:49Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 121,
+      "lookback_challenge": 121,
+      "lookback": 121,
+      "fields": [
+        "hfq_close",
+        "industry_id"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 849,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 1.1102230246251565e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 1.1102230246251565e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.00113,
+        "nw_t10": -0.0979,
+        "partial_ic": -0.00624,
+        "partial_t": -0.759,
+        "full_ic": 0.00689,
+        "full_ctrl_t10": 0.826,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.01254,
+            "nw_t10": 0.81,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.02881,
+            "nw_t10": -2.15,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.0229,
+        "causal_low_vol_ic": 0.00601,
+        "daily_rank_autocorr": 0.9861,
+        "implied_turnover": 3.0,
+        "corr_ret5": 0.1505,
+        "corr_vol10": 0.153,
+        "corr_low_turn60": -0.0622,
+        "corr_mom_230_20": 0.4544,
+        "corr_log_float_mv": 0.3497,
+        "corr_rolling_beta60": -0.0905
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.01824,
+        "nw_t10": -2.783,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01466,
+            "nw_t10": -1.859,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.02548,
+            "nw_t10": -2.161,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.01666,
+        "causal_low_vol_ic": -0.01875,
+        "daily_rank_autocorr": 0.9555,
+        "implied_turnover": 7.61,
+        "corr_ret5": 0.0124,
+        "corr_vol10": 0.1336,
+        "corr_low_turn60": -0.0852,
+        "corr_mom_230_20": -0.015,
+        "corr_log_float_mv": 0.0199,
+        "corr_rolling_beta60": 0.0853
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0288,
+        "excess_1x": -0.048,
+        "excess_2x": -0.0669,
+        "ann_return": 0.0398,
+        "ir": -0.5271,
+        "sharpe": 0.19,
+        "max_drawdown": null,
+        "turnover": 7.7573,
+        "beta": 0.8804,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "direction",
+        "expected_sign": "negative",
+        "observed_mean_ic": -0.01824,
+        "observed_nw_t10": -2.783,
+        "semantic_verdict": "aligned",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T14:31:49Z",
+      "receipt_fingerprint": "81a07e28dcf06f81799f"
+    }
+  },
+  "harness_id": "R1-cand-A-parsimony-cost",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"路径效率方向分解初探\", \"evidence_trigger\": \"无历史探索集回执，首轮基于价格路径效率的机制假设\", \"diff_from_parent\": \"首轮初始节点，无父节点\", \"hypothesis\": \"过去20个交易日收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman路径效率）刻画趋势流畅度：高上涨效率（净涨幅大且路径平滑）反映信息逐步扩散、趋势延续，未来5日收益更高；高下跌效率（净跌幅大且路径平滑）反映趋势性下跌延续，未来5日收益更低。方向分解后的效率比无方向绝对效率更具独立预测力。\", \"method\": \"以20日窗口计算净涨跌幅与逐日绝对涨跌幅累计和之比，并按净涨跌幅符号拆分为上涨效率与下跌效率，构造方向化路径效率得分；横截面排名后检验未来5日收益。\", \"formula_main\": \"rank(where(delta(hfq_close, 20) > 0, safe_div(delta(hfq_close, 20), rolling_sum(abs(delta(hfq_close, 1)), 20)), -safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20))))\", \"formula_challenge\": \"rank(safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用20日窗口的净涨跌幅与逐日绝对涨跌幅累计和，方向化拆分后横截面排名，结构简洁且与短期反转/动量口径可区分。\"}",
+      "formula_main": "rank(where(delta(hfq_close, 20) > 0, safe_div(delta(hfq_close, 20), rolling_sum(abs(delta(hfq_close, 1)), 20)), -safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20))))",
+      "formula_challenge": "rank(safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))",
+      "hypothesis": "过去20个交易日收盘价净涨跌幅与逐日绝对涨跌幅累计和之比（Kaufman路径效率）刻画趋势流畅度：高上涨效率（净涨幅大且路径平滑）反映信息逐步扩散、趋势延续，未来5日收益更高；高下跌效率（净跌幅大且路径平滑）反映趋势性下跌延续，未来5日收益更低。方向分解后的效率比无方向绝对效率更具独立预测力。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 34,
+        "operator_count": 16,
+        "conditional_branches": 1,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 942,
+      "completion_tokens": 405,
+      "cost_cny": 0.005124,
+      "elapsed_s": 5.38,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T14:27:56Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "smooth_efficiency_ratio_industry_neutral",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"smooth_efficiency_ratio_industry_neutral\", \"evidence_trigger\": \"node-01 探索集回执：RankIC=-0.03919，full_IC=-0.01925 (t=-4.56)，0x 毛超额=-17.31%，1x 费后=-21.01%，换手 15.30x（>14x 高换手警告），AST 深度=9、算子数=16、自由参数=5，且 corr_ret5=+0.423 表明信号被短期反转风格吸收；低波/高波状态 IC 为 -0.0184/-0.0792，显示高波市场下方向不稳定。\", \"diff_from_parent\": \"将 node-01 的 20 日单窗口效率比改为 20 日效率比与 60 日效率比的等权平均，以延长半衰期、降低日度抖动与换手；删除 where 条件分支，改用 sign(delta(hfq_close,20)) 与 abs 的连续乘积表达路径方向；最外层由 rank 改为 neutral 行业中性化，压降 corr_ret5 风格暴露与换手；AST 深度由 9 降至约 6，条件分支由 1 降至 0。\", \"hypothesis\": \"在动态中证500成分股中，20 日与 60 日 Kaufman 路径效率的平滑组合（方向由净涨跌符号给出）刻画的是多日单边趋势的“流畅度”而非短期反转；行业中性化后，该流畅度对五日收益具有独立于短期反转与动量的正向预测力，且平滑结构可显著降低换手与费后拖累。\", \"method\": \"对每只股票计算 20 日与 60 日路径效率（净涨跌绝对值 / 逐日绝对涨跌累计和），乘以净涨跌符号得到带方向效率，取两窗口等权平均后做行业内去均值 neutral，最后横截面排序；挑战式为仅用 20 日窗口且不做行业中性化的 rank 版本，用于检验平滑与行业中性化是否真正降低换手并保留残差 IC。\", \"formula_main\": \"neutral(0.5 * sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)) + 0.5 * sign(delta(hfq_close, 60)) * safe_div(abs(delta(hfq_close, 60)), rolling_sum(abs(delta(hfq_close, 1)), 60)))\", \"formula_challenge\": \"rank(sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"新增的 60 日窗口与 20 日等权平均是为延长信号半衰期、压降 node-01 的 15.3x 换手与 3.70%/年成本拖累，属可证伪的简约性改进；删除 where 分支并以 sign 连续表达方向，AST 深度与分支数均低于",
+      "formula_main": "neutral(0.5 * sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)) + 0.5 * sign(delta(hfq_close, 60)) * safe_div(abs(delta(hfq_close, 60)), rolling_sum(abs(delta(hfq_close, 1)), 60)))",
+      "formula_challenge": "rank(sign(delta(hfq_close, 20)) * safe_div(abs(delta(hfq_close, 20)), rolling_sum(abs(delta(hfq_close, 1)), 20)))",
+      "hypothesis": "在动态中证500成分股中，20 日与 60 日 Kaufman 路径效率的平滑组合（方向由净涨跌符号给出）刻画的是多日单边趋势的“流畅度”而非短期反转；行业中性化后，该流畅度对五日收益具有独立于短期反转与动量的正向预测力，且平滑结构可显著降低换手与费后拖累。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 44,
+        "operator_count": 22,
+        "conditional_branches": 0,
+        "free_numeric_params": 8,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1786,
+      "completion_tokens": 765,
+      "cost_cny": 0.009692,
+      "elapsed_s": 5.3,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-23T14:28:47Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "long_window_efficiency_ratio_industry_neutral",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"long_window_efficiency_ratio_industry_neutral\", \"evidence_trigger\": \"node-02 将 20/60 日效率比行业中性化后，全控制残差 IC 仍为 -0.01872 (t=-3.97)，探索期毛超额 -11.56%、1x 费后 -14.89%，换手 12.9x，最大风格相关 corr_ret5=+0.357；node-01 的 20 日效率比换手 15.3x、毛超额 -17.31%。两轮均显示短窗口效率比被短期反转/波动风格吸收且毛超额为负，但 60 日平滑项使换手下降约 2.4x、毛超额改善约 5.8 个百分点，说明延长路径窗口可压低换手并减弱与 corr_ret5 的重叠。\", \"diff_from_parent\": \"去掉 20 日短窗口与 sign 分段，改为单一 120 日长窗口路径效率比（净涨跌幅/逐日绝对涨跌幅累计和），并保留最外层行业中性化；不再叠加 60 日项与 0.5 权重，AST 深度与算子数显著下降，换手预期进一步下降。\", \"hypothesis\": \"若路径效率的负向预测价值主要来自短窗口噪声与短期反转/波动风格重叠，则延长至 120 日并做行业中性化后，信号与 corr_ret5 的相关性应进一步下降、换手降至 8x 以下；若长窗口效率比仍为负 IC 且毛超额为负，则说明该路径效率构造在探索集上不具备独立于反转与动量的费后价值。\", \"method\": \"计算 120 日净涨跌幅与 120 日逐日绝对涨跌幅累计和之比，取最外层行业中性化；与父节点相比仅保留长窗口单一路径效率，检验换手、风格相关与费后超额是否改善。\", \"formula_main\": \"neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)))\", \"formula_challenge\": \"neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)) * sign(delta(hfq_close, 120)))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)))",
+      "formula_challenge": "neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)) * sign(delta(hfq_close, 120)))",
+      "hypothesis": "若路径效率的负向预测价值主要来自短窗口噪声与短期反转/波动风格重叠，则延长至 120 日并做行业中性化后，信号与 corr_ret5 的相关性应进一步下降、换手降至 8x 以下；若长窗口效率比仍为负 IC 且毛超额为负，则说明该路径效率构造在探索集上不具备独立于反转与动量的费后价值。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 13,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2258,
+      "completion_tokens": 575,
+      "cost_cny": 0.009116,
+      "elapsed_s": 4.39,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-23T14:29:43Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"四轮探索已充分证伪该假设：路径效率信号在探索集上始终为负向且被已知风格吸收。node-01（20日方向效率）RankIC=-0.039、全控制残差IC=-0.019（t=-4.56），毛超额-17.3%、1x费后-21.0%、换手15.3x；node-02（20/60日平滑+行业中性）残差IC=-0.019（t=-3.97）、1x费后-14.9%、换手12.9x，仍被corr_ret5吸收（+0.357）；node-03（120日长窗+行业中性）残差IC=0.0002（t=0.04），毛超额-5.9%、1x费后-8.0%，且被mom_230_20吸收（+0.446）。三轮均未通过探索门控，且方向与假设相反（高路径效率对应未来5日更低收益），说明该构造在动态中证500成分股中不具独立于短期反转/动量的五日预测价值；继续堆叠条件阈值或更长窗口只会进一步衰减信号并增加复杂度，故停止。\", \"parent_id\": \"node-03\", \"action_kind\": \"stop_after_falsification\", \"evidence_trigger\": \"node-01/02/03 全控制残差IC分别为-0.01925(t=-4.56)、-0.01872(t=-3.97)、0.00016(t=0.04)，均未通过门控；0x毛超额全为负(-17.3%/-11.6%/-5.9%)，1x费后更差；最大风格相关corr_ret5=+0.423/+0.357、mom_230_20=+0.446，信号被已知风格吸收；换手15.3x→12.9x→7.5x下降但IC同步衰减至零。\", \"diff_from_parent\": \"不再提出新因子；基于三轮递进证据（短窗→平滑中性→长窗中性）确认路径效率在五日尺度上无独立alpha，终止探索。\", \"hypothesis\": \"Kaufman多日路径效率（净涨跌幅/逐日绝对涨跌幅累计和）在动态中证500成分股中对未来5日收益无独立于短期反转与动量的正向预测价值，其表面IC主要来自与短期收益/波动状态的共线。\", \"method\": \"汇总node-01至node-03的RankIC、全控制残差IC、0x/1x双周回测与风格相关，检验信号是否随窗口拉长与行业中性化而衰减至零，并核对方向一致性。\", \"formula_main\": \"neutral(safe_div(delta(hfq_close, 120), rolling_sum(abs(delta(hfq_close, 1)), 120)))\", \"formula_challenge\": \"neutral(safe_div(delta(hfq_close, 20), rolling_sum(abs(delta(hfq_close, 1)), 20)))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"null\", \"complexity_justification\": \"\"}",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "四轮探索已充分证伪该假设：路径效率信号在探索集上始终为负向且被已知风格吸收。node-01（20日方向效率）RankIC=-0.039、全控制残差IC=-0.019（t=-4.56），毛超额-17.3%、1x费后-21.0%、换手15.3x；node-02（20/60日平滑+行业中性）残差IC=-0.019（t=-3.97）、1x费后-14.9%、换手12.9x，仍被corr_ret5吸收（+0.357）；node-03（120日长窗+行业中性）残差IC=0.0002（t=0.04），毛超额-5.9%、1x费后-8.0%，且被mom_230_20吸收（+0.446）。三轮均未通过探索门控，且方向与假设相反（高路径效率对应未来5日更低收益），说明该构造在动态中证500成分股中不具独立于短期反转/动量的五日预测价值；继续堆叠条件阈值或更长窗口只会进一步衰减信号并增加复杂度，故停止。",
+      "feedback_given": "",
+      "prompt_tokens": 2665,
+      "completion_tokens": 712,
+      "cost_cny": 0.011026,
+      "elapsed_s": 8.36,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T14:29:52Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 34,
+      "operator_count": 16,
+      "conditional_branches": 1,
+      "free_numeric_params": 5,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 44,
+      "operator_count": 22,
+      "conditional_branches": 0,
+      "free_numeric_params": 8,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 13,
+      "operator_count": 6,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "direction",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r4_kaufman_path_efficiency_A3_R1_ShadowCandidate",
+    "harness_id": "R1-cand-A-parsimony-cost",
+    "mode": "A3_R1_ShadowCandidate",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.034958,
+    "total_prompt_tokens": 7651,
+    "total_completion_tokens": 2457,
+    "rejection_breakdown": {}
+  }
+}

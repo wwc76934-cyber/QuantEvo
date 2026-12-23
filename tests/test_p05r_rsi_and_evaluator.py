@@ -273,3 +273,130 @@ def test_p05r_non_inherited_authorization_paired_stats_and_promotion(monkeypatch
     )
     assert st["stage7_full_research_accepted"] is True
     assert st["stage8_financial_hypothesis_supported"] is False
+
+
+def test_live_runner_claims_review_and_promotion_gates_offline():
+    """Verify full claims authoring, strict bool review, A3-C reflection gate, and 6-gate promotion evaluator with 0 CNY."""
+    import json as _json
+    from quantevo.p05r.live_runner_r import _generate_claims_and_review_r, _propose_valid_node_r
+
+    class _MockLedger:
+        def next_attempt_index(self, run_id: str) -> int:
+            return 1
+
+    class _MockClient:
+        ledger = _MockLedger()
+
+        def __init__(self, responses: list[str]):
+            self._responses = list(responses)
+
+        def chat(self, **kwargs):
+            txt = self._responses.pop(0)
+            return {
+                "status": "ok",
+                "content": txt,
+                "elapsed_s": 0.1,
+                "settlement": {"prompt_tokens": 100, "completion_tokens": 50, "charged_cny": 0.001},
+            }
+
+    panel = make_synthetic_panel(n_dates=320, n_stocks=50, active_stocks=42, seed=99)
+    with tempfile.TemporaryDirectory() as td:
+        ev = UnifiedEvaluatorR(synthetic_panel=panel, vault_dir=Path(td) / "v", enable_v2_backtest=False)
+        m_expr = "neutral(-rolling_std(hfq_close / hfq_open - 1, 10))"
+        c_expr = "neutral(-rolling_mean(abs(hfq_close / hfq_open - 1), 10))"
+        rec = ev.evaluate_on_split(
+            split_name="validation", question="日内收益离散度", hypothesis="测试",
+            main_expr=m_expr, challenge_expr=c_expr, full_universe_oracle=True,
+        )
+        node = ExperimentNode(
+            research_id="mock-1", experiment_id="node-01", parent_id=None, round_index=1,
+            goal="日内收益离散度", hypothesis="测试", method="m",
+            formula_main=m_expr, formula_challenge=c_expr, history="current", min_names=40,
+            diff_from_parent="root", action_kind="shared_initial", data_snapshot="s",
+            sample_split="exploration", main_result=rec["main"], challenge_result=rec["challenge"],
+            backtest_result=rec["backtest"] or {}, oracle_status="VERIFIED",
+        )
+        bundle = build_canonical_evidence_bundle(receipt=rec, main_expr=m_expr, challenge_expr=c_expr)
+        bt_ref = next((k for k in sorted(bundle["signed_facts"]) if k.startswith("bt.")), "main.mean_ic")
+        claims_json = _json.dumps({
+            "claims": [
+                {"claim_id": "c1", "claim_type": "hypothesis", "statement": "预期较低日内收益离散度对应更稳健的未来截面表现。", "evidence_refs": ["main.mean_ic"], "confidence": "medium"},
+                {"claim_id": "c2", "claim_type": "empirical_fact", "statement": "样本内主因子与反证统计已由程序签名表完整记录，当前结果未通过全部历史筛选条件。", "evidence_refs": ["main.mean_ic", "main.full_ic", bt_ref], "confidence": "high"},
+                {"claim_id": "c3", "claim_type": "competing_explanation", "statement": "该信号可能与静态波动率或短期反转风格存在一定重叠，尚不能归因于单一机制。", "evidence_refs": ["main.full_ic", "challenge.mean_ic"], "confidence": "medium"},
+                {"claim_id": "c4", "claim_type": "limitation", "statement": "合成样本仅用于验证端到端工程链路，不代表真实市场样本外盈利能力。", "evidence_refs": [bt_ref], "confidence": "high"},
+            ]
+        }, ensure_ascii=False)
+        review_ok_json = _json.dumps({"pass_finance": True, "pass_semantics": True, "issues": [], "summary": "一致通过"}, ensure_ascii=False)
+        review_bad_bool = _json.dumps({"pass_finance": "false", "pass_semantics": True, "issues": [], "summary": "非法字符串布尔"}, ensure_ascii=False)
+
+        c1 = _MockClient([claims_json, review_ok_json])
+        cv, rv, cost = _generate_claims_and_review_r(
+            client=c1, run_id="mock-1", chain_id="c1",
+            task={"id": "t1", "title": "测试", "question": "日内收益离散度"},
+            selected=node, holdout_receipt=rec, report_path=Path(td) / "rep1.md",
+        )
+        assert cv["passed"] is True and rv["passed"] is True and cost > 0
+
+        # String "false" in reviewer MUST fail schema validation (never coerce to True!)
+        c2 = _MockClient([claims_json, review_bad_bool])
+        _, rv2, _ = _generate_claims_and_review_r(
+            client=c2, run_id="mock-2", chain_id="c2",
+            task={"id": "t1", "title": "测试", "question": "日内收益离散度"},
+            selected=node, holdout_receipt=rec, report_path=Path(td) / "rep2.md",
+        )
+        assert rv2["passed"] is False and rv2["status"] == "schema_error"
+
+        # Verify `_propose_valid_node_r` end-to-end (compile + semantics + `tree.check_novelty` + A3-C reflection!)
+        prop_ok = _json.dumps({
+            "stop": False, "stop_reason": "", "parent_id": None, "action_kind": "initial",
+            "evidence_trigger": "", "diff_from_parent": "root",
+            "hypothesis": "20日日内收益标准差取负", "method": "rolling_std",
+            "formula_main": m_expr, "formula_challenge": c_expr,
+            "countertest_purpose": "robustness", "countertest_expected": "positive",
+        }, ensure_ascii=False)
+        q0_h = get_frozen_q0_harness()
+        t_prop = FullResearchTreeR(research_id="mock-prop", goal="日内收益离散度", harness_id=q0_h.harness_id)
+        p_out, p_cost = _propose_valid_node_r(
+            client=_MockClient([prop_ok]), tree=t_prop, harness=q0_h,
+            task={"id": "t1", "category_zh": "测试", "question": "日内收益离散度", "expected_countertest_guidance": "对照"},
+            chain_id="c-prop", round_index=1, sees_prior_feedback=False, max_retries=2,
+        )
+        assert p_out is not None and p_out["formula_main"] == m_expr and p_cost > 0
+
+    # Promotion evaluator with mock 6-task completed payload
+    mock_tasks = []
+    for i in range(6):
+        mock_tasks.append({
+            "task_id": f"t{i+1}",
+            "arms": {
+                "A1_IndependentMultistart": {"holdout_full_ic": 0.001, "holdout_excess_1x": -0.02, "holdout_turnover": 19.0, "holdout_oracle_scope": "full_universe_verified", "holdout_dual_prefix_passed": True, "acceptance_stages": {"stage2_formula_verified": True, "stage7_full_research_accepted": True}},
+                "A2_Q0_EvidenceGuided": {"holdout_full_ic": 0.002, "holdout_excess_1x": -0.01, "holdout_turnover": 18.0, "holdout_oracle_scope": "full_universe_verified", "holdout_dual_prefix_passed": True, "acceptance_stages": {"stage2_formula_verified": True, "stage7_full_research_accepted": True}},
+                "A3_R1_ShadowCandidate": {"holdout_full_ic": 0.005, "holdout_excess_1x": 0.01, "holdout_turnover": 12.0, "holdout_oracle_scope": "full_universe_verified", "holdout_dual_prefix_passed": True, "acceptance_stages": {"stage2_formula_verified": True, "stage7_full_research_accepted": True}},
+            },
+        })
+    p_ok = evaluate_promotion_decision({"status": "COMPLETED", "tasks": mock_tasks})
+    assert p_ok["decision"] == "RECOMMEND_SHADOW_PROMOTION_EXPLORATORY"
+    assert p_ok["h0_modified"] is False and p_ok["q0_modified"] is False
+
+
+def test_independent_vectorized_oracle_r_exact_parity_with_p05q_oracle():
+    """Verify IndependentVectorizedOracleR is bit-identical to untouched p05q IndependentOracleEngine on corr, spearman_corr, ts_rank."""
+    from quantevo.p05q.oracle import IndependentOracleEngine, compare_matrices
+    from quantevo.p05r.evaluator_r import IndependentVectorizedOracleR
+
+    panel = make_synthetic_panel(n_dates=55, n_stocks=46, active_stocks=42, seed=314)
+    # Inject ties, NaNs, and constant price series to stress edge cases
+    panel["turn"].iloc[:, 0] = np.round(panel["turn"].iloc[:, 0], 2)
+    panel["turn"].iloc[5:8, 2] = np.nan
+    panel["hfq_close"].iloc[:, 3] = 10.0
+
+    expr_m = "rank(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 10), 5) - spearman_corr(ret(hfq_close, 1), turn, 10))"
+    expr_c = "neutral(ts_rank(rolling_std(ret(hfq_close, 1), 5), 15))"
+
+    ref_m, ref_c, _ = IndependentOracleEngine(panel).evaluate_pair(main_expr=expr_m, challenge_expr=expr_c)
+    vec_m, vec_c, _ = IndependentVectorizedOracleR(panel).evaluate_pair(main_expr=expr_m, challenge_expr=expr_c)
+
+    cm = compare_matrices(vec_m, ref_m, atol=1e-13, rtol=1e-13)
+    cc = compare_matrices(vec_c, ref_c, atol=1e-13, rtol=1e-13)
+    assert cm["agrees"] and cm["na_mismatch"] == 0 and cm["max_abs_diff"] <= 1e-13
+    assert cc["agrees"] and cc["na_mismatch"] == 0 and cc["max_abs_diff"] <= 1e-13
