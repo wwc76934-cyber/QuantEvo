@@ -20,7 +20,7 @@ def failed_ticket(db,uid,role,n,req,ans,model,*,thinking=False):
 
 def denied_last(db,root,s):
     """A pre-transport budget denial has a request but no response or ticket."""
-    thinking=False
+    thinking=read(root/'reasoning.json')[-1]['thinking'] if (root/'reasoning.json').exists() else False
     from quantevo.p05g.billing import compute_client_conservative_reserve_micro
     n=s['calls']
     if s['status']!='budget_stopped' or (root/f'answers/{n}.json').exists():return None

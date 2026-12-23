@@ -56,7 +56,10 @@ def decode(data,kind,uid,ans):
     result=base_decode(data,kind,uid,ans)
     if data.get('review_protocol')=='M':
         from quantevo.p05m.review import record_review
-        return record_review(result)
+        checked=record_review(result)
+        if ' P1=' in str(data.get('sealed_notes','')) and checked.get('direction_conflicts'):
+            checked.update(passed=False,fault='unknown: contradictory review')
+        return checked
     return result
 
 
@@ -134,5 +137,10 @@ def checkpoint(root,s,elapsed):
             if result['passed'] and not errors:
                 s['submitted']=dict(package=fingerprint(b),workspace=snapshot_digest(ws),
                                     seconds=round(elapsed,2),after=s['calls'],draft=key,review=row['review'])
+    if s.get('protocol_p'):
+        from quantevo.p05p.reason import locate,review_locations
+        s['locations']=locate(s['parts'],b.get('roles',{}))
+        if 'review' in row:s['locations']+=review_locations(s['parts'],result)
+        row['locations']=s['locations']
     s['corrections']=errors
     s.setdefault('submission_checks',[]).append(dict(after=s['calls'],draft=key,errors=errors))

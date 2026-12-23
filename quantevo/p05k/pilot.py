@@ -19,10 +19,10 @@ def config():
     c=base()
     c['k']=True
     for a in ('K','E1'):c['arms'][a]=dict(c['arms']['B0'])
-    if LAB.name in ('p05l','p05m','p05n','p05o'):c['arms']['L']=dict(c['arms']['B0'])
-    if LAB.name in ('p05m','p05n','p05o'):c['arms']['M']=dict(c['arms']['B0'])
-    if LAB.name in ('p05n','p05o'):
-        for a in (('N','T','O') if LAB.name=='p05o' else ('N','T')):c['arms'][a]=dict(c['arms']['B0'])
+    if LAB.name in ('p05l','p05m','p05n','p05o','p05p'):c['arms']['L']=dict(c['arms']['B0'])
+    if LAB.name in ('p05m','p05n','p05o','p05p'):c['arms']['M']=dict(c['arms']['B0'])
+    if LAB.name in ('p05n','p05o','p05p'):
+        for a in (('N','T','O') if LAB.name in ('p05o','p05p') else ('N','T')):c['arms'][a]=dict(c['arms']['B0'])
     c['billing']['authorized_paid_cny']=CAP
     return c
 
@@ -38,11 +38,18 @@ def payment_guard(path):
 class GuardedDriver(OpenAIChatDriverG):
     def complete(self,**kwargs):
         payment_guard(DB)
+        if LAB.name=='p05p':
+            from quantevo.p05p import schedule
+            self.cfg['p05p_thinking']=schedule(RUNS/kwargs['run_id'],kwargs['attempt_index'],kwargs['sanitized_request']) if self.role=='research' else (
+                self.role=='n_design' and kwargs['run_id'].endswith('-on'))
         return super().complete(**kwargs)
 
 
 def driver(role,budget=1.5,*,strong=False):
-    if os.getenv(LAB.name.upper()+'_AUTHORIZED')!=str(CAP):raise PermissionError(LAB.name+' authorization required')
+    if LAB.name=='p05p':
+        from quantevo.p05p import authorize
+        authorize(LAB,DB,CAP)
+    elif os.getenv(LAB.name.upper()+'_AUTHORIZED')!=str(CAP):raise PermissionError(LAB.name+' authorization required')
     require(.01<=budget<=1.5,'chain limit')
     cfg=config()
     model=cfg['billing']['primary_model']
@@ -77,7 +84,10 @@ def once(uid,role,prompt):
     return record['answer']
 
 
-def prompt(question,arm,mode,budget,*,preview=False):
+def prompt(question,arm,mode,budget,*,preview=False,p=False):
+    if p:
+        from quantevo.p05p.native import prompt as runtime_prompt
+        return runtime_prompt(question,budget)
     if arm=='O':
         from quantevo.p05o.native import prompt as runtime_prompt
         return runtime_prompt(question,budget)
@@ -108,10 +118,13 @@ def location(slug):
     return RUNS/('k-'+slug)
 
 
-def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None,preview=False):
+def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None,preview=False,reasoning='A'):
+    p=arm=='P'
+    if p:arm='O'
+    if not p and reasoning!='A':raise ValueError('reasoning requires P')
     path=location(slug)
-    if preview:require(arm=='N' and LAB.name in ('p05n','p05o'),'preview for N only')
-    text=safe(prompt(question,arm,mode,budget,preview=preview))
+    if preview:require(arm=='N' and LAB.name in ('p05n','p05o','p05p'),'preview for N only')
+    text=safe(prompt(question,arm,mode,budget,preview=preview,p=p))
     d=driver('research',budget,strong=LAB.name=='p05n' and slug.endswith('-pro'))
     require(d.ledger.summary()['remaining_cny']>=budget+.35,'insufficient reserve')
     root=prepare_session_g(name=path.name,question=question,arm=arm,base_dir=RUNS,cfg=config(),model_id=d.model_id,
@@ -119,10 +132,12 @@ def launch(slug,question,mode,arm='K',budget=1.5,*,workbench=False,revision=None
                  prefix_claim_check=True,mode=mode,chain_cap=budget,remaining_cny=budget,workbench=workbench))
     (root/'config/prompt').write_text(text,encoding='utf8')
     state=read(root/'state.json')
+    if LAB.name=='p05p':state.update(protocol_p=p,reasoning=reasoning)
     if revision:state['revision']=revision
     if preview or arm=='O':state['pair_preview']=True
     if arm=='O':
         from quantevo.p05o.native import install
+        if p:from quantevo.p05p.native import install
         install(root)
     if arm in ('M','N','T','O'):state.update(metric_sign_guard=True,method_scope_v2=True)
     state['config']=snapshot_digest(root/'config')
@@ -134,6 +149,7 @@ def execute(root):
     state=read(root/'state.json')
     if state['arm']=='O':
         from quantevo.p05o.native import enable
+        if state.get('protocol_p'):from quantevo.p05p.native import enable
         enable()
     print('start',root.name,flush=True)
     result=run_session_g(root,driver=driver('research',state['chain_cap'],strong=LAB.name=='p05n' and root.name.endswith('-pro')),cfg=config())
@@ -145,7 +161,7 @@ def execute(root):
         if s.get('workbench'):
             from .reference import replay
             replay(s['task_id'])
-            if LAB.name in ('p05m','p05n','p05o'):
+            if LAB.name in ('p05m','p05n','p05o','p05p'):
                 from quantevo.p05l.stress import check_task
                 check_task(s['task_id'])
             print(read(root/'bound.json')['report'],flush=True)

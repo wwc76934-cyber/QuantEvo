@@ -98,7 +98,7 @@ class OpenAIChatDriverG:
         if sanitized_request.get("tools"):
             payload["tools"] = sanitized_request["tools"]
         if not self.is_local_http and pricing.get("enable_thinking") is False:
-            payload["enable_thinking"] = False
+            payload["enable_thinking"] = bool(self.cfg.get("p05p_thinking",False))
             if self.role == "n_design" and self.cfg.get("p05o_diagnostic_thinking") and run_id == "o-short-thinking":
                 payload["enable_thinking"] = True
 

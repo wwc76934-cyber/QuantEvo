@@ -15,9 +15,10 @@ def main():
     sub=p.add_subparsers(dest='cmd',required=True)
     r=sub.add_parser('research')
     r.add_argument('question')
-    if OUT.name in ('p05n','p05o'):r.add_argument('--preflight-plan',action='store_true')
-    if OUT.name in ('p05l','p05m','p05n','p05o'):
-        r.add_argument('--harness',choices=['N','O'] if OUT.name=='p05o' else ['M','N','T'] if OUT.name=='p05n' else ['L','M'] if OUT.name=='p05m' else ['K','L'],required=True)
+    if OUT.name=='p05p':r.add_argument('--reasoning',choices=['A','B','C'],default='A')
+    if OUT.name in ('p05n','p05o','p05p'):r.add_argument('--preflight-plan',action='store_true')
+    if OUT.name in ('p05l','p05m','p05n','p05o','p05p'):
+        r.add_argument('--harness',choices=['P','O','N'] if OUT.name=='p05p' else ['N','O'] if OUT.name=='p05o' else ['M','N','T'] if OUT.name=='p05n' else ['L','M'] if OUT.name=='p05m' else ['K','L'],required=True)
         r.add_argument('--supersedes')
         r.add_argument('--reason')
     r.add_argument('--id',default='job-'+uuid.uuid4().hex[:10])
@@ -32,13 +33,13 @@ def main():
         if cmd=='ask':q.add_argument('question')
         if cmd=='export':q.add_argument('dest')
     a=p.parse_args()
-    if OUT.name in ('p05l','p05m','p05n','p05o'):
+    if OUT.name in ('p05l','p05m','p05n','p05o','p05p'):
         if a.cmd in ('evolve','challenge','contrast','trial'):p.error('use research in this study')
         if a.cmd=='research':
             from quantevo.p05l.design import revision
             preview=getattr(a,'preflight_plan',False)
             if preview and a.harness!='N':p.error('--preflight-plan requires N')
-            return launch(a.id,a.question,a.mode,a.harness,a.budget,workbench=True,revision=revision(a),preview=preview)
+            return launch(a.id,a.question,a.mode,a.harness,a.budget,workbench=True,revision=revision(a),preview=preview,reasoning=getattr(a,'reasoning','A'))
     if a.cmd=='research':return launch(a.id,a.question,a.mode,budget=a.budget,workbench=True)
     if a.cmd=='contrast':
         from .contrast import run

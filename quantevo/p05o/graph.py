@@ -14,7 +14,8 @@ class Node:
 
 
 class Graph:
-    def __init__(self):
+    def __init__(self,ordered=False):
+        self.ordered=ordered
         self.steps=[]
         self.nodes={}
 
@@ -73,6 +74,9 @@ class Graph:
         if type(w)!=int or not 1<=w<=252:raise ValueError('window/lag must be a positive integer <=252')
         roll=f'{x}.rolling({w},min_periods={w})'
         if op in ('mean','sum','min','max','std'):
+            if self.ordered and op in ('mean','sum'):
+                suffix=f' / {w}' if op=='mean' else ''
+                return self.emit(f'_ordered_sum({x}, {w})'+suffix,a.history+w-1,a.fields)
             if op=='std' and w<2:raise ValueError('sample SD requires two observations')
             return self.emit(roll+'.'+op+'('+('ddof=1' if op=='std' else '')+')',a.history+w-1,a.fields)
         if op in ('lag','delta','ret'):
@@ -89,12 +93,22 @@ class Graph:
         raise ValueError('unknown operator '+op)
 
 
-def compile_graph(main,challenge):
-    g=Graph()
+def compile_graph(main,challenge,*,ordered=False):
+    g=Graph(ordered)
     a,b=g.parse(main),g.parse(challenge)
     if a==b:raise ValueError('identical expressions; choose a distinct countertest')
     fields=sorted(a.fields|b.fields)
     lines=['import numpy as np','import pandas as pd','','def signals(d):']
+    if ordered and any('_ordered_sum(' in step for step in g.steps):
+        lines[3:3]=['def _ordered_sum(frame, window):',
+            '    data = frame.to_numpy(dtype="float64")',
+            '    out = np.full(data.shape, np.nan)',
+            '    n = len(data) - window + 1',
+            '    if n > 0:',
+            '        out[window-1:] = data[:n]',
+            '        for i in range(1, window):',
+            '            out[window-1:] += data[i:i+n]',
+            '    return pd.DataFrame(out, index=frame.index, columns=frame.columns)','']
     lines+=['    '+s for s in g.steps]
     if 'industry_id' in fields:
         lines+=["    valid = np.isfinite(d['industry_id'])"]

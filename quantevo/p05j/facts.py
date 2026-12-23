@@ -39,7 +39,7 @@ def market_context(line):
     return re.search('市场|大盘|指数|状态|分期|日期|时段|时期|regime',line,re.I)
 
 
-def issues(raw,main,challenge,*,negation=False,stock_volatility=False):
+def issues(raw,main,challenge,*,negation=False,stock_volatility=False,proposal=''):
     # Keep a stated requirement distinct from a reported observation.
     assertions=re.sub(r'[^。\n：:]*[：:]\s*\**(?:失败|未通过)','',raw)
     errors=consistency(assertions,metrics(main),negation=negation)
@@ -48,7 +48,9 @@ def issues(raw,main,challenge,*,negation=False,stock_volatility=False):
         if re.search('(?:不能|无法|不足以|不能据此|并不|不可|未能|不意味着|不代表|不等于|不支持).{0,20}(?:断言|归因|证明|排除|驱动|解释|独立|表明|导致|依赖|显著|说明)',line):
             continue
         if re.search('(?:几乎|基本|完全|全部|大部分|主要).{0,12}(?:来自|解释|驱动|归因|所致)|(?:不依赖|独立于|排除了|并非仅?由).{0,18}(?:反转|ret5|暴露|所致)|(?:证明|表明).{0,15}(?:独立性|完全消失|毫无预测力)',line,re.I):
-            errors.append('Residual comparisons cannot establish dependence, drivers or attribution shares.')
+            from quantevo.p05p.reason import proposed
+            if not (proposal and line in re.sub('[*_\x60 ]','',proposal) and proposed(line)):
+                errors.append('Residual comparisons cannot establish dependence, drivers or attribution shares.')
         if re.search('高波动(?:率)?(?:的)?(?:股票|个股|证券)',line) and (not stock_volatility or market_context(line)):
             errors.append('Market volatility regimes partition dates, not individual stocks.')
         if re.search('(?:残差|挑战|剥离).{0,40}(?:不再具有预测力|预测力消失|没有预测力|完全无效)',line):

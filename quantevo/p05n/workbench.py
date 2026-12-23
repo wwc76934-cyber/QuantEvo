@@ -135,7 +135,11 @@ def artifacts(root,s,records=None):
         result=render(raw,roles,records,hashes,plan=plan)
         if s['arm']=='O':
             from quantevo.p05o.native import enrich
-            return enrich(plan,result)
+            result=enrich(plan,result)
+            if s.get('protocol_p'):
+                from quantevo.p05p.reason import amend
+                result=amend(plan,result)
+            return result
         return result
     return render(raw,roles,records,hashes)
 

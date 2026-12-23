@@ -170,7 +170,10 @@ def inspect(root,s,archive=False):
         try:
             add_periods(package,records)
             errors+=issues(raw,records[eid],records[r['challenge']],negation=s.get('arm') in ('L','M','N','T','O'),
-                           stock_volatility=stock_volatility)
+                           stock_volatility=stock_volatility,proposal=s.get('parts',{}).get('next','') if s.get('protocol_p') else '')
+            if s.get('protocol_p'):
+                from quantevo.p05p.native import inspect as inspect_p
+                errors+=inspect_p(s,r)
             if s.get('arm') in ('L','M','N','T','O'):
                 from quantevo.p05l.design import meaning,validate
                 exposure_input=raw

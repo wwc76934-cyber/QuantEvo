@@ -116,6 +116,8 @@ if __name__ == "__main__":
     ]
     if Path("/config/native-pair").exists():
         args[args.index("--tools")+1] = "define_pair,measure_pair,portfolio,interpret"
+    if Path("/config/p1").exists():
+        args[args.index("--tools")+1] += ",unavailable"
     if Path("/config/ext.ts").exists():
         args += ["-e", "/config/ext.ts"]
     if Path("/trace/sessions").is_dir() and list(Path("/trace/sessions").rglob("*.jsonl")):

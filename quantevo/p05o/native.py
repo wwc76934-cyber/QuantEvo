@@ -46,14 +46,14 @@ def equivalent(a,b):
     return x.equals(y) or x.equals(pd.DataFrame(-b).rank(axis=1))
 
 
-def define(args,question):
+def define(args,question,*,ordered=False):
     a=dict(args)
     main,other=a.pop('main'),a.pop('challenge')
     h,r=a.pop('hypothesis'),a.pop('rival')
     history,floor=a.pop('history','current'),a.pop('min_names',40)
     if a or any(type(t)!=str or not 8<=len(t.strip())<=600 for t in [h,r]):
         raise ValueError('expected hypothesis and rival each 8..600 chars and no extra parameters')
-    source,meta=compile_graph(main,other)
+    source,meta=compile_graph(main,other,ordered=ordered)
     def formula(expr,n):
         return f"signed score = {expr} ({n} rows)" + (' demean within industry_id' if 'neutral' in expr else '')
     p=dict(hypothesis=h+' Rival: '+r,signal=formula(main,meta['windows'][0]),
@@ -105,12 +105,21 @@ def dispatch(root,s,cfg,b,svc,elapsed):
         roles=control.roles(s)
         if op=='define_pair':
             if s.get('candidate_ready') or s['tools']:raise ValueError('sealed, new version required')
-            source,raw,meta=define(a,s['question'])
+            compiler=define
+            if s.get('protocol_p'):
+                from quantevo.p05p.native import define as compiler
+            source,raw,meta=compiler(a,s['question'])
             write(ws,'signals.py',source)
             write(ws,'notes.md',raw)
             s['definition']=dict(**a,**meta)
             event['version']=fingerprint([source,raw])
             event['dependencies']=meta
+        elif op=='unavailable' and s.get('protocol_p') and not s.get('candidate_ready') and not s['tools']:
+            if not isinstance(a.get('reason'),str) or not 15<=len(a['reason'])<=700:
+                raise ValueError('describe missing data and reason in 15..700 characters')
+            from quantevo.p05l.recovery import stop
+            s['unidentifiable']=a['reason']
+            stop(root,s,'unidentifiable')
         elif op=='measure_pair' and not a:
             if 'definition' not in s or 'challenge' in roles:raise ValueError('need unmeasured validated pair')
             for role,key in [('main','hypothesis'),('challenge','rival')]:
@@ -152,6 +161,9 @@ def focus(s,board):
     elif not board['definition'] or (last.get('error') and not board['sealed']):step='define_pair'
     else:step='measure_pair'
     board['remaining']['next']=step
+    if s.get('protocol_p'):
+        from quantevo.p05p.native import focus as details
+        details(s,board)
 
 
 def enrich(plan,result):
