@@ -1,0 +1,732 @@
+{
+  "research_id": "theme2_intraday_dispersion_stability_multistart",
+  "goal": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+  "mode": "independent_multistart_baseline",
+  "created_utc": "2026-12-23T10:51:10Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "theme2_intraday_dispersion_stability_multistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "hypothesis": "独立抽样 1：5 日日内收益标准差取负。",
+      "method": "5 日日内收益标准差",
+      "formula_main": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+      "formula_challenge": "rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+      "action_kind": "independent_draw_1",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01911,
+        "nw_t10": 3.8757,
+        "partial_ic": 0.02133,
+        "partial_t": 6.735,
+        "full_ic": -0.00883,
+        "full_ctrl_t10": -4.451,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00827,
+            "nw_t10": 1.236,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02994,
+            "nw_t10": 4.228,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01099,
+        "causal_low_vol_ic": 0.02332,
+        "daily_rank_autocorr": 0.8048,
+        "implied_turnover": 18.21,
+        "corr_ret5": -0.1439,
+        "corr_vol10": -0.6907,
+        "corr_low_turn60": 0.2973,
+        "corr_mom_230_20": -0.124,
+        "corr_log_float_mv": -0.0704,
+        "corr_rolling_beta60": -0.271
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02371,
+        "nw_t10": 4.5609,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01289,
+            "nw_t10": 1.823,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.03453,
+            "nw_t10": 4.621,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01817,
+        "causal_low_vol_ic": 0.02659,
+        "daily_rank_autocorr": 0.8454,
+        "implied_turnover": 17.48,
+        "corr_ret5": -0.1673,
+        "corr_vol10": -0.6872,
+        "corr_low_turn60": 0.3101,
+        "corr_mom_230_20": -0.1266,
+        "corr_log_float_mv": -0.0697,
+        "corr_rolling_beta60": -0.2848
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0438,
+        "excess_1x": -0.0958,
+        "excess_2x": -0.1446,
+        "ann_return": -0.0922,
+        "ir": -1.4323,
+        "sharpe": -0.3583,
+        "max_drawdown": null,
+        "turnover": 18.6398,
+        "beta": 0.8677
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.01911 (t=3.88)；全控制残差 IC=-0.00883 (t=-4.45)；探索期双周回测毛超额 -4.38% / 1x 费后 -9.58% (换手 18.6x)；最大风格相关为 corr_vol10=-0.691；低波/高波市场状态 IC=0.0233/0.0110。",
+      "next_action": "",
+      "evidence_trigger": "无前轮反馈（独立抽样基线）",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "pruned",
+      "exact_sig": "f2fad805aae97627",
+      "skeleton_sig": "4f0e055fb0e3a9de",
+      "created_utc": "2026-12-23T10:51:10Z"
+    },
+    {
+      "research_id": "theme2_intraday_dispersion_stability_multistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "hypothesis": "独立抽样 2：5 日日内极差绝对值取负。",
+      "method": "5 日日内最大最小收益差",
+      "formula_main": "rank(-(rolling_max(hfq_close / hfq_open - 1, 5) - rolling_min(hfq_close / hfq_open - 1, 5)))",
+      "formula_challenge": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+      "action_kind": "independent_draw_2",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01869,
+        "nw_t10": 3.8564,
+        "partial_ic": 0.02115,
+        "partial_t": 6.806,
+        "full_ic": -0.0085,
+        "full_ctrl_t10": -4.345,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00849,
+            "nw_t10": 1.293,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02888,
+            "nw_t10": 4.135,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01042,
+        "causal_low_vol_ic": 0.02298,
+        "daily_rank_autocorr": 0.7886,
+        "implied_turnover": 18.5,
+        "corr_ret5": -0.1445,
+        "corr_vol10": -0.6782,
+        "corr_low_turn60": 0.2905,
+        "corr_mom_230_20": -0.1214,
+        "corr_log_float_mv": -0.0691,
+        "corr_rolling_beta60": -0.2654
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01911,
+        "nw_t10": 3.8757,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00827,
+            "nw_t10": 1.236,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02994,
+            "nw_t10": 4.228,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01099,
+        "causal_low_vol_ic": 0.02332,
+        "daily_rank_autocorr": 0.8048,
+        "implied_turnover": 18.21,
+        "corr_ret5": -0.1439,
+        "corr_vol10": -0.6907,
+        "corr_low_turn60": 0.2973,
+        "corr_mom_230_20": -0.124,
+        "corr_log_float_mv": -0.0704,
+        "corr_rolling_beta60": -0.271
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0316,
+        "excess_1x": -0.0845,
+        "excess_2x": -0.1341,
+        "ann_return": -0.0809,
+        "ir": -1.3064,
+        "sharpe": -0.3152,
+        "max_drawdown": null,
+        "turnover": 18.7165,
+        "beta": 0.8672
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.01869 (t=3.86)；全控制残差 IC=-0.00850 (t=-4.34)；探索期双周回测毛超额 -3.16% / 1x 费后 -8.45% (换手 18.7x)；最大风格相关为 corr_vol10=-0.678；低波/高波市场状态 IC=0.0230/0.0104。",
+      "next_action": "",
+      "evidence_trigger": "无前轮反馈（独立抽样基线）",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 52.05,
+      "status": "selected",
+      "exact_sig": "b5e52870487e08dd",
+      "skeleton_sig": "3a005d6b9e4852b9",
+      "created_utc": "2026-12-23T10:52:02Z"
+    },
+    {
+      "research_id": "theme2_intraday_dispersion_stability_multistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "hypothesis": "独立抽样 3：10 日日内收益均值相对标准差（日内夏普代理）。",
+      "method": "10 日日内收益均值/标准差",
+      "formula_main": "rank(safe_div(rolling_mean(hfq_close / hfq_open - 1, 10), rolling_std(hfq_close / hfq_open - 1, 10)))",
+      "formula_challenge": "rank(rolling_mean(hfq_close / hfq_open - 1, 10))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+      "action_kind": "independent_draw_3",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9989,
+        "mean_ic": -0.03375,
+        "nw_t10": -6.0232,
+        "partial_ic": -0.03954,
+        "partial_t": -9.203,
+        "full_ic": -0.0137,
+        "full_ctrl_t10": -4.118,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03257,
+            "nw_t10": -4.227,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03494,
+            "nw_t10": -4.3,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.06308,
+        "causal_low_vol_ic": -0.01855,
+        "daily_rank_autocorr": 0.8717,
+        "implied_turnover": 24.44,
+        "corr_ret5": 0.5081,
+        "corr_vol10": 0.1488,
+        "corr_low_turn60": -0.0262,
+        "corr_mom_230_20": -0.0051,
+        "corr_log_float_mv": 0.0511,
+        "corr_rolling_beta60": -0.0199
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9989,
+        "mean_ic": -0.04244,
+        "nw_t10": -7.4309,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03932,
+            "nw_t10": -4.98,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04556,
+            "nw_t10": -5.532,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07181,
+        "causal_low_vol_ic": -0.02722,
+        "daily_rank_autocorr": 0.8798,
+        "implied_turnover": 24.18,
+        "corr_ret5": 0.5372,
+        "corr_vol10": 0.2185,
+        "corr_low_turn60": -0.0467,
+        "corr_mom_230_20": 0.0018,
+        "corr_log_float_mv": 0.0681,
+        "corr_rolling_beta60": -0.0021
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1285,
+        "excess_1x": -0.1759,
+        "excess_2x": -0.2196,
+        "ann_return": -0.1726,
+        "ir": -2.1874,
+        "sharpe": -0.6198,
+        "max_drawdown": null,
+        "turnover": 18.9312,
+        "beta": 0.9229
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=-0.03375 (t=-6.02)；全控制残差 IC=-0.01370 (t=-4.12)；探索期双周回测毛超额 -12.85% / 1x 费后 -17.59% (换手 18.9x)；最大风格相关为 corr_ret5=+0.508；低波/高波市场状态 IC=-0.0186/-0.0631。",
+      "next_action": "",
+      "evidence_trigger": "无前轮反馈（独立抽样基线）",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 50.95,
+      "status": "pruned",
+      "exact_sig": "7082c3f2047f6e24",
+      "skeleton_sig": "47147ee36c314094",
+      "created_utc": "2026-12-23T10:52:53Z"
+    },
+    {
+      "research_id": "theme2_intraday_dispersion_stability_multistart",
+      "experiment_id": "node-04",
+      "parent_id": null,
+      "round_index": 4,
+      "goal": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "hypothesis": "独立抽样 4：10 日日内收益时序分位（均值回归）。",
+      "method": "10 日日内收益 ts_rank 取负",
+      "formula_main": "rank(-ts_rank(hfq_close / hfq_open - 1, 10))",
+      "formula_challenge": "rank(-(hfq_close / hfq_open - 1))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+      "action_kind": "independent_draw_4",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02236,
+        "nw_t10": 8.548,
+        "partial_ic": 0.02217,
+        "partial_t": 10.575,
+        "full_ic": 0.01494,
+        "full_ctrl_t10": 7.987,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02698,
+            "nw_t10": 7.761,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01774,
+            "nw_t10": 4.573,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0195,
+        "causal_low_vol_ic": 0.02384,
+        "daily_rank_autocorr": -0.008,
+        "implied_turnover": 24.9,
+        "corr_ret5": -0.1833,
+        "corr_vol10": 0.018,
+        "corr_low_turn60": -0.0075,
+        "corr_mom_230_20": -0.0017,
+        "corr_log_float_mv": 0.0049,
+        "corr_rolling_beta60": -0.005
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.03237,
+        "nw_t10": 10.4011,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03598,
+            "nw_t10": 8.35,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02875,
+            "nw_t10": 6.413,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03897,
+        "causal_low_vol_ic": 0.02894,
+        "daily_rank_autocorr": -0.0164,
+        "implied_turnover": 24.95,
+        "corr_ret5": -0.3451,
+        "corr_vol10": -0.0153,
+        "corr_low_turn60": -0.0006,
+        "corr_mom_230_20": 0.0006,
+        "corr_log_float_mv": -0.0093,
+        "corr_rolling_beta60": -0.0046
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0248,
+        "excess_1x": -0.0365,
+        "excess_2x": -0.0935,
+        "ann_return": -0.0328,
+        "ir": -0.4753,
+        "sharpe": -0.1098,
+        "max_drawdown": null,
+        "turnover": 20.5071,
+        "beta": 1.0117
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.02236 (t=8.55)；全控制残差 IC=0.01494 (t=7.99)；探索期双周回测毛超额 +2.48% / 1x 费后 -3.65% (换手 20.5x)；最大风格相关为 corr_ret5=-0.183；低波/高波市场状态 IC=0.0238/0.0195。",
+      "next_action": "",
+      "evidence_trigger": "无前轮反馈（独立抽样基线）",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 53.92,
+      "status": "pruned",
+      "exact_sig": "dcaea50f09f944c1",
+      "skeleton_sig": "7410875a54976041",
+      "created_utc": "2026-12-23T10:53:47Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.01911,
+        "nw_t10": 3.8757,
+        "full_ic": -0.00883,
+        "full_ctrl_t10": -4.451,
+        "excess_0x": -0.0438,
+        "excess_1x": -0.0958,
+        "turnover": 18.6398,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.01869,
+        "nw_t10": 3.8564,
+        "full_ic": -0.0085,
+        "full_ctrl_t10": -4.345,
+        "excess_0x": -0.0316,
+        "excess_1x": -0.0845,
+        "turnover": 18.7165,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.03375,
+        "nw_t10": -6.0232,
+        "full_ic": -0.0137,
+        "full_ctrl_t10": -4.118,
+        "excess_0x": -0.1285,
+        "excess_1x": -0.1759,
+        "turnover": 18.9312,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.02236,
+        "nw_t10": 8.548,
+        "full_ic": 0.01494,
+        "full_ctrl_t10": 7.987,
+        "excess_0x": 0.0248,
+        "excess_1x": -0.0365,
+        "turnover": 20.5071,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "独立抽样 1：5 日日内收益标准差取负。",
+        "why_refuted": "探索集主因子 RankIC=0.01911 (t=3.88)；全控制残差 IC=-0.00883 (t=-4.45)；探索期双周回测毛超额 -4.38% / 1x 费后 -9.58% (换手 18.6x)；最大风格相关为 corr_vol10=-0.691；低波/高波市场状态 IC=0.0233/0.0110。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "独立抽样 2：5 日日内极差绝对值取负。",
+        "why_refuted": "探索集主因子 RankIC=0.01869 (t=3.86)；全控制残差 IC=-0.00850 (t=-4.34)；探索期双周回测毛超额 -3.16% / 1x 费后 -8.45% (换手 18.7x)；最大风格相关为 corr_vol10=-0.678；低波/高波市场状态 IC=0.0230/0.0104。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "独立抽样 3：10 日日内收益均值相对标准差（日内夏普代理）。",
+        "why_refuted": "探索集主因子 RankIC=-0.03375 (t=-6.02)；全控制残差 IC=-0.01370 (t=-4.12)；探索期双周回测毛超额 -12.85% / 1x 费后 -17.59% (换手 18.9x)；最大风格相关为 corr_ret5=+0.508；低波/高波市场状态 IC=-0.0186/-0.0631。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "独立抽样 4：10 日日内收益时序分位（均值回归）。",
+        "why_refuted": "探索集主因子 RankIC=0.02236 (t=8.55)；全控制残差 IC=0.01494 (t=7.99)；探索期双周回测毛超额 +2.48% / 1x 费后 -3.65% (换手 20.5x)；最大风格相关为 corr_ret5=-0.183；低波/高波市场状态 IC=0.0238/0.0195。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "lock": {
+      "research_id": "theme2_intraday_dispersion_stability_multistart",
+      "selected_experiment_id": "node-02",
+      "question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "hypothesis": "独立抽样 2：5 日日内极差绝对值取负。",
+      "main_expr": "rank(-(rolling_max(hfq_close / hfq_open - 1, 5) - rolling_min(hfq_close / hfq_open - 1, 5)))",
+      "challenge_expr": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Selected node-02 (independent_draw_2) from 4 exploration nodes using Exploration (2010–2019) + Validation (2020–2022) ranking prior to opening sealed holdout.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-23T10:54:47Z",
+      "lock_sha256": "84ed506a7862862f7aaea228"
+    },
+    "opened_utc": "2026-12-23T10:55:20Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "lookback": 5,
+      "fields": [
+        "hfq_close",
+        "hfq_open"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_chal_max_diff": 0.0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "cut_date": "2020-11-24",
+        "na_mismatch_cells": 0,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 1.0,
+        "mean_ic": 0.05869,
+        "nw_t10": 4.2643,
+        "partial_ic": 0.03995,
+        "partial_t": 7.451,
+        "full_ic": 0.01207,
+        "full_ctrl_t10": 3.666,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.07034,
+            "nw_t10": 4.403,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03509,
+            "nw_t10": 1.333,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.0348,
+        "causal_low_vol_ic": 0.06652,
+        "daily_rank_autocorr": 0.8316,
+        "implied_turnover": 16.01,
+        "corr_ret5": -0.1449,
+        "corr_vol10": -0.7433,
+        "corr_low_turn60": 0.3837,
+        "corr_mom_230_20": -0.076,
+        "corr_log_float_mv": -0.0664,
+        "corr_rolling_beta60": -0.372
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 1.0,
+        "mean_ic": 0.06002,
+        "nw_t10": 4.2929,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.07241,
+            "nw_t10": 4.463,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03491,
+            "nw_t10": 1.307,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.03977,
+        "causal_low_vol_ic": 0.06666,
+        "daily_rank_autocorr": 0.8439,
+        "implied_turnover": 15.78,
+        "corr_ret5": -0.146,
+        "corr_vol10": -0.7519,
+        "corr_low_turn60": 0.3893,
+        "corr_mom_230_20": -0.0761,
+        "corr_log_float_mv": -0.0667,
+        "corr_rolling_beta60": -0.3773
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0118,
+        "excess_1x": -0.0382,
+        "excess_2x": -0.0858,
+        "ann_return": 0.0525,
+        "ir": -0.4332,
+        "sharpe": 0.3118,
+        "max_drawdown": null,
+        "turnover": 19.519,
+        "beta": 0.6791
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "反证显著为正 (对照参考)",
+          "passed": true
+        }
+      ],
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T10:55:20Z",
+      "receipt_fingerprint": "aea5a7dc25eaec6a411e"
+    }
+  }
+}

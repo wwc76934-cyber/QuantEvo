@@ -1,0 +1,37 @@
+### Research Tree: `theme1_lower_shadow_multistart` (independent_multistart_baseline)
+- **研究目标**：动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？
+- **总实验节点**：4 · **最终选中**：`node-03`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`independent_draw_1`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 1：5 日下影线占比横截面排名。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))`
+  - 反证公式：`rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))`
+  - 探索集结果 (`exploration`): RankIC=-0.00752 (t=-2.64) · 全控制残差=-0.01970 (t=-10.57) · 回测=0x=-0.32%, 1x=-6.15%, turn=19.9x
+  - 新增信息：探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。
+- **`node-02`** (parent=`root`, action=`independent_draw_2`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 2：10 日下影线绝对比例负值（反向检验过度承接假说）。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(-rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 10))`
+  - 反证公式：`rank(-rolling_std(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 10))`
+  - 探索集结果 (`exploration`): RankIC=-0.00497 (t=-1.99) · 全控制残差=0.00173 (t=0.94) · 回测=0x=-1.61%, 1x=-7.39%, turn=20.1x
+  - 新增信息：探索集主因子 RankIC=-0.00497 (t=-1.99)；全控制残差 IC=0.00173 (t=0.94)；探索期双周回测毛超额 -1.61% / 1x 费后 -7.39% (换手 20.1x)；最大风格相关为 corr_vol10=+0.098；低波/高波市场状态 IC=-0.0054/-0.0040。
+- **`node-03`** (parent=`root`, action=`independent_draw_3`, status=`selected`, oracle=`VERIFIED`)
+  - 假设：独立抽样 3：15 日下影线极大值占比。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(rolling_max(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 15))`
+  - 反证公式：`rank(rolling_min(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 15))`
+  - 探索集结果 (`exploration`): RankIC=0.00239 (t=1.01) · 全控制残差=-0.00307 (t=-1.63) · 回测=0x=+1.19%, 1x=-3.23%, turn=14.8x
+  - 新增信息：探索集主因子 RankIC=0.00239 (t=1.01)；全控制残差 IC=-0.00307 (t=-1.63)；探索期双周回测毛超额 +1.19% / 1x 费后 -3.23% (换手 14.8x)；最大风格相关为 corr_vol10=-0.132；低波/高波市场状态 IC=0.0029/0.0013。
+- **`node-04`** (parent=`root`, action=`independent_draw_4`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 4：10 日下影线相对开盘价的比值。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_open), 10))`
+  - 反证公式：`rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_open), 10))`
+  - 探索集结果 (`exploration`): RankIC=-0.04161 (t=-8.88) · 全控制残差=-0.02654 (t=-9.59) · 回测=0x=-10.76%, 1x=-14.91%, turn=15.7x
+  - 新增信息：探索集主因子 RankIC=-0.04161 (t=-8.88)；全控制残差 IC=-0.02654 (t=-9.59)；探索期双周回测毛超额 -10.76% / 1x 费后 -14.91% (换手 15.7x)；最大风格相关为 corr_vol10=+0.379；低波/高波市场状态 IC=-0.0406/-0.0436。

@@ -1,0 +1,190 @@
+{
+  "experiment": "Exp2_P05P_Offline_Replays_And_Revision_Benchmark",
+  "executed_utc": "2026-12-23T10:33:05Z",
+  "llm_cost_cny": 0.0,
+  "semantics_replays_passed": 9,
+  "semantics_replays_total": 9,
+  "semantics_replays": [
+    {
+      "case": "p05p_tail_buggy_min",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "min(x, n) is a ROLLING time-series operator requiring an integer window n. For elementwise min of two series (e.g. open and close), use emin(x, y) or elementwise_min(x, y)."
+    },
+    {
+      "case": "p05p_tail_fixed_emin",
+      "expected_pass": true,
+      "actual_pass": true,
+      "matched_expectation": true,
+      "detail": "passed"
+    },
+    {
+      "case": "p05p_overnight_p_same_day",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "Temporal semantics violation (overnight): expression must explicitly compare hfq_open(t) against lag(hfq_close, 1) (e.g. hfq_open / lag(hfq_close, 1) - 1), not same-day open/close or ret(open)-ret(close)."
+    },
+    {
+      "case": "p05p_overnight_o_diff_ret",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "Temporal semantics violation (overnight): expression must explicitly compare hfq_open(t) against lag(hfq_close, 1) (e.g. hfq_open / lag(hfq_close, 1) - 1), not same-day open/close or ret(open)-ret(close)."
+    },
+    {
+      "case": "p05p_overnight_b_valid",
+      "expected_pass": true,
+      "actual_pass": true,
+      "matched_expectation": true,
+      "detail": "passed"
+    },
+    {
+      "case": "p05p_dispersion_o_close_ret",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1)."
+    },
+    {
+      "case": "p05p_flow_p_volume_level",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "Observable semantics violation (volume change vs level): question asks about volume CHANGE (e.g. delta(volume, 1), ret(volume, 1), or volume / rolling_mean(volume, 20)), not raw volume level."
+    },
+    {
+      "case": "p05p_flow_o_pearson_vs_spearman",
+      "expected_pass": false,
+      "actual_pass": false,
+      "matched_expectation": true,
+      "detail": "Correlation method mismatch: hypothesis claims Spearman/rank correlation, but expression uses Pearson corr(x, y, n). Use spearman_corr(x, y, n) for rolling rank correlation or state Pearson accurately."
+    },
+    {
+      "case": "p05p_flow_fixed_spearman",
+      "expected_pass": true,
+      "actual_pass": true,
+      "matched_expectation": true,
+      "detail": "passed"
+    }
+  ],
+  "revision_benchmark": {
+    "benchmark": "p05q_offline_revision_benchmark",
+    "total_cases": 6,
+    "metrics": {
+      "valid_draft_first_pass_rate": 1.0,
+      "false_positive_damage_rate": 0.0,
+      "error_localization_accuracy": 1.0,
+      "effective_edit_rate": 1.0,
+      "repair_success_rate": 1.0,
+      "noop_resend_leak_rate": 0.0,
+      "offline_revision_cost_cny": 0.0
+    },
+    "p05p_historical_comparison": {
+      "p05p_normal_interpret_calls": 21,
+      "p05p_effective_drafts": 8,
+      "p05p_noop_calls": 13,
+      "p05p_noop_rate": 0.619,
+      "p05p_revision_completion_rate": 0.0
+    },
+    "cases": [
+      {
+        "id": "p05p_dispersion_conditional",
+        "first_pass": true,
+        "expected": true,
+        "errors": []
+      },
+      {
+        "id": "p05p_over_attribution_factual",
+        "first_pass": false,
+        "localized_accurately": true,
+        "noop_blocked_locally": true,
+        "repaired_pass": true,
+        "changed_claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "id": "p05p_overnight_contradiction",
+        "first_pass": false,
+        "localized_accurately": true,
+        "noop_blocked_locally": true,
+        "repaired_pass": true,
+        "changed_claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "p05p_low_turn_sign_flip",
+        "first_pass": false,
+        "localized_accurately": true,
+        "noop_blocked_locally": true,
+        "repaired_pass": true,
+        "changed_claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "p05p_unbound_decimal",
+        "first_pass": false,
+        "localized_accurately": true,
+        "noop_blocked_locally": true,
+        "repaired_pass": true,
+        "changed_claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "p05p_unknown_allowed",
+        "first_pass": true,
+        "expected": true,
+        "errors": []
+      }
+    ]
+  },
+  "frozen_new_single_round_topics_pending_paid_auth": [
+    {
+      "id": "q-lower-shadow",
+      "title": "日内下影线承接强度",
+      "question": "动态中证500中，个股近期日内下影线占全天振幅的比例能否预测未来五日相对收益？请自主设计方向、窗口与同样本反证，并检验交易成本。",
+      "tests_fixed": [
+        "elementwise emin(open, close)",
+        "lower_shadow semantics",
+        "structured claims revision"
+      ]
+    },
+    {
+      "id": "q-overnight-gap-v2",
+      "title": "隔夜跳空与日内承接分离",
+      "question": "动态中证500中，个股过去十个交易日隔夜跳空收益的均值能否预测未来五日超额表现？请控制行业、规模与常见量价风格，检验真实交易成本。",
+      "tests_fixed": [
+        "overnight open(t)/lag(close,1)-1 preflight",
+        "deterministic Oracle verification",
+        "structured claims"
+      ]
+    },
+    {
+      "id": "q-vol-asymmetry",
+      "title": "上涨日与下跌日成交量不对称性",
+      "question": "动态中证500中，个股近期上涨日与下跌日成交股数变化的不对称比例能否预测未来五日收益？请设计有区分度的反证并检验换手与成本。",
+      "tests_fixed": [
+        "where() conditional operator",
+        "volume change vs level preflight",
+        "deterministic Oracle"
+      ]
+    },
+    {
+      "id": "q-range-efficiency",
+      "title": "低波市场下的日内价格区间效率",
+      "question": "动态中证500中，个股近期日内收益幅度与全天高低价振幅的比值（区间效率）能否预测未来五日表现？请比较行业中性化与交易成本敏感性。",
+      "tests_fixed": [
+        "safe_div zero-range guard",
+        "intraday interval preflight",
+        "neutral() post-mask Oracle"
+      ]
+    }
+  ],
+  "live_paid_runs_executed": 0,
+  "live_paid_status": "PENDING_EXPLICIT_P05Q_AUTHORIZATION"
+}

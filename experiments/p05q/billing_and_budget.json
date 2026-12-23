@@ -1,0 +1,125 @@
+{
+  "p05p_breaker_audit": {
+    "ledger_found": true,
+    "ledger_path_label": "p05p/ledger/shared.sqlite3 (read-only)",
+    "breaker_tripped": true,
+    "breaker_reason": "Cost overshoot on k-flow-b#1: actual=139458 > reserved=124248",
+    "breaker_tripped_utc": "2026-12-23T07:40:35Z",
+    "total_tickets": 126,
+    "p05p_total_micro": 2117892,
+    "p05p_total_cny": 2.117892,
+    "prior_k_to_p_micro": 19093098,
+    "prior_k_to_p_cny": 19.093098,
+    "non_settled_tickets": [
+      {
+        "rowid": 126,
+        "run_id": "k-flow-b",
+        "role": "research",
+        "state": "bound_exceeded",
+        "reserved_micro": 124248,
+        "charged_micro": 139458,
+        "prompt_tokens": 2221,
+        "completion_tokens": 16877,
+        "reasoning_tokens": 16515,
+        "note": "Cost overshoot on k-flow-b#1: actual=139458 > reserved=124248"
+      }
+    ],
+    "thinking_tickets": {
+      "count": 16,
+      "max_reasoning_tokens": 16515,
+      "max_completion_tokens": 16877,
+      "max_charged_micro": 139458
+    },
+    "non_thinking_tickets": {
+      "count": 110,
+      "max_completion_tokens": 1892,
+      "max_charged_micro": 30570,
+      "overshoots": 0
+    },
+    "root_cause": "On DeepSeek-V4.1-Flash with enable_thinking=True, SiliconFlow emitted 16,515 reasoning tokens on k-flow-b#1 (total completion 16,877 > max_tokens=4096), exceeding P05-G/P05-P's client-side 8,192 reasoning reserve (actual 139,458 micro > reserved 124,248 micro) and correctly tripping the permanent overshoot circuit breaker. Across all 110 non-thinking tickets, 0 overshoots occurred.",
+    "p05p_preserved_untouched": true
+  },
+  "compliant_recovery_protocol": {
+    "rule": "Permanent breaker on a stage ledger is NEVER deleted or reset.",
+    "steps": [
+      "1. Reconcile all tickets in the tripped ledger (e.g. .lab/p05p/ledger/shared.sqlite3) and publish exact bound_exceeded record.",
+      "2. Identify root cause of overshoot (e.g. un-capped reasoning tokens under enable_thinking=True).",
+      "3. Fix reservation bound or disable un-bounded mode in the next isolated stage (P05-Q).",
+      "4. Freeze prior cumulative spend (¥19.093098) and require fresh explicit owner authorization (P05Q_AUTHORIZED + P05Q_PRIOR_CONFIRMED) on a new stage ledger (.lab/p05q/ledger/shared.sqlite3).",
+      "5. Never reopen or silently amend historical stage scores."
+    ]
+  },
+  "p05q_authorization_status": {
+    "authorized": false,
+    "authorized_cny": 0.0,
+    "prior_k_to_p_cny": 19.093098,
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "default_thinking": false,
+    "blockers": [
+      "NO_P05Q_AUTHORIZATION: P05-P authorization is NOT inherited. Set P05Q_AUTHORIZED=<cny> explicitly after owner approval to run paid cloud experiments.",
+      "PRIOR_SPEND_UNCONFIRMED: Set P05Q_PRIOR_CONFIRMED=19093098 to acknowledge reconciled K..P cumulative spend of ¥19.093098."
+    ],
+    "checked_utc": "2026-12-23T11:02:27Z"
+  },
+  "p05q_budget_estimates": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "thinking_default": false,
+    "pricing_cny_per_mtok": {
+      "input": 2.0,
+      "output": 8.0
+    },
+    "empirical_basis": "Reconciled P05-P non-thinking 110 tickets (0 overshoots, avg ¥0.15/single-round study)",
+    "minimum_paid_plan": {
+      "description": "最小真实云端验证包（验证单轮修复 + 1 主题多轮 AutoResearch vs 单轮对照）",
+      "items": [
+        {
+          "item": "实验二（最小版）：4 项全新单轮研究（Q 版非思考）+ 终审",
+          "runs": 4,
+          "est_cny": 1.0,
+          "hard_cap_cny": 1.6
+        },
+        {
+          "item": "实验三（最小版）：1 项独立主题多轮 AutoResearch（最多 4 轮）vs 单轮基线",
+          "runs": 2,
+          "est_cny": 0.7,
+          "hard_cap_cny": 1.2
+        },
+        {
+          "item": "异常重试与终审缓冲",
+          "runs": 0,
+          "est_cny": 0.3,
+          "hard_cap_cny": 0.7
+        }
+      ],
+      "estimated_total_cny": 2.0,
+      "recommended_hard_cap_cny": 3.5
+    },
+    "full_paid_plan": {
+      "description": "完整真实云端对照包（P vs Q 配对单轮 4 题 + 2 主题三臂多轮/单轮/同预算独立抽样对照）",
+      "items": [
+        {
+          "item": "实验二（完整配对）：4 项新主题 × (冻结 P 基线 + Q 新版) + 独立终审",
+          "runs": 8,
+          "est_cny": 2.0,
+          "hard_cap_cny": 3.2
+        },
+        {
+          "item": "实验三（完整三臂）：2 项主题 × (单轮基线 + 同预算独立多抽样 + 多轮 AutoResearch 最多 5 轮)",
+          "runs": 6,
+          "est_cny": 2.6,
+          "hard_cap_cny": 4.0
+        },
+        {
+          "item": "可选 Thinking 单点诊断对照（仅 2 次受控诊断调用，32k 预占）",
+          "runs": 2,
+          "est_cny": 0.35,
+          "hard_cap_cny": 0.8
+        }
+      ],
+      "estimated_total_cny": 4.95,
+      "recommended_hard_cap_cny": 8.0
+    },
+    "current_p05q_spend_cny": 0.0,
+    "p05q_authorized_now": false
+  }
+}

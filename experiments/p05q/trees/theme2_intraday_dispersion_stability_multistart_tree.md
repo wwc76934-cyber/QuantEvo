@@ -1,0 +1,37 @@
+### Research Tree: `theme2_intraday_dispersion_stability_multistart` (independent_multistart_baseline)
+- **研究目标**：动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。
+- **总实验节点**：4 · **最终选中**：`node-02`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`independent_draw_1`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 1：5 日日内收益标准差取负。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(-rolling_std(hfq_close / hfq_open - 1, 5))`
+  - 反证公式：`rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))`
+  - 探索集结果 (`exploration`): RankIC=0.01911 (t=3.88) · 全控制残差=-0.00883 (t=-4.45) · 回测=0x=-4.38%, 1x=-9.58%, turn=18.6x
+  - 新增信息：探索集主因子 RankIC=0.01911 (t=3.88)；全控制残差 IC=-0.00883 (t=-4.45)；探索期双周回测毛超额 -4.38% / 1x 费后 -9.58% (换手 18.6x)；最大风格相关为 corr_vol10=-0.691；低波/高波市场状态 IC=0.0233/0.0110。
+- **`node-02`** (parent=`root`, action=`independent_draw_2`, status=`selected`, oracle=`VERIFIED`)
+  - 假设：独立抽样 2：5 日日内极差绝对值取负。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(-(rolling_max(hfq_close / hfq_open - 1, 5) - rolling_min(hfq_close / hfq_open - 1, 5)))`
+  - 反证公式：`rank(-rolling_std(hfq_close / hfq_open - 1, 5))`
+  - 探索集结果 (`exploration`): RankIC=0.01869 (t=3.86) · 全控制残差=-0.00850 (t=-4.34) · 回测=0x=-3.16%, 1x=-8.45%, turn=18.7x
+  - 新增信息：探索集主因子 RankIC=0.01869 (t=3.86)；全控制残差 IC=-0.00850 (t=-4.34)；探索期双周回测毛超额 -3.16% / 1x 费后 -8.45% (换手 18.7x)；最大风格相关为 corr_vol10=-0.678；低波/高波市场状态 IC=0.0230/0.0104。
+- **`node-03`** (parent=`root`, action=`independent_draw_3`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 3：10 日日内收益均值相对标准差（日内夏普代理）。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(safe_div(rolling_mean(hfq_close / hfq_open - 1, 10), rolling_std(hfq_close / hfq_open - 1, 10)))`
+  - 反证公式：`rank(rolling_mean(hfq_close / hfq_open - 1, 10))`
+  - 探索集结果 (`exploration`): RankIC=-0.03375 (t=-6.02) · 全控制残差=-0.01370 (t=-4.12) · 回测=0x=-12.85%, 1x=-17.59%, turn=18.9x
+  - 新增信息：探索集主因子 RankIC=-0.03375 (t=-6.02)；全控制残差 IC=-0.01370 (t=-4.12)；探索期双周回测毛超额 -12.85% / 1x 费后 -17.59% (换手 18.9x)；最大风格相关为 corr_ret5=+0.508；低波/高波市场状态 IC=-0.0186/-0.0631。
+- **`node-04`** (parent=`root`, action=`independent_draw_4`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：独立抽样 4：10 日日内收益时序分位（均值回归）。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(-ts_rank(hfq_close / hfq_open - 1, 10))`
+  - 反证公式：`rank(-(hfq_close / hfq_open - 1))`
+  - 探索集结果 (`exploration`): RankIC=0.02236 (t=8.55) · 全控制残差=0.01494 (t=7.99) · 回测=0x=+2.48%, 1x=-3.65%, turn=20.5x
+  - 新增信息：探索集主因子 RankIC=0.02236 (t=8.55)；全控制残差 IC=0.01494 (t=7.99)；探索期双周回测毛超额 +2.48% / 1x 费后 -3.65% (换手 20.5x)；最大风格相关为 corr_ret5=-0.183；低波/高波市场状态 IC=0.0238/0.0195。
