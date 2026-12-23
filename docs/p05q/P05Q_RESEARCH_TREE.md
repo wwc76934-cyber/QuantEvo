@@ -83,3 +83,28 @@
 | **`verified_facts`（已验证事实）** | 1. 20 日行业中性日内收益标准差在 2010–2019、2020–2022、2023–2025 三段均保持显著正向全控制残差（`t=4.31 / 2.94 / 5.23`），且将换手压至 `10–11.5x`。<br>2. 将 5 日离散转为相对自身 60 日常态偏离可将 `corr_vol10` 从 `-0.658` 降至 `-0.182`，但双周换手维持在 `20–22x`。 |
 | **`refuted_hypotheses`（已证伪假设）** | 1. 纯 5 日下影线占比与下跌日条件 `where(close < open)` 下影线在中证 500 均缺乏稳定全控制增量 Alpha。<br>2. 仅衡量下跌日（阴线）20 日日内振幅在探索期显著为负（`IC=-0.01117, 1x=-15.93%`），双向离散稳定度优于单边跌幅。<br>3. 5 日短周期日内离散度/极差虽有高原始 IC，但 19–20x 换手下 1x 费后收益持续为负。 |
 | **`unverified_speculations`（待未来检验推测）** | 若未来对 `node-03`（低 `vol10` 重叠的偏离常态因子）施加 20 日平滑或引入调仓缓冲区以压降换手，是否能兼得低风格共线性与 2x 成本韧性？该假设仅登记为未验证推测，不冒充已证实结论。 |
+
+---
+
+## 四、方案 B 真实大模型自主生成的研究树实录（`DeepSeek-V4.1-Flash`）
+
+在方案 B 云端实测中，`deepseek-ai/DeepSeek-V4.1-Flash`（非思考）在主题二自主完成了完整的 4 轮证据驱动研究树（原始档案见 [live_theme2_intraday_dispersion_stability_multi_round_autoresearch_tree.json](../../experiments/p05q/live_cloud/trees/live_theme2_intraday_dispersion_stability_multi_round_autoresearch_tree.json) · [树形视图](../../experiments/p05q/live_cloud/trees/live_theme2_intraday_dispersion_stability_multi_round_autoresearch_tree.md) · [最终报告](../../experiments/p05q/live_cloud/trees/live_theme2_intraday_dispersion_stability_multi_round_autoresearch_report.md)）：
+
+```text
+[node-01] initial (5d 离散相对 60d 常态偏离, neutral) ── pruned (探索 full_IC=-0.01138, 1x=-7.09%, 换手 19.7x)
+   └─► [node-02] cost_mitigation (20d 平滑 + 120d ts_rank<0.3 低位压缩) ── pruned (换手降至 15.5x, full_IC=-0.00309)
+          └─► [node-03] interaction_mechanism (低量拥挤过滤 where(vol/mean60<1) × 离散压缩) ── SELECTED ★ (探索 IC=+0.01553, full_IC=+0.00468, 0x=+4.34%)
+                 └─► [node-04] cost_mitigation (20d 均量 + 20d 离散双重平滑) ── pruned (换手降至 16.3x 但信号衰减至 IC=+0.00350)
+```
+
+| 节点 | 模型自主决策与触发依据 | 探索集实测（`2010–2019`） | 验证集（`2020–2022`） | 一次性留出（`2023–2025`） |
+|---|---|---|---|---|
+| `node-01` | 初始构想：相对 60 日常态压缩；预检拦截 `rank`/`neutral` 嵌套后自主改为单一最外层 `neutral` | `IC=+0.00687`, `full=-0.01138`, `1x=-7.09%`, `19.7x` | — | — |
+| `node-02` | 读到 `node-01` `corr_vol10=-0.345` 与 `19.7x` 换手，自主加 20 日平滑与 `where(ts_rank<0.3)` 非对称截断 | `IC=+0.00807`, `full=-0.00309`, `1x=-4.77%`, `15.5x` | — | — |
+| **`node-03`** | 读到 `node-02` 全控残差仍负，自主提出**非拥挤成交量条件交互**（`vol/mean60<1`）并设 `>=1` 为同构反证 | **`IC=+0.01553 (t=5.77)`**, **`full=+0.00468 (t=2.20)`**, `0x=+4.34%`, `1x=-1.75%`, `19.9x` | `IC=+0.01422 (t=3.88)`, `full=+0.00146`, `0x=+3.71%`, `1x=-2.78%` | `IC=+0.00907 (t=1.80)`, `full=-0.00312`, `0x=+2.21%`, `1x=-3.41%`, `21.74x`（`VERIFIED`，独立终审通过） |
+| `node-04` | 读到 `node-03` 换手 `19.9x` 吞噬毛超额，自主尝试 20 日均量与 20 日离散双重平滑压降换手 | `IC=+0.00350`, `full=-0.00080`, `1x=-2.90%`, `16.3x` | `IC=+0.00215`, `full=-0.00558`, `1x=-0.51%` | 剪枝 |
+
+**真实大模型研究树对比洞察**：
+- **亮点**：真实模型在 8 次调用、总费用仅 **¥0.0856** 下完全自主地完成了从诊断风格吸收 → 降换手平滑 → 构造成交量条件交互 → 检验平滑代价的完整科研推理链，且最终报告一次性通过独立金融与语义终审。
+- **诚实短板**：(1) 在主题一 `multi_round` 中，真实模型在首轮遇到负向信号后，第二轮连续 3 次构造过深嵌套表达式被预检拦截导致探索树止步于 1 个节点；(2) 在主题二中，模型偏好 `183` 日嵌套 `where + ts_rank` 复杂表达式，在探索集显著提升却在 2023–2025 留出期因高换手（`21.74x`）和过拟合自由度而衰减——这与本地简约低换手分支（`11.02x`, 留出 1x `+1.98%`）形成鲜明对照，为下一阶段 Harness RSI 指明了最真实的改进靶点。
+

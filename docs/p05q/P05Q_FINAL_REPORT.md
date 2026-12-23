@@ -1,8 +1,8 @@
 # QuantEvo P05-Q — 有限预算自主量化研究闭环与可信评估系统最终报告
 
 > **开发分支**：`codex/p05q-bounded-autoresearch`（基线：`codex/p05p-verified-research-delivery` @ `5961039d55deb117ca45271c6f2e4ed4d84b7274`）
-> **核心测试**：`pytest -q tests/test_p05q_oracle_and_core.py` — **29 / 29 PASSED**
-> **云端实耗费用**：**¥0.000000**（严格遵守 P05-Q 费用纪律：不自动继承 P05-P 授权，不重置 P05-P 熔断账本；P05-K 至 P05-P 历史累计 ¥19.093098 永久冻结）
+> **核心测试**：`pytest -q tests/test_p05q_oracle_and_core.py` — **30 / 30 PASSED**
+> **方案 B 真实云端实耗费用**：**¥0.630658**（授权硬上限 ¥8.00，余额 ¥7.369342；独立账本 `.lab/p05q/ledger/shared.sqlite3` 共 **82 / 82 张票据结算、0 次超界、0 次熔断**；P05-P 历史账本原封保留；K–Q 累计实耗 **¥19.723756**）
 
 ---
 
@@ -13,25 +13,23 @@
 2. **P05-P 的 0/11 失败中，有多少由评估器缺陷造成？**
    - **直接受评估器缺陷影响为 2 / 11 场**（`overnight-b` 的 `reference.py` 双缺陷导致错误阻断；`dispersion-p` 的朴素正则误伤“若波动主要来自噪声交易”条件假设且定位为空诱发 4 次无改动重发）。对其余 9 场及 `overnight-b` 次生正文问题，根源在于算子缺失（3 场 `tail-*`）、时间与统计口径错误（4 场）、修稿重复循环与 Thinking 推理超界熔断（1 场 `flow-b`）。本阶段已对 `overnight-b` 两个独立缺陷完成 100% 程序复现（`40/40` 活跃股排名漂移 vs Oracle `0/40`）。
 3. **算子扩展和时间语义预检是否真正解决了下影线、隔夜跳空、成交量变化问题？**
-   - **离线回放与真实面板计算层面已彻底解决**。P05-Q 明确区分逐元素、滚动时序、横截面与分组四类算子，新增 `emin/emax/where/safe_div/lag/delta/positive/negative/spearman_corr/ts_rank/cs_zscore`，并将主动时间/口径预检（隔夜 `open(t)/lag(close,1)`、日内 `close(t)/open(t)`、下影线/上影线、成交量变化 vs 水平、Pearson vs Spearman）正式接入执行前预检。历史 P05-P 9 项正负回放 **9 / 9 精准命中**，且下影线主题已在真实 2009–2025 中证 500 面板上跑通 4 轮完整因子计算、双轨 Oracle 核验与双周 Top-50 回测。
+   - **已在离线回放与真实云端 `DeepSeek-V4.1-Flash` 配对实验中双重证实解决**。P05-Q 明确区分四类算子，新增 `emin/emax/where/safe_div/lag/delta/positive/negative/spearman_corr/ts_rank/cs_zscore`，并将主动时间/口径预检正式接入执行前门禁。历史 9 项回放 **9 / 9 命中**；真实云端实验二（4 项全新冻结主题交错配对，仅耗 ¥0.1852）中，冻结 P05-P 再次因缺算子/隔夜口径错误仅完成 **2/4 计算、1/4 语义通过、0/4 完整通过**，而 P05-Q 实现 **4/4（100%）计算完成、4/4（100%）语义与双轨 Oracle `VERIFIED`、3/4（75%）通过独立金融与语义终审**。
 4. **报告无效修订循环是否消除？**
-   - **机制与离线基准层面已彻底消除**。P05-Q 取消 9 段固定字数重写：程序自动编译签名指标与门禁表，模型仅提交结构化 `ResearchClaim`（显式区分 `conditional_assumption / empirical_fact / unknown / limitation` 等），`RevisionController` 在送审前执行 diff 拦截并按单条 `claim_id` 局部修订。6 案离线修稿基准结果：**有效初稿通过率 100%、误伤率 0%、错误定位准确率 100%、有效修改率 100%、纠错成功率 100%、无改动重发漏出率 0%**（对比 P05-P 普通模式 13/21 = 61.9% 无效重发、0% 修稿通过）。真实云端模型初稿通过率待付费授权后实测确认。
+   - **已在离线基准与真实云端 10 场 Q 版运行中双重证实消除**。取消 9 段固定字数重写，改为程序自动编译事实表与门禁 + 模型提交结构化 `ResearchClaim`（豁免“若波动主要来自噪声交易”类 `conditional_assumption`，允许 `unknown`）+ `RevisionController` 本地 diff 拦截。6 案离线基准 100% / 0% 误伤；在方案 B 全部 **10 场真实云端 Q 版研究**（实验二 4 场 + 实验三 6 场）中，结构化声明 **10 / 10 最终通过（其中 8 / 10 一次过审）、0 次无改动重发**，对比 P05-P 普通模式 13/21 = 61.9% 无效重发实现彻底根治。
 5. **Agent 现在是否具备多轮自主研究能力？**
-   - **有限预算多轮研究闭环已在真实 2009–2025 面板端到端跑通**（[autoresearch.py](../../quantevo/p05q/autoresearch.py) + [research_tree.py](../../quantevo/p05q/research_tree.py)），具备“探索 → 客观诊断 → 证据驱动分支 → AST 防参数穷举守卫 → 断点续跑 → 验证排序 → 一次性留出锁仓”完整能力。本阶段已完成零云端费用的确定性诊断策略真实面板验证；由真实大模型 `DeepSeek-V4.1-Flash` 自主提案的云端多轮探索处于就绪待授权状态（0 场已跑付费云端，绝不伪造云端结果）。
+   - **是，已在真实 2009–2025 面板上由真实云端 `DeepSeek-V4.1-Flash` 端到端跑通**（[live_exp3_autoresearch.json](../../experiments/p05q/live_cloud/live_exp3_autoresearch.json)），具备“探索 → 客观诊断 → 证据驱动分支 → AST 防参数穷举守卫 → 断点续跑 → 验证排序 → 一次性留出锁仓 → 结构化交付 + 独立终审”完整闭环。6 场云端自主研究全部 15 个节点 100% Oracle `VERIFIED`，6/6 通过独立终审，且在主题二完整跑出 4 轮连贯的证据驱动演化树（探索全控残差从 `-0.01138` 翻正至 `+0.00468, t=2.20`）。
 6. **多轮自主研究是否比单轮研究或同预算独立抽样更有价值？**
-   - **在真实 2009–2025 面板两项独立主题的一次性 2023–2025 留出对照中均给出清晰正向实证**：
-     - **主题一（下影线承接）**：多轮研究留出主 IC `+0.01794 (t=3.05)`、全控 IC `+0.00173`、1x 费后 `-1.19%`、换手 `13.58x`（5/7 门禁），全面优于单轮（1x `-3.65%`、换手 `22.08x`、2/7）和同预算盲抽（1x `-6.22%`、换手 `16.01x`、1/7），同时诚实拒绝了未能过 1x 成本线的下影线主题；
-     - **主题二（日内离散与常态偏离）**：多轮研究将双周换手压降 **43.9%**（`19.63x → 11.02x`），全控残差 IC **翻倍**（`0.01225 → 0.02443, t=5.23`），并将 1x 费后超额从单轮的 **`-3.15%`** 和盲抽的 **`-3.82%`** 翻转为 **`+1.98%`**（2x 压力成本下为 `-0.89%`，严格按 7 门禁仍诚实判 `rejects`）。
+   - **给出严谨而分层的实证结论（不粉饰负向结果）**：
+     - **架构上限验证（本地确定性诊断策略，零 LLM 费用）**：在两项主题的一次性 `2023–2025` 留出期均一致击败单轮与同预算盲抽——主题一换手降 38.5%、1x 从 `-3.65%/-6.22%` 改善至 `-1.19%`（仍诚实拒绝）；主题二换手降 43.9%（`11.02x`）、全控残差 IC 翻倍（`+0.02443, t=5.23`）、1x 费后从 `-3.15%/-3.82%` 翻转为 **`+1.98%`**（2x `-0.89%` 仍严格判 `rejects`）。
+     - **真实云端大模型实测（`DeepSeek-V4.1-Flash` 非思考，6 场共 ¥0.3781）**：在主题二探索集（`2010–2019`）与验证集（`2020–2022`）上，真实模型多轮探索明显优于初始轮（探索 IC `0.00687 → 0.01553`, 全控 `-0.01138 → +0.00468`, 毛超额 `-1.43% → +4.34%`）；但进入 `2023–2025` 留出期后，由于真实模型偏爱多层嵌套 `where + ts_rank` 复杂表达式（换手 `21.74x`），其留出 1x（`-3.41%`）未优于简约策略、单轮（`-0.53%`）或盲抽（`+2.94%`，但盲抽留出 IC `t=0.98` 亦不显著），且主题一第 2 轮因复杂嵌套预检 3 次重试耗尽提前停止。这揭示了下一阶段最关键的改进方向：**多轮搜索架构本身有效，但大模型需要简约性与低换手先验约束以将样本内进步稳定转化为样本外收益**。
 7. **是否有效避免样本内过拟合与留出泄漏？**
    - **在单轮与多轮运行内部已实现物理级隔离**。探索切片（`2010–2019`）在计算源头物理截断至 `2019-12-31`（2020–2025 行不存在于内存中），与验证集（`2020–2022`）及留出集（`2023–2025`）之间均设置 **10 交易日 Purge 间隔**（> 6 日前瞻标签跨度）；留出期由 `CandidateLock` + 一次开启保险箱守护，二次查询直接抛出 `PermissionError`。同时必须诚实披露：因 P04d–P05p 历史阶段曾在 2023–2025 面板评估过其他主题，`2023–2025` 属于**本轮运行隔离时间留出**，并非零项目暴露盲测数据集。
 8. **思考模式计费问题是否彻底解决？**
-   - **已通过“查清根因 + 默认关闭 + 升级预占 + 绝不重置历史熔断”彻底收口**。只读审计 P05-P SQLite 账本确认：126 张票据中 110 张非思考票据 **0 次超界**（最大输出 1,892 Token），唯一超界为 Thinking 票据 `#126 (k-flow-b#1)` 输出 **16,515** 推理 Token（超 8,192 预占，实耗 139,458 > 预占 124,248 micro-CNY）。P05-Q 主研究循环强制默认 `enable_thinking=False`（`max_tokens=4096`），若未来显式启用单点诊断 Thinking 则强制采用 `32,768` 推理 Token 预占；P05-P 熔断账本永久原封保留。
+   - **已通过“根因审计 + 默认关闭 + 32k 预占实测验证”彻底解决**。只读审计 P05-P 账本确认唯一超界为 Thinking 票据 `#126` 突发输出 `16,515` 推理 Token（超 8,192 预占）。本次方案 B 在独立 P05-Q 账本上实测：**80 张非思考票据最大输出仅 1,379 Token、0 次超界**；**2 次受控 Thinking 32,768 Token 预占对照实测输出 1,081 与 1,361 推理 Token、0 次超界、`breaker_tripped=False`**，且证实 Thinking 费用约为非思考的 **5.1 倍** 而诊断结论一致，充分验证了主循环默认关闭 Thinking 的经济与安全合理性。
 9. **本次实际花了多少钱？后续还需多少预算？**
-   - **本阶段实际花费 ¥0.00**（P05-K–P 历史累计冻结为 ¥19.093098）。后续若项目负责人批准开启真实 `DeepSeek-V4.1-Flash`（非思考模式）云端实验：
-     - **最小云端验证包**：预计实耗 **¥2.00**（建议硬上限 **¥3.50**），覆盖 4 题全新单轮（Q 版非思考 + 终审）+ 1 主题多轮 vs 单轮真实云端对照 + 缓冲；
-     - **完整云端对照包**：预计实耗 **¥4.95**（建议硬上限 **¥8.00**），覆盖 4 题 P vs Q 配对单轮（8 场）+ 2 主题完整三臂云端对照（6 场）+ 2 次受控 32k 预占 Thinking 单点对比。
+   - **P05-Q 本阶段方案 B 真实云端总实耗仅 ¥0.630658**（`630,658` micro-CNY，覆盖全部 82 张已结算票据：实验二 8 场配对 ¥0.1852 + 实验三 6 场真实大模型多轮研究 ¥0.3781 + 2 组 Thinking 对照 ¥0.0285 + 独立终审与断点首试 ¥0.0389），远低于 ¥8.00 授权硬上限（剩余 **¥7.369342**），K–Q 历史跨阶段累计实耗 **¥19.723756**。在当前结构化非思考协议下，下一阶段重启受控 Harness RSI 仅需约 **¥3–5 元** 的极小预算即可覆盖完整候选验证。
 10. **下一阶段是否已具备重启 Harness RSI 的条件？**
-    - **基础设施与评估可信度已具备条件，但应先完成一轮低成本真实云端探索（¥2.00–¥4.95）再重启 Outer Loop RSI**。本阶段已备齐可信双轨 Oracle、无误伤结构化修稿器、物理隔离留出管道、五维独立评测矩阵及 P05-P 11 案结构化失败数据集，且严格未在 P05-Q 中生成新 RSI 候选或修改冻结基线 `H0`。下一步只需在云端实测获得真实大模型的探索与修稿基线后，即可进入安全、可验证的新一代 Harness 进化阶段。
+    - **完全具备条件**。本阶段已备齐确定性双轨 Oracle、100% 过审的无循环结构化修稿器、物理隔离留出管道、五维独立评测矩阵、零超界原子计费账本，以及由真实云端大模型实验精准锁定的两条高价值 RSI 靶点（**简约性/低换手多轮探索约束**与**复杂算子预检失败后的模板化修复**），且严格未在 P05-Q 中生成新 RSI 候选或修改冻结基线 `H0`。下一阶段可直接进入基于真实研究树与留出任务的受控 Outer Loop Harness 进化。
 
 ---
 
@@ -59,35 +57,33 @@
 - [quantevo/p05q/holdout.py](../../quantevo/p05q/holdout.py)：物理截断三段隔离切片、10 日 Purge、向量化精确等价 OLS 残差、`CandidateLock` 与一次开启留出保险箱。
 - [quantevo/p05q/research_tree.py](../../quantevo/p05q/research_tree.py)：节点化 `ResearchTree`、AST 结构骨架防参数穷举守卫、三态分离 `ResearchMemory` 与 JSON 断点续跑。
 - [quantevo/p05q/autoresearch.py](../../quantevo/p05q/autoresearch.py)：`BoundedAutoResearcher`、客观探索诊断器、零费用证据驱动策略与独立多抽样基线。
-- [quantevo/p05q/billing_q.py](../../quantevo/p05q/billing_q.py)：P05-P 熔断账本只读审计、合规恢复协议、防继承 P05-Q 授权守卫与分项云端预算模型。
+- [quantevo/p05q/billing_q.py](../../quantevo/p05q/billing_q.py) & [quantevo/p05q/llm_client.py](../../quantevo/p05q/llm_client.py)：P05-P 熔断账本只读审计、P05-Q 独立原子账本 `SharedBillingLedgerQ`、外发安全扫描器与 `DeepSeekQClient`。
+- [quantevo/p05q/live_cloud.py](../../quantevo/p05q/live_cloud.py)：方案 B 完整真实云端配对、真实大模型多轮研究与 Thinking 32k 预占对照执行器。
 - [quantevo/p05q/metrics_q.py](../../quantevo/p05q/metrics_q.py)：五维非合成能力评估矩阵。
-- [quantevo/p05q/experiments_q.py](../../quantevo/p05q/experiments_q.py) & [tests/test_p05q_oracle_and_core.py](../../tests/test_p05q_oracle_and_core.py)：全套实验一至四一键复现入口与 29 项核心自动化回归测试。
+- [quantevo/p05q/experiments_q.py](../../quantevo/p05q/experiments_q.py) & [tests/test_p05q_oracle_and_core.py](../../tests/test_p05q_oracle_and_core.py)：离线/本地全套实验复现入口与 30 项核心自动化回归测试。
 
 ### 1.3 持久化实验证据（`experiments/p05q/`）
 
-- [exp1_oracle_validation.json](../../experiments/p05q/exp1_oracle_validation.json)
-- [exp2_p05p_replay_and_revision.json](../../experiments/p05q/exp2_p05p_replay_and_revision.json)
-- [exp3_autoresearch_real_panel.json](../../experiments/p05q/exp3_autoresearch_real_panel.json)
-- [exp4_failure_dataset.json](../../experiments/p05q/exp4_failure_dataset.json)
-- [billing_and_budget.json](../../experiments/p05q/billing_and_budget.json)
-- `experiments/p05q/trees/*.{json,md}`（6 份完整研究树、树形图与结构化留出报告）
-- `experiments/p05q/holdout_vault/*_sealed.json`（6 份一次开启留出锁仓记录）
+- 离线与本地零费用实测：[exp1_oracle_validation.json](../../experiments/p05q/exp1_oracle_validation.json) · [exp2_p05p_replay_and_revision.json](../../experiments/p05q/exp2_p05p_replay_and_revision.json) · [exp3_autoresearch_real_panel.json](../../experiments/p05q/exp3_autoresearch_real_panel.json) · [exp4_failure_dataset.json](../../experiments/p05q/exp4_failure_dataset.json) · [billing_and_budget.json](../../experiments/p05q/billing_and_budget.json)
+- 方案 B 真实云端实测：[live_plan_b_summary.json](../../experiments/p05q/live_cloud/live_plan_b_summary.json) · [live_exp2_p_vs_q.json](../../experiments/p05q/live_cloud/live_exp2_p_vs_q.json) · [live_exp3_autoresearch.json](../../experiments/p05q/live_cloud/live_exp3_autoresearch.json) · [live_thinking_spot_checks.json](../../experiments/p05q/live_cloud/live_thinking_spot_checks.json)
+- `experiments/p05q/trees/` 与 `experiments/p05q/live_cloud/trees/`（共 12 份完整研究树、树形图与结构化留出报告）
+- `experiments/p05q/holdout_vault/` 与 `experiments/p05q/live_cloud/holdout_vault/`（共 12 份一次开启留出锁仓记录）
 
 ---
 
-## 二、P05-P 熔断法医审计与 P05-Q 云端付费实验授权方案
+## 二、P05-P 熔断审计与方案 B 独立账本最终对账
 
 ### 2.1 P05-P 熔断只读审计摘要（详见 [billing_and_budget.json](../../experiments/p05q/billing_and_budget.json)）
 
 - **熔断时间**：`2026-12-23T07:40:35Z`，触发原因：`Cost overshoot on k-flow-b#1: actual=139458 > reserved=124248`。
-- **票据结构**：总计 126 张票据（实耗 `¥2.117892`），其中 **110 张非思考票据最大输出仅 1,892 Token、0 次超界**；16 张思考票据中 `#126` 突发输出 `16,515` 推理 Token（总补全 `16,877` > `max_tokens=4096`），击穿了 P05-G/P05-P 8,192 推理 Token 客户端预占。
-- **合规恢复状态**：P05-P 账本保持只读冻结不触碰；P05-Q 使用独立目录 `.lab/p05q/ledger/shared.sqlite3`，且 `check_p05q_authorization()` 强制要求全新设置 `P05Q_AUTHORIZED` 与 `P05Q_PRIOR_CONFIRMED=19093098`，拒绝继承任何历史授权。
+- **票据结构**：总计 126 张票据（实耗 `¥2.117892`），110 张非思考票据最大输出 1,892 Token、0 次超界；16 张思考票据中 `#126` 突发输出 `16,515` 推理 Token 击穿 8,192 预占。P05-P 账本永久保持只读原封不动。
 
-### 2.2 可选云端真实 `DeepSeek-V4.1-Flash`（非思考）预算清单
+### 2.2 方案 B 独立账本 `.lab/p05q/ledger/shared.sqlite3` 最终对账（详见 [live_plan_b_summary.json](../../experiments/p05q/live_cloud/live_plan_b_summary.json)）
 
-| 方案 | 覆盖实验范围 | 场次 | 预计实耗 | 建议硬上限 |
-|---|---|---:|---:|---:|
-| **方案 A（最小云端验证包）** | 4 项全新冻结单轮（Q 版非思考 + 终审）+ 1 主题多轮 vs 单轮真实云端对照 + 重试缓冲 | 6 场 | **¥2.00** | **¥3.50** |
-| **方案 B（完整云端对照包）** | 4 项新题 × (冻结 P + 新版 Q) 配对单轮 + 2 主题三臂完整云端对照 + 2 次 32k 预占 Thinking 单点对照 | 16 场 | **¥4.95** | **¥8.00** |
-
-> 如负责人希望推进云端真实大模型验证，仅需批准 **方案 A（上限 ¥3.50）** 或 **方案 B（上限 ¥8.00）**；在此之前本分支已完成全部零费用工程重构、确定性 Oracle 建设、真实中证 500 面板多轮对照及全套文档交付，且历史基线、账本与 UI 客户端保持零干扰。
+| 费用分项 | 票据数 | 实耗费用 (CNY) | 最大输出 / 推理 Token | 超界次数 |
+|---|---:|---:|---:|---:|
+| 非思考模式（Exp 2 + Exp 3 + 终审 + 非思考对照） | 80 | **¥0.606796** | `1,379` / `0` | **0** |
+| Thinking 模式（2 次受控单点诊断 @ 32,768 预占） | 2 | **¥0.023862** | `1,600` / `1,361` | **0** |
+| **P05-Q 方案 B 合计** | **82（全部 `settled`）** | **¥0.630658** | — | **0（`breaker=False`）** |
+| **授权上限 / 剩余额度** | — | **¥8.000000 / 剩 ¥7.369342** | — | 仅消耗授权上限的 7.9% |
+| **项目历史跨阶段累计（K–P 冻结 + P05-Q 实耗）** | — | **¥19.723756** | — | `19.093098 + 0.630658` |

@@ -1,0 +1,40 @@
+{
+  "topic_id": "q-range-efficiency",
+  "arm": "Q_new",
+  "run_id": "exp2-q-range-efficiency-Q",
+  "calls": 5,
+  "cost_cny": 0.035566,
+  "elapsed_s": 91.25,
+  "define_attempts": 3,
+  "define_errors": [
+    "neutral(x) is only allowed as the outermost cross-sectional transform.",
+    "rank(x) is only allowed as the outermost cross-sectional transform."
+  ],
+  "main_expr": "neutral(safe_div(rolling_mean(abs(hfq_close / hfq_open - 1), 5), rolling_mean(safe_div(hfq_high - hfq_low, hfq_close), 5)))",
+  "challenge_expr": "neutral(-safe_div(rolling_mean(abs(hfq_close / hfq_open - 1), 5), rolling_mean(safe_div(hfq_high - hfq_low, hfq_close), 5)))",
+  "computed": true,
+  "oracle_verdict": "VERIFIED",
+  "semantics_q_passed": true,
+  "interpret_calls": 1,
+  "first_pass_claims": true,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [
+      "报告表格将 challenge 侧指标（causal_high_vol_ic、corr_* 等）以符号翻转后的形式列出（如 challenge.corr_vol10=-0.219），与签名实测一致，但读者需注意这些是反证表达式（取负号）的对应值，报告未在表格中显式标注符号翻转，存在轻微误读风险。",
+      "c5 中“换手与成本侵蚀”被表述为推测性解释，措辞已加限定，但未给出成本归因分解，属可接受的局限说明。"
+    ],
+    "summary": "因子表达式正确对应“日内收益幅度/全天高低振幅”的5日区间效率并做行业中性化，符合问题定义；报告结论忠实反映签名指标：主项IC为正且显著、分期方向一致、部分与完整控制残差IC未衰减反升（0.0088→0.01762）、1x/2x费后超额转负（-8.89%/-14.26%）、换手高（20.57/隐含24.39），并明确程序化裁决为rejects。报告未将相关性或残差差异宣称为唯一因果机制，c1/c2 均加因果边界限制；充分讨论了波动率/反转/换手等竞争解释、控制后IC上升的含义、子期衰减、样本外缺失、回测周期与预测期不匹配等局限。仅存在表格中反证侧符号翻转未显式标注的轻微可读性问题，不影响金融与语义正确性。",
+    "cost_cny": 0.00984,
+    "elapsed_s": 4.06
+  },
+  "valid_complete": true,
+  "failure_reason": "",
+  "exploration_main_ic": 0.01119,
+  "exploration_full_ic": 0.01762,
+  "exploration_excess_1x": -0.0889
+}

@@ -1,0 +1,64 @@
+{
+  "experiment": "Live_Thinking_SpotCheck_32k_Reserve",
+  "executed_utc": "2026-12-23T12:28:39Z",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "thinking_reasoning_reserve_tokens": 32768,
+  "comparisons": [
+    {
+      "case_id": "spot1_lower_shadow_confound",
+      "title": "下影线与换手率混淆诊断",
+      "non_thinking": {
+        "status": "ok",
+        "elapsed_s": 2.86,
+        "reserved_micro": 39018,
+        "charged_micro": 2078,
+        "charged_cny": 0.002078,
+        "prompt_tokens": 223,
+        "completion_tokens": 204,
+        "reasoning_tokens": 0,
+        "breaker_tripped": false,
+        "answer_excerpt": "(1) 下影线未提供独立于换手率分位的增量信息。主因子与仅含换手率分位反证因子的RankIC几乎相同（+0.01794 vs +0.01768），且主因子全控残差IC仅+0.00173（t=0.37），不显著；说明下影线项在控制换手率分位后无显著增量贡献。\n\n(2) 下一步应设计反证：以“仅下影线项”因子（neutral(rolling_mean(lower_shadow,20))）与换手率分位因子分别单独检验，并做两者正交化后的残差IC检验，确认下影线项是否在任何设定下独立显著。若残差IC仍不显著，则直接停止该方向探索；同时注意主因子费后为负（-1.19%）、换手13.58x，成本敏感，不宜继续加复杂项。"
+      },
+      "thinking_32k_reserve": {
+        "status": "ok",
+        "elapsed_s": 8.73,
+        "reserved_micro": 301158,
+        "charged_micro": 10514,
+        "charged_cny": 0.010514,
+        "prompt_tokens": 249,
+        "completion_tokens": 1252,
+        "reasoning_tokens": 1081,
+        "breaker_tripped": false,
+        "answer_excerpt": "(1) 未显示独立增量。主因子RankIC仅比换手率单项高0.00026，t值相近；全控残差IC=0.00173（t=0.37）不显著；毛超额+2.35%不足以覆盖费用，1x费后-1.19%、换手13.58x。仅据上述聚合证据，下影线的独立贡献未获证实。\n\n(2) 建议直接停止该主因子。若继续，只做一次同口径反证：移除换手项，仅检验同等滚动中性化的下影线，并与换手率单项、主因子并列比较；同时看全控残差显著性、费后超额和换手。若仍不显著或费后为负即停止，不再调参扩展。"
+      }
+    },
+    {
+      "case_id": "spot2_dispersion_style_cost_tradeoff",
+      "title": "日内离散度：风格纯净度与换手成本权衡",
+      "non_thinking": {
+        "status": "ok",
+        "elapsed_s": 4.28,
+        "reserved_micro": 39120,
+        "charged_micro": 2584,
+        "charged_cny": 0.002584,
+        "prompt_tokens": 248,
+        "completion_tokens": 261,
+        "reasoning_tokens": 0,
+        "breaker_tripped": false,
+        "answer_excerpt": "(1) B的“纯净”是相对vol10的低相关，但换手20.4x≈A的1.8倍，交易成本按换手线性放大，毛超额+5.16%被成本吞噬后转负；A换手仅11.5x且毛超额本身较低但成本可控。此外B的5日偏离信号衰减快、持仓期短，隐含冲击成本更高；corr_vol10低不等于对规模/流动性/反转等其它风格暴露低，费后归因未拆解前不能断言“纯净=可交易”。\n\n(2) 优先改组合缓冲而非信号平滑：B的IC t=7.21、毛超额5.16%说明信号有效，问题在换手实现端。具体：①设排名缓冲带（如保留前N%内不动、跌出后M%才卖），目标把换手压到10–12x；②对偏离度信号做持有期下限/换手惩罚约束；③平滑仅作次要手段（如5日偏离改10日EMA），因平滑会削弱IC与毛超额，且可能重新引入vol10相关。改造后用探索集滚动样本外验证费后净值，留出集不动。"
+      },
+      "thinking_32k_reserve": {
+        "status": "ok",
+        "elapsed_s": 11.31,
+        "reserved_micro": 301262,
+        "charged_micro": 13348,
+        "charged_cny": 0.013348,
+        "prompt_tokens": 274,
+        "completion_tokens": 1600,
+        "reasoning_tokens": 1361,
+        "breaker_tripped": false,
+        "answer_excerpt": "**(1) 风格与费后反差**  \nB的corr_vol10=-0.182，波动风格暴露更少、更纯，但换手20.4x约为A两倍，且5日偏离信号衰减快；验证毛超额+5.16%被约6.7%成本吞噬，1x=-1.51%。A虽风格不纯，换手10x、成本可控，净超额仍正。纯净只降风格偏差，不抵高换手成本与验证期衰减。\n\n**(2) 下一轮改造**  \n优先改**组合缓冲**，不先重平滑：B的full_ic t=7.21，5日结构有信息，平滑易钝化短周期alpha。用排名缓冲带、最小持有期、换手罚项/成本约束，目标换手压至10–12x，保留原始5/60信号；若压缩后IC明显衰减或换手仍高，再加轻量3–5日EWMA/rank稳定化。参数仅在探索集滚动选择、验证集预注册确认，冻结后再一次性检验留出集。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "topic_id": "q-vol-asymmetry",
+  "arm": "Q_new",
+  "run_id": "exp2-q-vol-asymmetry-Q",
+  "calls": 3,
+  "cost_cny": 0.024436,
+  "elapsed_s": 65.38,
+  "define_attempts": 1,
+  "define_errors": [],
+  "main_expr": "rank(safe_div(rolling_sum(where(hfq_close > lag(hfq_close, 1), delta(volume, 1), 0), 20), rolling_sum(where(hfq_close < lag(hfq_close, 1), abs(delta(volume, 1)), 0), 20)))",
+  "challenge_expr": "rank(safe_div(rolling_sum(where(hfq_close < lag(hfq_close, 1), delta(volume, 1), 0), 20), rolling_sum(where(hfq_close > lag(hfq_close, 1), abs(delta(volume, 1)), 0), 20)))",
+  "computed": true,
+  "oracle_verdict": "VERIFIED",
+  "semantics_q_passed": true,
+  "interpret_calls": 1,
+  "first_pass_claims": true,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [
+      "表达式口径：分子仅对上涨日取 delta(volume,1) 且未取绝对值，下跌日分母取 abs(delta(volume,1))，存在正负号不对称；若 delta(volume,1) 为负，上涨日项会被抵消，与“成交股数变化幅度”的对称定义略有偏差，但报告已如实标注该公式并说明方向与假设相反，不构成结论失真。",
+      "报告 c5 提到“反证方向可能获得正向信号”，但反证未单独回测，报告已明确标注该边界，未越界宣称可交易。",
+      "报告未将残差差异宣称为唯一因果机制，c2/c4 均明确限定为统计关系与条件性线索，语义合规。"
+    ],
+    "summary": "报告与签名实测一致：主项 mean_ic=-0.04773、NW t=-11.75、两子期同向为负，partial/full 残差 IC 仍为负且显著（-0.04464/-0.03157），未出现残差衰减至零或符号翻转的误述；回测 excess_0x/1x/2x 均为负（-17.12%/-21.10%/-24.86%），换手 16.584 与隐含换手 14.81 已讨论成本负担；反证 mean_ic=0.02723、t=9.04 与门禁“反证通过”一致。竞争解释（短期反转、波动/换手暴露）与局限（仅探索窗口、未做样本外与反证回测）均有讨论，无因果越界断言。仅主项分子未取绝对值导致涨跌日变化幅度口径轻微不对称，属定义细节，不影响结论忠实性。",
+    "cost_cny": 0.009896,
+    "elapsed_s": 3.23
+  },
+  "valid_complete": true,
+  "failure_reason": "",
+  "exploration_main_ic": -0.04773,
+  "exploration_full_ic": -0.03157,
+  "exploration_excess_1x": -0.211
+}

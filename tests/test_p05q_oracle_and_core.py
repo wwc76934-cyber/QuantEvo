@@ -388,3 +388,59 @@ def test_billing_non_inheritance_and_breaker_audit(monkeypatch):
     assert audit["prior_k_to_p_micro"] == PRIOR_K_TO_P_MICRO
     budgets = estimate_p05q_experiment_budgets()
     assert budgets["current_p05q_spend_cny"] == 0.0
+
+
+def test_shared_billing_ledger_q_egress_and_json_parser(monkeypatch):
+    from quantevo.p05q.llm_client import SharedBillingLedgerQ, extract_json_object, scan_outbound_egress
+    import quantevo.p05q.live_cloud as _lc  # noqa: F401 - verifies clean import
+
+    # 1. Refuses without fresh P05Q authorization
+    monkeypatch.delenv("P05Q_AUTHORIZED", raising=False)
+    monkeypatch.delenv("P05Q_PRIOR_CONFIRMED", raising=False)
+    with pytest.raises(PermissionError):
+        SharedBillingLedgerQ()
+
+    # 2. Egress guard blocks secrets and individual stock tickers, allows aggregate stats
+    for bad in (
+        {"msg": "sk-" + "0" * 16},
+        {"msg": "000001.SZ close 12.34"},
+        {"msg": "sh600519 price"},
+    ):
+        with pytest.raises(PermissionError):
+            scan_outbound_egress(bad)
+    scan_outbound_egress({"mean_ic": 0.05547, "excess_1x": 0.0198, "note": "CSI500 aggregate stats"})
+
+    # 3. Robust JSON extraction
+    assert extract_json_object('```json\n{"a": 1, "b": "ok"}\n```') == {"a": 1, "b": "ok"}
+
+    # 4. Atomic reserve & settle + breaker on overshoot inside isolated temp DB
+    monkeypatch.setenv("P05Q_AUTHORIZED", "8.0")
+    monkeypatch.setenv("P05Q_PRIOR_CONFIRMED", str(PRIOR_K_TO_P_MICRO))
+    with tempfile.TemporaryDirectory() as td:
+        db = Path(td) / "q_test.sqlite3"
+        ledger = SharedBillingLedgerQ(db_path=db, global_cap_cny=8.0, per_chain_cap_cny=2.0)
+        payload = {"model": "deepseek-ai/DeepSeek-V4.1-Flash", "messages": [{"role": "user", "content": "test"}], "max_tokens": 4096}
+        r1 = ledger.reserve(run_id="t1", chain_id="c1", attempt_index=1, payload=payload, enable_thinking=False)
+        s1 = ledger.settle(
+            run_id="t1",
+            attempt_index=1,
+            usage={"prompt_tokens": 500, "completion_tokens": 300},
+            observed_models=["deepseek-ai/DeepSeek-V4.1-Flash"],
+            status="ok",
+        )
+        assert s1["state"] == "settled"
+        assert s1["charged_micro"] == 500 * 2 + 300 * 8
+        assert s1["breaker_tripped"] is False
+        # Thinking reserve exceeds 16,515 token overshoot!
+        r2 = ledger.reserve(run_id="t2", chain_id="c2", attempt_index=1, payload=payload, enable_thinking=True)
+        assert r2["reserved_micro"] > 139458
+        s2 = ledger.settle(
+            run_id="t2",
+            attempt_index=1,
+            usage={"prompt_tokens": 2221, "completion_tokens": 16877, "completion_tokens_details": {"reasoning_tokens": 16515}},
+            observed_models=["deepseek-ai/DeepSeek-V4.1-Flash"],
+            status="ok",
+        )
+        assert s2["state"] == "settled"
+        assert s2["breaker_tripped"] is False
+        assert ledger.summary()["thinking"]["overshoots"] == 0

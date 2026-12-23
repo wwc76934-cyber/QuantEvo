@@ -58,9 +58,26 @@
 
 ---
 
-## 三、面向下一阶段 Harness RSI 的准备状态
+## 三、方案 B 真实云端实测新暴露的失败模式与 Thinking 性价比证据
 
-本阶段已按要求沉淀机器可读的结构化失败与探索数据集 [exp4_failure_dataset.json](../../experiments/p05q/exp4_failure_dataset.json) 与 6 份真实面板研究树 JSON（`experiments/p05q/trees/*.json`），具备以下 RSI 输入要素：
-- 每条失败记录严格区分 `evaluator_defect_involved`、`failure_category`、`root_cause`、`produced_new_research_info` 与资源成本；
-- 所有研究树节点均保留 `parent_id`、`evidence_trigger`、`diff_from_parent`、`oracle_status` 与多样本切片表现；
-- **严格遵守本阶段边界**：P05-Q **未**自动生成任何新 Harness 候选，**未**修改或晋级冻结基线 `H0`、`R1_shadow`、`D0`，所有历史版本保持不变。待未来获得云端真实研究轨迹后，可基于该数据集与独立留出任务重启受控 Outer Loop RSI 实验。
+完成方案 B 共 **82 张已结算云端票据（总实耗 ¥0.630658、0 次超界熔断）** 后，系统额外沉淀了 4 条无法通过离线模拟发现的真实大模型一线证据（见 [live_plan_b_summary.json](../../experiments/p05q/live_cloud/live_plan_b_summary.json) 与 [live_thinking_spot_checks.json](../../experiments/p05q/live_cloud/live_thinking_spot_checks.json)）：
+
+1. **真实大模型复杂表达式“过拟合 + 高换手偏好”（Live Exp 3 主题二）**：`DeepSeek-V4.1-Flash` 在探索集通过多层嵌套 `where + ts_rank` 实现了漂亮的样本内推进（`full_IC: -0.01138 → +0.00468`），但高复杂度推高了双周换手（`21.74x`），导致 2023–2025 留出期反被简约 20 日行业中性策略（换手 `11.02x`, 1x `+1.98%`）超越。说明未来 Harness 需要引入**简约性先验与换手目标约束**。
+2. **多轮复杂子表达式的预检重试耗尽（Live Exp 3 主题一第 2 轮）**：真实模型在面对初始负向信号试图构造复杂改造时，连续 3 次触发最外层算子嵌套或语法预检拦截而提前结束探索树；未来应在错误反馈中附带**精简合规模板**以提升修复成功率。
+3. **独立终审发现两类真实细粒度问题（Live Exp 2 `q-lower-shadow-Q`）**：
+   - 模型在部分负向显著场景下仍倾向用“未达正向门槛”弱化 `full_ctrl_t10 = -5.671` 的显著负向事实；
+   - 工程层面同步暴露 `_compact_receipt_for_llm` 仅透传 5 个 `challenge` 键导致终审误判程序生成表的其余 `challenge.*` 键为“签名外字段”，该缺陷已在进入实验三前即时修复（实验三 6/6 独立终审全部通过）。
+4. **Thinking 32k 预占单点对照实测（2 组受控对比，0 次超界）**：
+   - `spot1_lower_shadow_confound`：非思考 ¥0.00208（2.86s, 204 tok）vs Thinking ¥0.01051（8.73s, 1,081 推理 tok, 预占 32,768, `breaker=False`），成本 **5.06×**；
+   - `spot2_dispersion_style_cost_tradeoff`：非思考 ¥0.00258（4.28s, 261 tok）vs Thinking ¥0.01335（11.31s, 1,361 推理 tok, 预占 32,768, `breaker=False`），成本 **5.17×**；
+   - 两组诊断结论高度一致（均准确识别换手混淆、并主张优先做组合缓冲而非重度平滑），实证支持 **主循环坚持关闭 Thinking、仅在极端疑难复盘按需单点启用 32k 预占**。
+
+---
+
+## 四、面向下一阶段 Harness RSI 的准备状态
+
+本阶段已沉淀机器可读的离线 + 真实云端双重失败与研究树数据集（[exp4_failure_dataset.json](../../experiments/p05q/exp4_failure_dataset.json)、[live_exp2_p_vs_q.json](../../experiments/p05q/live_cloud/live_exp2_p_vs_q.json)、[live_exp3_autoresearch.json](../../experiments/p05q/live_cloud/live_exp3_autoresearch.json) 与 12 份研究树 JSON），具备重启受控 Outer Loop RSI 的全部前置条件：
+- 每条失败记录严格区分 `evaluator_defect_involved`、`failure_category`、`root_cause`、`produced_new_research_info` 与真实微元成本；
+- 真实云端实测已锁定两条极具量化研究价值的高优先级 RSI 目标：**（1）多轮复杂提案的简约性与低换手先验约束；（2）嵌套算子报错后的结构化修复模板**；
+- **严格遵守本阶段边界**：P05-Q **未**自动生成任何新 Harness 候选，**未**修改或晋级冻结基线 `H0`、`R1_shadow`、`D0`，所有历史版本与 P05-P 账本保持原封不动。
+

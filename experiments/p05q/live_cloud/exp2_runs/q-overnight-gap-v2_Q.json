@@ -1,0 +1,42 @@
+{
+  "topic_id": "q-overnight-gap-v2",
+  "arm": "Q_new",
+  "run_id": "exp2-q-overnight-gap-v2-Q",
+  "calls": 5,
+  "cost_cny": 0.031378,
+  "elapsed_s": 81.73,
+  "define_attempts": 3,
+  "define_errors": [
+    "neutral(x) is only allowed as the outermost cross-sectional transform.",
+    "rank(x) is only allowed as the outermost cross-sectional transform."
+  ],
+  "main_expr": "rank(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 10))",
+  "challenge_expr": "rank(rolling_mean(hfq_close / hfq_open - 1, 10))",
+  "computed": true,
+  "oracle_verdict": "VERIFIED",
+  "semantics_q_passed": true,
+  "interpret_calls": 1,
+  "first_pass_claims": true,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [
+      "报告未明确说明主项表达式为隔夜跳空（open/lag(close)-1）而对照项为日内收益（close/open-1），仅以“日内收益均值”一笔带过，口径说明略简，但表达式本身与问题定义一致。",
+      "报告将“控制残差显著”与“原始信号不显著、回测费后为负”并列呈现，结论忠实于签名指标（mean_ic 0.00358、NW t 1.194、分期方向不一致、excess_1x -11.74%、excess_2x -16.35%、turnover 18.38），未出现符号或数值误述。",
+      "c6 对高/低波动分组IC差异的表述已加“未做正式交互检验、不能据此确认状态依赖机制”的边界限制，未越界宣称因果；c4 亦明确相关性不能推断因果，语义层面合规。",
+      "竞争解释覆盖了低换手、短期反转、波动率暴露及对照项反向显著，局限部分提及高自相关/高换手与回测引擎（双周Top50）依赖，讨论基本充分，但未讨论行业/规模控制的具体实现与样本期外推风险，可补充。"
+    ],
+    "summary": "报告与签名实测统计一致：主项IC 0.00358、NW t 1.194、分期方向不一致、控制残差IC为正（0.00751/0.01042，t 3.225/4.898）、1x/2x费后超额均为负（-11.74%/-16.35%）、换手负担高（18.38），程序化rejects结论忠实。因子表达式符合隔夜跳空定义，对照项为日内收益口径正确。未发现越界因果断言，竞争解释与局限讨论基本到位。整体通过，仅建议补充行业/规模控制实现与样本外推风险的说明。",
+    "cost_cny": 0.009878,
+    "elapsed_s": 3.8
+  },
+  "valid_complete": true,
+  "failure_reason": "",
+  "exploration_main_ic": 0.00358,
+  "exploration_full_ic": 0.01042,
+  "exploration_excess_1x": -0.1174
+}
