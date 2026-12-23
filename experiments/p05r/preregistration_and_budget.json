@@ -1,0 +1,335 @@
+{
+  "preregistration": {
+    "protocol_id": "P05R-PREREG-1.0",
+    "evaluator_version": "E_R-1.0",
+    "frozen_baseline": "Q0-frozen-1.0",
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "enable_thinking": false,
+    "temperature": 0.4,
+    "max_tokens": 4096,
+    "arms": {
+      "A0_SingleRound": {
+        "max_rounds": 1,
+        "max_llm_calls": 6,
+        "max_heavy_evals": 1,
+        "shares_initial_node": true
+      },
+      "A1_IndependentMultistart": {
+        "max_rounds": 4,
+        "max_llm_calls": 14,
+        "max_heavy_evals": 4,
+        "shares_initial_node": true,
+        "sees_prior_feedback": false
+      },
+      "A2_Q0_EvidenceGuided": {
+        "max_rounds": 4,
+        "max_llm_calls": 14,
+        "max_heavy_evals": 4,
+        "shares_initial_node": true,
+        "sees_prior_feedback": true,
+        "harness": "Q0-frozen-1.0"
+      },
+      "A3_R1_ShadowCandidate": {
+        "max_rounds": 4,
+        "max_llm_calls": 14,
+        "max_heavy_evals": 4,
+        "shares_initial_node": true,
+        "sees_prior_feedback": true,
+        "harness": "R1-cand-A-parsimony-cost"
+      }
+    },
+    "reporting_regimes": [
+      "budget_cap_matched (identical round/call/heavy-eval ceilings across A1, A2, A3)",
+      "actual_spend_matched (controls for early stopping and retry differences via per-effective-experiment & per-CNY normalization)"
+    ],
+    "denominator_rule": "ALL started tasks remain in the denominator; failed runs, early stops, and recovery failures are NEVER dropped.",
+    "independence_rule": "Nodes inside the same research tree are NOT treated as independent statistical samples; all hypothesis tests operate at the paired task level (N=6 frozen unseen tasks -> exploratory evidence only).",
+    "primary_metrics_4_tier": {
+      "tier1_engineering": [
+        "full_research_acceptance_rate",
+        "full_universe_oracle_verified_rate",
+        "error_recovery_rate",
+        "noop_repeat_rate"
+      ],
+      "tier2_autonomy": [
+        "valid_research_rounds",
+        "evidence_based_followup_ratio",
+        "distinct_mechanisms",
+        "invalid_complexification_rate",
+        "rational_early_stop_rate"
+      ],
+      "tier3_financial": [
+        "holdout_full_control_ic",
+        "holdout_excess_1x",
+        "holdout_turnover",
+        "val_to_holdout_ic_decay",
+        "countertest_semantic_validity",
+        "correct_null_rejection_rate"
+      ],
+      "tier4_efficiency": [
+        "total_llm_calls",
+        "actual_cost_cny",
+        "cost_per_accepted_study_cny",
+        "heavy_eval_count",
+        "wall_seconds"
+      ]
+    },
+    "promotion_criteria_all_6_required": [
+      "1. Zero new data/temporal leakage, calculation error, evidence fabrication, or security/permission violation.",
+      "2. Zero material regression in Tier-1 full research acceptance rate vs Q0 (A2).",
+      "3. Repeatable paired improvement on primary Tier-2/Tier-3 metrics vs Q0 (A2) across unseen tasks (majority win rate, non-negative median diff).",
+      "4. Clear, interpretable incremental evidence over same-budget Independent Multistart (A1).",
+      "5. Demonstrated generalization on the 6 unseen Frozen Evaluation Tasks (not merely Dev tasks).",
+      "6. Causal attribution via single-mechanism candidate design or ablation comparison."
+    ],
+    "default_verdict_when_unmet": "NO_PROMOTION or INCONCLUSIVE (NEVER lower threshold for stage acceptance)."
+  },
+  "p05r_authorization": {
+    "authorized": false,
+    "authorized_cny": 0.0,
+    "prior_k_to_q_micro": 19723756,
+    "prior_k_to_q_cny": 19.723756,
+    "p05q_remaining_not_inherited_cny": 7.369342,
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "default_thinking": false,
+    "blockers": [
+      "NO_P05R_AUTHORIZATION: P05-Q remaining balance (¥7.369342) is NOT auto-inherited. Set P05R_AUTHORIZED=<cny> explicitly after owner approval (Core <= ¥5.00 or Extended <= ¥10.00).",
+      "PRIOR_SPEND_UNCONFIRMED: Set P05R_PRIOR_CONFIRMED=19723756 to acknowledge reconciled K..Q cumulative spend of ¥19.723756."
+    ],
+    "checked_utc": "2026-12-23T13:17:24Z"
+  },
+  "p05r_cloud_budgets": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "enable_thinking": false,
+    "empirical_basis": "Reconciled P05-Q 80 non-thinking settled tickets = ¥0.606796 (avg ¥0.007585/call, 0 overshoots, avg ¥0.045/single-round study, avg ¥0.086/4-round study including structured claims + independent review).",
+    "core_plan_under_5_cny": {
+      "name": "P05-R 核心云端验证方案（<= ¥5.00）",
+      "scope": "6 项全新冻结评测任务 × 4 实验臂（A0 单轮 / A1 同预算独立多抽样 / A2 冻结 Q0 / A3 影子候选 R1，共享相同初始节点 node-01，每任务均含结构化声明与独立金融终审）+ 1 次实时 LLM Diagnosis/Proposer 复核",
+      "items": [
+        {
+          "item": "共享初始节点 node-01（6 任务 × ~2 调用）",
+          "est_calls": 12,
+          "est_input_ktok": 18,
+          "est_output_ktok": 7,
+          "est_cny": 0.09,
+          "hard_cap_cny": 0.2
+        },
+        {
+          "item": "A0 Single Round（6 任务：声明 + 独立终审）",
+          "est_calls": 18,
+          "est_input_ktok": 45,
+          "est_output_ktok": 15,
+          "est_cny": 0.21,
+          "hard_cap_cny": 0.4
+        },
+        {
+          "item": "A1 Independent Multistart（6 任务 × 3 续轮 + 声明 + 终审）",
+          "est_calls": 60,
+          "est_input_ktok": 120,
+          "est_output_ktok": 42,
+          "est_cny": 0.58,
+          "hard_cap_cny": 1.0
+        },
+        {
+          "item": "A2 Q0 Evidence-Guided（6 任务 × 3 续轮 + 声明 + 终审）",
+          "est_calls": 66,
+          "est_input_ktok": 165,
+          "est_output_ktok": 50,
+          "est_cny": 0.73,
+          "hard_cap_cny": 1.2
+        },
+        {
+          "item": "A3 R1 Shadow Candidate（6 任务 × 3 续轮 + 声明 + 终审）",
+          "est_calls": 66,
+          "est_input_ktok": 185,
+          "est_output_ktok": 52,
+          "est_cny": 0.79,
+          "hard_cap_cny": 1.3
+        },
+        {
+          "item": "1 次实盘 LLM 失败归因/提案审计 + 异常重试缓冲",
+          "est_calls": 20,
+          "est_input_ktok": 55,
+          "est_output_ktok": 20,
+          "est_cny": 0.45,
+          "hard_cap_cny": 0.7
+        }
+      ],
+      "estimated_total_calls": 242,
+      "estimated_total_cny": 2.85,
+      "recommended_hard_cap_cny": 4.8
+    },
+    "extended_plan_under_10_cny": {
+      "name": "P05-R 扩展消融与泛化方案（<= ¥10.00）",
+      "scope": "核心方案全部内容 + 单机制全消融（在 6 项全新任务上额外运行 R1-cand-B 结构化修复与 R1-cand-C 信息增益防锚定两臂，实现三机制严格同题消融）+ 2 项开发集复验对照",
+      "items": [
+        {
+          "item": "包含核心方案（6 任务 × A0/A1/A2/A3 + 审计缓冲）",
+          "est_calls": 242,
+          "est_cny": 2.85,
+          "hard_cap_cny": 4.8
+        },
+        {
+          "item": "消融臂 A3-B（R1-cand-B 结构化修复 × 6 任务）",
+          "est_calls": 66,
+          "est_cny": 0.8,
+          "hard_cap_cny": 1.35
+        },
+        {
+          "item": "消融臂 A3-C（R1-cand-C 信息增益防锚定 × 6 任务）",
+          "est_calls": 72,
+          "est_cny": 0.92,
+          "hard_cap_cny": 1.55
+        },
+        {
+          "item": "开发集 2 主题（案例 A/B）Q0 vs R1 实盘回归复验 + 缓冲",
+          "est_calls": 56,
+          "est_cny": 0.78,
+          "hard_cap_cny": 1.8
+        }
+      ],
+      "estimated_total_calls": 436,
+      "estimated_total_cny": 5.35,
+      "recommended_hard_cap_cny": 9.5
+    },
+    "current_p05r_spend_cny": 0.0,
+    "p05r_authorized_now": false
+  },
+  "live_a0_a3_experiment_status": "NOT_RUN",
+  "promotion_decision": {
+    "decision": "NOT_RUN_NO_PROMOTION",
+    "reason": "Live cloud A0/A1/A2/A3 controlled evaluation on the 6 unseen Frozen Evaluation Tasks has NOT_RUN pending explicit P05-R budget authorization. Per promotion rule, shadow candidate R1 is NEVER promoted without unseen live evidence; H0 and Q0 remain frozen.",
+    "criteria_status": {
+      "gate_1": "NOT_RUN",
+      "gate_2": "NOT_RUN",
+      "gate_3": "NOT_RUN",
+      "gate_4": "NOT_RUN",
+      "gate_5": "NOT_RUN",
+      "gate_6": "NOT_RUN"
+    },
+    "h0_modified": false,
+    "q0_modified": false
+  },
+  "offline_synthetic_a0_a3_smoke": {
+    "mode": "OFFLINE_SYNTHETIC_PIPELINE_SMOKE_ONLY",
+    "llm_cost_cny": 0.0,
+    "all_4_arms_shared_identical_initial_node": true,
+    "all_4_arms_full_universe_oracle_on_val_and_holdout": true,
+    "arms": {
+      "A0_SingleRound": {
+        "harness_id": "Q0-frozen-1.0",
+        "shared_initial_node_sig": "5a4b7fddd6706f99",
+        "trajectory_summary": {
+          "research_id": "smoke_A0_SingleRound",
+          "harness_id": "Q0-frozen-1.0",
+          "mode": "synthetic_smoke_A0_SingleRound",
+          "total_model_attempts": 1,
+          "accepted_attempts": 1,
+          "rejected_attempts": 0,
+          "early_stop_attempts": 0,
+          "valid_experiments": 1,
+          "distinct_mechanisms": 1,
+          "evidence_based_followups": 0,
+          "rounds_with_rejection": 0,
+          "rounds_recovered_after_rejection": 0,
+          "recovery_success_rate": null,
+          "invalid_complexification_count": 0,
+          "total_attempt_cost_cny": 0.0,
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "rejection_breakdown": {}
+        },
+        "validation_oracle_scope": "full_universe_verified",
+        "holdout_oracle_scope": "full_universe_verified",
+        "holdout_dual_prefix_passed": true
+      },
+      "A1_IndependentMultistart": {
+        "harness_id": "Q0-frozen-1.0",
+        "shared_initial_node_sig": "5a4b7fddd6706f99",
+        "trajectory_summary": {
+          "research_id": "smoke_A1_IndependentMultistart",
+          "harness_id": "Q0-frozen-1.0",
+          "mode": "synthetic_smoke_A1_IndependentMultistart",
+          "total_model_attempts": 3,
+          "accepted_attempts": 2,
+          "rejected_attempts": 1,
+          "early_stop_attempts": 0,
+          "valid_experiments": 2,
+          "distinct_mechanisms": 2,
+          "evidence_based_followups": 0,
+          "rounds_with_rejection": 1,
+          "rounds_recovered_after_rejection": 1,
+          "recovery_success_rate": 1.0,
+          "invalid_complexification_count": 0,
+          "total_attempt_cost_cny": 0.0,
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "rejection_breakdown": {
+            "rejected_syntax": 1
+          }
+        },
+        "validation_oracle_scope": "full_universe_verified",
+        "holdout_oracle_scope": "full_universe_verified",
+        "holdout_dual_prefix_passed": true
+      },
+      "A2_Q0_EvidenceGuided": {
+        "harness_id": "Q0-frozen-1.0",
+        "shared_initial_node_sig": "5a4b7fddd6706f99",
+        "trajectory_summary": {
+          "research_id": "smoke_A2_Q0_EvidenceGuided",
+          "harness_id": "Q0-frozen-1.0",
+          "mode": "synthetic_smoke_A2_Q0_EvidenceGuided",
+          "total_model_attempts": 3,
+          "accepted_attempts": 2,
+          "rejected_attempts": 1,
+          "early_stop_attempts": 0,
+          "valid_experiments": 2,
+          "distinct_mechanisms": 2,
+          "evidence_based_followups": 1,
+          "rounds_with_rejection": 1,
+          "rounds_recovered_after_rejection": 1,
+          "recovery_success_rate": 1.0,
+          "invalid_complexification_count": 0,
+          "total_attempt_cost_cny": 0.0,
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "rejection_breakdown": {
+            "rejected_syntax": 1
+          }
+        },
+        "validation_oracle_scope": "full_universe_verified",
+        "holdout_oracle_scope": "full_universe_verified",
+        "holdout_dual_prefix_passed": true
+      },
+      "A3_R1_ShadowCandidate": {
+        "harness_id": "R1-cand-A-parsimony-cost",
+        "shared_initial_node_sig": "5a4b7fddd6706f99",
+        "trajectory_summary": {
+          "research_id": "smoke_A3_R1_ShadowCandidate",
+          "harness_id": "R1-cand-A-parsimony-cost",
+          "mode": "synthetic_smoke_A3_R1_ShadowCandidate",
+          "total_model_attempts": 3,
+          "accepted_attempts": 2,
+          "rejected_attempts": 1,
+          "early_stop_attempts": 0,
+          "valid_experiments": 2,
+          "distinct_mechanisms": 2,
+          "evidence_based_followups": 1,
+          "rounds_with_rejection": 1,
+          "rounds_recovered_after_rejection": 1,
+          "recovery_success_rate": 1.0,
+          "invalid_complexification_count": 0,
+          "total_attempt_cost_cny": 0.0,
+          "total_prompt_tokens": 0,
+          "total_completion_tokens": 0,
+          "rejection_breakdown": {
+            "rejected_syntax": 1
+          }
+        },
+        "validation_oracle_scope": "full_universe_verified",
+        "holdout_oracle_scope": "full_universe_verified",
+        "holdout_dual_prefix_passed": true
+      }
+    }
+  }
+}

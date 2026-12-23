@@ -1,0 +1,129 @@
+{
+  "executed_utc": "2026-12-23T13:17:12Z",
+  "evaluator_version": "E_R-1.0",
+  "future_data_perturbation_test": {
+    "poisoned_dates": "> 2019-12-31 (both wide panel AND TS-CSNet V2 panel prices/benchmark)",
+    "exploration_ic_diff": 0.0,
+    "exploration_full_ic_diff": 0.0,
+    "exploration_v2_excess_1x_diff": 0.0,
+    "exploration_v2_turnover_diff": 0.0,
+    "passed_zero_leakage": true
+  },
+  "v2_purge_boundary_audit": {
+    "exploration": {
+      "physically_truncated_v2_max_date": "2019-12-31",
+      "first_signal_date": "2015-01-09",
+      "first_exec_date": "2015-01-12",
+      "last_signal_date": "2019-12-27",
+      "last_exec_date": "2019-12-30",
+      "last_nav_date": "2019-12-31",
+      "rebalance_count": 128,
+      "purge_gap_respected": true,
+      "zero_future_v2_rows": true
+    },
+    "validation": {
+      "physically_truncated_v2_max_date": "2022-12-30",
+      "first_signal_date": "2020-01-17",
+      "first_exec_date": "2020-01-20",
+      "last_signal_date": "2022-12-23",
+      "last_exec_date": "2022-12-26",
+      "last_nav_date": "2022-12-30",
+      "rebalance_count": 76,
+      "purge_gap_respected": true,
+      "zero_future_v2_rows": true
+    }
+  },
+  "full_universe_oracle_real_panel_checks": [
+    {
+      "label": "theme2_parsimonious_20d_neutral (validation)",
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 743,
+        "verified_cols": 776,
+        "dual_engine_main_max_diff": 2.7755575615628914e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 1.3877787807814457e-17,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "dual_prefix_causality": {
+        "main": {
+          "cut_date": "2018-10-22",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2018-10-22",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "countertest_semantics": {
+        "purpose": "robustness",
+        "expected_sign": "positive",
+        "observed_mean_ic": 0.043,
+        "observed_nw_t10": 4.9364,
+        "semantic_verdict": "aligned",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      }
+    },
+    {
+      "label": "p05q_live_theme2_node03_nested_where (validation)",
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 906,
+        "verified_cols": 818,
+        "dual_engine_main_max_diff": 3.3306690738754696e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 2.220446049250313e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "dual_prefix_causality": {
+        "main": {
+          "cut_date": "2018-10-22",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2018-10-22",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "countertest_semantics": {
+        "purpose": "competition",
+        "expected_sign": "negative",
+        "observed_mean_ic": -0.00373,
+        "observed_nw_t10": -1.0939,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "validation_bt_boundary": {
+        "physically_truncated_v2_max_date": "2022-12-30",
+        "first_signal_date": "2020-01-17",
+        "first_exec_date": "2020-01-20",
+        "last_signal_date": "2022-12-23",
+        "last_exec_date": "2022-12-26",
+        "last_nav_date": "2022-12-30",
+        "rebalance_count": 76,
+        "purge_gap_respected": true,
+        "zero_future_v2_rows": true
+      },
+      "validation_1x_purge_safe": -0.0297
+    }
+  ],
+  "canonical_bundle_parity": {
+    "signed_fact_key_count": 40,
+    "contains_all_challenge_metrics": true,
+    "contains_separate_main_and_challenge_lookbacks": true
+  }
+}
