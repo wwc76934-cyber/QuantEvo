@@ -1,0 +1,54 @@
+{
+  "ticket": "k-dispersion-o-draft-1",
+  "kind": "draft",
+  "dossier": "3d463f5d8e7bfb92e9a703119eb75f4f491c8ca05391274929f17380420f9843",
+  "response": "145c092bed8ff55ce8a1b5908a3a75e67c15387d6d3ede424c8a25b9df76e62d",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "多处与源码和指标不符。报告称“主项取离散度的横截面秩，方向为负”及“横截面秩化后按预注册方向取负”，但 exp1 源码 transform 仅做 rank，未取负，封存公式也是 rank(std(...)) 而非 -rank；exp1 mean_ic=-0.03419、nw_t10=-7.2791，与“方向为负”的公式描述矛盾。报告称“完整控制后系数转正且不显著”，但契约规定 full 是信号对控制回归后残差的日度 Rank IC 及 NW t，不是系数 t；exp1 full_ic=0.00209、full_ctrl_t10=1.325，应表述为残差 IC 转正且不显著。报告称“主项在部分控制后仍显著为负”，exp1 partial_ic=-0.03034、partial_t=-11.738 支持该方向，但报告未说明这是残差 IC。报告称“反证项…完整控制后仍显著”，exp2 full_ic=-0.01129、full_ctrl_t10=-7.132 支持，但同样未说明残差 IC 口径。报告称“主项与负换手指标的相关为负，高分对应原始换手倾向为较高”，与控制器观察 corr_low_turn60=-0.3509 一致（low_turn60 为负换手，负相关意味着更高分对应更高原始换手），但报告未点明该相关是截面秩相关且 low_turn60 为负换手。报告称“组合换手约十八倍”，exp3 turnover=18.1106 支持；但“成本归因从零成本起即为负”措辞不精确，excess_0x=-0.0827 是零成本超额为负，不是成本归因。报告称“样本为中证500动态成分，存在成分调整与幸存者偏差风险”，但 history=current 且 membership/tradability 仅在 t 检查，源码 active=(in_csi500==1)&(tradable==1) 仅作用于 t，未在 lookback 内要求连续；报告未明确说明这一历史成员处理及其对样本的影响。报告称“窗口六期”，lookback=6 且 rolling(5,min_periods=5) 加 shift(1) 需要 6 行，支持；但报告未说明 joint finite mask 同时要求 active、两信号有限、min_names=40，且源码在 rank 前后两次施加 joint 与 floor 40，报告未完整交代。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合历史门槛均被明确核对且全部未通过，报告判定“历史联合命题的判定为拒绝”与指标一致：主项 mean_ic=-0.03419 未达 ≥0.01；nw_t10=-7.2791 未达 ≥2；early/mid/late 分别为 -0.01866/-0.03676/-0.05836，均未 >0；partial_ic=-0.03034、partial_t=-11.738 未 >0；full_ic=0.00209、full_ctrl_t10=1.325 未同时 >0 且 ≥2；exp3 excess_1x=-0.1293、excess_2x=-0.1725 均未 >0；exp2 mean_ic=-0.02883、nw_t10=-8.4417 未 >0 且 ≥2。报告未把拒绝联合历史命题写成总体零假设证明，并明确“这是对事前筛选条件的核对，不是总体零假设检验”。"
+    },
+    "balance": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告列出有利证据（exp1 mean_ic=-0.03419、nw_t10=-7.2791、三期均负、partial_ic=-0.03034 且 partial_t=-11.738；exp2 mean_ic=-0.02883、nw_t10=-8.4417）与不利证据（exp1 full_ic=0.00209、full_ctrl_t10=1.325；exp3 excess_0x=-0.0827、excess_1x=-0.1293、excess_2x=-0.1725、beta=1.1386），并讨论竞争解释。但存在过度归因与矛盾：报告称“说明其预测力主要被低换手与波动类控制吸收”，残差 IC 消失不能量化被解释比例，也不能证明由低换手与波动吸收；报告称“更可能是两类度量共同捕捉了高波动反转”，属于未检验的机制假设，且 exp1 corr_vol10=0.7703、exp2 corr_vol10=0.3862 只说明相关，不证明高波动反转机制；报告称“反证项…说明漂移强度而非离散度可能是更稳健的来源”，但 exp2 与 exp1 均未通过联合门槛，且“更稳健”缺乏增量检验支持。报告称“主项与负换手指标的相关为负，高分对应原始换手倾向为较高”，方向与 corr_low_turn60=-0.3509 一致，但未说明 low_turn60 是负换手，容易混淆符号。报告称“后期更强”，exp1 late_ic=-0.05836 绝对值大于 early/mid，但期间差异未检验，不能据此断言统计上更强。"
+    },
+    "limits": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告提到动态成分、幸存者偏差风险、仅用复权收盘价、秩化与固定窗口敏感、不能断言因果，但遗漏关键限制：history=current 下 membership/tradability 仅在 t 检查，源码 active=(in_csi500==1)&(tradable==1) 未在 lookback 内连续要求，报告未明确该历史成员处理及其选择偏差含义；joint finite mask 同时要求 active、两信号有限、min_names=40，报告未完整说明共同截面与缺失处理；partial/full 仅对信号残差化，报告未明确残差 IC 不能衡量 ret5 解释比例、不能证明独立性或因果；exp3 为多头 Top50 双周调仓、未做 beta 中性，beta=1.1386，报告提到 beta 高于一但未充分讨论风险暴露与多头组合收益的关系；报告称“成本归因从零成本起即为负”不准确，excess_0x=-0.0827 是零成本超额为负，成本档为 excess_1x=-0.1293、excess_2x=-0.1725；报告未讨论 gross 与 net 成本差异的完整含义及 turnover=18.1106 对可交易性的限制。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、七项门槛逐条列出、分期表与指标表齐全，但存在内部不一致与公式错误：封存方法写“signed score = rank(std(ret(hfq_close,1),5))”，报告正文却写“横截面秩化后按预注册方向取负”，而 exp1 源码 transform 仅 rank 未取负，exp1 mean_ic=-0.03419 也与“方向为负”的公式描述冲突；报告称“完整控制后系数转正且不显著”，但 full_ctrl_t10=1.325 是残差 Rank IC 的 NW t，不是回归系数 t；报告称“主项在部分控制后仍显著为负”未说明 partial_ic=-0.03034 是残差 IC；报告称“反证项…完整控制后仍显著”未说明 exp2 full_ic=-0.01129 是残差 IC；报告称“成本归因从零成本起即为负”与 excess_0x=-0.0827 的零成本超额口径不符；报告称“后期更强”未说明期间差异未检验。"
+    }
+  }
+}

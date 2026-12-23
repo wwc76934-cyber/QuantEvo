@@ -128,6 +128,9 @@ def drafts(db,root,s,b,dest,records):
 def grade(db,task,output=OUT):
     root=RUNS/('k-'+task)
     dest=output/'runs'/task
+    if OUT.name=='p05p' and not (root/'engineering.json').exists():
+        from quantevo.p05p.interrupted import design_failure
+        return design_failure(db,root,dest)
     s,b,errors=check(root)
     require(s['run']=='k-'+task and s['task_id']==task and s['strict_sample'] and s['j'] and s['inference_checks'],'wrong study')
     require((root/'config/prompt').read_text('utf8')==study_prompt(s['question'],s['arm'],s['mode'],s['chain_cap'],

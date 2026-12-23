@@ -20,6 +20,9 @@ def case(row):
     for n,d in enumerate(read(root/'reasoning.json'),1):
         f=root/f'answers/{n}.json'
         if not f.exists():
+            if (dest/'interrupted.json').exists() and s['status']=='budget_stopped' and n==1:
+                turns.append(read(dest/'interrupted.json'))
+                continue
             require((dest/'denied.json').exists(),'lost transport record')
             continue
         ans=read(f)
@@ -54,6 +57,9 @@ def run():
     diag=read(OUT/'diagnostics.json')
     require(sum(c['micro'] for c in cases.values())+sum(d['micro'] for d in diag)==results['micro'],'cost drift')
     out=dict(cases=cases,unstarted=[t for pair in DESIGN['order'] for t in pair if t not in cases],
+        enhanced_unstarted=[q+'-'+('b' if sum(x['strict'] for x in diag if x['mode']=='on')>
+            sum(x['strict'] for x in diag if x['mode']=='off') else 'c') for q in DESIGN['questions']
+            if not any(q+'-'+mode in cases for mode in ('b','c'))],
         tickets=results['tickets'],micro=results['micro'],cumulative_micro=DESIGN['prior']+results['micro'])
     publish(OUT/'summary.json',out)
     print(len(cases),results['micro'])

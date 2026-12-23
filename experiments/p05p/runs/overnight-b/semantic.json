@@ -1,0 +1,106 @@
+{
+  "ticket": "k-overnight-b-final-semantic",
+  "kind": "semantic",
+  "dossier": "1794a27bda7afd2b54cc8500353e38fc037e71f02066df6005aa947c40c79fb4",
+  "response": "dce5316acbfbf1987f88f47a94a45ae2d0f71eadf8d2cd951803e824ea1572d7",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1与exp2源码均以hfq_open/lag(hfq_close,1)-1构造10日平均隔夜跳空，主项取负后排名、反证取负绝对值后排名；_ordered_sum按窗口逐项累加后除以10，shift(1)仅用滞后收盘，无前视。joint先要求active连续11行、两信号有限且共同截面≥40，再排名并再次掩码，符合连续会员/可交易、共同有限掩码、min_names=40与保留NaN要求。exp3哈希与exp1主项一致，回测仅登记主项。前缀校验prefix_max_abs_diff=0、prefix_na_mismatch_cells=0支持可复现性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计对称检验方向性主项与幅度竞争项，二者同窗口、同掩码、同标签；标签由评估器独立按open(t+6)/open(t+1)-1计算，信号内无前向可用性掩码。分期仅报告各期NW t(10)，未把期差当显著或把不显著当零。组合仅按预注册主项Top50双周调仓并报告0x/1x/2x成本，未做反向测试。未要求未登记的额外控制或检验。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛均有对应证据：exp1 mean_ic=-0.00324、nw_t10=-1.1709、early/mid/late=0.00262/-0.01171/-0.0029、partial_ic=-0.00655且partial_t=-3.479、full_ic=-0.00806且full_ctrl_t10=-4.783；exp3 excess_1x=-0.1369、excess_2x=-0.1823；exp2 mean_ic=0.02434、nw_t10=8.8131。共同截面天数3880、coverage=0.9585，缺失与min_names处理已执行。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确判定“历史联合命题的判定为拒绝”，并限定“这是对事前筛选条件的核对，不是总体零假设检验”。主项分期方向被逐一描述为早期正、中后期负，未宣称期差显著；反证被表述为“更强候选，而非已证实的因果机制”，并指出“无法区分两端尾部，故不能确认倒U型”。组合部分明确“零成本超额已为负……成本非主因”，且“未做反向测试，不能把差表现解读为反向策略可获利”。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按七项联合历史门槛，主项IC、NW t、三期同向、部分控制、完整控制、组合成本门槛均未通过：exp1 mean_ic=-0.00324<0.01、nw_t10=-1.1709<2、mid=-0.01171与late=-0.0029不为正、partial_ic=-0.00655、full_ic=-0.00806、exp3 excess_1x=-0.1369与excess_2x=-0.1823均不为正；仅exp2反证通过（mean_ic=0.02434、nw_t10=8.8131）。故联合历史命题被拒绝，但不证明总体零效应。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合压力规则要求1x与2x成本下年化超额均为正；exp3 excess_1x=-0.1369、excess_2x=-0.1823，且excess_0x=-0.0888已为负，turnover=18.8412、beta=1.0526、ir=-1.7041、sharpe=-0.4604。未通过该筛选规则；这不等于证明反向策略可获利。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "符号核对一致：exp1 corr_low_turn60=-0.1274，因low_turn60为负换手，故高分对应原始换手较高，报告称“高分对应原始换手倾向为较高”正确；exp2 corr_low_turn60=0.2082对应原始换手较低，报告称“高分对应原始换手倾向为较低”正确。exp1 corr_vol10=0.0957、corr_ret5=-0.1422与exp2 corr_vol10=-0.3146、corr_ret5=0.009均按实验ID准确引用。组合数值-8.88%/-13.69%/-18.23%与excess_0x/1x/2x一致，beta、ir、sharpe方向描述正确。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项列出七项门槛并给出通过/未通过，最终“历史联合命题的判定为拒绝”与门槛结果一致：六项未通过、仅exp2反证通过。同时明确“不是总体零假设检验”，未把拒绝联合历史命题扩大为总体无效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现有利与不利证据：exp2 mean_ic=0.02434、nw_t10=8.8131及三期0.02166/0.02521/0.02797支持幅度排序；exp1早期0.00262为正但中后期-0.01171/-0.0029转负，partial_ic=-0.00655、full_ic=-0.00806，exp3零成本超额-0.0888。报告指出反证与低波动、低换手同向，可能反映低风险与交易平静溢价，并称竞争机制“是更强候选，而非已证实的因果机制”，未宣称因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论十日平均正负缺口抵消、五日标签重叠与序列相关、换手削弱独立观测、停牌/涨跌停/竞价滑点与幸存者偏差、控制变量残余风格及行业贝塔估计误差；并明确“结果不宜外推为因果或全市场可实施收益”。组合部分区分零成本与1x/2x成本，指出换手18.8412与beta=1.0526，未把组合筛选当机制证明。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出主项与反证的实际公式、11行窗口、连续会员与共同有限掩码、min_names=40、标签open(t+6)/open(t+1)-1、部分/完整控制构成及仅残差化信号；分期表列明各期天数、IC与NW t(10)，组合表列明0x/1x/2x超额、换手、beta、ir、sharpe。结论与表格数值内部一致，未出现无支撑的显著性、因果或可实施收益断言。"
+    }
+  }
+}

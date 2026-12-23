@@ -1,0 +1,199 @@
+{
+  "roots": {
+    "8c6411b5116a302d": {
+      "operation": "submit",
+      "category": "report",
+      "original": "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+      "first": "cd6cfa9bec4fe8ab41f6d5dd0a8c5dd28b3b2e8dea344dace096fd52f064fed4",
+      "last": "490cb7ae15de0dc9c031c13c1e521d7289fa0d8173fde3e3d3bbcb7a6e55dded",
+      "file": "report.md + claims.json",
+      "level": 1,
+      "changes": [
+        {
+          "before": "cd6cfa9bec4fe8ab41f6d5dd0a8c5dd28b3b2e8dea344dace096fd52f064fed4",
+          "after": "f133b43010be03f44726a8442c890b66be642c3f1dd1644cffcdae16d4f5a9f8",
+          "at": 6,
+          "error": "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 5.063,
+          "token": 7283,
+          "micro": 19960,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,13 +32,13 @@",
+            " ",
+            " ## 经济逻辑",
+            " ",
+            "-假设日内收益的离散程度刻画信息到达强度与定价分歧。若波动主要来自噪声交易与流动性冲击，高离散对应过度反应与随后反转，故取负号预测日内收益越平稳的个股未来五日相对表现越好；竞争性解释是信息吸收，高离散意味着信息持续进入价格，方向应相反。",
+            "+假设日内收益的离散程度刻画信息到达强度与定价分歧。若波动主要来自噪声交易与流动性冲击，高离散对应过度反应与随后反转，故取负号预测日内收益越平稳的个股未来五日相对表现越好；竞争性解释是信息吸收，高离散意味着信息持续进入价格，方向应相反。两种机制对方向的预测相反，数据只检验方向而不判定机制。",
+            " ",
+            " 依据　exp1 main.mean_ic · exp2 challenge.mean_ic",
+            " ",
+            " ## 方法与样本",
+            " ",
+            "-用同一交易日的复权开盘与收盘构造日内收益，取五日样本标准差并取负号作为主项；反证项为个股五日离散相对自身六十日中枢的偏离绝对值并取负号，检验关系是否实为围绕自身常态的对称偏离。两者共享同一原始量，因此存在共同成分导致同时显著的风险，且该设计只识别横截面排序关系，不识别因果。",
+            "+用同一交易日的复权开盘与收盘构造日内收益，取五日样本标准差并取负号作为主项；反证项为个股五日离散相对自身六十日中枢的偏离绝对值并取负号，检验关系是否更接近围绕自身常态的对称偏离。两者共享同一原始量，存在共同成分导致同时显著的风险；该设计只识别横截面排序关系，不识别因果，也不比较两个信号的相关强弱。",
+            " ",
+            " 依据　plan.signal · plan.challenge · plan.target",
+            " ",
+            "@@ -50,13 +50,13 @@",
+            " ",
+            " ## 不利证据与权衡",
+            " ",
+            "-完整控制后主项转为微弱负值且不显著，而反证项仍为正且显著，说明主项的排序能力在很大程度上被十日波动率吸收，其独立增量证据不足。主项与十日波动率高度负相关，与低换手正相关，提示它可能只是低波动与低换手特征的另一种表达，而非独立的日内离散效应。",
+            "+完整控制后主项转为微弱负值且不显著，而反证项仍为正且显著，说明主项在加入十日波动率等控制后缺乏独立增量证据。主项与十日波动率高度负相关、与低换手正相关，提示它可能只是低波动与低换手特征的另一种表达；但相关结构本身不能确定依赖关系或归因份额，只能说明两者共变。",
+            " ",
+            " 依据　exp1 main.mean_ic · exp1 main.full_ctrl_t10 · exp2 challenge.mean_ic · exp3 bt.excess_1x",
+            " ",
+            " ## 竞争解释与反证",
+            " ",
+            "-竞争性解释是信息吸收假说，预测高离散个股继续跑赢，与主项方向相反，数据不支持该方向。非单调替代项得到支持，说明围绕自身常态的偏离比横截面水平更能解释未来相对表现；但这只是同一原始量的另一种变换，两者同时显著不能证明非单调性成立，也不能据此判断哪一个更接近真实机制。",
+            "+竞争性解释是信息吸收假说，预测高离散个股继续跑赢，与主项方向相反，数据不支持该方向。非单调替代项得到支持，说明围绕自身常态的偏离比横截面水平更能解释未来相对表现；但两者是同一原始量的不同变换，同时显著不能证明非单调性成立，也不能判定哪一个更接近真实机制。",
+            " ",
+            " 依据　exp1 main.mean_ic · exp2 challenge.mean_ic · exp2 challenge.nw_t10",
+            " ",
+            "@@ -74,7 +74,7 @@",
+            " ",
+            " ## 局限与风险",
+            " ",
+            "-样本仅覆盖中证500成分股，复权价格与成交额口径不同不可直接比较，日内收益只含开盘到收盘、不含隔夜跳空，离散度度量对微结构噪声与停牌处理敏感。完整控制后主项失效提示识别依赖控制变量集合，且各控制变量与信号高度相关，系数不稳定，不能据此推断因果份额。",
+            "+样本仅覆盖中证500成分股，复权价格与成交额口径不同不可直接比较，日内收益只含开盘到收盘、不含隔夜跳空，离散度度量对微结构噪声与停牌处理敏感。完整控制后主项失效提示识别依赖控制变量集合，且各控制变量与信号高度相关，不能据此推断因果份额或依赖关系。",
+            " ",
+            " 依据　exp1 main.days · exp3 bt.beta",
+            " "
+          ]
+        },
+        {
+          "before": "f133b43010be03f44726a8442c890b66be642c3f1dd1644cffcdae16d4f5a9f8",
+          "after": "490cb7ae15de0dc9c031c13c1e521d7289fa0d8173fde3e3d3bbcb7a6e55dded",
+          "at": 8,
+          "error": "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 8.156,
+          "token": 16898,
+          "micro": 41254,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -50,7 +50,7 @@",
+            " ",
+            " ## 不利证据与权衡",
+            " ",
+            "-完整控制后主项转为微弱负值且不显著，而反证项仍为正且显著，说明主项在加入十日波动率等控制后缺乏独立增量证据。主项与十日波动率高度负相关、与低换手正相关，提示它可能只是低波动与低换手特征的另一种表达；但相关结构本身不能确定依赖关系或归因份额，只能说明两者共变。",
+            "+完整控制后主项转为微弱负值且不显著，而反证项仍为正且显著，说明主项在加入十日波动率等控制后缺乏独立增量证据。主项与十日波动率高度负相关、与低换手正相关，提示它可能只是低波动与低换手特征的另一种表达；但相关结构本身不能确定依赖关系或归因份额，只能说明两者共变，也不能据此比较两个信号的强弱。",
+            " ",
+            " 依据　exp1 main.mean_ic · exp1 main.full_ctrl_t10 · exp2 challenge.mean_ic · exp3 bt.excess_1x",
+            " ",
+            "@@ -62,7 +62,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-主项在三期均为正且后期明显更强，反证项三期较为平稳，两者方向一致但强度结构不同。主项与十日波动率高度负相关、与低换手正相关、与滚动贝塔负相关，暴露结构显示它更接近低波动特征；反证项与各控制变量的相关普遍较弱，这与其在完整控制后仍显著的结果一致。",
+            "+主项在三期均为正且后期明显更强，反证项三期较为平稳，两者方向一致但强度结构不同。主项与十日波动率高度负相关、与低换手正相关、与滚动贝塔负相关，暴露结构显示它更接近低波动特征；反证项与各控制变量的相关普遍较弱，这与其在完整控制后仍显著的结果一致，但相关强弱不构成依赖关系的证据。",
+            " ",
+            " 依据　exp1 main.early_ic · exp1 main.mid_ic · exp1 main.late_ic · exp1 main.partial_ic · exp1 main.full_ic · exp1 main.corr_low_turn60",
+            " ",
+            "@@ -74,7 +74,7 @@",
+            " ",
+            " ## 局限与风险",
+            " ",
+            "-样本仅覆盖中证500成分股，复权价格与成交额口径不同不可直接比较，日内收益只含开盘到收盘、不含隔夜跳空，离散度度量对微结构噪声与停牌处理敏感。完整控制后主项失效提示识别依赖控制变量集合，且各控制变量与信号高度相关，不能据此推断因果份额或依赖关系。",
+            "+样本仅覆盖中证500成分股，复权价格与成交额口径不同不可直接比较，日内收益只含开盘到收盘、不含隔夜跳空，离散度度量对微结构噪声与停牌处理敏感。完整控制后主项失效提示识别依赖控制变量集合，且各控制变量与信号高度相关，不能据此推断因果份额、依赖关系或驱动因素，也不能断言效应不存在。",
+            " ",
+            " 依据　exp1 main.days · exp3 bt.beta",
+            " "
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 5,
+          "source": "cd6cfa9bec4fe8ab41f6d5dd0a8c5dd28b3b2e8dea344dace096fd52f064fed4"
+        },
+        {
+          "call": 6,
+          "source": "f133b43010be03f44726a8442c890b66be642c3f1dd1644cffcdae16d4f5a9f8"
+        },
+        {
+          "call": 8,
+          "source": "490cb7ae15de0dc9c031c13c1e521d7289fa0d8173fde3e3d3bbcb7a6e55dded"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 8,
+      "time": 198.3130000000001
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "cd8f5ebc046bc0f1307223fdd92f283093ccef36f5d3ba939574521705930b09"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e1fc2485f55f20ec179b975c2ff908b8667c77df791525168a8fd2c842f5fb4d",
+      "action": "0ad42f77b1a038587a11130cbd3ceb26d241f800c254a2d93b81fd4a6436869e"
+    },
+    {
+      "call": 3,
+      "progress": "42fcf04dd6bf92a319d397ab1c125cec4dd8eaa58b0bee5a636283dbb19e9589",
+      "files": "878bda4aa859fcd11b71b12ff37d24b9a20d116b4869ad6edb5351406e889a64",
+      "action": "df500ba7e7427cefcbd3de549840cfa964bd6f60e4bd1894c9f6384a5e7ecb36"
+    },
+    {
+      "call": 4,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "329b201f4ee6bbf5cfde9efad3d29040678cb5df301a8afbaf3a0b33409aaa87",
+      "action": "fa3cca327aa716ad10ada79b13bcc490e16cba26996803caa2818db7c215ff72"
+    },
+    {
+      "call": 5,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "fa9df07a946cfc680296987664b1872ecec2916bac627d411884c6ddd961dba2",
+      "action": "4a8477c487100c4dee8402c719be2cd9c907aae1bbc4fc579a56f73fa3483b25"
+    },
+    {
+      "call": 6,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "6343d2f8e194f947e829904c02641dfc53f78e2e1fa476e38591d840cc3197a1",
+      "action": "91ad89bdda7be361f9097418ccec22e9ff882d853cb1a2bcc173f4aa8480b7b5"
+    },
+    {
+      "call": 7,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "7c84163f18bde8c0f3016435bf802ca34e1f2cbf14b3b6d7f1923e0d7007cd3c",
+      "action": "91ad89bdda7be361f9097418ccec22e9ff882d853cb1a2bcc173f4aa8480b7b5"
+    },
+    {
+      "call": 8,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "979da0769521da63055eae549487954979da098f45cf237625c651dc694e92ce",
+      "action": "f278efbd2925a0565fbf6db0a4a9ecc3c403e386fae4b6d920ec81da886f3f13"
+    },
+    {
+      "call": 9,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "478f746eaa588b5deee47a4e2ed8f59d1d0c5e3977320a5befbe9338f73c968a",
+      "action": "f278efbd2925a0565fbf6db0a4a9ecc3c403e386fae4b6d920ec81da886f3f13"
+    },
+    {
+      "call": 10,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "478f746eaa588b5deee47a4e2ed8f59d1d0c5e3977320a5befbe9338f73c968a",
+      "action": "f278efbd2925a0565fbf6db0a4a9ecc3c403e386fae4b6d920ec81da886f3f13"
+    },
+    {
+      "call": 11,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "478f746eaa588b5deee47a4e2ed8f59d1d0c5e3977320a5befbe9338f73c968a",
+      "action": "f278efbd2925a0565fbf6db0a4a9ecc3c403e386fae4b6d920ec81da886f3f13"
+    }
+  ],
+  "stop": "repeated tool or cyclic artifact without progress"
+}

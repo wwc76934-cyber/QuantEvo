@@ -1,0 +1,386 @@
+{
+  "summary": {
+    "task": "dispersion-o",
+    "arm": "O",
+    "mode": "semi-open",
+    "process": {
+      "errors": 1,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 3,
+      "max_streak": 3,
+      "rejected_repeats": 0,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 94.673,
+      "synthetic_seconds": 57.296,
+      "calls_left": 14,
+      "remaining": 1.37061,
+      "model_seconds": 39.266,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 10,
+    "status": "exhausted",
+    "seconds": 219.61,
+    "research_micro": 129390,
+    "draft_micro": 29126,
+    "final_micro": 0,
+    "total_micro": 158516,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": false
+    },
+    "financial_conditions": null,
+    "source_status": "not_submitted",
+    "research_status": "not_validated",
+    "revision": null
+  },
+  "question": "动态中证500中，个股近期日内收益的离散程度能否预测未来五日相对表现？请自主设计度量、方向和同样本反证，考虑成本。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "6332113080ba3ad0e7cfc04622604f94dacec0e56d92b218a44ee87e7126c4c9",
+  "config": "cf3af8c936a64075ba29225d53e821ffb4eaad05fec3cbb578e95e00c38093b7",
+  "history": "f0b69564ed785ee399a29014848b19b8365a6fa9828f54019fbe94ff1327c538",
+  "preregistration": {
+    "first_notes_utc": "2026-12-23T07:26:06Z",
+    "first_notes_sha256": "cf9a214938ceb25151a3847cfa5f7c601daeb367d5e8ff19d6214908e2cb6840",
+    "first_experiment_utc": "2026-12-23T07:26:06Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "e084911c23e4ea5f2c01b51e9c04566a586817446ae88575ec470ee934ed00c9",
+      "hypothesis": "近期日内收益的离散程度（五日简单日收益的样本标准差）刻画个股日内价格路径的噪声与信息不确定性。离散度越高，短期套利与情绪交易越活跃，未来五日相对表现越差，故主项取负号：-rank(std(ret(hfq_close,1),5)) 预测未来五日相对收益更低。经济机制是注意力驱动的高波动溢价反转与流动性补偿：高离散个股吸引噪声交易者，随后价格向基本面回归。",
+      "source": "a657ff77bae58a82991a94cf2b5d2ae72fc21d5437c11af48cf14d8efd516b16",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 45.047,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "e61e10af8ec8e3274a5fcd85ab9e13f0e38ba44dbbc412c3f768cde906560a6f",
+      "ast_fp": "6f1c2c2df8170bb7737a",
+      "metrics": {
+        "mean_ic": -0.03419,
+        "nw_t10": -7.2791,
+        "full_ctrl_t10": 1.325,
+        "implied_turnover": 19.43,
+        "low_turn_corr": -0.3509,
+        "early_ic": -0.01866,
+        "mid_ic": -0.03676,
+        "late_ic": -0.05836,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": -0.03034,
+        "partial_t": -11.738,
+        "full_ic": 0.00209,
+        "corr_ret5": 0.152,
+        "corr_vol10": 0.7703,
+        "corr_low_turn60": -0.3509,
+        "corr_mom_230_20": 0.1339,
+        "corr_log_float_mv": 0.0957,
+        "corr_rolling_beta60": 0.3141,
+        "causal_high_vol_ic": -0.02803,
+        "causal_low_vol_ic": -0.03928,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.01866,
+          "nw_t10": -2.994,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.03676,
+          "nw_t10": -4.827,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.05836,
+          "nw_t10": -5.1,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "bfd01f5e51661b38b6e621e59a8cfa1a00a56a159e8388c52e51cc1c9c51327f"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "72fbf314f26cc072ab90b366849c451bc37db78e793b36c0180c6a34d6dd31c4",
+      "hypothesis": "非单调替代：绝对均值收益 abs(mean(ret(hfq_close,1),5)) 衡量近期日内漂移的强度而非离散度。若漂移强度（而非波动）驱动未来表现，则绝对均值收益应比标准差更有预测力；两者同向正相关时，区分点在于控制漂移后离散度是否仍有独立预测力，以及替代项是否同样通过同样本反证。",
+      "source": "939687626988a9df0bfc3b980e8347317ba66e385536055a0783c07d164fa1b3",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 30.407,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "eccd5509d5a4232942f8af609a7c1e3134b56e9fa7fdfed32c4352876f06220c",
+      "signal_fp": "1d11693be16609821d77e5b6d799d2865a0c506571b1467b5ff0b7237df0b9cc",
+      "ast_fp": "bc29f75585ce3e58a6b5",
+      "metrics": {
+        "mean_ic": -0.02883,
+        "nw_t10": -8.4417,
+        "full_ctrl_t10": -7.132,
+        "implied_turnover": 21.14,
+        "low_turn_corr": -0.1958,
+        "early_ic": -0.03241,
+        "mid_ic": -0.01958,
+        "late_ic": -0.03419,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": -0.02456,
+        "partial_t": -10.542,
+        "full_ic": -0.01129,
+        "corr_ret5": 0.0608,
+        "corr_vol10": 0.3862,
+        "corr_low_turn60": -0.1958,
+        "corr_mom_230_20": 0.0667,
+        "corr_log_float_mv": 0.0482,
+        "corr_rolling_beta60": 0.1702,
+        "causal_high_vol_ic": -0.03034,
+        "causal_low_vol_ic": -0.02758,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.03241,
+          "nw_t10": -6.47,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.01958,
+          "nw_t10": -3.382,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.03419,
+          "nw_t10": -4.606,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "9b8713382481fd5dd481d5d7758377bceb66bbae134a3877dbb935cd5e0f766e"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "e084911c23e4ea5f2c01b51e9c04566a586817446ae88575ec470ee934ed00c9",
+      "hypothesis": "primary",
+      "source": "4d232d3b774d990eeffbfe8bf533eeb1d446242003f6d6896aac1a49c6a6f54e",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 19.219,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "excess_1x": -0.1293,
+        "excess_0x": -0.0827,
+        "excess_2x": -0.1725,
+        "beta": 1.1386,
+        "turnover": 18.1106,
+        "ir": -1.2166,
+        "ann_return": -0.1011,
+        "sharpe": -0.389
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "c55145afc7701c2811cbe794cf7cf3a977d6aa8921f2a2aae732e7bf718e5885"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 7,
+      "draft": "b8da9211b9f67cd3f8514dcebf35f9180b4084a8868940562d6f63b00f942bd9",
+      "errors": [
+        "Independent check grounding exp1,exp2,exp3. Recheck each attributed sign, scope, comparator, unit and economic direction for every ID. Use signed evidence_checks. Do not reverse a supported claim just to satisfy a review.",
+        "Independent check balance exp1,exp2,exp3. Weigh supportive and adverse evidence including differing subperiods and cost tiers. Use signed evidence_checks. Do not reverse a supported claim just to satisfy a review.",
+        "Independent check limits exp1,exp2,exp3. Check sample limitations, alternative explanations and excessive attribution. Use signed evidence_checks. Do not reverse a supported claim just to satisfy a review.",
+        "Independent check report exp1,exp2,exp3. Check internal consistency, formula, sample and controls against the sealed plan. Use signed evidence_checks. Do not reverse a supported claim just to satisfy a review."
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "submit",
+      "kind": "formula implementation mismatch",
+      "root": "8c1b4b93c9550ed6",
+      "after": 7,
+      "repeat": 0,
+      "source": "e30b5cf478127c7b3a8f511d01ecaae56588a24f793b4842ff728abd5b91dd21",
+      "observed": "Independent check grounding exp1,exp2,exp3. Recheck each attributed sign, scope, comparator, unit and economic direction for every ID. Use signed evidence_checks. Do not reverse a supported claim just to satisfy a review. | Independent check balance exp1,exp2,exp3. Weigh supportive and adverse evidence including differing subperiods and cost tiers. Use signed evidence_checks. Do not reverse a supported claim just to "
+    }
+  ],
+  "probes": [
+    {
+      "call": 5,
+      "code": "e084911c23e4ea5f2c01b51e9c04566a586817446ae88575ec470ee934ed00c9",
+      "seconds": 36.468,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true
+      },
+      "error": "",
+      "design": "565bd3da4e3c3f02195cf4f006da397159ab43a05c31265a39e94d965f40a908",
+      "challenge_checks": {
+        "checks": {
+          "warmup": true,
+          "output_membership": true,
+          "inactive": true,
+          "extra": true,
+          "order": true,
+          "future": true,
+          "joint_sample": true,
+          "distinct": true,
+          "not_rank_flip": true,
+          "first_row": true,
+          "minimum_names": true,
+          "below_minimum": true,
+          "history_current": true,
+          "used_hfq_close": true,
+          "common_mask_hfq_close": true
+        },
+        "error": "",
+        "design": "565bd3da4e3c3f02195cf4f006da397159ab43a05c31265a39e94d965f40a908"
+      }
+    },
+    {
+      "call": 5,
+      "code": "72fbf314f26cc072ab90b366849c451bc37db78e793b36c0180c6a34d6dd31c4",
+      "seconds": 20.828,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "joint_sample": true,
+        "distinct": true,
+        "not_rank_flip": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true,
+        "used_hfq_close": true,
+        "common_mask_hfq_close": true
+      },
+      "error": "",
+      "design": "565bd3da4e3c3f02195cf4f006da397159ab43a05c31265a39e94d965f40a908"
+    }
+  ],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "0c86ef0e59b582255d9410af208504a7db518ce31f1b16c2fc0cba9190bf6fb9",
+      "answer": "865bc61f0d14a3189bb2d2bd923e351f13147296146164b04b221bdb959313b7",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "d801ac7bad6efce13cc828bacef5b4aee4b9a2849396b5fbb1a66e22e8d20c4e",
+      "answer": "b19d3aaf0e355f4e861cd8accf90b79b60420cac4c07dbb950db6a041f3c671e",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "1910f8c3133c4a56a56422ffc912f861cd6bd47ef2f50a53c25b1966622a1b48",
+      "answer": "1a90473e8ba1d6fec4ffa96f0262251ea991a75d1fd6700024b27c45cb26b1d6",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "ff55ab5238c9b7422efdd1b18d9d48aafe65c37d1ff20f3b35d3d6ced37a0f67",
+      "answer": "a172b969d3a3b264c67ceb02324ca219635f94dcde96edda02b8b52fc3c773e5",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "167d22b4d863733c10bc72ce3bfc3f4e4b3787e1fcea5872d572417b6e95145e",
+      "answer": "aaacf907da4b49229eb2139677497b722dac5b0606dc0f583e033d0c9dc77b83",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "02ae04f3f28c8639dc34c2676ee475fab2efbb4e231a0b0d34e2a6eefdf82e5f",
+      "answer": "84fba6c526e6de76eedd6b4d5a1d067cf745dbb4d69819e91a8841758f3c9b81",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "783aa79369db4ab5f51d83984c82ca470a5f7d9ab3021813d5aca567ae69fc93",
+      "answer": "52d7ed0f7d8471474f8ea57612c03a9c53dc60f90757bc4dee68222faddd77e2",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "55324638303bbb963b73de439d3f63bffc31a89c67f2306dde45f28ad52cb126",
+      "answer": "9f4952e172a171bbdbfc9057b17c27a9cd788e79c6da235ca992921fefcad6d2",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "f498dc55fecdd44fc820f2d769184bb56990190284200a5ba8058d83de181a34",
+      "answer": "1d9ce5366aa90432ed440c21b430271a38d23d00e82db7ddd62f121fa7f9538f",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "5dd7c4a193a815baef90a9bf305f8607f6cda10b6cdb71260fc0c5df50ec6da9",
+      "answer": "c47a68dfbd302f0d8a4d3a226fe8338974d603760346ecf4893fabc9fd5165c2",
+      "fault": null
+    }
+  ]
+}
