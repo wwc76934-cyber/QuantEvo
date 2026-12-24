@@ -174,12 +174,38 @@ class EvolutionAgent:
     ) -> tuple[dict[str, Any], float]:
         """Step 1: Autonomous failure diagnosis grounded strictly in holdout-firewalled Failure Corpus."""
         mem_snap = self.memory.summary_for_evolution_agent()
+        # Keep excerpt compact (8 richest trajectories) so prompt fits cleanly without TLS timeout risk
+        compact_trajs = []
+        for tr in (corpus.get("trajectories") or [])[:8]:
+            compact_trajs.append({
+                "trajectory_id": tr["trajectory_id"],
+                "harness_id": tr.get("harness_id"),
+                "goal_question": str(tr.get("goal_question") or "")[:180],
+                "stop_reason": str(tr.get("stop_reason") or "")[:180],
+                "valid_nodes_count": tr.get("valid_nodes_count"),
+                "rejected_attempts_count": tr.get("rejected_attempts_count"),
+                "rejection_breakdown": tr.get("rejection_breakdown"),
+                "exploration_nodes": [
+                    {
+                        "id": n.get("experiment_id"),
+                        "action": n.get("action_kind"),
+                        "ast_depth": (n.get("ast_complexity") or {}).get("ast_depth"),
+                        "ast_nodes": (n.get("ast_complexity") or {}).get("ast_nodes"),
+                        "metrics": n.get("exploration_metrics"),
+                    }
+                    for n in (tr.get("exploration_nodes") or [])[:4]
+                ],
+                "rejected_attempts": [
+                    {"round": a.get("round_index"), "status": a.get("status"), "reason": str(a.get("rejection_reason") or "")[:140]}
+                    for a in (tr.get("rejected_attempts") or [])[:4]
+                ],
+            })
         user_payload = {
             "generation": generation,
             "current_parent_harness": parent_spec.to_dict(),
             "failure_corpus_stats": corpus.get("aggregate_exploration_stats"),
-            "available_trajectory_ids": corpus.get("trajectory_ids", [])[:24],
-            "trajectories_excerpt": (corpus.get("trajectories") or [])[:12],
+            "available_trajectory_ids": corpus.get("trajectory_ids", [])[:20],
+            "trajectories_excerpt": compact_trajs,
             "evolution_memory": mem_snap,
         }
         assert_evolution_payload_clean(user_payload)
@@ -189,15 +215,29 @@ class EvolutionAgent:
             {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
         ]
         prompt_hash = canonical_hash(messages)[:24]
-        resp, cost = self.chat_fn(
-            f"evo-gen{generation}-diagnosis",
-            self.chain_id,
-            "evolution_diagnosis",
-            messages,
-        )
-        raw = str(resp.get("content") or "")
-        diag = extract_json_object(raw)
-        if not isinstance(diag.get("primary_capability_defects"), list):
+        total_cost = 0.0
+        diag: dict[str, Any] | None = None
+        raw = ""
+        for attempt in range(2):
+            resp, cost = self.chat_fn(
+                f"evo-gen{generation}-diagnosis",
+                self.chain_id,
+                "evolution_diagnosis",
+                messages,
+            )
+            total_cost += cost
+            raw = str(resp.get("content") or "")
+            try:
+                cand_diag = extract_json_object(raw)
+                if isinstance(cand_diag.get("primary_capability_defects"), list):
+                    diag = cand_diag
+                    break
+            except Exception as exc:
+                if attempt == 0:
+                    messages.extend([{"role": "assistant", "content": raw[:1500]}, {"role": "user", "content": f"JSON 解析失败({exc})，请输出更简洁的严格 JSON 对象（控制在 2500 token 内）。"}])
+                    continue
+                raise
+        if diag is None:
             raise ValueError("Evolution diagnosis JSON missing 'primary_capability_defects' list.")
 
         diag_record = {
@@ -206,13 +246,13 @@ class EvolutionAgent:
             "source_model": self.source_model,
             "diagnosis_prompt_hash": prompt_hash,
             "corpus_sha256": corpus.get("corpus_sha256", ""),
-            "cost_cny": round(cost, 6),
+            "cost_cny": round(total_cost, 6),
             "diagnosis": diag,
             "raw_response_excerpt": raw[:2500],
         }
         assert_evolution_payload_clean(diag_record)
         self.memory.record_diagnosis(diag_record)
-        return diag_record, cost
+        return diag_record, round(total_cost, 6)
 
     def propose_autonomous_candidates(
         self,
@@ -225,43 +265,90 @@ class EvolutionAgent:
         max_static_repairs: int = 1,
     ) -> tuple[list[HarnessCandidateT], list[dict[str, Any]], float]:
         """Step 2: Autonomously generate >=3 mechanistically distinct `MODEL_GENERATED` candidates
-        (with optional bounded `MODEL_REVISED` static repair on schema/security failures)."""
+        via compact sequential per-candidate JSON calls (avoiding 4096-token truncation!), with bounded
+        JSON-parse retry and `MODEL_REVISED` static repair."""
         sys_prompt = _build_proposal_system_prompt()
         mem_snap = self.memory.summary_for_evolution_agent()
-        user_payload = {
-            "generation": generation,
-            "required_distinct_candidates": min_candidates,
-            "parent_harness": parent_spec.to_dict(),
-            "diagnosis": diagnosis_record["diagnosis"],
-            "evolution_memory": mem_snap,
-            "instruction": (
-                f"请基于上述真实诊断结果，生成至少 {min_candidates} 个彼此机制实质不同的改进候选，"
-                "其中至少 1 个必须包含真实的 Level 2 和/或 Level 3 声明式可执行策略修改（不仅是 Prompt 修改）。"
-            ),
+        # Compact diagnosis summary so prompt stays lean
+        diag_compact = {
+            "overall_diagnosis_summary": diagnosis_record["diagnosis"].get("overall_diagnosis_summary", ""),
+            "primary_capability_defects": (diagnosis_record["diagnosis"].get("primary_capability_defects") or [])[:5],
+            "non_harness_bottlenecks": (diagnosis_record["diagnosis"].get("non_harness_bottlenecks") or [])[:4],
         }
-        assert_evolution_payload_clean(user_payload)
 
-        messages = [
-            {"role": "system", "content": sys_prompt},
-            {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
-        ]
-        prompt_hash = canonical_hash(messages)[:24]
-        resp, total_cost = self.chat_fn(
-            f"evo-gen{generation}-propose",
-            self.chain_id,
-            "evolution_candidate_generation",
-            messages,
-        )
-        raw_txt = str(resp.get("content") or "")
-        parsed = extract_json_object(raw_txt)
-        raw_cands = parsed.get("candidates")
-        if not isinstance(raw_cands, list) or not raw_cands:
-            raise ValueError("Evolution proposer returned no 'candidates' list.")
+        raw_items_collected: list[tuple[dict[str, Any], str, str]] = []  # (item, prompt_hash, raw_txt)
+        already_proposed_summaries: list[dict[str, str]] = []
+        total_cost = 0.0
+
+        slot_idx = 0
+        while len(raw_items_collected) < min_candidates and slot_idx < min_candidates:
+            slot_idx += 1
+            require_non_prompt = (slot_idx <= 2)
+            user_payload = {
+                "generation": generation,
+                "candidate_slot": f"{slot_idx}/{min_candidates}",
+                "parent_harness": parent_spec.to_dict(),
+                "diagnosis": diag_compact,
+                "evolution_memory_lessons": (mem_snap.get("distilled_lessons") or [])[-5:],
+                "already_proposed_candidates_this_gen": already_proposed_summaries,
+                "instruction": (
+                    f"请仅输出 **1 个**新的改进候选（放在 `candidates` 数组中，长度=1；总输出控制在 1200 token 以内以防截断），"
+                    "必须与 `already_proposed_candidates_this_gen` 机制实质不同！"
+                    + ("本候选**必须包含真实的非 Prompt 可执行修改**（修改 `level2_patch` 和/或 `level3_policies_patch`）。" if require_non_prompt else "")
+                ),
+            }
+            assert_evolution_payload_clean(user_payload)
+            messages = [
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+            ]
+            prompt_hash = canonical_hash(messages)[:24]
+
+            parsed_list: list[dict[str, Any]] = []
+            raw_txt = ""
+            for p_try in range(2):
+                resp, c_cost = self.chat_fn(
+                    f"evo-gen{generation}-propose-s{slot_idx}",
+                    self.chain_id,
+                    "evolution_candidate_generation",
+                    messages,
+                )
+                total_cost += c_cost
+                raw_txt = str(resp.get("content") or "")
+                try:
+                    parsed = extract_json_object(raw_txt)
+                    cand_arr = parsed.get("candidates") if isinstance(parsed, dict) else None
+                    if isinstance(cand_arr, list) and cand_arr:
+                        parsed_list = [x for x in cand_arr if isinstance(x, dict)]
+                        break
+                    if isinstance(parsed, dict) and parsed.get("hypothesis"):
+                        parsed_list = [parsed]
+                        break
+                except Exception as exc:
+                    if p_try == 0:
+                        messages.extend([
+                            {"role": "assistant", "content": raw_txt[:1200]},
+                            {"role": "user", "content": f"JSON 解析或截断错误({exc})。请输出更精简的严格 JSON，仅含 1 个 candidate（level1_patch 每字段<=400字，level3 每 hook<=3 条规则）。"},
+                        ])
+                        continue
+            # If caller/mock returned all >=min_candidates at once on slot 1, accept them cleanly!
+            for item in parsed_list:
+                raw_items_collected.append((item, prompt_hash, raw_txt[:3500]))
+                already_proposed_summaries.append({
+                    "short_slug": str(item.get("short_slug") or f"cand{len(raw_items_collected)}"),
+                    "hypothesis": str(item.get("hypothesis") or "")[:180],
+                    "level3_hooks": sorted((item.get("level3_policies_patch") or {}).keys()),
+                })
+                if len(raw_items_collected) >= min_candidates:
+                    break
+
+        if not raw_items_collected:
+            raise ValueError("Evolution proposer failed to yield any parseable candidate JSON.")
 
         valid_candidates: list[HarnessCandidateT] = []
         rejected_log: list[dict[str, Any]] = []
 
-        for idx, item in enumerate(raw_cands, 1):
+        for idx, (item, prompt_hash, raw_txt) in enumerate(raw_items_collected, 1):
             slug = "".join(ch if ch.isalnum() or ch == "_" else "_" for ch in str(item.get("short_slug") or f"cand{idx}"))[:32]
             cid = f"G{generation}-{idx:02d}-{slug}"
             prov = CandidateProvenance.MODEL_GENERATED.value
@@ -275,7 +362,7 @@ class EvolutionAgent:
                 transition_kind=transition_kind,
                 prompt_hash=prompt_hash,
                 diagnosis_record=diagnosis_record,
-                raw_response=raw_txt[:3500],
+                raw_response=raw_txt,
             )
 
             # Bounded MODEL_REVISED static repair if static/schema check failed (never bypasses anti-gaming!)
@@ -286,7 +373,7 @@ class EvolutionAgent:
                         "role": "user",
                         "content": json.dumps(
                             {
-                                "repair_request": f"候选 {cid} 未通过静态/DSL 验证，请仅修正结构与语法错误，保持原假设并输出单个 candidate 对象（放在 candidates 列表中）。",
+                                "repair_request": f"候选 {cid} 未通过静态/DSL 验证，请仅修正结构与语法错误，保持原假设并输出单个 candidate 对象（放在 candidates 列表中，<=1200 token）。",
                                 "validation_errors": vres["errors"],
                                 "original_candidate_item": item,
                                 "parent_harness": parent_spec.to_dict(),

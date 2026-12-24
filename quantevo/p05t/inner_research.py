@@ -427,60 +427,112 @@ class ResearchAgentT:
         report_path: Path,
         role_prefix: str,
     ) -> tuple[dict[str, Any], dict[str, Any], float]:
-        """Generate structured claims, compile `E_T-1.0` programmatic report, and run strict-bool review."""
+        """Generate structured ResearchClaims with RevisionController diff guard, compile `E_T-1.0` report, and run strict-bool review."""
         bundle = build_canonical_evidence_bundle_t(
             receipt=target_receipt,
             main_expr=selected.formula_main,
             challenge_expr=selected.formula_challenge,
+            history=selected.history,
+            min_names=selected.min_names,
         )
-        ctrl = RevisionController(max_revisions=2)
+        signed_facts = bundle["signed_facts"]
+        available_refs = sorted(signed_facts.keys())
+        ctrl = RevisionController(max_revisions=3)
         total_cost = 0.0
-        claims_prompt = (
-            f"你是量化研究主作者（{EVALUATOR_VERSION_T}）。基于下方 `canonical_evidence_bundle` 输出严格 JSON 数组（3–5 条结构化声明），"
-            "每条格式：`{\"claim_id\":\"c1\",\"topic\":\"...\",\"statement\":\"定性金融论断（不手写小数）\",\"evidence_keys\":[\"main.full_ic\"],\"direction\":\"positive|negative|neutral|insufficient\"}`。"
-            "必须诚实反映正负证据、反证语义与交易成本拖累。"
+
+        sys_prompt = (
+            f"你是严谨的量化研究员（P05-T 统一协议 {EVALUATOR_VERSION_T}）。签名统计表与门禁裁决由程序自动生成，你只需输出结构化研究论断 JSON。\n"
+            "严格遵守：\n"
+            '1. 仅输出 JSON 对象：{"claims": [{"claim_id": "c1", "claim_type": "...", "statement": "...", "evidence_refs": ["main.mean_ic"], "confidence": "high|medium|low", "scope": "...", "limitations": "..."}]}\n'
+            "2. 合法 claim_type 仅限：hypothesis, conditional_assumption, empirical_fact, mechanism_interpretation, competing_explanation, limitation, future_test, unknown。\n"
+            "3. 至少包含 4 条论断，覆盖 hypothesis、empirical_fact（忠实反映主项 IC、全控制残差 full_ic、1x/2x 成本超额与换手）、competing_explanation（结合反证语义）与 limitation。\n"
+            "4. evidence_refs 必须严格从 available_refs 选取；禁止在 empirical_fact/mechanism_interpretation 的 statement 中手写任意小数或百分数。\n"
+            "5. empirical_fact 严禁使用“主要来自/证明唯一机制”等越界因果词；若 verdict=rejects 不可声称全部通过。"
         )
-        msgs = [
-            {"role": "system", "content": claims_prompt},
-            {"role": "user", "content": json.dumps({"question": task["question"], "canonical_evidence_bundle": bundle}, ensure_ascii=False)},
+        msgs: list[dict[str, str]] = [
+            {"role": "system", "content": sys_prompt},
+            {
+                "role": "user",
+                "content": json.dumps(
+                    {
+                        "question": task["question"],
+                        "selected_hypothesis": selected.hypothesis,
+                        "available_refs": available_refs,
+                        "canonical_evidence_bundle": bundle,
+                    },
+                    ensure_ascii=False,
+                ),
+            },
         ]
-        claims_val: dict[str, Any] = {"passed": False, "issues": ["not_run"]}
-        report_md = ""
-        for rev_i in range(2):
+
+        current_claims: dict[str, ResearchClaim] = {}
+        claims_val: dict[str, Any] = {"passed": False, "errors": [{"code": "not_run", "message": "claims_not_run"}]}
+        for _ in range(3):
             resp, c_cost = self.chat_fn(f"{run_id}-claims", chain_id, f"{role_prefix}_claims", msgs)
             total_cost += c_cost
             raw = str(resp.get("content") or "")
+            msgs.append({"role": "assistant", "content": raw})
             try:
-                parsed = json.loads(raw[raw.find("[") : raw.rfind("]") + 1]) if "[" in raw else extract_json_object(raw).get("claims", [])
-                claims = [
+                raw_obj = extract_json_object(raw)
+                raw_claims = raw_obj.get("claims") if isinstance(raw_obj, dict) else []
+                parsed_claims = [
                     ResearchClaim(
-                        claim_id=str(x.get("claim_id", f"c{i+1}")),
-                        topic=str(x.get("topic", "finding")),
-                        statement=str(x.get("statement", "")),
-                        evidence_keys=[str(k) for k in (x.get("evidence_keys") or []) if str(k) in bundle["signed_facts"]],
-                        direction=str(x.get("direction", "neutral")),
+                        claim_id=str(c.get("claim_id") or f"c{idx+1}"),
+                        claim_type=str(c.get("claim_type") or "empirical_fact"),
+                        statement=str(c.get("statement") or "").strip(),
+                        evidence_refs=[str(r) for r in (c.get("evidence_refs") or [])],
+                        confidence=str(c.get("confidence") or "medium"),
+                        scope=str(c.get("scope") or "本次实证范围"),
+                        limitations=str(c.get("limitations") or ""),
                     )
-                    for i, x in enumerate(parsed)
+                    for idx, c in enumerate(raw_claims or [])
+                    if isinstance(c, dict)
                 ]
-                claims_val = ctrl.validate_claims(claims, bundle["signed_facts"])
-                report_md = compile_structured_report(
-                    research_id=run_id,
-                    question=task["question"],
-                    hypothesis=selected.hypothesis,
-                    main_expr=selected.formula_main,
-                    challenge_expr=selected.formula_challenge,
-                    receipt=target_receipt,
-                    claims=claims,
-                )
-                report_md = report_md.replace("E_R-1.0", EVALUATOR_VERSION_T)
-                if claims_val["passed"]:
-                    break
             except Exception as exc:
-                claims_val = {"passed": False, "issues": [str(exc)]}
-            msgs.extend([{"role": "assistant", "content": raw}, {"role": "user", "content": f"声明校验未通过：{claims_val['issues']}，请修正并重新输出 JSON 数组。"}])
+                msgs.append({"role": "user", "content": f"JSON 解析失败：{exc}。请仅输出合法 JSON 对象（含 claims 数组）。"})
+                continue
+
+            step_res = ctrl.submit_patch(
+                current_claims,
+                parsed_claims,
+                available_refs=set(signed_facts),
+                signed_facts=signed_facts,
+                stock_volatility_factor=("波动" in task["question"] or "离散" in task["question"]),
+            )
+            current_claims = step_res["claims"]
+            if step_res["blocked_noop"]:
+                msgs.append({"role": "user", "content": "未检测到实质改动，请针对报错 claim_id 做实质修改或降级为 unknown。"})
+                continue
+            claims_val = step_res["validation"] or {"passed": False, "errors": []}
+            if step_res["accepted"] or step_res.get("exhausted"):
+                break
+            err_lines = [f"- [{e['claim_id']}] {e['code']}: {e['message']}" for e in claims_val.get("errors", [])]
+            msgs.append({"role": "user", "content": "请仅修复以下报错 claim_id（保持其余条目不变）：\n" + "\n".join(err_lines)})
+
+        final_claims = list(current_claims.values())
+        fm = bundle["formula_meta"]
+        lookback_disp = f"主 {fm['lookback_main']} / 反证 {fm['lookback_challenge']} / 联合 {fm['lookback_joint']}"
+        if final_claims:
+            report_md = compile_structured_report(
+                title=f"{task.get('title', task['id'])}（P05-T {EVALUATOR_VERSION_T} 结构化研究报告）",
+                question=task["question"],
+                method_summary={
+                    "main_expr": selected.formula_main,
+                    "challenge_expr": selected.formula_challenge,
+                    "lookback": lookback_disp,
+                    "min_names": selected.min_names,
+                    "history": selected.history,
+                },
+                signed_facts=signed_facts,
+                gates=target_receipt.get("gates") or [],
+                claims=final_claims,
+                oracle_verdict=(target_receipt.get("oracle") or {}).get("verdict", "UNKNOWN"),
+            ).replace("E_R-1.0", EVALUATOR_VERSION_T)
+        else:
+            report_md = f"# {run_id}\n\nClaims authoring failed: {json.dumps(claims_val, ensure_ascii=False)}\n"
 
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(report_md or f"# {run_id}\n\nClaims validation failed.", encoding="utf-8")
+        report_path.write_text(report_md, encoding="utf-8")
 
         rev_sys = (
             f"你是独立金融与语义终审专家（{EVALUATOR_VERSION_T}）。依据 canonical_evidence_bundle 审查报告定性结论是否忠实于签名表与研究意图。"

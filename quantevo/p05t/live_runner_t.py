@@ -292,16 +292,22 @@ def run_cross_generation_evolution_pipeline(
 
     # ---------- GENERATION 1: Autonomous Diagnosis + >=3 MODEL_GENERATED Candidates ----------
     print(f"[P05-T {run_mode_label}] Stage 2/4: Generation 1 Autonomous Diagnosis & Candidate Synthesis...", flush=True)
+    g1_diag_ckpt = outer_ckpt_dir / "gen1_diag.json"
+    if g1_diag_ckpt.is_file():
+        g1_dp = json.loads(g1_diag_ckpt.read_text(encoding="utf-8"))
+        diag_g1 = g1_dp["diag_g1"]
+        cost_diag_g1 = float(g1_dp["cost_diag_g1"])
+    else:
+        diag_g1, cost_diag_g1 = evo_agent.diagnose_failures(corpus=corpus_g1, parent_spec=parent_spec, generation=1)
+        _write_json(g1_diag_ckpt, {"diag_g1": diag_g1, "cost_diag_g1": cost_diag_g1})
+
     g1_ckpt = outer_ckpt_dir / "gen1_outer.json"
     if g1_ckpt.is_file():
         g1_pack = json.loads(g1_ckpt.read_text(encoding="utf-8"))
-        diag_g1 = g1_pack["diag_g1"]
-        cost_diag_g1 = float(g1_pack["cost_diag_g1"])
         cands_g1 = [HarnessCandidateT(**c) for c in g1_pack["cands_g1"]]
         rej_g1 = g1_pack["rej_g1"]
         cost_prop_g1 = float(g1_pack["cost_prop_g1"])
     else:
-        diag_g1, cost_diag_g1 = evo_agent.diagnose_failures(corpus=corpus_g1, parent_spec=parent_spec, generation=1)
         cands_g1, rej_g1, cost_prop_g1 = evo_agent.propose_autonomous_candidates(
             diagnosis_record=diag_g1,
             parent_spec=parent_spec,
@@ -370,16 +376,22 @@ def run_cross_generation_evolution_pipeline(
     corpus_g2["trajectory_ids"] = [t["trajectory_id"] for t in corpus_g2["trajectories"]]
     corpus_g2["trajectory_count"] = len(corpus_g2["trajectories"])
 
+    g2_diag_ckpt = outer_ckpt_dir / "gen2_diag.json"
+    if g2_diag_ckpt.is_file():
+        g2_dp = json.loads(g2_diag_ckpt.read_text(encoding="utf-8"))
+        diag_g2 = g2_dp["diag_g2"]
+        cost_diag_g2 = float(g2_dp["cost_diag_g2"])
+    else:
+        diag_g2, cost_diag_g2 = evo_agent.diagnose_failures(corpus=corpus_g2, parent_spec=gen2_parent_spec, generation=2)
+        _write_json(g2_diag_ckpt, {"diag_g2": diag_g2, "cost_diag_g2": cost_diag_g2})
+
     g2_ckpt = outer_ckpt_dir / "gen2_outer.json"
     if g2_ckpt.is_file():
         g2_pack = json.loads(g2_ckpt.read_text(encoding="utf-8"))
-        diag_g2 = g2_pack["diag_g2"]
-        cost_diag_g2 = float(g2_pack["cost_diag_g2"])
         cands_g2 = [HarnessCandidateT(**c) for c in g2_pack["cands_g2"]]
         rej_g2 = g2_pack["rej_g2"]
         cost_prop_g2 = float(g2_pack["cost_prop_g2"])
     else:
-        diag_g2, cost_diag_g2 = evo_agent.diagnose_failures(corpus=corpus_g2, parent_spec=gen2_parent_spec, generation=2)
         cands_g2, rej_g2, cost_prop_g2 = evo_agent.propose_autonomous_candidates(
             diagnosis_record=diag_g2,
             parent_spec=gen2_parent_spec,
@@ -767,11 +779,14 @@ def run_offline_audit_and_pipeline_smoke() -> dict[str, Any]:
             return {"status": "ok", "content": json.dumps(cands, ensure_ascii=False), "elapsed_s": 0.01, "settlement": {"prompt_tokens": 120, "completion_tokens": 180, "charged_cny": 0.0}}, 0.0
 
         if role.endswith("_claims"):
-            claims = [
-                {"claim_id": "c1", "topic": "signal", "statement": "依据签名统计表客观报告残差与成本表现。", "evidence_keys": ["main.full_ic"], "direction": "neutral"},
-                {"claim_id": "c2", "topic": "cost", "statement": "费后表现与换手率以回测签名结果为准。", "evidence_keys": ["bt.turnover"], "direction": "neutral"},
-                {"claim_id": "c3", "topic": "countertest", "statement": "反证结果忠实记录于可信回执中。", "evidence_keys": ["challenge.mean_ic"], "direction": "neutral"},
-            ]
+            claims = {
+                "claims": [
+                    {"claim_id": "c1", "claim_type": "hypothesis", "statement": "检验给定金融研究假设在动态中证500成分股中的独立预测力。", "evidence_refs": ["main.mean_ic"], "confidence": "medium", "scope": "开发测试", "limitations": "样本有限"},
+                    {"claim_id": "c2", "claim_type": "empirical_fact", "statement": "依据签名统计表客观报告残差显著性与交易成本拖累方向。", "evidence_refs": ["main.full_ic", "bt.turnover"], "confidence": "high", "scope": "开发测试", "limitations": "受历史样本范围约束"},
+                    {"claim_id": "c3", "claim_type": "competing_explanation", "statement": "结合反证回执评估竞争假设与风格暴露吸收情况。", "evidence_refs": ["challenge.mean_ic"], "confidence": "medium", "scope": "反证对照", "limitations": "单一反证不足以穷尽所有替代解释"},
+                    {"claim_id": "c4", "claim_type": "limitation", "statement": "单次离线合成测试仅用于验证流水线结构，不代表真实市场超额收益。", "evidence_refs": ["main.mean_ic"], "confidence": "high", "scope": "方法边界", "limitations": "合成数据测试"},
+                ]
+            }
             return {"status": "ok", "content": json.dumps(claims, ensure_ascii=False), "elapsed_s": 0.01, "settlement": {"prompt_tokens": 80, "completion_tokens": 60, "charged_cny": 0.0}}, 0.0
 
         if role == "independent_review":
@@ -879,8 +894,11 @@ def run_live_evolution_t(*, tier: str = "standard") -> dict[str, Any]:
     ledger = SharedBillingLedgerT(global_cap_cny=cap, per_chain_cap_cny=min(3.0, cap * 0.4))
     client = DeepSeekQClient(ledger=ledger, temperature=0.4, max_tokens=4096, timeout_s=150.0)
 
+    import time as _time
+
     def _live_chat(run_id: str, chain_id: str, role: str, messages: list[dict[str, str]]) -> tuple[dict[str, Any], float]:
-        return _chat_with_transient_retry(client, run_id=run_id, chain_id=chain_id, role=role, messages=messages)
+        _time.sleep(0.8)  # Polite pacing to reduce SiliconFlow burst TLS EOF drops
+        return _chat_with_transient_retry(client, run_id=run_id, chain_id=chain_id, role=role, messages=messages, max_transport_retries=2)
 
     live_dir = OUT / f"live_cloud_{tier}"
     evaluator = UnifiedEvaluatorT(repo_root=ROOT, vault_dir=live_dir / "holdout_vault", enable_v2_backtest=True)
