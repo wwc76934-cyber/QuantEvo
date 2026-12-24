@@ -1,0 +1,1061 @@
+{
+  "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+  "goal": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+  "mode": "A2_Q0S_Baseline",
+  "created_utc": "2026-12-24T02:30:33Z",
+  "selected_experiment_id": "node-04",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+      "hypothesis": "个股收盘价在当日高低区间内的相对位置（CLV）的中期均值刻画尾盘资金承接强度：CLV 持续偏高意味着尾盘买盘承接、收盘靠近日内高点，反映知情资金在收盘阶段吸筹，对未来5日收益有正向预测；该信息独立于纯高低振幅（波动/流动性代理）与简单收盘收益（动量/反转代理）。",
+      "method": "以20日滚动均值平滑日度CLV得到中期尾盘定价强度，横截面rank标准化后作为主因子；同时构造20日滚动均值振幅（(high-low)/close）与5日简单收盘收益作为竞争解释因子，用于后续增量检验与换手/成本评估。",
+      "formula_main": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - hfq_low, hfq_close), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": -0.01705,
+        "nw_t10": -3.315,
+        "partial_ic": -0.02023,
+        "partial_t": -5.886,
+        "full_ic": -0.01411,
+        "full_ctrl_t10": -4.445,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01245,
+            "nw_t10": -1.884,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02165,
+            "nw_t10": -2.76,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05239,
+        "causal_low_vol_ic": 0.00127,
+        "daily_rank_autocorr": 0.9449,
+        "implied_turnover": 11.15,
+        "corr_ret5": 0.2322,
+        "corr_vol10": -0.0338,
+        "corr_low_turn60": 0.1115,
+        "corr_mom_230_20": -0.0448,
+        "corr_log_float_mv": -0.0246,
+        "corr_rolling_beta60": -0.1476
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": -0.04268,
+        "nw_t10": -6.2278,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03541,
+            "nw_t10": -3.79,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04996,
+            "nw_t10": -5.012,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03249,
+        "causal_low_vol_ic": -0.04797,
+        "daily_rank_autocorr": 0.992,
+        "implied_turnover": 3.87,
+        "corr_ret5": 0.0265,
+        "corr_vol10": 0.7157,
+        "corr_low_turn60": -0.4808,
+        "corr_mom_230_20": 0.2602,
+        "corr_log_float_mv": 0.14,
+        "corr_rolling_beta60": 0.3756
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0835,
+        "excess_1x": -0.1189,
+        "excess_2x": -0.1526,
+        "ann_return": -0.1155,
+        "ir": -1.6899,
+        "sharpe": -0.4332,
+        "max_drawdown": null,
+        "turnover": 13.3176,
+        "beta": 0.8946,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "f0746744e617746a",
+      "skeleton_sig": "40a43ef27bfc830c",
+      "created_utc": "2026-12-24T02:30:33Z"
+    },
+    {
+      "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+      "hypothesis": "个股收盘价在当日高低区间内相对位置的中期均值主要反映波动状态与短期反转；其 5 日变化量（CLV 相对 60 日中枢的抬升）更可能反映尾盘资金承接的边际改善，对未来 5 日收益具有正向独立预测力，而水平量本身偏负向。",
+      "method": "在动态中证500成分股内，计算日度 CLV=(2*close-high-low)/(high-low)，取 60 日滚动均值作为中枢，构造 5 日变化量并横截面 rank；以 20 日 CLV 均值 rank 作为竞争反证，比较两者 IC、残差 IC、换手与费后表现，并检验低波/高波状态下的稳定性。",
+      "formula_main": "rank(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5) - delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60), 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将静态 20 日均值 CLV 改为 5 日变化量（delta 5），并先用 60 日滚动均值去趋势，再横截面 rank；同时用 20 日 CLV 均值作为竞争反证，检验变化量是否提供独立于水平量的信息。",
+      "action_kind": "clv_change_detrended_rank",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2350,
+        "coverage": 0.7107,
+        "mean_ic": -0.02614,
+        "nw_t10": -7.6155,
+        "partial_ic": -0.02442,
+        "partial_t": -8.773,
+        "full_ic": -0.00683,
+        "full_ctrl_t10": -2.918,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03803,
+            "nw_t10": -9.015,
+            "days": 1137
+          },
+          "2015_2019": {
+            "mean_ic": -0.01499,
+            "nw_t10": -2.915,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02635,
+        "causal_low_vol_ic": -0.02603,
+        "daily_rank_autocorr": 0.6587,
+        "implied_turnover": 24.44,
+        "corr_ret5": 0.3857,
+        "corr_vol10": -0.0272,
+        "corr_low_turn60": 0.004,
+        "corr_mom_230_20": 0.0032,
+        "corr_log_float_mv": -0.0013,
+        "corr_rolling_beta60": 0.0012
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2350,
+        "coverage": 0.7107,
+        "mean_ic": -0.01873,
+        "nw_t10": -3.5295,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01294,
+            "nw_t10": -1.865,
+            "days": 1137
+          },
+          "2015_2019": {
+            "mean_ic": -0.02417,
+            "nw_t10": -3.052,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05399,
+        "causal_low_vol_ic": 2e-05,
+        "daily_rank_autocorr": 0.9438,
+        "implied_turnover": 11.28,
+        "corr_ret5": 0.2311,
+        "corr_vol10": -0.0296,
+        "corr_low_turn60": 0.108,
+        "corr_mom_230_20": -0.0462,
+        "corr_log_float_mv": -0.0229,
+        "corr_rolling_beta60": -0.1587
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0708,
+        "excess_1x": -0.1277,
+        "excess_2x": -0.1811,
+        "ann_return": -0.1243,
+        "ir": -2.0551,
+        "sharpe": -0.441,
+        "max_drawdown": null,
+        "turnover": 20.9848,
+        "beta": 0.9551,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 的 20 日均值 CLV 呈负向 RankIC=-0.01705（t=-3.31），全控制残差 IC=-0.01411（t=-4.45），但毛超额 -8.35%、换手 13.3x，且低波/高波市场状态 IC 为 0.0013/-0.0524，说明静态中期均值主要捕捉高波状态下的反转，且被 corr_ret5 部分吸收。",
+      "next_action": "",
+      "evidence_trigger": "node-01 的 20 日均值 CLV 呈负向 RankIC=-0.01705（t=-3.31），全控制残差 IC=-0.01411（t=-4.45），但毛超额 -8.35%、换手 13.3x，且低波/高波市场状态 IC 为 0.0013/-0.0524，说明静态中期均值主要捕捉高波状态下的反转，且被 corr_ret5 部分吸收。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "6b6134b833b7fb5e",
+      "skeleton_sig": "e31c8e0448c7fb42",
+      "created_utc": "2026-12-24T02:30:55Z"
+    },
+    {
+      "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+      "hypothesis": "个股收盘价在当日高低区间内的相对位置（CLV）的中期均值若持续偏高，反映尾盘资金承接/拉抬后存在出货压力；经自身波动归一化后，该‘高位收盘压力’对未来 5 日收益具有负向独立预测价值，且剥离短期反转风格后仍成立。",
+      "method": "在动态中证500成分股内，计算 20 日 CLV 均值并用 60 日 CLV 滚动标准差归一化，取负号后横截面 rank；挑战式为 60 日 CLV 均值减 20 日 CLV 均值（中期相对位置变化）的横截面 rank，用于检验是‘水平’还是‘变化’承载信息。",
+      "formula_main": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60)))",
+      "formula_challenge": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60) - rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 5 日减 60 日 CLV 变化，换手 21x 且 corr_ret5 相关 0.386；本节点改为 20 日 CLV 均值除以同日 CLV 的 60 日滚动标准差（波动归一化），并取负号表达‘高位收盘=出货压力’的反向预测，同时用 20 日窗口替代 5 日差分以压低换手，挑战式用 60 日 CLV 均值与 20 日 CLV 变化之差做竞争检验。",
+      "action_kind": "clv_volatility_normalized_reversal",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7283,
+        "mean_ic": 0.01898,
+        "nw_t10": 3.6262,
+        "partial_ic": 0.02095,
+        "partial_t": 5.868,
+        "full_ic": 0.01431,
+        "full_ctrl_t10": 4.266,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01413,
+            "nw_t10": 2.083,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": 0.02364,
+            "nw_t10": 2.996,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.05339,
+        "causal_low_vol_ic": 0.00082,
+        "daily_rank_autocorr": 0.9443,
+        "implied_turnover": 11.2,
+        "corr_ret5": -0.2292,
+        "corr_vol10": 0.0307,
+        "corr_low_turn60": -0.109,
+        "corr_mom_230_20": 0.0424,
+        "corr_log_float_mv": 0.021,
+        "corr_rolling_beta60": 0.1622
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7283,
+        "mean_ic": 0.01737,
+        "nw_t10": 4.4357,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01511,
+            "nw_t10": 2.706,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": 0.01954,
+            "nw_t10": 3.563,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03559,
+        "causal_low_vol_ic": 0.00775,
+        "daily_rank_autocorr": 0.9251,
+        "implied_turnover": 15.11,
+        "corr_ret5": -0.2052,
+        "corr_vol10": -0.0148,
+        "corr_low_turn60": -0.0431,
+        "corr_mom_230_20": 0.1127,
+        "corr_log_float_mv": -0.0015,
+        "corr_rolling_beta60": -0.0047
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.077,
+        "excess_1x": 0.031,
+        "excess_2x": -0.0129,
+        "ann_return": 0.035,
+        "ir": 0.5384,
+        "sharpe": 0.1149,
+        "max_drawdown": null,
+        "turnover": 14.4203,
+        "beta": 1.0376,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 与 node-02 的原始 CLV 均值/变化均呈负向 RankIC（-0.017/-0.026），但全控制残差 IC 衰减至 -0.014/-0.007，且与 corr_ret5 风格相关高达 +0.232/+0.386，换手 13.3x/21.0x 过高，说明信号方向为负（高位收盘=出货压力）但被短期反转/波动风格吸收，需剥离风格并降低换手。",
+      "next_action": "",
+      "evidence_trigger": "node-01 与 node-02 的原始 CLV 均值/变化均呈负向 RankIC（-0.017/-0.026），但全控制残差 IC 衰减至 -0.014/-0.007，且与 corr_ret5 风格相关高达 +0.232/+0.386，换手 13.3x/21.0x 过高，说明信号方向为负（高位收盘=出货压力）但被短期反转/波动风格吸收，需剥离风格并降低换手。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "7834d37238951e36",
+      "skeleton_sig": "e52dc07d93125cae",
+      "created_utc": "2026-12-24T02:31:23Z"
+    },
+    {
+      "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+      "hypothesis": "CLV 中期均值相对自身长期波动的负向标准化反映尾盘承接不足后的均值回复；若该机制稳健，则拉长平滑窗口应降低换手并保持正向预测，而短期变化版本应弱于中期水平版本。",
+      "method": "在动态中证500成分股内计算 CLV=(2*close-high-low)/(high-low)；主因子取 40 日 CLV 均值除以 120 日 CLV 标准差后取负并横截面排名；挑战式取 5 日 CLV 变化除以 120 日 CLV 标准差后取负并排名；对比换手率与 1x 费后表现。",
+      "formula_main": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "formula_challenge": "rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "与 node-03 结构骨架相同，仅调整窗口参数：均值窗口 20→40 以压低换手，波动归一化窗口 60→120 以降低状态切换噪声；挑战式将均值水平替换为 5 日 CLV 变化，用于区分中期水平反转与短期变化反转。",
+      "action_kind": "parameter_sensitivity",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2140,
+        "coverage": 0.5639,
+        "mean_ic": 0.0102,
+        "nw_t10": 1.7145,
+        "partial_ic": 0.01332,
+        "partial_t": 3.363,
+        "full_ic": 0.01074,
+        "full_ctrl_t10": 2.646,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00193,
+            "nw_t10": 0.24,
+            "days": 927
+          },
+          "2015_2019": {
+            "mean_ic": 0.01652,
+            "nw_t10": 1.954,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04223,
+        "causal_low_vol_ic": -0.00772,
+        "daily_rank_autocorr": 0.9747,
+        "implied_turnover": 5.12,
+        "corr_ret5": -0.1492,
+        "corr_vol10": 0.0398,
+        "corr_low_turn60": -0.1148,
+        "corr_mom_230_20": -0.0267,
+        "corr_log_float_mv": 0.0254,
+        "corr_rolling_beta60": 0.2118
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2140,
+        "coverage": 0.5639,
+        "mean_ic": 0.02668,
+        "nw_t10": 7.081,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.04366,
+            "nw_t10": 8.644,
+            "days": 927
+          },
+          "2015_2019": {
+            "mean_ic": 0.0137,
+            "nw_t10": 2.681,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02572,
+        "causal_low_vol_ic": 0.02722,
+        "daily_rank_autocorr": 0.6574,
+        "implied_turnover": 24.44,
+        "corr_ret5": -0.3993,
+        "corr_vol10": 0.0306,
+        "corr_low_turn60": -0.0084,
+        "corr_mom_230_20": 0.0006,
+        "corr_log_float_mv": 0.001,
+        "corr_rolling_beta60": 0.0008
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0671,
+        "excess_1x": 0.0367,
+        "excess_2x": 0.0073,
+        "ann_return": 0.0407,
+        "ir": 0.6202,
+        "sharpe": 0.134,
+        "max_drawdown": null,
+        "turnover": 9.6375,
+        "beta": 1.0348,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 的 -mean(CLV,20)/std(CLV,60) 取得 RankIC=+0.01898(t=3.63)、全控制残差 IC=+0.01431(t=4.27)、毛超额 +7.70%/1x 费后 +3.10%，但换手 14.4x 过高且低波状态 IC≈0.0008、高波状态 IC=0.0534；本轮仅做参数敏感性检验，判断该信号是否依赖特定窗口与换手水平。",
+      "next_action": "",
+      "evidence_trigger": "node-03 的 -mean(CLV,20)/std(CLV,60) 取得 RankIC=+0.01898(t=3.63)、全控制残差 IC=+0.01431(t=4.27)、毛超额 +7.70%/1x 费后 +3.10%，但换手 14.4x 过高且低波状态 IC≈0.0008、高波状态 IC=0.0534；本轮仅做参数敏感性检验，判断该信号是否依赖特定窗口与换手水平。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "9488a17429a8872f",
+      "skeleton_sig": "e52dc07d93125cae",
+      "created_utc": "2026-12-24T02:31:57Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.01705,
+        "nw_t10": -3.315,
+        "full_ic": -0.01411,
+        "full_ctrl_t10": -4.445,
+        "excess_0x": -0.0835,
+        "excess_1x": -0.1189,
+        "turnover": 13.3176,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.02614,
+        "nw_t10": -7.6155,
+        "full_ic": -0.00683,
+        "full_ctrl_t10": -2.918,
+        "excess_0x": -0.0708,
+        "excess_1x": -0.1277,
+        "turnover": 20.9848,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.01898,
+        "nw_t10": 3.6262,
+        "full_ic": 0.01431,
+        "full_ctrl_t10": 4.266,
+        "excess_0x": 0.077,
+        "excess_1x": 0.031,
+        "turnover": 14.4203,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.0102,
+        "nw_t10": 1.7145,
+        "full_ic": 0.01074,
+        "full_ctrl_t10": 2.646,
+        "excess_0x": 0.0671,
+        "excess_1x": 0.0367,
+        "turnover": 9.6375,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股收盘价在当日高低区间内的相对位置（CLV）的中期均值刻画尾盘资金承接强度：CLV 持续偏高意味着尾盘买盘承接、收盘靠近日内高点，反映知情资金在收盘阶段吸筹，对未来5日收益有正向预测；该信息独立于纯高低振幅（波动/流动性代理）与简单收盘收益（动量/反转代理）。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股收盘价在当日高低区间内相对位置的中期均值主要反映波动状态与短期反转；其 5 日变化量（CLV 相对 60 日中枢的抬升）更可能反映尾盘资金承接的边际改善，对未来 5 日收益具有正向独立预测力，而水平量本身偏负向。",
+        "why_refuted": "node-01 的 20 日均值 CLV 呈负向 RankIC=-0.01705（t=-3.31），全控制残差 IC=-0.01411（t=-4.45），但毛超额 -8.35%、换手 13.3x，且低波/高波市场状态 IC 为 0.0013/-0.0524，说明静态中期均值主要捕捉高波状态下的反转，且被 corr_ret5 部分吸收。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+      "selected_experiment_id": "node-04",
+      "question": "在动态中证500成分股中，个股收盘价在当日最高价与最低价区间内的相对位置（Close Location Value = (2*close - high - low)/(high - low) 的中期均值或变化），是否反映尾盘资金承接或出货压力并对未来五日收益具有独立预测价值？请设计方向或竞争反证并检验换手与成本。",
+      "hypothesis": "CLV 中期均值相对自身长期波动的负向标准化反映尾盘承接不足后的均值回复；若该机制稳健，则拉长平滑窗口应降低换手并保持正向预测，而短期变化版本应弱于中期水平版本。",
+      "main_expr": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "challenge_expr": "rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T02:32:40Z",
+      "lock_sha256": "1591963449c441fb57668c07"
+    },
+    "opened_utc": "2026-12-24T02:33:08Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 120,
+      "lookback_challenge": 120,
+      "lookback": 120,
+      "fields": [
+        "hfq_close",
+        "hfq_high",
+        "hfq_low"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 848,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9624,
+        "mean_ic": -0.00128,
+        "nw_t10": -0.103,
+        "partial_ic": -0.00025,
+        "partial_t": -0.04,
+        "full_ic": -0.00098,
+        "full_ctrl_t10": -0.148,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01324,
+            "nw_t10": -0.819,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02294,
+            "nw_t10": 1.286,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.02567,
+        "causal_low_vol_ic": -0.01012,
+        "daily_rank_autocorr": 0.9775,
+        "implied_turnover": 5.32,
+        "corr_ret5": -0.1832,
+        "corr_vol10": 0.0977,
+        "corr_low_turn60": -0.178,
+        "corr_mom_230_20": -0.1072,
+        "corr_log_float_mv": -0.1252,
+        "corr_rolling_beta60": 0.2646
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9624,
+        "mean_ic": -0.00682,
+        "nw_t10": -0.8232,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01927,
+            "nw_t10": -2.021,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.01839,
+            "nw_t10": 1.263,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.02439,
+        "causal_low_vol_ic": -0.01705,
+        "daily_rank_autocorr": 0.6767,
+        "implied_turnover": 25.4,
+        "corr_ret5": -0.431,
+        "corr_vol10": 0.0267,
+        "corr_low_turn60": -0.0047,
+        "corr_mom_230_20": 0.0018,
+        "corr_log_float_mv": 0.0035,
+        "corr_rolling_beta60": -0.003
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.039,
+        "excess_1x": 0.0091,
+        "excess_2x": -0.02,
+        "ann_return": 0.1022,
+        "ir": 0.2125,
+        "sharpe": 0.3673,
+        "max_drawdown": null,
+        "turnover": 11.2353,
+        "beta": 1.2013,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "robustness",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00682,
+        "observed_nw_t10": -0.8232,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T02:33:08Z",
+      "receipt_fingerprint": "467fd9a66c537d12c415"
+    }
+  },
+  "harness_id": "Q0-S-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"CLV中期均值主因子与振幅竞争反证\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务给定的尾盘定价机制先验（收盘位置反映尾盘承接/出货压力）与竞争解释（纯高低振幅、简单收盘收益）设计可证伪初始检验。\", \"diff_from_parent\": \"首轮根节点，无父节点差异。\", \"hypothesis\": \"个股收盘价在当日高低区间内的相对位置（CLV）的中期均值刻画尾盘资金承接强度：CLV 持续偏高意味着尾盘买盘承接、收盘靠近日内高点，反映知情资金在收盘阶段吸筹，对未来5日收益有正向预测；该信息独立于纯高低振幅（波动/流动性代理）与简单收盘收益（动量/反转代理）。\", \"method\": \"以20日滚动均值平滑日度CLV得到中期尾盘定价强度，横截面rank标准化后作为主因子；同时构造20日滚动均值振幅（(high-low)/close）与5日简单收盘收益作为竞争解释因子，用于后续增量检验与换手/成本评估。\", \"formula_main\": \"rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(hfq_high - hfq_low, hfq_close), 20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅用单一日度CLV的20日滚动均值加一次横截面rank，无嵌套截面算子、无多窗口叠加，复杂度最低；反证因子为同窗口纯振幅均值，用于剥离波动/流动性竞争解释。\"}",
+      "formula_main": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - hfq_low, hfq_close), 20))",
+      "hypothesis": "个股收盘价在当日高低区间内的相对位置（CLV）的中期均值刻画尾盘资金承接强度：CLV 持续偏高意味着尾盘买盘承接、收盘靠近日内高点，反映知情资金在收盘阶段吸筹，对未来5日收益有正向预测；该信息独立于纯高低振幅（波动/流动性代理）与简单收盘收益（动量/反转代理）。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 19,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 943,
+      "completion_tokens": 424,
+      "cost_cny": 0.005278,
+      "elapsed_s": 3.55,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T02:30:33Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "clv_change_detrended_rank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"clv_change_detrended_rank\", \"evidence_trigger\": \"node-01 的 20 日均值 CLV 呈负向 RankIC=-0.01705（t=-3.31），全控制残差 IC=-0.01411（t=-4.45），但毛超额 -8.35%、换手 13.3x，且低波/高波市场状态 IC 为 0.0013/-0.0524，说明静态中期均值主要捕捉高波状态下的反转，且被 corr_ret5 部分吸收。\", \"diff_from_parent\": \"将静态 20 日均值 CLV 改为 5 日变化量（delta 5），并先用 60 日滚动均值去趋势，再横截面 rank；同时用 20 日 CLV 均值作为竞争反证，检验变化量是否提供独立于水平量的信息。\", \"hypothesis\": \"个股收盘价在当日高低区间内相对位置的中期均值主要反映波动状态与短期反转；其 5 日变化量（CLV 相对 60 日中枢的抬升）更可能反映尾盘资金承接的边际改善，对未来 5 日收益具有正向独立预测力，而水平量本身偏负向。\", \"method\": \"在动态中证500成分股内，计算日度 CLV=(2*close-high-low)/(high-low)，取 60 日滚动均值作为中枢，构造 5 日变化量并横截面 rank；以 20 日 CLV 均值 rank 作为竞争反证，比较两者 IC、残差 IC、换手与费后表现，并检验低波/高波状态下的稳定性。\", \"formula_main\": \"rank(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5) - delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60), 5))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅增加一个 60 日去趋势窗口与 5 日差分，用于区分水平量与边际变化，复杂度提升有限且直接针对父节点的状态依赖与高换手问题。\"}",
+      "formula_main": "rank(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5) - delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60), 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "个股收盘价在当日高低区间内相对位置的中期均值主要反映波动状态与短期反转；其 5 日变化量（CLV 相对 60 日中枢的抬升）更可能反映尾盘资金承接的边际改善，对未来 5 日收益具有正向独立预测力，而水平量本身偏负向。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 42,
+        "operator_count": 16,
+        "conditional_branches": 0,
+        "free_numeric_params": 6,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1262,
+      "completion_tokens": 613,
+      "cost_cny": 0.007428,
+      "elapsed_s": 4.97,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T02:30:55Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "clv_volatility_normalized_reversal",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"clv_volatility_normalized_reversal\", \"evidence_trigger\": \"node-01 与 node-02 的原始 CLV 均值/变化均呈负向 RankIC（-0.017/-0.026），但全控制残差 IC 衰减至 -0.014/-0.007，且与 corr_ret5 风格相关高达 +0.232/+0.386，换手 13.3x/21.0x 过高，说明信号方向为负（高位收盘=出货压力）但被短期反转/波动风格吸收，需剥离风格并降低换手。\", \"diff_from_parent\": \"父节点用 5 日减 60 日 CLV 变化，换手 21x 且 corr_ret5 相关 0.386；本节点改为 20 日 CLV 均值除以同日 CLV 的 60 日滚动标准差（波动归一化），并取负号表达‘高位收盘=出货压力’的反向预测，同时用 20 日窗口替代 5 日差分以压低换手，挑战式用 60 日 CLV 均值与 20 日 CLV 变化之差做竞争检验。\", \"hypothesis\": \"个股收盘价在当日高低区间内的相对位置（CLV）的中期均值若持续偏高，反映尾盘资金承接/拉抬后存在出货压力；经自身波动归一化后，该‘高位收盘压力’对未来 5 日收益具有负向独立预测价值，且剥离短期反转风格后仍成立。\", \"method\": \"在动态中证500成分股内，计算 20 日 CLV 均值并用 60 日 CLV 滚动标准差归一化，取负号后横截面 rank；挑战式为 60 日 CLV 均值减 20 日 CLV 均值（中期相对位置变化）的横截面 rank，用于检验是‘水平’还是‘变化’承载信息。\", \"formula_main\": \"rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60)))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60) - rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅增加一个滚动标准差归一化与负号方向修正，窗口 20/60 均在 252 上限内；相比父节点 5 日差分，20 日均值降低换手，挑战式复用同一 CLV 定义，复杂度增量最小。\"}",
+      "formula_main": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60)))",
+      "formula_challenge": "rank(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 60) - rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "个股收盘价在当日高低区间内的相对位置（CLV）的中期均值若持续偏高，反映尾盘资金承接/拉抬后存在出货压力；经自身波动归一化后，该‘高位收盘压力’对未来 5 日收益具有负向独立预测价值，且剥离短期反转风格后仍成立。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 39,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1627,
+      "completion_tokens": 718,
+      "cost_cny": 0.008998,
+      "elapsed_s": 4.78,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T02:31:23Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "clv_volnorm_turnover_suppressed",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"clv_volnorm_turnover_suppressed\", \"evidence_trigger\": \"node-03 将 CLV 中期均值除以 60 日 CLV 波动后，符号由负转正：RankIC=+0.01898(t=3.63)，全控制残差 IC=+0.01431(t=4.27)，探索期毛超额 +7.70%、1x 费后 +3.10%，说明“CLV 相对自身波动的反转”是唯一存活方向；但换手 14.4x 仍过高、低波状态 IC≈0.0008 而高波状态 IC=0.0534，且与 corr_ret5 相关 -0.229，需检验换手抑制与状态稳健性。\", \"diff_from_parent\": \"保留 node-03 的 -mean(CLV,20)/std(CLV,60) 核心结构，但用 40 日滚动均值平滑信号以压低换手，并将波动归一化窗口由 60 日改为 120 日以降低状态切换噪声；挑战式改用 5 日 CLV 变化除以 120 日 CLV 波动，检验信号是否依赖“中期均值”而非“短期变化”。\", \"hypothesis\": \"收盘价在日内高低区间中的相对位置（CLV）反映尾盘资金承接强度；当个股 CLV 中期均值相对其自身长期波动被过度压低时（即近期收盘持续贴近日内低位、尾盘承接弱），未来五日存在均值回复式反弹，故取负向标准化 CLV 作为正向预测信号。\", \"method\": \"在动态中证500成分股内，计算 CLV=(2*close-high-low)/(high-low)；主因子取 20 日 CLV 均值除以 120 日 CLV 标准差后取负并横截面排名；挑战式取 5 日 CLV 变化除以 120 日 CLV 标准差后取负并排名，用于区分“中期水平反转”与“短期变化反转”；两者均以 40 日平滑降低换手，并对比换手率与 1x 费后表现。\", \"formula_main\": \"rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))\", \"formula_challenge\": \"rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅将 node-03 的两个窗口参数（均值 20→40、波动 60→120）调整以抑制换手并降低状态噪声，未新增算子类别；挑战式仅把均值水平替换为 5 日变化，用于判定信号来源是中期水平反转还是短期变化反转，复杂度与父节点",
+      "formula_main": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "formula_challenge": "rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "hypothesis": "收盘价在日内高低区间中的相对位置（CLV）反映尾盘资金承接强度；当个股 CLV 中期均值相对其自身长期波动被过度压低时（即近期收盘持续贴近日内低位、尾盘承接弱），未来五日存在均值回复式反弹，故取负向标准化 CLV 作为正向预测信号。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 39,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-03. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).",
+      "feedback_given": "预检失败：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-03. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1956,
+      "completion_tokens": 785,
+      "cost_cny": 0.010192,
+      "elapsed_s": 4.78,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:31:28Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": "node-03",
+      "action_kind": "parameter_sensitivity",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"parameter_sensitivity\", \"evidence_trigger\": \"node-03 的 -mean(CLV,20)/std(CLV,60) 取得 RankIC=+0.01898(t=3.63)、全控制残差 IC=+0.01431(t=4.27)、毛超额 +7.70%/1x 费后 +3.10%，但换手 14.4x 过高且低波状态 IC≈0.0008、高波状态 IC=0.0534；本轮仅做参数敏感性检验，判断该信号是否依赖特定窗口与换手水平。\", \"diff_from_parent\": \"与 node-03 结构骨架相同，仅调整窗口参数：均值窗口 20→40 以压低换手，波动归一化窗口 60→120 以降低状态切换噪声；挑战式将均值水平替换为 5 日 CLV 变化，用于区分中期水平反转与短期变化反转。\", \"hypothesis\": \"CLV 中期均值相对自身长期波动的负向标准化反映尾盘承接不足后的均值回复；若该机制稳健，则拉长平滑窗口应降低换手并保持正向预测，而短期变化版本应弱于中期水平版本。\", \"method\": \"在动态中证500成分股内计算 CLV=(2*close-high-low)/(high-low)；主因子取 40 日 CLV 均值除以 120 日 CLV 标准差后取负并横截面排名；挑战式取 5 日 CLV 变化除以 120 日 CLV 标准差后取负并排名；对比换手率与 1x 费后表现。\", \"formula_main\": \"rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))\", \"formula_challenge\": \"rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮明确声明为 parameter_sensitivity：仅调整 node-03 的均值与波动窗口以检验换手抑制与状态稳健性，不新增算子类别；挑战式仅将均值水平替换为 5 日变化，用于判定信号来源。\"}",
+      "formula_main": "rank(-safe_div(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 40), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "formula_challenge": "rank(-safe_div(delta(rolling_mean(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 5), 5), rolling_std(safe_div(2 * hfq_close - hfq_high - hfq_low, hfq_high - hfq_low), 120)))",
+      "hypothesis": "CLV 中期均值相对自身长期波动的负向标准化反映尾盘承接不足后的均值回复；若该机制稳健，则拉长平滑窗口应降低换手并保持正向预测，而短期变化版本应弱于中期水平版本。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 39,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2818,
+      "completion_tokens": 656,
+      "cost_cny": 0.010884,
+      "elapsed_s": 3.76,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T02:31:57Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 19,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 42,
+      "operator_count": 16,
+      "conditional_branches": 0,
+      "free_numeric_params": 6,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 39,
+      "operator_count": 15,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 39,
+      "operator_count": 15,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s02_close_location_value_drift_A2_Q0S_Baseline",
+    "harness_id": "Q0-S-frozen-1.0",
+    "mode": "A2_Q0S_Baseline",
+    "total_model_attempts": 5,
+    "accepted_attempts": 4,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.04278,
+    "total_prompt_tokens": 8606,
+    "total_completion_tokens": 3196,
+    "rejection_breakdown": {
+      "rejected_novelty": 1
+    }
+  }
+}

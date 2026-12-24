@@ -1,0 +1,942 @@
+{
+  "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，个股中期（如 20 至 60 日）累计涨跌幅结合日度正收益天数占比所刻画的“温水煮青蛙”式平滑连续上涨特征，与少数交易日暴涨驱动的跳跃式动量相比，是否具有更优的未来五日风险调整预测力？请设计反证并评估换手成本。",
+  "mode": "A1_IndependentMultistart",
+  "created_utc": "2026-12-24T03:54:22Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": "round_4_retries_exhausted",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股中期（如 20 至 60 日）累计涨跌幅结合日度正收益天数占比所刻画的“温水煮青蛙”式平滑连续上涨特征，与少数交易日暴涨驱动的跳跃式动量相比，是否具有更优的未来五日风险调整预测力？请设计反证并评估换手成本。",
+      "hypothesis": "个股中期累计涨幅若由高比例日度正收益平滑累积（温水煮青蛙式连续上涨），其未来五日风险调整收益优于由少数极端单日暴涨驱动的跳跃式动量；后者更可能伴随过度反应与后续反转。",
+      "method": "主因子：20日累计收益乘以20日正收益天数占比，再除以20日收益波动率做风险调整，横截面rank。反证因子：20日累计收益中剔除最大单日涨幅后的剩余累计收益（跳跃剥离动量），横截面rank，用于检验主因子是否仅由累计涨幅或极端跳跃解释。",
+      "formula_main": "rank(safe_div(ret(hfq_close, 20) * safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "formula_challenge": "rank(safe_div(ret(hfq_close, 20) - rolling_max(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04869,
+        "nw_t10": -7.6414,
+        "partial_ic": -0.04594,
+        "partial_t": -9.976,
+        "full_ic": -0.02207,
+        "full_ctrl_t10": -5.4,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.0438,
+            "nw_t10": -5.034,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05358,
+            "nw_t10": -5.777,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.08854,
+        "causal_low_vol_ic": -0.02803,
+        "daily_rank_autocorr": 0.9219,
+        "implied_turnover": 15.07,
+        "corr_ret5": 0.4065,
+        "corr_vol10": 0.1658,
+        "corr_low_turn60": 0.0276,
+        "corr_mom_230_20": -0.0481,
+        "corr_log_float_mv": 0.1129,
+        "corr_rolling_beta60": -0.0806
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03521,
+        "nw_t10": -5.5432,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03063,
+            "nw_t10": -3.542,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03979,
+            "nw_t10": -4.295,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07646,
+        "causal_low_vol_ic": -0.01383,
+        "daily_rank_autocorr": 0.9256,
+        "implied_turnover": 14.18,
+        "corr_ret5": 0.421,
+        "corr_vol10": 0.2106,
+        "corr_low_turn60": -0.0241,
+        "corr_mom_230_20": -0.0209,
+        "corr_log_float_mv": 0.1122,
+        "corr_rolling_beta60": -0.0132
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.174,
+        "excess_1x": -0.206,
+        "excess_2x": -0.2362,
+        "ann_return": -0.2029,
+        "ir": -2.2249,
+        "sharpe": -0.7101,
+        "max_drawdown": null,
+        "turnover": 13.5792,
+        "beta": 0.9308,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "3a5ef2ddc9d5e5b1",
+      "skeleton_sig": "7db010c4650eaf53",
+      "created_utc": "2026-12-24T03:54:22Z"
+    },
+    {
+      "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股中期（如 20 至 60 日）累计涨跌幅结合日度正收益天数占比所刻画的“温水煮青蛙”式平滑连续上涨特征，与少数交易日暴涨驱动的跳跃式动量相比，是否具有更优的未来五日风险调整预测力？请设计反证并评估换手成本。",
+      "hypothesis": "在中证500成分股中，60 日累计涨幅若由高比例的小幅正收益日平滑累积（路径平滑、单日跳跃占比低），其未来 5 日风险调整收益优于由少数暴涨日驱动的跳跃式动量；跳跃集中度高的动量更易反转且换手成本更高。",
+      "method": "主公式：以 60 日累计收益除以日收益绝对偏差均值（平滑度），再乘以 1 减最大单日涨幅占累计涨幅比例（跳跃惩罚），横截面 rank。反证公式：以 20 日最大单日涨幅占累计涨幅比例（跳跃集中度）横截面 rank，检验跳跃式动量是否反而更优；并比较两信号在 5 日持有下的换手率与成本敏感性。",
+      "formula_main": "rank(safe_div(ret(hfq_close, 60), rolling_mean(abs(ret(hfq_close, 1)), 60)) * (1 - emin(safe_div(rolling_max(ret(hfq_close, 1), 60), emax(ret(hfq_close, 60), 0.0001)), 1)))",
+      "formula_challenge": "rank(safe_div(rolling_max(ret(hfq_close, 1), 20), emax(ret(hfq_close, 20), 0.0001)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "与 node-01 实质不同：不再用正收益天数占比乘收益，而是用 60 日累计收益的路径平滑度（日收益二阶矩/绝对偏差）与单日最大涨幅占比构造“温水煮青蛙”分数，并以 20 日跳跃集中度（最大单日涨幅占累计涨幅比例）作为反证对照，直接比较平滑连续上涨与少数暴涨驱动的跳跃式动量。",
+      "action_kind": "平滑上涨占比与跳跃度对比",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.02325,
+        "nw_t10": -4.1322,
+        "partial_ic": -0.01894,
+        "partial_t": -5.105,
+        "full_ic": 0.00586,
+        "full_ctrl_t10": 1.594,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01764,
+            "nw_t10": -2.345,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02885,
+            "nw_t10": -3.475,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03895,
+        "causal_low_vol_ic": -0.01511,
+        "daily_rank_autocorr": 0.9001,
+        "implied_turnover": 9.16,
+        "corr_ret5": 0.1971,
+        "corr_vol10": 0.2698,
+        "corr_low_turn60": -0.1497,
+        "corr_mom_230_20": 0.2384,
+        "corr_log_float_mv": 0.1946,
+        "corr_rolling_beta60": -0.0548
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02539,
+        "nw_t10": 4.7313,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02295,
+            "nw_t10": 3.168,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02782,
+            "nw_t10": 3.515,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.05387,
+        "causal_low_vol_ic": 0.01062,
+        "daily_rank_autocorr": 0.8421,
+        "implied_turnover": 18.17,
+        "corr_ret5": -0.3114,
+        "corr_vol10": 0.0177,
+        "corr_low_turn60": -0.0838,
+        "corr_mom_230_20": 0.076,
+        "corr_log_float_mv": -0.0571,
+        "corr_rolling_beta60": 0.1226
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.075,
+        "excess_1x": -0.1009,
+        "excess_2x": -0.126,
+        "ann_return": -0.0974,
+        "ir": -1.1241,
+        "sharpe": -0.3466,
+        "max_drawdown": null,
+        "turnover": 9.4476,
+        "beta": 0.9237,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "仅提供已尝试公式清单（node-01 使用 20 日收益×正收益天数占比/波动率），无任何前序绩效指标；node-01 将正收益天数占比作为收益的乘性权重，未直接度量收益路径的平滑度与跳跃集中度，也未做换手成本评估。",
+      "next_action": "",
+      "evidence_trigger": "仅提供已尝试公式清单（node-01 使用 20 日收益×正收益天数占比/波动率），无任何前序绩效指标；node-01 将正收益天数占比作为收益的乘性权重，未直接度量收益路径的平滑度与跳跃集中度，也未做换手成本评估。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "f15cf02d1b2556a6",
+      "skeleton_sig": "cd44f913261278bc",
+      "created_utc": "2026-12-24T03:54:47Z"
+    },
+    {
+      "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股中期（如 20 至 60 日）累计涨跌幅结合日度正收益天数占比所刻画的“温水煮青蛙”式平滑连续上涨特征，与少数交易日暴涨驱动的跳跃式动量相比，是否具有更优的未来五日风险调整预测力？请设计反证并评估换手成本。",
+      "hypothesis": "在动态中证500成分股中，20日累计涨幅若由高路径效率（净位移/总绝对日收益）和低跳跃集中度（单日收益平方和占比低）驱动，即“温水煮青蛙”式平滑连续上涨，其未来5日风险调整收益优于由少数暴涨日驱动的跳跃式动量；因为平滑上涨反映持续信息流与低分歧，而跳跃式上涨更易反转且交易成本更高。",
+      "method": "主表达式用20日累计收益除以20日绝对日收益之和得到路径效率，再乘以1减单日收益平方和占累计平方的集中度，横截面排名后作为平滑连续上涨得分。反证表达式用同一路径效率但反向取跳跃集中度，并叠加20日换手率变化作为成本代理，检验高换手跳跃式动量是否在扣除成本后失效。",
+      "formula_main": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * (1 - emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1)))",
+      "formula_challenge": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1) * (1 - emin(safe_div(delta(turn, 20), emax(rolling_mean(turn, 20), 0.0001)), 1)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "与 node-01/node-02 不同，本节点不采用正收益天数占比或单日最大涨幅，而是用 20 日累计收益的“路径效率”（净位移/总路径长度）与“跳跃集中度”（单日收益平方和占比）构造平滑连续上涨与跳跃式动量的对照，并加入换手成本调整的稳健性反证。",
+      "action_kind": "平滑度与跳跃度对比",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8984,
+        "mean_ic": -0.03789,
+        "nw_t10": -7.0373,
+        "partial_ic": -0.03535,
+        "partial_t": -10.747,
+        "full_ic": -0.01035,
+        "full_ctrl_t10": -3.458,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03482,
+            "nw_t10": -4.786,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04096,
+            "nw_t10": -5.186,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07103,
+        "causal_low_vol_ic": -0.02071,
+        "daily_rank_autocorr": 0.7739,
+        "implied_turnover": 17.83,
+        "corr_ret5": 0.3605,
+        "corr_vol10": 0.1867,
+        "corr_low_turn60": -0.03,
+        "corr_mom_230_20": 0.0004,
+        "corr_log_float_mv": 0.1018,
+        "corr_rolling_beta60": -0.0156
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8984,
+        "mean_ic": -0.00768,
+        "nw_t10": -1.5492,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00591,
+            "nw_t10": -0.86,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00945,
+            "nw_t10": -1.326,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0267,
+        "causal_low_vol_ic": 0.00218,
+        "daily_rank_autocorr": 0.7396,
+        "implied_turnover": 20.12,
+        "corr_ret5": 0.1622,
+        "corr_vol10": 0.1623,
+        "corr_low_turn60": -0.0034,
+        "corr_mom_230_20": 0.0087,
+        "corr_log_float_mv": 0.0939,
+        "corr_rolling_beta60": -0.0419
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0851,
+        "excess_1x": -0.1276,
+        "excess_2x": -0.1676,
+        "ann_return": -0.1242,
+        "ir": -1.603,
+        "sharpe": -0.4431,
+        "max_drawdown": null,
+        "turnover": 16.0247,
+        "beta": 0.932,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试 node-01 用正收益天数占比与波动率之比，node-02 用 60 日累计收益与单日最大涨幅之比；两者均未直接刻画“日度收益路径的平滑连续程度”与“跳跃式动量”的横截面竞争，也未显式控制换手成本。",
+      "next_action": "",
+      "evidence_trigger": "已尝试 node-01 用正收益天数占比与波动率之比，node-02 用 60 日累计收益与单日最大涨幅之比；两者均未直接刻画“日度收益路径的平滑连续程度”与“跳跃式动量”的横截面竞争，也未显式控制换手成本。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "1fc81658136c03d9",
+      "skeleton_sig": "c30ac69b0e53484d",
+      "created_utc": "2026-12-24T03:55:10Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.04869,
+        "nw_t10": -7.6414,
+        "full_ic": -0.02207,
+        "full_ctrl_t10": -5.4,
+        "excess_0x": -0.174,
+        "excess_1x": -0.206,
+        "turnover": 13.5792,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.02325,
+        "nw_t10": -4.1322,
+        "full_ic": 0.00586,
+        "full_ctrl_t10": 1.594,
+        "excess_0x": -0.075,
+        "excess_1x": -0.1009,
+        "turnover": 9.4476,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.03789,
+        "nw_t10": -7.0373,
+        "full_ic": -0.01035,
+        "full_ctrl_t10": -3.458,
+        "excess_0x": -0.0851,
+        "excess_1x": -0.1276,
+        "turnover": 16.0247,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股中期累计涨幅若由高比例日度正收益平滑累积（温水煮青蛙式连续上涨），其未来五日风险调整收益优于由少数极端单日暴涨驱动的跳跃式动量；后者更可能伴随过度反应与后续反转。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "在中证500成分股中，60 日累计涨幅若由高比例的小幅正收益日平滑累积（路径平滑、单日跳跃占比低），其未来 5 日风险调整收益优于由少数暴涨日驱动的跳跃式动量；跳跃集中度高的动量更易反转且换手成本更高。",
+        "why_refuted": "仅提供已尝试公式清单（node-01 使用 20 日收益×正收益天数占比/波动率），无任何前序绩效指标；node-01 将正收益天数占比作为收益的乘性权重，未直接度量收益路径的平滑度与跳跃集中度，也未做换手成本评估。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "在动态中证500成分股中，20日累计涨幅若由高路径效率（净位移/总绝对日收益）和低跳跃集中度（单日收益平方和占比低）驱动，即“温水煮青蛙”式平滑连续上涨，其未来5日风险调整收益优于由少数暴涨日驱动的跳跃式动量；因为平滑上涨反映持续信息流与低分歧，而跳跃式上涨更易反转且交易成本更高。",
+        "why_refuted": "已尝试 node-01 用正收益天数占比与波动率之比，node-02 用 60 日累计收益与单日最大涨幅之比；两者均未直接刻画“日度收益路径的平滑连续程度”与“跳跃式动量”的横截面竞争，也未显式控制换手成本。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股中期（如 20 至 60 日）累计涨跌幅结合日度正收益天数占比所刻画的“温水煮青蛙”式平滑连续上涨特征，与少数交易日暴涨驱动的跳跃式动量相比，是否具有更优的未来五日风险调整预测力？请设计反证并评估换手成本。",
+      "hypothesis": "在动态中证500成分股中，20日累计涨幅若由高路径效率（净位移/总绝对日收益）和低跳跃集中度（单日收益平方和占比低）驱动，即“温水煮青蛙”式平滑连续上涨，其未来5日风险调整收益优于由少数暴涨日驱动的跳跃式动量；因为平滑上涨反映持续信息流与低分歧，而跳跃式上涨更易反转且交易成本更高。",
+      "main_expr": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * (1 - emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1)))",
+      "challenge_expr": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1) * (1 - emin(safe_div(delta(turn, 20), emax(rolling_mean(turn, 20), 0.0001)), 1)))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 3 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T03:55:53Z",
+      "lock_sha256": "6da4d99504d96ded2b2e4f71"
+    },
+    "opened_utc": "2026-12-24T03:56:09Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 21,
+      "lookback_challenge": 21,
+      "lookback": 21,
+      "fields": [
+        "hfq_close",
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 749,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9979,
+        "mean_ic": -0.01985,
+        "nw_t10": -1.9148,
+        "partial_ic": -0.00437,
+        "partial_t": -0.705,
+        "full_ic": 0.00468,
+        "full_ctrl_t10": 0.967,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.0105,
+            "nw_t10": -0.785,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.03878,
+            "nw_t10": -2.589,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.06666,
+        "causal_low_vol_ic": -0.0045,
+        "daily_rank_autocorr": 0.8046,
+        "implied_turnover": 17.08,
+        "corr_ret5": 0.371,
+        "corr_vol10": 0.1726,
+        "corr_low_turn60": -0.0154,
+        "corr_mom_230_20": 0.0173,
+        "corr_log_float_mv": 0.1393,
+        "corr_rolling_beta60": 0.0038
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9979,
+        "mean_ic": -0.00659,
+        "nw_t10": -0.666,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.00175,
+            "nw_t10": -0.143,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.01639,
+            "nw_t10": -0.977,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.04738,
+        "causal_low_vol_ic": 0.00678,
+        "daily_rank_autocorr": 0.7855,
+        "implied_turnover": 19.32,
+        "corr_ret5": 0.22,
+        "corr_vol10": 0.1175,
+        "corr_low_turn60": 0.0407,
+        "corr_mom_230_20": 0.0018,
+        "corr_log_float_mv": 0.1162,
+        "corr_rolling_beta60": -0.0525
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0017,
+        "excess_1x": -0.0478,
+        "excess_2x": -0.0917,
+        "ann_return": 0.0401,
+        "ir": -0.4396,
+        "sharpe": 0.1785,
+        "max_drawdown": null,
+        "turnover": 18.1535,
+        "beta": 0.9268,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "competition",
+        "expected_sign": "negative",
+        "observed_mean_ic": -0.00659,
+        "observed_nw_t10": -0.666,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T03:56:09Z",
+      "receipt_fingerprint": "ae66858531fd5d114e94"
+    }
+  },
+  "harness_id": "Q0-S-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑动量主因子与跳跃动量反证因子首轮构建\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务给定的动量持续性与路径平滑假设，以20日累计涨幅与正收益天数占比构造主因子，并以跳跃式极端单日涨幅构造竞争解释反证因子\", \"diff_from_parent\": \"初始节点，无父节点\", \"hypothesis\": \"个股中期累计涨幅若由高比例日度正收益平滑累积（温水煮青蛙式连续上涨），其未来五日风险调整收益优于由少数极端单日暴涨驱动的跳跃式动量；后者更可能伴随过度反应与后续反转。\", \"method\": \"主因子：20日累计收益乘以20日正收益天数占比，再除以20日收益波动率做风险调整，横截面rank。反证因子：20日累计收益中剔除最大单日涨幅后的剩余累计收益（跳跃剥离动量），横截面rank，用于检验主因子是否仅由累计涨幅或极端跳跃解释。\", \"formula_main\": \"rank(safe_div(ret(hfq_close, 20) * safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"formula_challenge\": \"rank(safe_div(ret(hfq_close, 20) - rolling_max(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅用20日累计收益、正收益天数占比与波动率三个基础组件，反证因子仅用累计收益剔除最大单日涨幅，均为可解释的低复杂度构造，便于后续增量检验与换手成本评估。\"}",
+      "formula_main": "rank(safe_div(ret(hfq_close, 20) * safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "formula_challenge": "rank(safe_div(ret(hfq_close, 20) - rolling_max(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "hypothesis": "个股中期累计涨幅若由高比例日度正收益平滑累积（温水煮青蛙式连续上涨），其未来五日风险调整收益优于由少数极端单日暴涨驱动的跳跃式动量；后者更可能伴随过度反应与后续反转。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 22,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 942,
+      "completion_tokens": 422,
+      "cost_cny": 0.00526,
+      "elapsed_s": 5.22,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T03:54:22Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "平滑上涨占比与跳跃度对比",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑上涨占比与跳跃度对比\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01 使用 20 日收益×正收益天数占比/波动率），无任何前序绩效指标；node-01 将正收益天数占比作为收益的乘性权重，未直接度量收益路径的平滑度与跳跃集中度，也未做换手成本评估。\", \"diff_from_parent\": \"与 node-01 实质不同：不再用正收益天数占比乘收益，而是用 60 日累计收益的路径平滑度（日收益二阶矩/绝对偏差）与单日最大涨幅占比构造“温水煮青蛙”分数，并以 20 日跳跃集中度（最大单日涨幅占累计涨幅比例）作为反证对照，直接比较平滑连续上涨与少数暴涨驱动的跳跃式动量。\", \"hypothesis\": \"在中证500成分股中，60 日累计涨幅若由高比例的小幅正收益日平滑累积（路径平滑、单日跳跃占比低），其未来 5 日风险调整收益优于由少数暴涨日驱动的跳跃式动量；跳跃集中度高的动量更易反转且换手成本更高。\", \"method\": \"主公式：以 60 日累计收益除以日收益绝对偏差均值（平滑度），再乘以 1 减最大单日涨幅占累计涨幅比例（跳跃惩罚），横截面 rank。反证公式：以 20 日最大单日涨幅占累计涨幅比例（跳跃集中度）横截面 rank，检验跳跃式动量是否反而更优；并比较两信号在 5 日持有下的换手率与成本敏感性。\", \"formula_main\": \"rank(safe_div(ret(hfq_close, 60), rolling_mean(abs(ret(hfq_close, 1)), 60)) * (1 - emin(safe_div(rolling_max(ret(hfq_close, 1), 60), emax(ret(hfq_close, 60), 0.0001)), 1)))\", \"formula_challenge\": \"rank(safe_div(rolling_max(ret(hfq_close, 1), 20), emax(ret(hfq_close, 20), 0.0001)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主公式仅用 60 日收益、日收益绝对偏差均值与最大单日涨幅占比三个可解释分量，均为滚动时序算子加一次最外层 rank；反证公式为 20 日跳跃集中度单因子，复杂度更低，用于直接竞争比较。\"}",
+      "formula_main": "rank(safe_div(ret(hfq_close, 60), rolling_mean(abs(ret(hfq_close, 1)), 60)) * (1 - emin(safe_div(rolling_max(ret(hfq_close, 1), 60), emax(ret(hfq_close, 60), 0.0001)), 1)))",
+      "formula_challenge": "rank(safe_div(rolling_max(ret(hfq_close, 1), 20), emax(ret(hfq_close, 20), 0.0001)))",
+      "hypothesis": "在中证500成分股中，60 日累计涨幅若由高比例的小幅正收益日平滑累积（路径平滑、单日跳跃占比低），其未来 5 日风险调整收益优于由少数暴涨日驱动的跳跃式动量；跳跃集中度高的动量更易反转且换手成本更高。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 31,
+        "operator_count": 14,
+        "conditional_branches": 0,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1006,
+      "completion_tokens": 583,
+      "cost_cny": 0.006676,
+      "elapsed_s": 6.41,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T03:54:47Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "平滑度与跳跃度对比",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑度与跳跃度对比\", \"evidence_trigger\": \"已尝试 node-01 用正收益天数占比与波动率之比，node-02 用 60 日累计收益与单日最大涨幅之比；两者均未直接刻画“日度收益路径的平滑连续程度”与“跳跃式动量”的横截面竞争，也未显式控制换手成本。\", \"diff_from_parent\": \"与 node-01/node-02 不同，本节点不采用正收益天数占比或单日最大涨幅，而是用 20 日累计收益的“路径效率”（净位移/总路径长度）与“跳跃集中度”（单日收益平方和占比）构造平滑连续上涨与跳跃式动量的对照，并加入换手成本调整的稳健性反证。\", \"hypothesis\": \"在动态中证500成分股中，20日累计涨幅若由高路径效率（净位移/总绝对日收益）和低跳跃集中度（单日收益平方和占比低）驱动，即“温水煮青蛙”式平滑连续上涨，其未来5日风险调整收益优于由少数暴涨日驱动的跳跃式动量；因为平滑上涨反映持续信息流与低分歧，而跳跃式上涨更易反转且交易成本更高。\", \"method\": \"主表达式用20日累计收益除以20日绝对日收益之和得到路径效率，再乘以1减单日收益平方和占累计平方的集中度，横截面排名后作为平滑连续上涨得分。反证表达式用同一路径效率但反向取跳跃集中度，并叠加20日换手率变化作为成本代理，检验高换手跳跃式动量是否在扣除成本后失效。\", \"formula_main\": \"rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * (1 - emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1)))\", \"formula_challenge\": \"rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1) * (1 - emin(safe_div(delta(turn, 20), emax(rolling_mean(turn, 20), 0.0001)), 1)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主表达式仅用20日收益、绝对收益和收益平方和三个滚动量，复杂度与 node-01/node-02 相当；反证表达式增加换手变化项以评估成本，仍保持单层横截面算子。\"}",
+      "formula_main": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * (1 - emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1)))",
+      "formula_challenge": "rank(safe_div(ret(hfq_close, 20), rolling_sum(abs(ret(hfq_close, 1)), 20)) * emin(safe_div(rolling_sum(ret(hfq_close, 1) * ret(hfq_close, 1), 20), emax(rolling_sum(ret(hfq_close, 1), 20) * rolling_sum(ret(hfq_close, 1), 20), 0.0001)), 1) * (1 - emin(safe_div(delta(turn, 20), emax(rolling_mean(turn, 20), 0.0001)), 1)))",
+      "hypothesis": "在动态中证500成分股中，20日累计涨幅若由高路径效率（净位移/总绝对日收益）和低跳跃集中度（单日收益平方和占比低）驱动，即“温水煮青蛙”式平滑连续上涨，其未来5日风险调整收益优于由少数暴涨日驱动的跳跃式动量；因为平滑上涨反映持续信息流与低分歧，而跳跃式上涨更易反转且交易成本更高。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 11,
+        "ast_nodes": 45,
+        "operator_count": 20,
+        "conditional_branches": 0,
+        "free_numeric_params": 6,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1083,
+      "completion_tokens": 713,
+      "cost_cny": 0.00787,
+      "elapsed_s": 4.69,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T03:55:10Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "平滑度路径效率与跳跃占比正交分解",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑度路径效率与跳跃占比正交分解\", \"evidence_trigger\": \"无前序绩效指标；仅依据已尝试清单去重：node-01 用正收益天数占比除以波动率，node-02 用60日累计收益除以平均绝对日收益并惩罚单日最大涨幅，node-03 用20日累计收益除以绝对收益之和并惩罚收益平方和占比。三者均未刻画“路径单调性/回撤结构”与“跳跃集中度”的横截面相对位置，也未做行业内中性化。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用累计收益除以波动或绝对收益，而是构造“平滑连续上涨”的路径质量指标——用滚动窗口内收盘价相对滚动均线的持续溢价天数占比（时间维度持续性）乘以回撤抑制项（路径维度单调性），再与“跳跃式动量”的横截面排名做差，直接检验平滑动量相对跳跃动量的增量预测力。\", \"hypothesis\": \"在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。\", \"method\": \"1) 主表达式：以60日窗口计算收盘价相对其20日均线的持续溢价天数占比（平滑持续性），乘以1减去60日内单日最大正收益占60日累计正收益的比例（跳跃集中度惩罚），再减去20日累计收益的横截面排名（剥离幅度效应），最后横截面排名。2) 反证表达式：用行业内中性化替代横截面排名，并以Spearman秩相关刻画平滑度与跳跃集中度的相对强弱，检验结论是否依赖排名口径与行业结构。3) 换手成本评估：对主表达式横截面排名取前20%多头组合，按日频信号变化计算双边换手率，以单边0.1%成本估算年化拖累，并与5日持有期收益比较。\", \"formula_main\": \"rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - rank(ret(hfq_close, 20)))\", \"formula_challenge\": \"neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": ",
+      "formula_main": "rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - rank(ret(hfq_close, 20)))",
+      "formula_challenge": "neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))",
+      "hypothesis": "在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 41,
+        "operator_count": 20,
+        "conditional_branches": 0,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 2
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：rank(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1191,
+      "completion_tokens": 814,
+      "cost_cny": 0.008894,
+      "elapsed_s": 6.08,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T03:55:16Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "平滑度路径效率与跳跃占比正交分解",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑度路径效率与跳跃占比正交分解\", \"evidence_trigger\": \"无前序绩效指标；仅依据已尝试清单去重：node-01 用正收益天数占比除以波动率，node-02 用60日累计收益除以平均绝对日收益并惩罚单日最大涨幅，node-03 用20日累计收益除以绝对收益之和并惩罚收益平方和占比。三者均未刻画“路径单调性/回撤结构”与“跳跃集中度”的横截面相对位置，也未做行业内中性化。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用累计收益除以波动或绝对收益，而是构造“平滑连续上涨”的路径质量指标——用滚动窗口内收盘价相对滚动均线的持续溢价天数占比（时间维度持续性）乘以回撤抑制项（路径维度单调性），再与“跳跃式动量”的横截面排名做差，直接检验平滑动量相对跳跃动量的增量预测力。\", \"hypothesis\": \"在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。\", \"method\": \"1) 主表达式：以60日窗口计算收盘价相对其20日均线的持续溢价天数占比（平滑持续性），乘以1减去60日内单日最大正收益占60日累计正收益的比例（跳跃集中度惩罚），再减去20日累计收益的横截面排名（剥离幅度效应），最后横截面排名。2) 反证表达式：用行业内中性化替代横截面排名，并以Spearman秩相关刻画平滑度与跳跃集中度的相对强弱，检验结论是否依赖排名口径与行业结构。3) 换手成本评估：对主表达式横截面排名取前20%多头组合，按日频信号变化计算双边换手率，以单边0.1%成本估算年化拖累，并与5日持有期收益比较。\", \"formula_main\": \"rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - ret(hfq_close, 20))\", \"formula_challenge\": \"neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"posit",
+      "formula_main": "rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - ret(hfq_close, 20))",
+      "formula_challenge": "neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))",
+      "hypothesis": "在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 40,
+        "operator_count": 19,
+        "conditional_branches": 0,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Cannot add/subtract unlike units (1, -1, 1, 0) and (0, 0, 0, 0).",
+      "feedback_given": "预检失败：Cannot add/subtract unlike units (1, -1, 1, 0) and (0, 0, 0, 0).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2038,
+      "completion_tokens": 815,
+      "cost_cny": 0.010596,
+      "elapsed_s": 4.78,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T03:55:21Z"
+    },
+    {
+      "attempt_id": "att-r04-2",
+      "round_index": 4,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "平滑度路径效率与跳跃占比正交分解",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"平滑度路径效率与跳跃占比正交分解\", \"evidence_trigger\": \"无前序绩效指标；仅依据已尝试清单去重：node-01 用正收益天数占比除以波动率，node-02 用60日累计收益除以平均绝对日收益并惩罚单日最大涨幅，node-03 用20日累计收益除以绝对收益之和并惩罚收益平方和占比。三者均未刻画“路径单调性/回撤结构”与“跳跃集中度”的横截面相对位置，也未做行业内中性化。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用累计收益除以波动或绝对收益，而是构造“平滑连续上涨”的路径质量指标——用滚动窗口内收盘价相对滚动均线的持续溢价天数占比（时间维度持续性）乘以回撤抑制项（路径维度单调性），再与“跳跃式动量”的横截面排名做差，直接检验平滑动量相对跳跃动量的增量预测力。\", \"hypothesis\": \"在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。\", \"method\": \"1) 主表达式：以60日窗口计算收盘价相对其20日均线的持续溢价天数占比（平滑持续性），乘以1减去60日内单日最大正收益占60日累计正收益的比例（跳跃集中度惩罚），再减去20日累计收益的横截面排名（剥离幅度效应），最后横截面排名。2) 反证表达式：用行业内中性化替代横截面排名，并以Spearman秩相关刻画平滑度与跳跃集中度的相对强弱，检验结论是否依赖排名口径与行业结构。3) 换手成本评估：对主表达式横截面排名取前20%多头组合，按日频信号变化计算双边换手率，以单边0.1%成本估算年化拖累，并与5日持有期收益比较。\", \"formula_main\": \"rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - ret(hfq_close, 20))\", \"formula_challenge\": \"neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"posit",
+      "formula_main": "rank(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) * (1 - emin(safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)), 1)) - ret(hfq_close, 20))",
+      "formula_challenge": "neutral(safe_div(rolling_sum(positive(hfq_close - rolling_mean(hfq_close, 20)), 60), 60) - safe_div(rolling_max(positive(ret(hfq_close, 1)), 60), emax(rolling_sum(positive(ret(hfq_close, 1)), 60), 0.0001)))",
+      "hypothesis": "在动态中证500成分股中，未来5日收益的风险调整预测力更多来自“路径平滑度”而非“累计涨幅幅度”：当个股中期累计涨幅由多数交易日小幅正收益持续累积（温水煮青蛙）时，其后续5日收益的稳定性与可预测性优于由少数交易日暴涨驱动的跳跃式动量；跳跃式动量的高涨幅往往伴随后续反转与高波动。因此，平滑度指标减去跳跃集中度指标的横截面差值，应对未来5日收益具有正向预测力，且该预测力在控制20日累计涨幅后仍存在。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 40,
+        "operator_count": 19,
+        "conditional_branches": 0,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Cannot add/subtract unlike units (1, -1, 1, 0) and (0, 0, 0, 0).",
+      "feedback_given": "预检失败：Cannot add/subtract unlike units (1, -1, 1, 0) and (0, 0, 0, 0).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2903,
+      "completion_tokens": 815,
+      "cost_cny": 0.012326,
+      "elapsed_s": 5.3,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T03:55:27Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 22,
+      "operator_count": 10,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 31,
+      "operator_count": 14,
+      "conditional_branches": 0,
+      "free_numeric_params": 5,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 11,
+      "ast_nodes": 45,
+      "operator_count": 20,
+      "conditional_branches": 0,
+      "free_numeric_params": 6,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "competition",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "competition",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s09_momentum_consistency_winrate_A1_IndependentMultistart",
+    "harness_id": "Q0-S-frozen-1.0",
+    "mode": "A1_IndependentMultistart",
+    "total_model_attempts": 6,
+    "accepted_attempts": 3,
+    "rejected_attempts": 3,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": 0.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.051622,
+    "total_prompt_tokens": 9163,
+    "total_completion_tokens": 4162,
+    "rejection_breakdown": {
+      "rejected_syntax": 3
+    }
+  }
+}
