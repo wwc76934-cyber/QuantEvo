@@ -255,7 +255,13 @@ def run_cross_generation_evolution_pipeline(
                     expected_evaluator_version=EVALUATOR_VERSION_T,
                     expected_protocol_sha256=protocol_sha,
                 )
-                if ok_ck:
+                legacy_empty_ok = (
+                    cached.get("status") == "no_valid_nodes"
+                    and cached.get("harness_id") == spec.harness_id
+                    and cached.get("harness_spec_sha256") == spec.spec_sha256()
+                    and cached.get("evaluator_version") == EVALUATOR_VERSION_T
+                )
+                if ok_ck or legacy_empty_ok:
                     results.append(cached)
                     cost_sum += float(cached.get("arm_incremental_cost_cny") or 0.0)
                     continue
@@ -593,7 +599,7 @@ def run_cross_generation_evolution_pipeline(
             candidate_provenance=b4_cand_eval.provenance,
             dev_improvement_passed=b4_dev_passed,
             unseen_tasks=frozen_results,
-            parent_arm="B3_AutonomousR2" if b3_spec_eval else "B2_HumanEngineeredR1",
+            parent_arm="B3_AutonomousR2" if (r2_cand is not None and b3_spec_eval) else "B2_HumanEngineeredR1",
             candidate_arm="B4_AutonomousR3",
             multistart_arm="B1_IndependentMultistart",
             random_mutation_arm="B5_MatchedRandomMutation" if b5_spec else None,
@@ -921,7 +927,13 @@ def run_live_evolution_t(*, tier: str = "standard") -> dict[str, Any]:
         raise PermissionError("P05-T live execution blocked: " + " | ".join(auth["blockers"]))
 
     cap = min(float(auth["authorized_cny"]), BUDGET_TIERS_CNY[tier])
-    ledger = SharedBillingLedgerT(global_cap_cny=cap, per_chain_cap_cny=min(3.0, cap * 0.4))
+    resume_ledger_name = os.environ.get("P05T_RESUME_LEDGER_NAME", "").strip()
+    ledger_db_path = DB
+    if resume_ledger_name:
+        if "/" in resume_ledger_name or "\\" in resume_ledger_name or ".." in resume_ledger_name or not resume_ledger_name.endswith(".sqlite3"):
+            raise ValueError(f"Invalid P05T_RESUME_LEDGER_NAME: {resume_ledger_name!r}")
+        ledger_db_path = DB.parent / resume_ledger_name
+    ledger = SharedBillingLedgerT(db_path=ledger_db_path, global_cap_cny=cap, per_chain_cap_cny=min(3.0, cap * 0.4))
     import time as _time
 
     client = None

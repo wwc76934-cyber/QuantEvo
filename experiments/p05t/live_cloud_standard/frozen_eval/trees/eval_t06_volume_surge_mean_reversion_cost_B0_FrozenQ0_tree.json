@@ -2,111 +2,792 @@
   "research_id": "eval_t06_volume_surge_mean_reversion_cost_B0_FrozenQ0",
   "goal": "在动态中证500成分股中，基于成交股数变化（volume / rolling_mean(volume, 20) 或 delta(volume, 1)）构造的放量反转信号，请重点归因其在双周 0x 毛超额与 1x/2x 实盘成本之间的收益侵蚀结构，并检验中期平滑能否在保留预测方向的同时将换手率控制在可交易区间。",
   "mode": "B0_FrozenQ0",
-  "created_utc": "2026-12-24T09:14:44Z",
-  "selected_experiment_id": null,
-  "stop_reason": "round_1_retries_exhausted",
-  "node_count": 0,
-  "nodes": [],
+  "created_utc": "2026-12-24T10:13:27Z",
+  "selected_experiment_id": "node-01",
+  "stop_reason": "round_3_retries_exhausted",
+  "node_count": 2,
+  "nodes": [
+    {
+      "research_id": "eval_t06_volume_surge_mean_reversion_cost_B0_FrozenQ0",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，基于成交股数变化（volume / rolling_mean(volume, 20) 或 delta(volume, 1)）构造的放量反转信号，请重点归因其在双周 0x 毛超额与 1x/2x 实盘成本之间的收益侵蚀结构，并检验中期平滑能否在保留预测方向的同时将换手率控制在可交易区间。",
+      "hypothesis": "动态中证500成分股中，成交股数相对20日均量的放量伴随短期价格过度反应，随后5日出现反转；对放量强度做中期平滑（5日均值）可在保留反转方向的同时显著降低换手率，从而缓解1x/2x实盘成本对双周毛超额的侵蚀。",
+      "method": "主信号：以 volume/rolling_mean(volume,20) 的5日滚动均值度量中期放量强度，取负号表达反转方向，最外层横截面 rank 标准化；反证信号：以 delta(volume,1) 的1日未平滑放量取负号，最外层 rank，作为高换手基准对照。两者均仅使用日频收盘可得字段，方向为更高分数预测未来5日更高收益。",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 5))",
+      "formula_challenge": "rank(-delta(volume, 1))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9979,
+        "mean_ic": 0.01836,
+        "nw_t10": 4.4312,
+        "partial_ic": 0.02113,
+        "partial_t": 6.815,
+        "full_ic": 0.00429,
+        "full_ctrl_t10": 1.634,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01449,
+            "nw_t10": 2.519,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02223,
+            "nw_t10": 3.736,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02803,
+        "causal_low_vol_ic": 0.01334,
+        "daily_rank_autocorr": 0.9242,
+        "implied_turnover": 25.24,
+        "corr_ret5": -0.33,
+        "corr_vol10": -0.2111,
+        "corr_low_turn60": -0.075,
+        "corr_mom_230_20": 0.0447,
+        "corr_log_float_mv": -0.0272,
+        "corr_rolling_beta60": 0.0417
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9979,
+        "mean_ic": 0.00183,
+        "nw_t10": 1.1895,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00664,
+            "nw_t10": 3.103,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00298,
+            "nw_t10": -1.415,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00359,
+        "causal_low_vol_ic": 0.00092,
+        "daily_rank_autocorr": -0.2405,
+        "implied_turnover": 24.94,
+        "corr_ret5": -0.0523,
+        "corr_vol10": 0.0536,
+        "corr_low_turn60": -0.0375,
+        "corr_mom_230_20": 0.0042,
+        "corr_log_float_mv": 0.0137,
+        "corr_rolling_beta60": 0.0099
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0575,
+        "excess_1x": -0.1128,
+        "excess_2x": -0.1648,
+        "ann_return": -0.1093,
+        "ir": -1.6162,
+        "sharpe": -0.3712,
+        "max_drawdown": null,
+        "turnover": 19.9265,
+        "beta": 0.995,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "ec80ec026e646251",
+      "skeleton_sig": "382847be379398bb",
+      "created_utc": "2026-12-24T10:13:27Z"
+    },
+    {
+      "research_id": "eval_t06_volume_surge_mean_reversion_cost_B0_FrozenQ0",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，基于成交股数变化（volume / rolling_mean(volume, 20) 或 delta(volume, 1)）构造的放量反转信号，请重点归因其在双周 0x 毛超额与 1x/2x 实盘成本之间的收益侵蚀结构，并检验中期平滑能否在保留预测方向的同时将换手率控制在可交易区间。",
+      "hypothesis": "若 node-01 的负毛超额主要由 5 日窗口导致的 19.9x 换手与成本侵蚀驱动，则把平滑窗口延长到 10 日应显著降低换手与 1x 成本拖累，同时保留放量反转的方向（RankIC 符号不变），从而判断该信号是否具备可交易窗口区间。",
+      "method": "保持 volume/rolling_mean(volume,20) 放量比与取负反转方向不变，仅将外层 rolling_mean 窗口从 5 改为 10，最外层 rank 横截面排名；对比换手、0x/1x 成本拖累与全控制残差 IC 的窗口弹性。",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "仅将放量比的滚动平滑窗口由 5 日延长至 10 日（参数敏感性），其余结构（volume/rolling_mean(volume,20) 取负、rank 横截面）与 node-01 保持一致，用于量化换手-成本-残差IC 的窗口弹性。",
+      "action_kind": "parameter_sensitivity",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": 0.01923,
+        "nw_t10": 4.3727,
+        "partial_ic": 0.0212,
+        "partial_t": 6.556,
+        "full_ic": 0.01073,
+        "full_ctrl_t10": 3.673,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01153,
+            "nw_t10": 1.927,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02693,
+            "nw_t10": 4.231,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02969,
+        "causal_low_vol_ic": 0.01381,
+        "daily_rank_autocorr": 0.9617,
+        "implied_turnover": 24.36,
+        "corr_ret5": -0.1934,
+        "corr_vol10": -0.3125,
+        "corr_low_turn60": -0.0736,
+        "corr_mom_230_20": 0.0722,
+        "corr_log_float_mv": -0.0241,
+        "corr_rolling_beta60": 0.0348
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": 0.02762,
+        "nw_t10": 6.3323,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01708,
+            "nw_t10": 3.102,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.03814,
+            "nw_t10": 5.765,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04381,
+        "causal_low_vol_ic": 0.01922,
+        "daily_rank_autocorr": 0.978,
+        "implied_turnover": 16.16,
+        "corr_ret5": -0.1241,
+        "corr_vol10": -0.3053,
+        "corr_low_turn60": -0.0635,
+        "corr_mom_230_20": 0.098,
+        "corr_log_float_mv": -0.023,
+        "corr_rolling_beta60": 0.0466
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0405,
+        "excess_1x": -0.0952,
+        "excess_2x": -0.1467,
+        "ann_return": -0.0916,
+        "ir": -1.3501,
+        "sharpe": -0.311,
+        "max_drawdown": null,
+        "turnover": 19.3229,
+        "beta": 0.9959,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 诊断显示 excessive_turnover(19.9x) 与 strong_volatility_regime_asymmetry(低波/高波 IC 0.0133/0.0280)，且全控制残差 IC 仅 0.00429(t=1.63)，说明原始 5 日放量比窗口过短、换手过高；本轮仅做窗口敏感性检验，不引入新机制。",
+      "next_action": "",
+      "evidence_trigger": "node-01 诊断显示 excessive_turnover(19.9x) 与 strong_volatility_regime_asymmetry(低波/高波 IC 0.0133/0.0280)，且全控制残差 IC 仅 0.00429(t=1.63)，说明原始 5 日放量比窗口过短、换手过高；本轮仅做窗口敏感性检验，不引入新机制。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "43407f116c44ef93",
+      "skeleton_sig": "382847be379398bb",
+      "created_utc": "2026-12-24T10:14:09Z"
+    }
+  ],
   "memory": {
-    "verified_facts": [],
-    "refuted_hypotheses": [],
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.01836,
+        "nw_t10": 4.4312,
+        "full_ic": 0.00429,
+        "full_ctrl_t10": 1.634,
+        "excess_0x": -0.0575,
+        "excess_1x": -0.1128,
+        "turnover": 19.9265,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.01923,
+        "nw_t10": 4.3727,
+        "full_ic": 0.01073,
+        "full_ctrl_t10": 3.673,
+        "excess_0x": -0.0405,
+        "excess_1x": -0.0952,
+        "turnover": 19.3229,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "动态中证500成分股中，成交股数相对20日均量的放量伴随短期价格过度反应，随后5日出现反转；对放量强度做中期平滑（5日均值）可在保留反转方向的同时显著降低换手率，从而缓解1x/2x实盘成本对双周毛超额的侵蚀。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "若 node-01 的负毛超额主要由 5 日窗口导致的 19.9x 换手与成本侵蚀驱动，则把平滑窗口延长到 10 日应显著降低换手与 1x 成本拖累，同时保留放量反转的方向（RankIC 符号不变），从而判断该信号是否具备可交易窗口区间。",
+        "why_refuted": "node-01 诊断显示 excessive_turnover(19.9x) 与 strong_volatility_regime_asymmetry(低波/高波 IC 0.0133/0.0280)，且全控制残差 IC 仅 0.00429(t=1.63)，说明原始 5 日放量比窗口过短、换手过高；本轮仅做窗口敏感性检验，不引入新机制。"
+      }
+    ],
     "unverified_speculations": []
   },
-  "sealed_holdout_record": null,
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T10:15:05Z",
+    "integrity_meta": {
+      "candidate_id": "Q0-frozen-1.0",
+      "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "324bab5816290044855553a4"
+    },
+    "lock": {
+      "research_id": "eval_t06_volume_surge_mean_reversion_cost_B0_FrozenQ0",
+      "selected_experiment_id": "node-01",
+      "question": "在动态中证500成分股中，基于成交股数变化（volume / rolling_mean(volume, 20) 或 delta(volume, 1)）构造的放量反转信号，请重点归因其在双周 0x 毛超额与 1x/2x 实盘成本之间的收益侵蚀结构，并检验中期平滑能否在保留预测方向的同时将换手率控制在可交易区间。",
+      "hypothesis": "动态中证500成分股中，成交股数相对20日均量的放量伴随短期价格过度反应，随后5日出现反转；对放量强度做中期平滑（5日均值）可在保留反转方向的同时显著降低换手率，从而缓解1x/2x实盘成本对双周毛超额的侵蚀。",
+      "main_expr": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 5))",
+      "challenge_expr": "rank(-delta(volume, 1))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 2,
+      "locked_utc": "2026-12-24T10:14:54Z",
+      "lock_sha256": "ee2b74ce6dcae9d578f51a3d"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 24,
+      "lookback_challenge": 2,
+      "lookback": 24,
+      "fields": [
+        "volume"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 752,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "RESEARCH_INTENT_MATCHED",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9976,
+        "mean_ic": 0.01385,
+        "nw_t10": 1.5428,
+        "partial_ic": 0.0111,
+        "partial_t": 1.996,
+        "full_ic": 0.00142,
+        "full_ctrl_t10": 0.284,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.0079,
+            "nw_t10": 0.755,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02588,
+            "nw_t10": 1.554,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.04691,
+        "causal_low_vol_ic": 0.00301,
+        "daily_rank_autocorr": 0.923,
+        "implied_turnover": 25.1,
+        "corr_ret5": -0.2989,
+        "corr_vol10": -0.2105,
+        "corr_low_turn60": -0.0821,
+        "corr_mom_230_20": 0.0604,
+        "corr_log_float_mv": -0.009,
+        "corr_rolling_beta60": 0.0226
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9976,
+        "mean_ic": 0.00507,
+        "nw_t10": 1.6248,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00635,
+            "nw_t10": 1.556,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.00246,
+            "nw_t10": 0.552,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.01395,
+        "causal_low_vol_ic": 0.00216,
+        "daily_rank_autocorr": -0.2332,
+        "implied_turnover": 24.99,
+        "corr_ret5": -0.0397,
+        "corr_vol10": 0.0469,
+        "corr_low_turn60": -0.0391,
+        "corr_mom_230_20": 0.0167,
+        "corr_log_float_mv": 0.0193,
+        "corr_rolling_beta60": 0.0114
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0612,
+        "excess_1x": 0.0049,
+        "excess_2x": -0.0485,
+        "ann_return": 0.0976,
+        "ir": 0.0918,
+        "sharpe": 0.4373,
+        "max_drawdown": null,
+        "turnover": 20.962,
+        "beta": 0.9817,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "competition",
+        "expected_sign": "positive",
+        "observed_mean_ic": 0.00507,
+        "observed_nw_t10": 1.6248,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T10:15:05Z",
+      "receipt_fingerprint": "35479327b9396b62a44d"
+    }
+  },
   "harness_id": "Q0-frozen-1.0",
   "attempts": [
     {
-      "attempt_id": "att-r01-0",
+      "attempt_id": "att-r01-shared",
       "round_index": 1,
       "retry_index": 0,
       "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"放量反转初始主信号与未平滑高换手反证\", \"evidence_trigger\": \"探索集尚无本轮节点回执；以任务给定的 turnover_cost_attribution 类别与反证方向（未平滑短期放量作为高换手基准）作为第1轮起点，先建立可归因的0x/1x/2x成本侵蚀基线。\", \"diff_from_parent\": \"首轮节点，无父节点；同时给出中期平滑主信号与未平滑短期放量反证，便于直接比较换手率与成本拖累差异。\", \"hypothesis\": \"动态中证500成分股中，成交股数相对20日均量的放量伴随短期价格过度反应，随后5日出现反转；对放量强度做中期平滑（5日均值）可在保留反转方向的同时显著降低换手率，从而缓解1x/2x实盘成本对双周毛超额的侵蚀。\", \"method\": \"主信号：以 volume/rolling_mean(volume,20) 的5日滚动均值度量中期放量强度，取负号表达反转方向，最外层横截面 rank 标准化；反证信号：以 delta(volume,1) 的1日未平滑放量取负号，最外层 rank，作为高换手基准对照。两者均仅使用日频收盘可得字段，方向为更高分数预测未来5日更高收益。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 5))\", \"formula_challenge\": \"rank(-delta(volume, 1))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主信号仅含1个滚动均值平滑与1个横截面排名，复杂度低；反证为1日差分加排名，用于隔离平滑对换手率与成本侵蚀的作用。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 5))",
+      "formula_challenge": "rank(-delta(volume, 1))",
+      "hypothesis": "动态中证500成分股中，成交股数相对20日均量的放量伴随短期价格过度反应，随后5日出现反转；对放量强度做中期平滑（5日均值）可在保留反转方向的同时显著降低换手率，从而缓解1x/2x实盘成本对双周毛超额的侵蚀。",
       "countertest_purpose": "competition",
       "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.046132,
-      "elapsed_s": 1.86,
-      "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:14:47Z"
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 977,
+      "completion_tokens": 434,
+      "cost_cny": 0.005426,
+      "elapsed_s": 6.25,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T10:13:27Z"
     },
     {
-      "attempt_id": "att-r01-1",
-      "round_index": 1,
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "中期平滑+波动率状态条件化放量反转",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"中期平滑+波动率状态条件化放量反转\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.01836(t=4.43) 但全控制残差 IC 仅 0.00429(t=1.63)，双周毛超额 -5.75%、1x 费后 -11.28%、换手 19.9x，且最大风格相关为 corr_ret5=-0.330、低波/高波状态 IC 0.0133/0.0280，说明原始放量反转的收益主要来自短期反转暴露与高换手，需同时处理风格污染、成本侵蚀与状态不对称。\", \"diff_from_parent\": \"将 5 日滚动放量比改为 20 日滚动放量比的 10 日中期平滑（降低换手），并在最外层对信号按 20 日已实现波动率做横截面状态条件化（高波区间放大、低波区间压缩），同时用 5 日收益残差化思路弱化 corr_ret5 暴露。\", \"hypothesis\": \"放量反转在双周持有期内的毛超额为负，主要源于信号换手过高（19.9x）导致 1x/2x 成本吞噬，以及信号与短期反转风格 corr_ret5 高度负相关（-0.33）造成的风格污染；将放量比做 10 日中期平滑可显著压低换手并保留方向，而按波动率状态条件化可缓解低波/高波 IC 不对称（0.0133 vs 0.0280），使净收益更接近可交易区间。\", \"method\": \"以 volume/rolling_mean(volume,20) 为放量比，取 10 日滚动均值做中期平滑，取负号构造反转方向；最外层用 rank 做横截面百分位，并以 20 日滚动波动率状态做条件缩放（高波区间权重更高），检验平滑前后换手与 0x/1x 成本拖累的变化。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))\", \"formula_challenge\": \"rank(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), -rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10), -0.5 * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅增加一个 10 日平滑窗口与一个波动率状态条件，不引入新数据字段，复杂度增量小且直接对应 node-01 的 excessive_turnover 与 strong_volatility_regime_asymmetry 两项诊断。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))",
+      "formula_challenge": "rank(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), -rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10), -0.5 * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)))",
+      "hypothesis": "放量反转在双周持有期内的毛超额为负，主要源于信号换手过高（19.9x）导致 1x/2x 成本吞噬，以及信号与短期反转风格 corr_ret5 高度负相关（-0.33）造成的风格污染；将放量比做 10 日中期平滑可显著压低换手并保留方向，而按波动率状态条件化可缓解低波/高波 IC 不对称（0.0133 vs 0.0280），使净收益更接近可交易区间。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).",
+      "feedback_given": "预检失败：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1254,
+      "completion_tokens": 676,
+      "cost_cny": 0.007916,
+      "elapsed_s": 5.03,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T10:13:33Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
       "retry_index": 1,
-      "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
-      "countertest_purpose": "competition",
+      "parent_id": "node-01",
+      "action_kind": "parameter_sensitivity",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"parameter_sensitivity\", \"evidence_trigger\": \"node-01 诊断显示 excessive_turnover(19.9x) 与 strong_volatility_regime_asymmetry(低波/高波 IC 0.0133/0.0280)，且全控制残差 IC 仅 0.00429(t=1.63)，说明原始 5 日放量比窗口过短、换手过高；本轮仅做窗口敏感性检验，不引入新机制。\", \"diff_from_parent\": \"仅将放量比的滚动平滑窗口由 5 日延长至 10 日（参数敏感性），其余结构（volume/rolling_mean(volume,20) 取负、rank 横截面）与 node-01 保持一致，用于量化换手-成本-残差IC 的窗口弹性。\", \"hypothesis\": \"若 node-01 的负毛超额主要由 5 日窗口导致的 19.9x 换手与成本侵蚀驱动，则把平滑窗口延长到 10 日应显著降低换手与 1x 成本拖累，同时保留放量反转的方向（RankIC 符号不变），从而判断该信号是否具备可交易窗口区间。\", \"method\": \"保持 volume/rolling_mean(volume,20) 放量比与取负反转方向不变，仅将外层 rolling_mean 窗口从 5 改为 10，最外层 rank 横截面排名；对比换手、0x/1x 成本拖累与全控制残差 IC 的窗口弹性。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮显式声明为 parameter_sensitivity，仅改变平滑窗口长度，不新增算子或字段，用于检验换手-成本-残差IC 的窗口弹性。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+      "hypothesis": "若 node-01 的负毛超额主要由 5 日窗口导致的 19.9x 换手与成本侵蚀驱动，则把平滑窗口延长到 10 日应显著降低换手与 1x 成本拖累，同时保留放量反转的方向（RankIC 符号不变），从而判断该信号是否具备可交易窗口区间。",
+      "countertest_purpose": "robustness",
       "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.046648,
-      "elapsed_s": 2.78,
-      "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:14:51Z"
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2006,
+      "completion_tokens": 481,
+      "cost_cny": 0.00786,
+      "elapsed_s": 16.09,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T10:14:09Z"
     },
     {
-      "attempt_id": "att-r01-2",
-      "round_index": 1,
-      "retry_index": 2,
-      "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
-      "countertest_purpose": "competition",
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "中期平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"中期平滑降换手\", \"evidence_trigger\": \"node-02 将成交股数变化窗口由 5 日延长至 10 日后，全控制残差 IC 由 0.00429 升至 0.01073（t=3.67），毛超额由 -5.75% 收窄至 -4.05%，换手仍高达 19.3x；说明延长平滑可改善残差预测与成本拖累，但换手仍远超可交易区间，且毛超额为负，需进一步检验更长中期平滑能否在保留方向的同时压低换手。\", \"diff_from_parent\": \"父节点为 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))；本轮将外层平滑窗口由 10 日延长至 20 日（约一个月），并保留同一成交股数变化口径与负号反转方向，直接针对换手率 19.3x 过高与毛超额为负的成本侵蚀结构。\", \"hypothesis\": \"动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。\", \"method\": \"以 volume / rolling_mean(volume, 20) 度量成交股数相对变化，取 20 日滚动均值做中期平滑，取负号表达放量反转，最外层横截面 rank 归一化；与父节点仅平滑窗口不同，用于检验换手率下降与残差 IC 保留之间的权衡。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率、0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅将父节点外层平滑窗口由 10 日改为 20 日，不新增字段或算子，复杂度与父节点同级，用于分离换手率下降与预测方向保留的净效应。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率、0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。",
+      "hypothesis": "动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。",
+      "countertest_purpose": "robustness",
       "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.047162,
-      "elapsed_s": 2.39,
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 143: invalid character '、' (U+3001)",
+      "feedback_given": "预检失败：Formula syntax error at column 143: invalid character '、' (U+3001)。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1523,
+      "completion_tokens": 609,
+      "cost_cny": 0.007918,
+      "elapsed_s": 8.81,
       "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:14:54Z"
+      "created_utc": "2026-12-24T10:14:18Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "中期平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"中期平滑降换手\", \"evidence_trigger\": \"node-02 将成交股数变化窗口由 5 日延长至 10 日后，全控制残差 IC 由 0.00429 升至 0.01073（t=3.67），毛超额由 -5.75% 收窄至 -4.05%，换手仍高达 19.3x；说明延长平滑可改善残差预测与成本拖累，但换手仍远超可交易区间，且毛超额为负，需进一步检验更长中期平滑能否在保留方向的同时压低换手。\", \"diff_from_parent\": \"父节点为 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))；本轮将外层平滑窗口由 10 日延长至 20 日（约一个月），并保留同一成交股数变化口径与负号反转方向，直接针对换手率 19.3x 过高与毛超额为负的成本侵蚀结构。\", \"hypothesis\": \"动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。\", \"method\": \"以 volume / rolling_mean(volume, 20) 度量成交股数相对变化，取 20 日滚动均值做中期平滑，取负号表达放量反转，最外层横截面 rank 归一化；与父节点仅平滑窗口不同，用于检验换手率下降与残差 IC 保留之间的权衡。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率、0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅将父节点外层平滑窗口由 10 日改为 20 日，不新增字段或算子，复杂度与父节点同级，用于分离换手率下降与预测方向保留的净效应。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率、0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。",
+      "hypothesis": "动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 143: invalid character '、' (U+3001)",
+      "feedback_given": "预检失败：Formula syntax error at column 143: invalid character '、' (U+3001)。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2168,
+      "completion_tokens": 609,
+      "cost_cny": 0.009208,
+      "elapsed_s": 6.03,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T10:14:25Z"
+    },
+    {
+      "attempt_id": "att-r03-2",
+      "round_index": 3,
+      "retry_index": 2,
+      "parent_id": "node-02",
+      "action_kind": "中期平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"中期平滑降换手\", \"evidence_trigger\": \"node-02 将成交股数变化窗口由 5 日延长至 10 日后，全控制残差 IC 由 0.00429 升至 0.01073（t=3.67），毛超额由 -5.75% 收窄至 -4.05%，换手仍高达 19.3x；说明延长平滑可改善残差预测与成本拖累，但换手仍远超可交易区间，且毛超额为负，需进一步检验更长中期平滑能否在保留方向的同时压低换手。\", \"diff_from_parent\": \"父节点为 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10))；本轮将外层平滑窗口由 10 日延长至 20 日（约一个月），并保留同一成交股数变化口径与负号反转方向，直接针对换手率 19.3x 过高与毛超额为负的成本侵蚀结构。\", \"hypothesis\": \"动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。\", \"method\": \"以 volume / rolling_mean(volume, 20) 度量成交股数相对变化，取 20 日滚动均值做中期平滑，取负号表达放量反转，最外层横截面 rank 归一化；与父节点仅平滑窗口不同，用于检验换手率下降与残差 IC 保留之间的权衡。\", \"formula_main\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率与 0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅将父节点外层平滑窗口由 10 日改为 20 日，不新增字段或算子，复杂度与父节点同级，用于分离换手率下降与预测方向保留的净效应。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20)) 与 rank(-rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 10)) 的换手率与 0x 毛超额与 1x/2x 费后超额对比，检验中期平滑是否将换手压入可交易区间并改善成本侵蚀结构。",
+      "hypothesis": "动态中证500成分股中，成交股数相对 20 日均量的放量反转信号在 10 日平滑下仍因换手过高而被 1x/2x 成本严重侵蚀；将信号做 20 日中期平滑可显著降低双周调仓换手，同时保留放量反转的负向预测方向，使毛超额与费后收益的侵蚀结构更可辨识。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 11,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 146: invalid hexadecimal literal",
+      "feedback_given": "预检失败：Formula syntax error at column 146: invalid hexadecimal literal。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2813,
+      "completion_tokens": 610,
+      "cost_cny": 0.010506,
+      "elapsed_s": 6.59,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T10:14:33Z"
     }
   ],
-  "node_complexity": {},
-  "node_countertest_meta": {},
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 11,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 11,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
   "trajectory_summary": {
     "research_id": "eval_t06_volume_surge_mean_reversion_cost_B0_FrozenQ0",
     "harness_id": "Q0-frozen-1.0",
     "mode": "B0_FrozenQ0",
-    "total_model_attempts": 3,
-    "accepted_attempts": 0,
-    "rejected_attempts": 3,
+    "total_model_attempts": 6,
+    "accepted_attempts": 2,
+    "rejected_attempts": 4,
     "early_stop_attempts": 0,
-    "valid_experiments": 0,
-    "distinct_mechanisms": 0,
-    "evidence_based_followups": 0,
-    "rounds_with_rejection": 1,
-    "rounds_recovered_after_rejection": 0,
-    "recovery_success_rate": 0.0,
+    "valid_experiments": 2,
+    "distinct_mechanisms": 1,
+    "evidence_based_followups": 1,
+    "rounds_with_rejection": 2,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 0.5,
     "invalid_complexification_count": 0,
-    "total_attempt_cost_cny": 0.139942,
-    "total_prompt_tokens": 0,
-    "total_completion_tokens": 0,
+    "total_attempt_cost_cny": 0.048834,
+    "total_prompt_tokens": 10741,
+    "total_completion_tokens": 3419,
     "rejection_breakdown": {
-      "rejected_schema": 3
+      "rejected_novelty": 1,
+      "rejected_syntax": 3
     }
   }
 }

@@ -5,56 +5,56 @@
 
 ## 一、程序生成的封存方法与签名指标
 
-- **主因子表达式**：`rank(where(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 120)) > 1, -1 * ts_rank(ret(hfq_close, 5), 20), -0.5 * ts_rank(ret(hfq_close, 5), 20)))`
-- **反证表达式**：`rank(rolling_mean(-1 * ts_rank(ret(hfq_close, 5), 20), 3))`
-- **回看窗口 / 最小截面 / 成员口径**：主 121 / 反证 27 / 联合 121 日 / 40 只 / current
+- **主因子表达式**：`neutral(rolling_mean((-1 * ret(hfq_close, 5)) * safe_div(delta(volume, 20), rolling_mean(volume, 60)), 20))`
+- **反证表达式**：`neutral(rolling_mean(-1 * ret(hfq_close, 5), 20))`
+- **回看窗口 / 最小截面 / 成员口径**：主 79 / 反证 25 / 联合 79 日 / 40 只 / current
 
 | 指标键 | 签名实测值 |
 |---|---:|
-| `bt.ann_return` | 6.20% |
-| `bt.beta` | 0.92750 |
-| `bt.excess_0x` | 3.28% |
-| `bt.excess_1x` | -2.78% |
-| `bt.excess_2x` | -8.47% |
-| `bt.ir` | -0.32760 |
-| `bt.sharpe` | 0.28760 |
-| `bt.turnover` | 23.15430 |
-| `challenge.causal_high_vol_ic` | 0.04267 |
-| `challenge.causal_low_vol_ic` | -0.00774 |
-| `challenge.corr_log_float_mv` | -0.01210 |
-| `challenge.corr_low_turn60` | -0.00460 |
-| `challenge.corr_mom_230_20` | 0.00400 |
-| `challenge.corr_ret5` | -0.72660 |
-| `challenge.corr_rolling_beta60` | -0.01100 |
-| `challenge.corr_vol10` | -0.00660 |
-| `challenge.coverage` | 0.99980 |
-| `challenge.daily_rank_autocorr` | 0.88260 |
+| `bt.ann_return` | -3.03% |
+| `bt.beta` | 1.05990 |
+| `bt.excess_0x` | -7.78% |
+| `bt.excess_1x` | -11.22% |
+| `bt.excess_2x` | -14.54% |
+| `bt.ir` | -1.50120 |
+| `bt.sharpe` | -0.12690 |
+| `bt.turnover` | 14.63050 |
+| `challenge.causal_high_vol_ic` | 0.04391 |
+| `challenge.causal_low_vol_ic` | -0.00133 |
+| `challenge.corr_log_float_mv` | -0.15410 |
+| `challenge.corr_low_turn60` | -0.00530 |
+| `challenge.corr_mom_230_20` | -0.03340 |
+| `challenge.corr_ret5` | -0.21440 |
+| `challenge.corr_rolling_beta60` | 0.04780 |
+| `challenge.corr_vol10` | -0.13490 |
+| `challenge.coverage` | 0.99160 |
+| `challenge.daily_rank_autocorr` | 0.98390 |
 | `challenge.days` | 717.00000 |
-| `challenge.implied_turnover` | 28.51000 |
-| `challenge.mean_ic` | 0.00470 |
-| `challenge.nw_t10` | 0.44120 |
-| `main.causal_high_vol_ic` | 0.04281 |
-| `main.causal_low_vol_ic` | 0.00326 |
-| `main.corr_log_float_mv` | -0.02760 |
-| `main.corr_low_turn60` | 0.02470 |
-| `main.corr_mom_230_20` | -0.00020 |
-| `main.corr_ret5` | -0.73380 |
-| `main.corr_rolling_beta60` | -0.03330 |
-| `main.corr_vol10` | -0.13260 |
-| `main.coverage` | 0.99980 |
-| `main.daily_rank_autocorr` | 0.70260 |
+| `challenge.implied_turnover` | 12.76000 |
+| `challenge.mean_ic` | 0.00984 |
+| `challenge.nw_t10` | 0.99010 |
+| `main.causal_high_vol_ic` | 0.01428 |
+| `main.causal_low_vol_ic` | 0.00310 |
+| `main.corr_log_float_mv` | -0.01530 |
+| `main.corr_low_turn60` | 0.11790 |
+| `main.corr_mom_230_20` | 0.02110 |
+| `main.corr_ret5` | -0.06260 |
+| `main.corr_rolling_beta60` | -0.04580 |
+| `main.corr_vol10` | -0.13410 |
+| `main.coverage` | 0.99160 |
+| `main.daily_rank_autocorr` | 0.97370 |
 | `main.days` | 717.00000 |
-| `main.full_ctrl_t10` | -0.23900 |
-| `main.full_ic` | -0.00104 |
-| `main.implied_turnover` | 25.82000 |
-| `main.mean_ic` | 0.01302 |
-| `main.nw_t10` | 1.52140 |
-| `main.partial_ic` | 0.01512 |
-| `main.partial_t` | 3.43500 |
+| `main.full_ctrl_t10` | -0.70600 |
+| `main.full_ic` | -0.00303 |
+| `main.implied_turnover` | 11.52000 |
+| `main.mean_ic` | 0.00586 |
+| `main.nw_t10` | 1.13290 |
+| `main.partial_ic` | 0.00965 |
+| `main.partial_t` | 2.18000 |
 
 ### 事前联合筛选门禁（程序核对）
 
-- **主项平均秩相关 >= 0.01**：通过
+- **主项平均秩相关 >= 0.01**：未通过
 - **主项 NW t(10) >= 2.0**：未通过
 - **分期方向一致为正**：通过
 - **部分控制残差 IC > 0 且 t >= 2**：通过
@@ -66,31 +66,34 @@
 
 ### 核心经济假设
 
-- **[c1]**（置信度：`medium`）在动态中证500成分股中，5日极短窗口收益偏离叠加波动状态条件切换的复杂反转结构，其探索期较高IC可能主要由短期噪声与状态阈值敏感性驱动，跨期稳健性不足；以无条件平滑收盘反转作为简约对照，若复杂版本在全控制残差IC与交易成本拖累上不能稳定优于简约版本，则应优先保留简约反转结构。
-  - 依据：`main.mean_ic`、`main.full_ic`、`main.full_ctrl_t10`、`bt.excess_1x`、`bt.excess_2x`、`challenge.mean_ic` · 适用范围：动态中证500成分股，5日反转与波动状态条件切换结构，跨期稳健性比较 · 边界限制：该假设为研究设计层面的先验判断，需以主项与简约对照的跨期统计及成本后表现共同检验，不能仅凭单一指标确认。
+- **[c1]**（置信度：`medium`）将5日反转信号与放量强度相乘，并叠加20日平滑与行业中性化，可提升反转因子的信息含量、降低对纯价格反转风格的依赖并维持低换手，从而在跨期保持稳健。
+  - 依据：`main.mean_ic`、`main.full_ic`、`main.implied_turnover`、`main.corr_ret5` · 适用范围：动态中证500成分股，2023-01-09至2025-12-23密封留出窗口 · 边界限制：该假设在本次门禁裁决下未获支持，需视为待检验而非已证实结论。
 
 ### 实证观察（绑定签名证据）
 
-- **[c2]**（置信度：`high`）主项条件切换反转结构在评估窗口内录得正的平均秩相关，但其NW t统计量未达到常规显著性门槛；分期看，2023-2024子期平均秩相关接近零且不显著，2025子期明显抬升并显著，显示跨分期一致性不足。
-  - 依据：`main.mean_ic`、`main.nw_t10`、`main.days` · 适用范围：主项条件切换反转结构，评估窗口2023-01-09至2025-12-23 · 边界限制：分期结果仅反映两个子期，不能外推至更长历史或不同市场状态；NW t统计量基于自相关调整，未覆盖所有多重检验风险。
-- **[c3]**（置信度：`high`）主项在部分控制下残差IC为正且t统计量显著，但在完整控制下残差IC转为负值且t统计量不显著，说明其增量信息在纳入完整控制变量后未能保持。
-  - 依据：`main.partial_ic`、`main.partial_t`、`main.full_ic`、`main.full_ctrl_t10` · 适用范围：主项条件切换反转结构，完整控制残差检验 · 边界限制：完整控制集的具体构成与共线性影响未在证据中展开，残差IC转负可能反映控制变量吸收了信号，也可能反映估计噪声。
-- **[c4]**（置信度：`high`）主项在0x成本下录得正超额，但在1x与2x交易成本下超额均为负；其换手水平较高，成本拖累足以抵消毛超额。
-  - 依据：`bt.excess_0x`、`bt.excess_1x`、`bt.excess_2x`、`bt.turnover`、`bt.ir` · 适用范围：主项条件切换反转结构，交易成本敏感性 · 边界限制：成本假设为线性倍率外推，未考虑冲击成本非线性与容量约束；换手为组合层面统计，未区分成分股流动性差异。
-- **[c5]**（置信度：`high`）简约无条件平滑收盘反转对照的平均秩相关与NW t统计量均低于主项，且其分期平均秩相关在2023-2024子期为负、2025子期为正但不显著；其换手与隐含换手高于主项，日度排名自相关高于主项。
-  - 依据：`challenge.mean_ic`、`challenge.nw_t10`、`challenge.daily_rank_autocorr`、`challenge.implied_turnover`、`challenge.turnover` · 适用范围：简约无条件平滑反转对照，评估窗口2023-01-09至2025-12-23 · 边界限制：对照版本在平均IC上并未优于主项，因此“简约版本更稳健”的假设不能由本证据直接支持；对照的换手更高，成本后表现需结合成本超额判断。
+- **[c2]**（置信度：`high`）主项在密封留出窗口的平均秩相关为正值但幅度有限，NW t统计量未达到常规显著性门槛；分期方向一致为正，但2023-2024子期IC明显弱于2025子期。
+  - 依据：`main.mean_ic`、`main.nw_t10`、`main.days` · 适用范围：主项因子，密封留出窗口全样本与分期 · 边界限制：仅描述统计显著性，不构成因果推断；分期样本量不均衡。
+- **[c3]**（置信度：`high`）在完整控制变量残差检验下，主项残差IC转为负值且t统计量为负，未通过完整控制残差门槛；部分控制残差IC为正且t统计量达到门槛。
+  - 依据：`main.full_ic`、`main.full_ctrl_t10`、`main.partial_ic`、`main.partial_t` · 适用范围：主项因子，完整控制与部分控制残差检验 · 边界限制：残差检验结果依赖控制变量集合设定，不能单独证明机制。
+- **[c4]**（置信度：`high`）主项在0x、1x、2x交易成本下的超额收益均为负，换手水平较高，且隐含换手与实现换手均处于高位；程序化门禁裁决为rejects。
+  - 依据：`bt.excess_0x`、`bt.excess_1x`、`bt.excess_2x`、`bt.turnover`、`main.implied_turnover`、`bt.ir` · 适用范围：主项回测，密封留出窗口 · 边界限制：回测结果受执行边界与成本假设影响；不可据此声称全部门禁通过。
+
+### 经济机制解读
+
+- **[c6]**（置信度：`low`）高波动状态下主项与挑战版本的因果IC均高于低波动状态，且主项与波动、短期收益暴露的相关性结构显示其信号与波动状态存在耦合，这与“放量下跌反映流动性冲击”的机制解释方向一致，但统计证据不足以确认该机制为唯一来源。
+  - 依据：`main.causal_high_vol_ic`、`main.causal_low_vol_ic`、`challenge.causal_high_vol_ic`、`challenge.causal_low_vol_ic`、`main.corr_vol10` · 适用范围：波动状态条件切换的机制解释 · 边界限制：机制解释为推断性，未做因果识别；高波动IC差异可能受样本构成与风格暴露混杂。
 
 ### 竞争解释与反证分析
 
-- **[c6]**（置信度：`medium`）主项在探索期较高IC可能来自波动状态条件切换对短期噪声的放大，而非稳定的反转溢价；反证语义显示独立对照的平均秩相关接近零且不显著，语义裁决为unknown，不能作为主项稳健性的正向确认。
-  - 依据：`main.causal_high_vol_ic`、`main.causal_low_vol_ic`、`challenge.mean_ic`、`challenge.nw_t10`、`main.corr_vol10` · 适用范围：主项条件切换机制与反证对照语义 · 边界限制：反证语义裁决为unknown，既不能确认也不能排除条件切换机制；高波动与低波动条件IC差异仅为主项内部描述，未构成因果识别。
+- **[c5]**（置信度：`medium`）简约版本（纯5日反转平滑）在反证语义下平均IC为正但NW t统计量接近零，语义裁决为unknown；其与主项在相关性结构上存在差异，提示主项增量信息可能部分来自与简约版本不同的暴露，而非放量条件本身。
+  - 依据：`challenge.mean_ic`、`challenge.nw_t10`、`challenge.corr_ret5`、`main.corr_ret5` · 适用范围：主项与简约挑战版本的增量对照 · 边界限制：反证语义裁决与历史七门禁参考严格分离，不能互相替代；unknown语义不支持方向性结论。
 
 ### 研究局限与风险边界
 
-- **[c7]**（置信度：`high`）程序化门禁裁决为rejects，主项在NW t统计量、完整控制残差IC、1x与2x成本超额以及历史第7项对照参考上未通过；因此不能声称主项全部通过或具备跨期稳健性。
-  - 依据：`main.nw_t10`、`main.full_ctrl_t10`、`bt.excess_1x`、`bt.excess_2x` · 适用范围：主项条件切换反转结构的门禁裁决 · 边界限制：门禁裁决基于预设阈值与历史7项参考，阈值选择本身可能影响结论；历史第7项为legacy_only参考，不替代反证语义。
+- **[c7]**（置信度：`medium`）主项与挑战版本在日度秩自相关与覆盖率上接近，但主项换手与隐含换手均高于挑战版本，且主项在完整控制后IC转负，表明简约化与条件切换版本的跨期稳健性比较受控制变量设定与成本假设约束，结论外推需谨慎。
+  - 依据：`main.daily_rank_autocorr`、`challenge.daily_rank_autocorr`、`main.coverage`、`challenge.coverage`、`main.implied_turnover`、`challenge.implied_turnover` · 适用范围：跨版本稳健性比较的边界条件 · 边界限制：覆盖率与自相关为描述性指标，不直接等价于样本外稳健性。
 
 ### 下一步可证伪检验建议
 
-- **[c8]**（置信度：`medium`）后续应在更长的跨期样本与不同波动状态定义下，比较条件切换版本与简约平滑反转版本的全控制残差IC、分期方向一致性及1x/2x成本后超额，并检验阈值扰动下的衰减敏感性。
-  - 依据：`main.full_ic`、`main.full_ctrl_t10`、`challenge.mean_ic`、`bt.excess_1x`、`bt.excess_2x` · 适用范围：跨期稳健性与结构简约化的后续验证设计 · 边界限制：未来测试需预先固定阈值与分期方案，避免事后选择；动态成分股样本的生存偏差与成分调整效应需单独控制。
+- **[c8]**（置信度：`medium`）建议在独立样本外区间对简约版本与条件切换版本做分层波动状态检验，并加入换手约束与成本敏感性分析，以区分放量条件的增量贡献与纯价格反转暴露。
+  - 依据：`main.partial_ic`、`main.partial_t`、`challenge.mean_ic`、`bt.turnover` · 适用范围：后续验证设计 · 边界限制：需新的独立数据切分，避免与当前密封留出窗口重叠。

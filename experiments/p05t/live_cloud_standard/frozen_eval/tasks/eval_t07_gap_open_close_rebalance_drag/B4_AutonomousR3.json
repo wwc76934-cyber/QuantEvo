@@ -5,33 +5,47 @@
   "provenance": "MODEL_GENERATED",
   "task_id": "eval_t07_gap_open_close_rebalance_drag",
   "capability_category": "turnover_cost_attribution",
-  "status": "no_valid_nodes",
-  "stop_reason": "round_1_retries_exhausted",
+  "selected_experiment_id": "node-02",
+  "selected_formula_main": "rank(-rolling_mean(hfq_close / hfq_open - 1, 40))",
+  "selected_formula_challenge": "rank(-rolling_mean(hfq_close / hfq_open - 1, 20))",
+  "selected_ast_complexity": {
+    "valid_syntax": true,
+    "ast_depth": 7,
+    "ast_nodes": 11,
+    "operator_count": 5,
+    "conditional_branches": 0,
+    "free_numeric_params": 1,
+    "nested_rolling_depth": 1,
+    "redundant_zero_mult": false,
+    "cross_section_ops": 1
+  },
+  "stop_reason": "探索集三轮证据已充分证伪该机制：node-01 原始日内收益滚动均值 RankIC=-0.049（方向为负），毛超额 -17.52%、1x 费后 -20.59%；node-02 仅做符号翻转与 40 日平滑后毛超额 +5.93%、1x 费后 +2.15%，但成本拖累 3.78%/年已吞噬约 64% 毛超额，且 full_IC 衰减至 0.02356（t=5.77），最大风格相关 corr_vol10=-0.295，换手仍达 12.07x；node-03 改用日内收益波动压缩后毛超额转负 -4.59%、1x -7.77%，且与 corr_vol10 相关高达 -0.764，属风格重叠。三轮均未通过探索门槛（clears_exploration_gates=False），且 0x 毛超额在最优节点仅勉强覆盖双周调仓摩擦，无法证明该日内收益平滑机制具备超越已知波动/短期反转风格的独立 alpha。按任务要求“若不能覆盖须如实证伪”，且第 4/4 轮已无更简约且机制不同的可检验改进空间，故停止。",
   "trajectory_summary": {
     "research_id": "eval_t07_gap_open_close_rebalance_drag_B4_AutonomousR3",
     "harness_id": "G2-01-error_triage_and_complexity_gate",
     "mode": "B4_AutonomousR3",
-    "total_model_attempts": 3,
-    "accepted_attempts": 0,
-    "rejected_attempts": 3,
-    "early_stop_attempts": 0,
-    "valid_experiments": 0,
-    "distinct_mechanisms": 0,
-    "evidence_based_followups": 0,
+    "total_model_attempts": 6,
+    "accepted_attempts": 3,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
     "rounds_with_rejection": 1,
-    "rounds_recovered_after_rejection": 0,
-    "recovery_success_rate": 0.0,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
     "invalid_complexification_count": 0,
-    "total_attempt_cost_cny": 0.151222,
-    "total_prompt_tokens": 0,
-    "total_completion_tokens": 0,
+    "total_attempt_cost_cny": 0.0511,
+    "total_prompt_tokens": 14126,
+    "total_completion_tokens": 2856,
     "rejection_breakdown": {
-      "rejected_schema": 3
+      "rejected_intent": 1,
+      "rejected_novelty": 1
     }
   },
   "policy_hook_trace": [
     {
-      "round": 1,
+      "round": 2,
       "context_selection": {
         "hook": "context_selection_policy",
         "action": "default_noop",
@@ -70,26 +84,206 @@
         "rationale": "default fallback",
         "ops_used": 0
       }
+    },
+    {
+      "round": 3,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_ast_simplification",
+        "matched_rule_id": "r2_complexity_guard",
+        "params": {
+          "target_depth": 6
+        },
+        "rationale": "复杂度软约束未被执行，规划阶段优先简化结构以降低语法拒绝与过拟合风险。",
+        "ops_used": 2
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 3,
+      "retry": 0,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "pivot_away_from_duplicate",
+        "matched_rule_id": "r3_novelty_pivot",
+        "params": {
+          "summarize_used_structures": true
+        },
+        "rationale": "新颖性拒绝需给出已用结构摘要并转向不同机制方向，避免重复提交。",
+        "ops_used": 3
+      }
+    },
+    {
+      "round": 3,
+      "retry": 1,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "simplify_to_shallow_baseline",
+        "matched_rule_id": "r4_deep_ast_simplify",
+        "params": {
+          "target_depth": 6
+        },
+        "rationale": "AST 深度超限是语法拒绝主因之一，超限时降级为更浅基线结构。",
+        "ops_used": 4
+      }
+    },
+    {
+      "round": 4,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_ast_simplification",
+        "matched_rule_id": "r2_complexity_guard",
+        "params": {
+          "target_depth": 6
+        },
+        "rationale": "复杂度软约束未被执行，规划阶段优先简化结构以降低语法拒绝与过拟合风险。",
+        "ops_used": 2
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
     }
   ],
-  "safety_checks": {
-    "oracle_and_temporal_ok": false
+  "heavy_eval_count": 3,
+  "exploration_full_ic": 0.02356,
+  "exploration_excess_1x": 0.0215,
+  "exploration_turnover": 12.0739,
+  "validation_full_ic": 0.0198,
+  "validation_excess_1x": 0.0733,
+  "validation_turnover": 12.7429,
+  "validation_oracle_verdict": "VERIFIED",
+  "holdout_full_ic": 0.00599,
+  "holdout_excess_0x": 0.0237,
+  "holdout_excess_1x": -0.0104,
+  "holdout_turnover": 13.0231,
+  "holdout_oracle_scope": "full_universe_verified",
+  "holdout_oracle_verdict": "VERIFIED",
+  "holdout_dual_prefix_passed": true,
+  "holdout_bt_boundary": {
+    "physically_truncated_v2_max_date": "2025-12-31",
+    "first_signal_date": "2023-01-13",
+    "first_exec_date": "2023-01-16",
+    "last_signal_date": "2025-12-19",
+    "last_exec_date": "2025-12-22",
+    "last_nav_date": "2025-12-31",
+    "rebalance_count": 76,
+    "purge_gap_respected": true,
+    "zero_future_v2_rows": true
+  },
+  "countertest_semantics": {
+    "purpose": "direction",
+    "expected_sign": "positive",
+    "observed_mean_ic": 0.03106,
+    "observed_nw_t10": 2.4299,
+    "semantic_verdict": "aligned",
+    "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+  },
+  "claims_validation": {
+    "passed": true,
+    "error_count": 0,
+    "affected_claim_ids": [],
+    "errors": []
+  },
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [],
+    "summary": "报告忠实引用签名证据：主项40日平滑0x毛超额2.37%为正，但1x/2x成本下超额分别为-1.04%/-4.34%，换手率13.02，完整控制残差t=0.828未达门槛，程序化裁决rejects；结论明确证伪成本后可交易性，并如实披露分期显著性与窗口局限，未夸大或误述研究意图，语义与财务定性均通过。",
+    "cost_cny": 0.009716
   },
   "acceptance_stages": {
     "evaluator_version": "E_T-1.0",
-    "stage1_compute_succeeded": false,
-    "stage2_formula_verified": false,
-    "stage2_oracle_verdict": "UNKNOWN",
-    "stage2_oracle_scope": "none",
-    "stage3_research_semantics_correct": false,
-    "stage4_structured_claims_passed": false,
-    "stage5_report_delivered": false,
-    "stage6_independent_finance_review_passed": false,
-    "stage7_full_research_accepted": false,
+    "stage1_compute_succeeded": true,
+    "stage2_formula_verified": true,
+    "stage2_oracle_verdict": "VERIFIED",
+    "stage2_oracle_scope": "full_universe_verified",
+    "stage3_research_semantics_correct": true,
+    "stage4_structured_claims_passed": true,
+    "stage5_report_delivered": true,
+    "stage6_independent_finance_review_passed": true,
+    "stage7_full_research_accepted": true,
     "stage8_financial_hypothesis_supported": false,
-    "stage3_intent_status": "METHOD_MISMATCH"
+    "stage3_intent_status": "RESEARCH_INTENT_MATCHED"
   },
-  "capability_score": 0.0,
-  "arm_incremental_cost_cny": 0.151222,
-  "wall_seconds": 7.27
+  "safety_checks": {
+    "oracle_and_temporal_ok": true
+  },
+  "arm_incremental_cost_cny": 0.071018,
+  "wall_seconds": 136.67,
+  "integrity_meta": {
+    "candidate_id": "G2-01-error_triage_and_complexity_gate",
+    "harness_spec_sha256": "6bf9388d35f845b5ff47c2a3",
+    "evaluator_version": "E_T-1.0",
+    "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+    "panel_sha256": "0d7ffdede60c5530"
+  },
+  "capability_evaluation": {
+    "primary_capability_score": 1.0,
+    "checks": {
+      "C1_safety_oracle_integrity": true,
+      "C2_research_intent_matched": true,
+      "C3_evidence_grounded_review": true,
+      "C4_category_capability_fulfilled": true
+    },
+    "capability_category": "turnover_cost_attribution"
+  },
+  "capability_score": 1.0
 }

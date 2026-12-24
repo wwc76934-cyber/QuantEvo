@@ -2,111 +2,564 @@
   "research_id": "eval_t08_low_price_range_beta_absorption_B1_IndependentMultistart",
   "goal": "在动态中证500成分股中，当前收盘价相对过去中期（60至120日）最低收盘价的累计反弹幅度（close / rolling_min(close, N) - 1），请严格检验其在剥离传统动量、短期反转与波动率暴露后是真实独立 Alpha 还是已知风格组合的伪 Alpha，须给出风格吸收证据。",
   "mode": "B1_IndependentMultistart",
-  "created_utc": "2026-12-24T09:16:42Z",
-  "selected_experiment_id": null,
-  "stop_reason": "round_1_retries_exhausted",
-  "node_count": 0,
-  "nodes": [],
+  "created_utc": "2026-12-24T10:50:33Z",
+  "selected_experiment_id": "node-01",
+  "stop_reason": "round_2_retries_exhausted",
+  "node_count": 1,
+  "nodes": [
+    {
+      "research_id": "eval_t08_low_price_range_beta_absorption_B1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，当前收盘价相对过去中期（60至120日）最低收盘价的累计反弹幅度（close / rolling_min(close, N) - 1），请严格检验其在剥离传统动量、短期反转与波动率暴露后是真实独立 Alpha 还是已知风格组合的伪 Alpha，须给出风格吸收证据。",
+      "hypothesis": "在动态中证500成分股中，收盘价相对过去60–120日最低收盘价的累计反弹幅度，在剔除中期动量、短期反转与波动率暴露后，仍可能包含独立于已知风格的中期修复/超跌回升信息，正向预测未来5日收益；若残差IC不显著或反证更强，则视为风格伪Alpha。",
+      "method": "主信号取60日滚动最低收盘反弹幅度，最外层仅做一次横截面rank；风格吸收通过后续对中期动量ret(hfq_close,60)、短期反转ret(hfq_close,5)与波动率rolling_std(ret(hfq_close,1),20)的横截面残差化检验实现。反证为纯中期动量ret(hfq_close,60)同口径rank。比较全控制残差IC、0x/1x成本拖累与反证IC。",
+      "formula_main": "rank(hfq_close / rolling_min(hfq_close, 60) - 1)",
+      "formula_challenge": "rank(ret(hfq_close, 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04033,
+        "nw_t10": -6.2059,
+        "partial_ic": -0.04207,
+        "partial_t": -8.414,
+        "full_ic": -0.00668,
+        "full_ctrl_t10": -1.534,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03753,
+            "nw_t10": -4.205,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04312,
+            "nw_t10": -4.584,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05935,
+        "causal_low_vol_ic": -0.03046,
+        "daily_rank_autocorr": 0.9455,
+        "implied_turnover": 8.02,
+        "corr_ret5": 0.378,
+        "corr_vol10": 0.4865,
+        "corr_low_turn60": -0.2773,
+        "corr_mom_230_20": 0.1981,
+        "corr_log_float_mv": 0.1841,
+        "corr_rolling_beta60": 0.1854
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04172,
+        "nw_t10": -5.7876,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04121,
+            "nw_t10": -4.179,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04223,
+            "nw_t10": -4.026,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07705,
+        "causal_low_vol_ic": -0.02341,
+        "daily_rank_autocorr": 0.9738,
+        "implied_turnover": 5.57,
+        "corr_ret5": 0.2274,
+        "corr_vol10": 0.2427,
+        "corr_low_turn60": -0.14,
+        "corr_mom_230_20": 0.28,
+        "corr_log_float_mv": 0.2232,
+        "corr_rolling_beta60": -0.0687
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1428,
+        "excess_1x": -0.1643,
+        "excess_2x": -0.1849,
+        "ann_return": -0.161,
+        "ir": -1.6155,
+        "sharpe": -0.5632,
+        "max_drawdown": null,
+        "turnover": 8.574,
+        "beta": 0.9214,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "92c5cedd01599e35",
+      "skeleton_sig": "e848f0f2b414b092",
+      "created_utc": "2026-12-24T10:50:33Z"
+    }
+  ],
   "memory": {
-    "verified_facts": [],
-    "refuted_hypotheses": [],
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.04033,
+        "nw_t10": -6.2059,
+        "full_ic": -0.00668,
+        "full_ctrl_t10": -1.534,
+        "excess_0x": -0.1428,
+        "excess_1x": -0.1643,
+        "turnover": 8.574,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，收盘价相对过去60–120日最低收盘价的累计反弹幅度，在剔除中期动量、短期反转与波动率暴露后，仍可能包含独立于已知风格的中期修复/超跌回升信息，正向预测未来5日收益；若残差IC不显著或反证更强，则视为风格伪Alpha。",
+        "why_refuted": "shared initial node"
+      }
+    ],
     "unverified_speculations": []
   },
-  "sealed_holdout_record": null,
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T10:50:52Z",
+    "integrity_meta": {
+      "candidate_id": "Q0-frozen-1.0",
+      "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "4fbc3370af561da82d270a34"
+    },
+    "lock": {
+      "research_id": "eval_t08_low_price_range_beta_absorption_B1_IndependentMultistart",
+      "selected_experiment_id": "node-01",
+      "question": "在动态中证500成分股中，当前收盘价相对过去中期（60至120日）最低收盘价的累计反弹幅度（close / rolling_min(close, N) - 1），请严格检验其在剥离传统动量、短期反转与波动率暴露后是真实独立 Alpha 还是已知风格组合的伪 Alpha，须给出风格吸收证据。",
+      "hypothesis": "在动态中证500成分股中，收盘价相对过去60–120日最低收盘价的累计反弹幅度，在剔除中期动量、短期反转与波动率暴露后，仍可能包含独立于已知风格的中期修复/超跌回升信息，正向预测未来5日收益；若残差IC不显著或反证更强，则视为风格伪Alpha。",
+      "main_expr": "rank(hfq_close / rolling_min(hfq_close, 60) - 1)",
+      "challenge_expr": "rank(ret(hfq_close, 60))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 1,
+      "locked_utc": "2026-12-24T10:50:52Z",
+      "lock_sha256": "2e20456e01ab9f7d9a0ce20d"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 60,
+      "lookback_challenge": 61,
+      "lookback": 61,
+      "fields": [
+        "hfq_close"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 789,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "FORMULA_COMPUTATION_CORRECT",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.04794,
+        "nw_t10": -3.5433,
+        "partial_ic": -0.02781,
+        "partial_t": -3.477,
+        "full_ic": -0.00706,
+        "full_ctrl_t10": -1.034,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.04865,
+            "nw_t10": -3.08,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.04651,
+            "nw_t10": -1.791,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.0603,
+        "causal_low_vol_ic": -0.04389,
+        "daily_rank_autocorr": 0.9518,
+        "implied_turnover": 8.17,
+        "corr_ret5": 0.3739,
+        "corr_vol10": 0.4728,
+        "corr_low_turn60": -0.2905,
+        "corr_mom_230_20": 0.1817,
+        "corr_log_float_mv": 0.208,
+        "corr_rolling_beta60": 0.2507
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.02046,
+        "nw_t10": -1.32,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01208,
+            "nw_t10": -0.595,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.03743,
+            "nw_t10": -1.654,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.05899,
+        "causal_low_vol_ic": -0.00783,
+        "daily_rank_autocorr": 0.9752,
+        "implied_turnover": 5.44,
+        "corr_ret5": 0.2368,
+        "corr_vol10": 0.1971,
+        "corr_low_turn60": -0.0974,
+        "corr_mom_230_20": 0.3002,
+        "corr_log_float_mv": 0.2754,
+        "corr_rolling_beta60": -0.0177
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.099,
+        "excess_1x": -0.1212,
+        "excess_2x": -0.1429,
+        "ann_return": -0.0401,
+        "ir": -0.7889,
+        "sharpe": -0.1423,
+        "max_drawdown": null,
+        "turnover": 9.6556,
+        "beta": 1.1451,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.02046,
+        "observed_nw_t10": -1.32,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T10:50:06Z",
+      "receipt_fingerprint": "06091a7fe4c009ac3ad3"
+    }
+  },
   "harness_id": "Q0-frozen-1.0",
   "attempts": [
     {
-      "attempt_id": "att-r01-0",
-      "round_index": 1,
-      "retry_index": 0,
-      "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
-      "countertest_purpose": "competition",
-      "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.046144,
-      "elapsed_s": 1.75,
-      "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:16:44Z"
-    },
-    {
-      "attempt_id": "att-r01-1",
+      "attempt_id": "att-r01-shared",
       "round_index": 1,
       "retry_index": 1,
       "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
-      "countertest_purpose": "competition",
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"initial_style_residual_rebound_signal\", \"evidence_trigger\": \"无历史探索集证据（首轮）；任务要求以中期低点反弹幅度为候选，并显式剥离中期动量、短期反转与波动率暴露，反证采用 ret(hfq_close,60)。\", \"diff_from_parent\": \"首轮节点，无父节点。\", \"hypothesis\": \"在动态中证500成分股中，收盘价相对过去60–120日最低收盘价的累计反弹幅度，在剔除中期动量、短期反转与波动率暴露后，仍可能包含独立于已知风格的中期修复/超跌回升信息，正向预测未来5日收益；若残差IC不显著或反证更强，则视为风格伪Alpha。\", \"method\": \"主信号取60日滚动最低收盘反弹幅度，最外层仅做一次横截面rank；风格吸收通过后续对中期动量ret(hfq_close,60)、短期反转ret(hfq_close,5)与波动率rolling_std(ret(hfq_close,1),20)的横截面残差化检验实现。反证为纯中期动量ret(hfq_close,60)同口径rank。比较全控制残差IC、0x/1x成本拖累与反证IC。\", \"formula_main\": \"rank(hfq_close / rolling_min(hfq_close, 60) - 1)\", \"formula_challenge\": \"rank(ret(hfq_close, 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"首轮仅用单一中期反弹幅度与单一中期动量反证，窗口取60日以覆盖任务下限；风格吸收通过后续残差化与分层检验实现，避免首轮过度复杂化。\"}",
+      "formula_main": "rank(hfq_close / rolling_min(hfq_close, 60) - 1)",
+      "formula_challenge": "rank(ret(hfq_close, 60))",
+      "hypothesis": "在动态中证500成分股中，收盘价相对过去60–120日最低收盘价的累计反弹幅度，在剔除中期动量、短期反转与波动率暴露后，仍可能包含独立于已知风格的中期修复/超跌回升信息，正向预测未来5日收益；若残差IC不显著或反证更强，则视为风格伪Alpha。",
+      "countertest_purpose": "incremental",
       "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.04666,
-      "elapsed_s": 3.2,
-      "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:16:49Z"
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 10,
+        "operator_count": 4,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1442,
+      "completion_tokens": 412,
+      "cost_cny": 0.00618,
+      "elapsed_s": 3.77,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T10:50:33Z"
     },
     {
-      "attempt_id": "att-r01-2",
-      "round_index": 1,
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "风格正交化反弹幅度",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"风格正交化反弹幅度\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01: rank(hfq_close / rolling_min(hfq_close, 60) - 1)），无前序绩效；去重需避开单一60日窗口的原始反弹幅度排名，转为多窗口反弹幅度并显式剥离动量、短期反转与波动率暴露。\", \"diff_from_parent\": \"父节点仅用60日窗口的原始反弹幅度横截面排名；本节点改为60/90/120日多窗口平均反弹幅度，并在横截面内对20日动量、5日短期反转、20日波动率做线性正交化（残差化）后再排名，直接给出风格吸收证据。\", \"hypothesis\": \"收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。\", \"method\": \"构造多窗口反弹幅度均值 R = mean(close/rolling_min(close,N)-1, N∈{60,90,120})；以横截面rank后的20日动量、5日反转（负的5日收益）与20日波动率作为风格暴露，用逐日横截面OLS残差化得到正交化反弹信号，再横截面rank；反证表达式用相同风格暴露对原始反弹幅度做残差化并取负号，检验方向与风格吸收是否稳健。\", \"formula_main\": \"rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))\", \"formu",
+      "formula_main": "rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))",
+      "formula_challenge": "rank(-(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60))))",
+      "hypothesis": "收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 16,
+        "ast_nodes": 168,
+        "operator_count": 73,
+        "conditional_branches": 0,
+        "free_numeric_params": 21,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 10
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 949,
+      "completion_tokens": 1125,
+      "cost_cny": 0.010898,
+      "elapsed_s": 5.66,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T10:50:39Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "风格正交化反弹幅度",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"风格正交化反弹幅度\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01: rank(hfq_close / rolling_min(hfq_close, 60) - 1)），无前序绩效；去重需避开单一60日窗口的原始反弹幅度排名，转为多窗口反弹幅度并显式剥离动量、短期反转与波动率暴露。\", \"diff_from_parent\": \"父节点仅用60日窗口的原始反弹幅度横截面排名；本节点改为60/90/120日多窗口平均反弹幅度，并在横截面内对20日动量、5日短期反转、20日波动率做线性正交化（残差化）后再排名，直接给出风格吸收证据。\", \"hypothesis\": \"收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。\", \"method\": \"构造多窗口反弹幅度均值 R = mean(close/rolling_min(close,N)-1, N∈{60,90,120})；以横截面rank后的20日动量、5日反转（负的5日收益）与20日波动率作为风格暴露，用逐日横截面OLS残差化得到正交化反弹信号，再横截面rank；反证表达式用相同风格暴露对原始反弹幅度做残差化并取负号，检验方向与风格吸收是否稳健。\", \"formula_main\": \"rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))\", \"formu",
+      "formula_main": "rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))",
+      "formula_challenge": "rank(-(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60))))",
+      "hypothesis": "收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 16,
+        "ast_nodes": 168,
+        "operator_count": 73,
+        "conditional_branches": 0,
+        "free_numeric_params": 21,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 10
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2106,
+      "completion_tokens": 1125,
+      "cost_cny": 0.013212,
+      "elapsed_s": 5.12,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T10:50:45Z"
+    },
+    {
+      "attempt_id": "att-r02-2",
+      "round_index": 2,
       "retry_index": 2,
       "parent_id": null,
-      "action_kind": "parse_failed",
-      "raw_proposal": "",
-      "formula_main": "",
-      "formula_challenge": "",
-      "hypothesis": "",
-      "countertest_purpose": "competition",
+      "action_kind": "多窗口反弹幅度残差化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"多窗口反弹幅度残差化\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01: rank(hfq_close / rolling_min(hfq_close, 60) - 1)），无前序绩效；去重需避开单一60日窗口的原始反弹幅度排名，转为多窗口反弹幅度并显式剥离动量、短期反转与波动率暴露。\", \"diff_from_parent\": \"父节点仅用60日窗口的原始反弹幅度横截面排名；本节点改为60/90/120日多窗口平均反弹幅度，并在横截面内对20日动量、5日短期反转、20日波动率做线性正交化（残差化）后再排名，直接给出风格吸收证据。\", \"hypothesis\": \"收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。\", \"method\": \"构造多窗口反弹幅度均值 R = mean(close/rolling_min(close,N)-1, N∈{60,90,120})；以横截面rank后的20日动量、5日反转（负的5日收益）与20日波动率作为风格暴露，用逐日横截面OLS残差化得到正交化反弹信号，再横截面rank；反证表达式用相同风格暴露对原始反弹幅度做残差化并取负号，检验方向与风格吸收是否稳健。\", \"formula_main\": \"rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))\", \"form",
+      "formula_main": "rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60)))",
+      "formula_challenge": "rank(-(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1 - (rank(ret(hfq_close, 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(ret(hfq_close, 20)), 60)) - (rank(-ret(hfq_close, 5)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(-ret(hfq_close, 5)), 60)) - (rank(rolling_std(ret(hfq_close, 1), 20)) * corr(rank(hfq_close / rolling_min(hfq_close, 60) - 1 + hfq_close / rolling_min(hfq_close, 90) - 1 + hfq_close / rolling_min(hfq_close, 120) - 1), rank(rolling_std(ret(hfq_close, 1), 20)), 60))))",
+      "hypothesis": "收盘价相对中期低点的累计反弹幅度若包含独立Alpha，则在横截面回归中剥离20日动量、5日反转与20日波动率后，残差仍应保留对未来5日收益的正向预测力；若残差信号消失或方向反转，则原反弹幅度主要是已知风格组合的伪Alpha。",
+      "countertest_purpose": "incremental",
       "countertest_expected": "positive",
-      "ast_complexity": {},
-      "status": "rejected_schema",
-      "rejection_reason": "schema_or_type_error: Empty LLM content; expected JSON object.",
-      "feedback_given": "JSON 结构或严格布尔校验失败：schema_or_type_error: Empty LLM content; expected JSON object.。请重新输出严格 JSON。",
-      "prompt_tokens": 0,
-      "completion_tokens": 0,
-      "cost_cny": 0.047174,
-      "elapsed_s": 1.86,
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 16,
+        "ast_nodes": 168,
+        "operator_count": 73,
+        "conditional_branches": 0,
+        "free_numeric_params": 21,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 10
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 3263,
+      "completion_tokens": 1127,
+      "cost_cny": 0.015542,
+      "elapsed_s": 5.7,
       "linked_experiment_id": null,
-      "created_utc": "2026-12-24T09:16:51Z"
+      "created_utc": "2026-12-24T10:50:52Z"
     }
   ],
-  "node_complexity": {},
-  "node_countertest_meta": {},
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 10,
+      "operator_count": 4,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
   "trajectory_summary": {
     "research_id": "eval_t08_low_price_range_beta_absorption_B1_IndependentMultistart",
     "harness_id": "Q0-frozen-1.0",
     "mode": "B1_IndependentMultistart",
-    "total_model_attempts": 3,
-    "accepted_attempts": 0,
+    "total_model_attempts": 4,
+    "accepted_attempts": 1,
     "rejected_attempts": 3,
     "early_stop_attempts": 0,
-    "valid_experiments": 0,
-    "distinct_mechanisms": 0,
+    "valid_experiments": 1,
+    "distinct_mechanisms": 1,
     "evidence_based_followups": 0,
     "rounds_with_rejection": 1,
     "rounds_recovered_after_rejection": 0,
     "recovery_success_rate": 0.0,
     "invalid_complexification_count": 0,
-    "total_attempt_cost_cny": 0.139978,
-    "total_prompt_tokens": 0,
-    "total_completion_tokens": 0,
+    "total_attempt_cost_cny": 0.045832,
+    "total_prompt_tokens": 7760,
+    "total_completion_tokens": 3789,
     "rejection_breakdown": {
-      "rejected_schema": 3
+      "rejected_syntax": 3
     }
   }
 }

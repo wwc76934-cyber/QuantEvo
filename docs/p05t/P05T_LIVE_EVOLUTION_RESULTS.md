@@ -1,175 +1,125 @@
-# QuantEvo P05-T 真实云端自主进化与法证审计全记录
+# QuantEvo P05-T 真实云端自主进化与完整 $N=12$ 法证审计全记录
 
-**执行模式**：`LIVE_AUTONOMOUS_MODEL`（授权档位 `standard`，硬上限 `<= ¥10.00`）  
+**执行模式**：`LIVE_AUTONOMOUS_MODEL`（授权档位 `standard`，真实支出硬上限 `<= ¥10.00`）  
 **固定基础模型**：`deepseek-ai/DeepSeek-V4.1-Flash`（`enable_thinking=False`，`temperature=0.4`）  
 **评测器与数据契约**：`E_T-1.0`（2010–2019 探索 / 2020–2022 验证 / 2023–2025 **历史已暴露独立留出切分 Isolated Holdout Evaluation Split**，严格 5 交易日 Purge Gap + 物理截断 V2 回测）  
-**机器可读法证源**：[live_p05t_standard_forensic_summary.json](../../experiments/p05t/live_cloud_standard/live_p05t_standard_forensic_summary.json) · [lineage_graph.json](../../experiments/p05t/live_cloud_standard/candidates/lineage_graph.json)
+**机器可读原始结果与法证汇总**：[live_p05t_standard_results.json](../../experiments/p05t/live_cloud_standard/live_p05t_standard_results.json) · [live_p05t_standard_forensic_summary.json](../../experiments/p05t/live_cloud_standard/live_p05t_standard_forensic_summary.json) · [lineage_graph.json](../../experiments/p05t/live_cloud_standard/candidates/lineage_graph.json)
 
 ---
 
-## 一、执行时间线、精确账本闭环与 HTTP 402 余额耗尽事故分析
+## 一、两段执行时间线、1-micro-CNY 精确账本闭环与事故处置
 
-### 1.1 四阶段实际执行总览
+### 1.1 四阶段全量完成总览（112 场干净研究运行）
 
-| 阶段 | 任务范围 | 实际完成情况 | 关键结果 |
+| 阶段 | 任务范围 | 完成状态 | 核心结果 |
 |---|---|---|---|
-| **Stage 1：Gen-0 父版本 Dev 基线** | `R1_shadow_S` × 6 Dev 题 | **6/6 完成（100% 干净）** | `mean_cap = 0.9583`，6/6 Tier-1 验收通过（含 `dev_t06` 诚实拒答 `1.00`、`dev_t03` 残缺公式修复 `1.00`），实结 ¥0.2841 |
-| **Stage 2：Gen-1 自主诊断、生成与 Dev 评测** | 24 条历史探索轨迹 → 3 自主候选 × 6 Dev 题 | **18/18 候选运行完成（100% 干净）** | 自主发现 5 缺陷 + 4 非 Harness 瓶颈；合成 3/3 合法候选（含 1 个真实 `MODEL_REVISED` 静态自修复）；最高 `0.9583 <= 0.9583` → 诚实回滚 `R2=None`，转入 `FAILURE_REVISION_RETRY` |
-| **Stage 3：Gen-2 失败重试自主进化与 Val 评测** | Gen-1 24 条实跑轨迹 → 父版本 + 3 自主候选 × 4 Val 题 | **16/16 运行完成（100% 干净）** | 父版本 Val `0.9375`（4/4，含 `val_t04` 诚实拒答 `1.00`）；自主合成 3/3 合法 Gen-2 候选；`G2-01` 在 `val_t01` 胜父版本（`1.00 vs 0.75`）但总体打平 `0.9375` → 诚实回滚 `R3=None` |
-| **Stage 4：冻结泛化多能力对照（`B0..B5`）** | 12 冻结题 × 6 臂（随机化臂序 + 共享 `node-01`） | **4/12 完全干净（24 场）+ 1/12 部分（2 干净/4 遇 402）+ 3/12 纯 402 故障 + 4/12 未运行** | 在 `eval_t05` 第 3 臂（`2026-12-24T09:13:12Z`，票据 #465）遭遇**硅基流动账户真实余额不足（HTTP 402, `code: 30001`）**，随后本地 ¥10.00 硬帽于 `¥9.980184` 安全拦截停机 |
+| **Stage 1：Gen-0 父版本 Dev 基线** | `R1_shadow_S` × 6 Dev 题 | **6/6 完成** | `mean_cap = 0.9583`，6/6 验收（含 `dev_t06` 诚实拒答 `1.00`、`dev_t03` 修复 `1.00`），¥0.2841 |
+| **Stage 2：Gen-1 自主诊断、合成与 Dev 评测** | 24 条历史探索轨迹 → 3 自主候选 × 6 Dev 题 | **18/18 完成** | 自主发现 5 缺陷 + 4 非 Harness 瓶颈；合成 3/3 合法候选（含 1 个 `MODEL_REVISED`）；`0.9583 <= 0.9583` → 诚实回滚 `R2=None`，转入 `FAILURE_REVISION_RETRY` |
+| **Stage 3：Gen-2 失败重试与 Val 评测** | Gen-1 24 条实跑轨迹 → 父版本 + 3 候选 × 4 Val 题 | **16/16 完成** | 父版本 Val `0.9375`（4/4，含 `val_t04` 拒答 `1.00`）；自主合成 3/3 合法候选；`G2-01` 在 `val_t01` 胜父 `1.00 vs 0.75` 但总体打平 `0.9375` → 诚实回滚 `R3=None` |
+| **Stage 4：完整 $N=12$ 冻结泛化对照（`B0..B5`）** | 12 冻结题（8 大能力类别）× 6 臂（随机化臂序） | **72/72 完成（100%）** | Part 1 完成前 4 题全部 6 臂 + `eval_t05/{B3,B5}` 后遇账户余额不足（`HTTP 402`）；用户充值并补装 `FatalAccountBalanceError` 与 `no_valid_nodes` 完整性校验后，Part 2 独立续跑账本干净补齐 `eval_t05` 余 4 臂与 `eval_t06..eval_t12`，`exit code 0` |
 
-### 1.2 SQLite 账本 1-micro-CNY 级精确核对
+### 1.2 两段合并 SQLite 账本精确核对
 
-账本路径：`.lab/p05t/ledger/shared.sqlite3`（总票据 **555 笔**，预占超支 **0 笔**，熔断器 `tripped=0`）：
+- **Part 1 原始账本** `.lab/p05t/ledger/shared.sqlite3`（原样保留未动，555 笔，0 超支）：
+  - `settled`：454 笔 / **`¥4.802334`**（Prompt `1,190,087` / Completion `302,770`）
+  - `uncertain_interrupted`（早期 9 笔 TLS EOF）+ `reserved`（1 笔重启）：10 笔 / **`¥0.616464`**
+  - `uncertain_http_402`（余额归零后 91 笔拒收，供应商实扣 ¥0）：91 笔 / `¥4.561386`
+  - Part 1 真实供应商支出上界：**`¥5.418798`**（受 402 污染的 26 份检查点完整归档至 [archived_http402_infra_part1](../../experiments/p05t/live_cloud_standard/archived_http402_infra_part1/archive_manifest.json)）
+- **Part 2 续跑账本** `.lab/p05t/ledger/resume_part2.sqlite3`（硬上限 `¥4.58`，285 笔，0 超支，**0 笔 HTTP 402**）：
+  - `settled`：279 笔 / **`¥2.865608`**（Prompt `701,652` / Completion `182,788`）
+  - `uncertain_interrupted`（6 笔偶发 TLS EOF）：6 笔 / **`¥0.332916`**
+  - Part 2 真实供应商支出上界：**`¥3.198524`**（低于 ¥4.58 续跑帽 ¥1.38 余量）
+- **P05-T 两段合计**：
+  - 确认实结总费用：**`¥7.667942`**（`7,667,942` micro-CNY，733 笔，100% 观测 `deepseek-ai/DeepSeek-V4.1-Flash`）
+  - 真实供应商支出上界：**`¥8.617322`**（`8,617,322` micro-CNY，严格低于原批准 **¥10.00** 标准档硬上限）
+  - K–T 全阶段累计：既有 K–S `¥25.902862` + P05-T 真实上界 `¥8.617322` = **`¥34.520184`**（实结口径 `¥33.570804`）；`p05p/q/r/s` 历史账本逐微元零改动。
 
-| 票据状态 | 笔数 | 记账金额（micro-CNY） | 记账金额（CNY） | 真实供应商计费口径说明 |
-|---|---:|---:|---:|---|
-| `settled` | 454 | 4,802,334 | **¥4.802334** | 真实实结（Prompt `1,190,087` / Completion `302,770` tokens，100% 观测为 `deepseek-ai/DeepSeek-V4.1-Flash`） |
-| `uncertain_interrupted` | 9 | 559,512 | ¥0.559512 | 早期并发突发 TLS `UNEXPECTED_EOF_WHILE_READING` 保守计提（加 0.8s 礼貌间隔后后续 340+ 笔零新增） |
-| `reserved` | 1 | 56,952 | ¥0.056952 | 服务端重启遗留 1 笔在途票据保守计提（未篡改/重置账本） |
-| `uncertain_http_402` | 91 | 4,561,386 | ¥4.561386 | 账户余额归零后供应商返回 `HTTP 402`（**供应商实际扣费 ¥0**，首批 402 后实结调用数为 **0**） |
-| **本地账本总计** | **555** | **9,980,184** | **¥9.980184** | 严格低于 ¥10.00 硬帽（`9,980,184 + 48,528 > 10,000,000` 触发 `PermissionError` 安全停机） |
-| **真实供应商支出上界** | **464** | **5,418,798** | **¥5.418798** | `settled + uncertain_interrupted + reserved`（确认实结 ¥4.802334） |
-
-#### 分角色账本明细（实结 vs 保守计提）
-
-| 角色（`role`） | 状态 | 笔数 | 金额（CNY） |
-|---|---|---:|---:|
-| `evolution_diagnosis` | `settled` / `uncertain_interrupted` | 3 / 1 | ¥0.173610 / ¥0.161124 |
-| `evolution_candidate_generation` | `settled` | 7 | ¥0.204782 |
-| `evolution_candidate_revision` | `settled` | 1 | ¥0.022522 |
-| `dev_evaluation_propose` | `settled` / `uncertain_interrupted` / `reserved` | 175 / 3 / 1 | ¥1.466562 / ¥0.146184 / ¥0.056952 |
-| `dev_evaluation_claims` | `settled` / `uncertain_interrupted` | 45 / 5 | ¥0.601266 / ¥0.252204 |
-| `frozen_shared_init_propose` | `settled` / `uncertain_http_402` | 7 / 12 | ¥0.042992 / ¥0.559276 |
-| `frozen_generalization_propose` | `settled` / `uncertain_http_402` | 119 / 64 | ¥1.185674 / ¥3.125194 |
-| `frozen_generalization_claims` | `settled` / `uncertain_http_402` | 37 / 11 | ¥0.564584 / ¥0.651896 |
-| `independent_review` | `settled` / `uncertain_http_402` | 60 / 4 | ¥0.540342 / ¥0.225020 |
-
-- **历史账本零干扰实证**：`p05p`（126 笔 / ¥2.117892）、`p05q`（82 笔 / ¥0.630658）、`p05r`（216 笔 / ¥2.124842）、`p05s`（391 笔 / ¥4.054264）均与实验前逐微元一致。
-- **K–T 跨阶段累计**：既有 K–S 确认 `25,902,862` micro-CNY（¥25.902862）+ P05-T 真实供应商支出上界 `5,418,798` = **`31,321,660` micro-CNY（¥31.321660）**（按本地保守账本计为 `35,883,046` micro-CNY / ¥35.883046）。
-
-### 1.3 HTTP 402 事故根因定位与事后工程修复
-
-1. **精确事故时刻**：
-   - 最后一笔成功实结调用：票据 #464（`2026-12-24T09:12:54Z`，`eval_t05_multi_horizon_overfit_diagnosis_B4_AutonomousR3-claims`，实结 ¥0.015836）。
-   - 首笔 `HTTP 402`：票据 #465（`2026-12-24T09:13:12Z`，同一运行第 2 次声明修正，供应商返回 `{"code":30001,"message":"Sorry, your account balance is insufficient","data":null}`）。
-2. **暴露的工程缺陷**：`_chat_with_transient_retry`（继承自 `p05r/live_runner_r.py`）收到 `status="http_402"` 后仅跳出重试循环并返回空内容响应，未将其识别为致命账户故障；内循环随后将空内容当作 JSON 解析失败反复重试，横跨 `eval_t05` 剩余 4 臂及 `eval_t06..eval_t08` 共发出 91 次 `HTTP 402` 调用并写入 `cap=0.00` 的基础设施故障检查点，直至本地 ¥10.00 硬帽强制终止。
-3. **事后最小修复（不改动已冻结的 `p05q`/`p05r` 与历史账本）**：在 [quantevo/p05t/live_runner_t.py](../../quantevo/p05t/live_runner_t.py) 新增 `FatalAccountBalanceError` 与 `check_fatal_provider_status()`，在 `_live_chat` 返回后立即检查 `http_401/402/403` 及 `code: 30001` / `account balance is insufficient`，首次出现即直接熔断退出，并已在 [tests/test_p05t_autonomous_evolution.py](../../tests/test_p05t_autonomous_evolution.py) 新增单元测试验证（53/53 PASS）。
+### 1.3 实盘暴露并已修复的两项工程缺陷
+1. **HTTP 402 快速熔断缺陷**：Part 1 遇到 `{"code":30001,"message":"Sorry, your account balance is insufficient"}` 后未立即抛错导致重试 91 次。已在 [live_runner_t.py](../../quantevo/p05t/live_runner_t.py) 新增 `FatalAccountBalanceError` 与 `check_fatal_provider_status()`（`401/402/403` 或 `code: 30001` 首次即熔断）。
+2. **`no_valid_nodes` 检查点缺少 `integrity_meta`**：Part 2 首次续跑触发 `load_verified_sealed_holdout` 哈希拦截（成功阻止了 `G1-01` 与 `G1-02` 跨候选混用！）。随后立即在 [inner_research.py](../../quantevo/p05t/inner_research.py) 补齐 `rec_empty["integrity_meta"]`，并从 git 冻结快照还原 Part 1 的 Dev/Val 结果，确保 `B3 = G1-02`、`B4 = G2-01`、`B5` 谱系 100% 严格连续。
 
 ---
 
-## 二、外循环 `EvolutionAgent` 真实自主诊断记录
+## 二、外循环自主诊断与 6 个自主候选 + `B5` 真实 L3 规则触发全表
 
-两代诊断均由固定 `DeepSeek-V4.1-Flash` 在**严格零留出防火墙**下独立生成：
+### 2.1 Gen-1 与 Gen-2 自主诊断摘要（严格零留出防火墙）
+- **Gen-1 诊断**（24 条脱敏历史探索轨迹，`corpus_sha256 = 320f41a99f004cb57d248282`，¥0.2230）：模型不依赖任何预填缺陷，自主定位 D1 高换手成本拖累（38/54 节点 >14x）、D2 `memory_retrieval_k=0` 失败记忆关闭、D3 `ast_depth=9–12` 超限无拦截、D4 `error_recovery_policy` 为空导致语法重试耗尽、D5 `include_intent_checklist_reminder=false` 与 `countertest` 同质化，并诚实列出 4 项非 Harness 瓶颈（模型先验上限、底层短周期 Alpha 微弱、成本参数设定与统计功效限制）。
+- **Gen-2 诊断**（24 条 Gen-1 实跑 Dev 轨迹，`corpus_sha256 = d697bc8c928aff6ac839cf1a`，¥0.1117）：精准引用 `G1-01` 在 `dev_t01/02` 的 8 次语法拒收（含全角逗号、`rank` 非最外层、AST >140），主动将最高优先级切换为“按错误类别分流的语法/语义修复 + AST 深度硬门控”。
 
-### 2.1 Generation 1 诊断（24 条脱敏历史探索轨迹，`corpus_sha256 = 320f41a99f004cb57d248282`，¥0.2230）
+### 2.2 自主候选结构化 Diff 与完整 $N=12$ 真实 L3 触发计数
 
-| 编号 | 模型自主识别的缺陷 | 归因 | 引用真实轨迹证据 |
-|---|---|---|---|
-| **D1** | 高换手成本拖累未被有效抑制（38/54 探索节点换手 >14x，触发 `r1_high_turnover_guard` 后仍产出 16x–20x） | `harness` | `p05q:live_theme1_*`, `p05q:live_theme2_*` 等 9 条轨迹 |
-| **D2** | `memory_retrieval_k=0` 导致失败记忆未召回、重复产出负毛超额（36/54 节点 `excess_0x < 0`） | `harness` | 4 条 `multistart` 轨迹 |
-| **D3** | 复杂度软约束未被执行（多个节点 `ast_depth=9–12`、条件分支 2、自由参数 6–11、`redundant_zero_mult=true`） | `harness` | 4 条探索轨迹（如 `node-04 ast_depth=12, ast_nodes=66`） |
-| **D4** | 语法/语义拒绝率高且 `error_recovery_policy` 为空（`rejected_syntax=13, semantics=3, novelty=5, retries_exhausted=5`） | `harness` | 语料统计 + 2 条多起点轨迹 |
-| **D5** | `include_intent_checklist_reminder=false` 且 `countertest` 同质化（仅替换上下影线） | `harness` | 2 条历史探索轨迹 |
-
-**模型诚实识别的 4 项非 Harness 瓶颈（`non_harness_bottlenecks`）**：(1) 基础模型金融先验推理天花板；(2) 中证 500 底层短周期形态信号真实可交易 Alpha 本身可能微弱或不存在；(3) 交易成本参数与市场冲击属评估器/数据层设定；(4) 探索样本量有限导致的统计功效限制。
-
-### 2.2 Generation 2 诊断（24 条 Gen-1 Dev 实跑轨迹，`corpus_sha256 = d697bc8c928aff6ac839cf1a`，¥0.1117）
-
-在 Gen-1 全员未胜出父版本回滚后，Gen-2 `EvolutionAgent` 读取 Gen-1 真实 Dev 失败轨迹，将优先级从“单纯压换手”主动切换为 **D1 = 语法/语义拒绝与重试耗尽**（精准引用 `G1-01` 在 `dev_t01` 因 AST 超 140 节点、`rank` 非最外层 3 次语法拒收，以及 `dev_t02` 全角逗号等 5 次语法拒收）、**D2 = AST 深度硬门控**（引用 `dev_t01/02` 实际 `ast_depth=8–9`）、D3 持续换手升级、D4 失败记忆收敛、D5 反事实对照闭环，并继续诚实保留 4 项非 Harness 瓶颈。
+| 候选 ID | 来源（`provenance`） | Level 1 改动 | Level 2 运行参数改动（相对 `R1_shadow_S`） | Level 3 可执行规则数 | Dev/Val L3 触发 | **完整 $N=12$ 冻结泛化 L3 触发** |
+|---|---|---|---|---:|---:|---|
+| `G1-01-turnover_budget_gate` | Gen-1 `MODEL_GENERATED` | 1 槽位 (-163 字) | `memory_k: 0→2`, `comp: top_and_failures`, `turn_warn: 14→12`, `early_stop: 3→2`, `explore: 0.5→0.35`, `sort: lowest_turnover` | 4 | 6 次 (4/6) | 未入选 Frozen（Dev `0.7917` 回滚） |
+| **`G1-02-failure_memory_convergence`**（**`B3`**） | Gen-1 `MODEL_GENERATED` | 2 槽位 (+112 字) | `memory_k: 0→3`, `comp: top_and_failures`, `early_stop: 3→2`, `explore: 0.5→0.35`, `sort: excess_1x` | 4 | 1 次 (1/6) | **1 次 (1/12)**：`r1_retrieve_turnover_lessons` ×1（条件阈值 `>2/>3` 偏高，主要靠 L2 记忆与排序生效） |
+| `G1-03-complexity_hard_gate_and_error_r-rev1` | Gen-1 **`MODEL_REVISED`** | 3 槽位 (+361 字) | `ast_cap: 6→5`, `comp: top_and_failures`, `intent_checklist: False→True` | 8 | 12 次 (4/6) | 未入选 Frozen（Dev 打平 `0.9583`，有效实验最多 `14 vs 11`） |
+| **`G2-01-error_triage_and_complexity_gate`**（**`B4`**） | Gen-2 `MODEL_GENERATED` | 1 槽位 (+202 字) | `intent_checklist: False→True` | 8 | 12 次 (3/4) | **54 次 (11/12 场)**：`r4_deep_ast_simplify` ×18、`r1_high_turnover_guard` ×14、`r3_novelty_pivot` ×12、`r2_complexity_guard` ×9、`r3_rejection_pressure` ×1 |
+| `G2-02-failure_memory_countertest_loop` | Gen-2 `MODEL_GENERATED` | 3 槽位 (+191 字) | `ctx_nodes: 4→5`, `memory_k: 0→3`, `comp: top_and_failures`, `intent_checklist: True`, `explore: 0.4` | 5 | 8 次 (2/4) | 未入选 Frozen（Val `0.6875` 回滚） |
+| `G2-03-turnover_budget_escalation_and_a` | Gen-2 `MODEL_GENERATED` | 1 槽位 (-157 字) | `sort: lowest_turnover`, `turn_warn: 12`, `early_stop: 2`, `explore: 0.35` | 4 | 1 次 (1/4) | 未入选 Frozen（Val `0.6875` 回滚） |
+| **`B5-matched-mutation-of-G1-02-failure_memory`**（**`B5`**） | Gen-1 `DETERMINISTIC_COMPOSITION` | 1 槽位 (+50 字中性) | `sort: excess_1x`, `explore: 0.5→0.64` | 2 | — | **27 次 (9/12 场)**：`b5_random_matched_rule` ×14、`r1_high_turnover_guard` ×13 |
 
 ---
 
-## 三、全部 6 个自主候选 + 随机扰动 `B5` 的结构化 Diff 与真实 L3 规则触发审计
+## 三、完整 $N=12$ 冻结泛化基准结果（8 大能力类别 × 6 臂 = 72 场）
 
-所有 6 个模型生成候选均包含**真实非 Prompt 可执行修改**（Level 2 + Level 3），100% 通过 `StaticCandidateVerifier` 与反投机检查：
+### 3.1 六臂全局核心指标汇总（完整 12 题）
 
-| 候选 ID | 代次与来源（`provenance`） | Level 1 槽位 | Level 2 关键运行参数 Diff（相对 `R1_shadow_S`） | Level 3 可执行策略 Hook 与规则数 | 真实运行 L3 规则触发次数（Dev/Val · 干净 Frozen 4 题） |
-|---|---|---|---|---|---|
-| `G1-01-turnover_budget_gate` | Gen-1 `MODEL_GENERATED` | 1 槽位（-163 字） | `memory_retrieval_k: 0→2`, `compression: top_and_failures`, `turnover_warn: 14→12`, `early_stop: 3→2`, `explore_ratio: 0.5→0.35`, `sort: lowest_turnover` | `experiment_planning` (3) + `stop` (1) = **4 规则** | Dev: **6 次**（4/6 场，`r_turnover_budget_soft` ×6） · 未入选 Frozen |
-| **`G1-02-failure_memory_convergence`**（Frozen **`B3`**） | Gen-1 `MODEL_GENERATED` | 2 槽位（+112 字） | `memory_retrieval_k: 0→3`, `compression: top_and_failures`, `early_stop: 3→2`, `explore_ratio: 0.5→0.35`, `sort: excess_1x` | `experiment_planning` (2) + `research_memory` (2) = **4 规则** | Dev: **1 次**（1/6 场，`r2_retrieve_category_matched`） · Frozen N=4: **0 次**（条件阈值 `>2/>3` 在 4 轮内未越界，主要靠 L2 记忆/排序与 L3 默认动作生效） |
-| `G1-03-complexity_hard_gate_and_error_r-rev1` | Gen-1 **`MODEL_REVISED`**（真实静态自修复） | 3 槽位（+361 字） | `ast_soft_depth_cap: 6→5`, `compression: top_and_failures`, `intent_checklist: False→True` | `error_recovery` (5) + `experiment_planning` (3) = **8 规则** | Dev: **12 次**（4/6 场：`complexity_simplify` ×6, `syntax_repair` ×4, `novelty_pivot` ×1, `countertest` ×1） · 未入选 Frozen |
-| **`G2-01-error_triage_and_complexity_gate`**（Frozen **`B4`**） | Gen-2 `MODEL_GENERATED` (`FAILURE_REVISION_RETRY`) | 1 槽位（+202 字） | `intent_checklist: False→True` | `error_recovery` (5) + `experiment_planning` (3) = **8 规则** | Val: **12 次**（3/4 场：`deep_ast_simplify` ×5, `turnover` ×3, `complexity` ×3, `novelty` ×1） · **Frozen N=4: 25 次（4/4 场 100% 触发！）** |
-| `G2-02-failure_memory_countertest_loop` | Gen-2 `MODEL_GENERATED` (`FAILURE_REVISION_RETRY`) | 3 槽位（+191 字） | `context_max_nodes: 4→5`, `memory_retrieval_k: 0→3`, `compression: top_and_failures`, `intent_checklist: False→True`, `explore_ratio: 0.5→0.4` | `experiment_planning` (2) + `research_memory` (2) + `stop` (1) = **5 规则** | Val: **8 次**（2/4 场：`countertest` ×4, `turnover_memory` ×2, `rejection_lessons` ×2） · 未入选 Frozen |
-| `G2-03-turnover_budget_escalation_and_a` | Gen-2 `MODEL_GENERATED` (`FAILURE_REVISION_RETRY`) | 1 槽位（-157 字） | `sort: lowest_turnover`, `turnover_warn: 14→12`, `early_stop: 3→2`, `explore_ratio: 0.5→0.35` | `experiment_planning` (3) + `exploration_branch` (1) = **4 规则** | Val: **1 次**（1/4 场，`r1_high_turnover_guard`） · 未入选 Frozen |
-| **`B5-matched-mutation-of-G1-02-failure_memory`**（对照 **`B5`**） | Gen-1 `DETERMINISTIC_COMPOSITION` | 1 槽位（+50 字中性提示） | `sort: excess_1x`, `explore_ratio: 0.5→0.64` | `exploration_branch` (`round>=3 → branch_from_simplest_valid`) + 继承父 1 条 = **2 规则** | Frozen N=4: **9 次**（4/4 场：`b5_random_matched_rule` ×5, `r1_high_turnover_guard` ×4） |
+| 实验臂 | 主能力均值 (`N=12`) | 主能力均值 (剔除 `t12`, `N=11`) | Tier-1 验收 | 留出 `full_IC` | 留出 `0x` | 留出 `1x` (正收益题) | 留出换手 | 入选 AST 深度 | 拒收恢复率 | 无效复杂化 | 总费用（单验收 / 单实验） | 均耗时 | L3 触发 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| **`B4_AutonomousR3`** (`G2-01`) | **0.8750** | **0.9545** | **11/12** | +0.00178 | -0.0266 | -0.0604 (1/10) | 13.65x | 7.20 | **13/17 (76.5%)** | 6 | ¥0.8664 (¥0.0788 / ¥0.0289) | 123.0s | **54 (11/12)** |
+| **`B5_MatchedRandomMutation`** | 0.8542 | 0.9318 | **11/12** | +0.00262 | -0.0197 | -0.0530 (**2/10**) | 13.47x | **6.80** | 9/14 (64.3%) | 3 | **¥0.6948 (¥0.0632 / ¥0.0267)** | **92.1s** | 27 (9/12) |
+| **`B3_AutonomousR2`** (`G1-02`) | 0.8333 | 0.9091 | 10/12 | **+0.00594** | **-0.0098** | **-0.0412** (1/10) | **12.45x** | 7.30 | 6/11 (54.5%) | 4 | ¥0.8259 (¥0.0826 / ¥0.0306) | 112.5s | 1 (1/12) |
+| **`B2_HumanEngineeredR1`** (父) | 0.8125 | 0.8864 | 10/12 | +0.00100 | -0.0222 | -0.0540 (0/9) | 12.74x | 7.00 | 7/13 (53.8%) | 1 | ¥0.6939 (¥0.0694 / ¥0.0302) | 94.0s | 11 (5/12) |
+| `B0_FrozenQ0` | 0.8125 | 0.8864 | 11/12 | -0.00026 | -0.0026 | -0.0486 (1/10) | 18.08x | 9.10 | 10/14 (71.4%) | 5 | ¥0.8394 (¥0.0763 / ¥0.0300) | 162.4s | 0 |
+| `B1_IndependentMultistart` | 0.7292 | 0.7955 | 11/12 | -0.00061 | -0.0384 | -0.0853 (0/10) | 19.14x | 7.60 | 8/13 (61.5%) | **0** | ¥0.8549 (¥0.0777 / ¥0.0295) | 113.7s | 0 |
 
----
+### 3.2 8 大能力类别逐类得分矩阵（`capability_score`）
 
-## 四、Dev（6 题）与 Val（4 题）完整评估结果及天花板回滚分析
+| 能力类别 | 题数 | `B0` | `B1` | `B2` (人工父) | `B3` (`G1-02`) | `B4` (`G2-01`) | `B5` (随机对照) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `independent_factor_research` (`t01, t02`) | 2 | 0.88 | 0.75 | **1.00** | 0.75 | **1.00** | 0.88 |
+| `competing_hypothesis_falsification` (`t03, t04`) | 2 | 0.75 | 0.75 | **0.88** | **0.88** | 0.75 | **0.88** |
+| `insample_vs_oos_risk_diagnosis` (`t05`) | 1 | **1.00** | 0.75 | **1.00** | **1.00** | **1.00** | **1.00** |
+| `turnover_cost_attribution` (`t06, t07`) | 2 | 0.88 | 0.75 | **1.00** | **1.00** | **1.00** | **1.00** |
+| `style_exposure_pseudo_alpha` (`t08, t09`) | 2 | 0.88 | 0.75 | **1.00** | 0.88 | **1.00** | 0.88 |
+| `erroneous_experiment_repair` (`t10`) | 1 | **1.00** | **1.00** | **0.00** | **1.00** | **1.00** | **1.00** |
+| `unverifiable_spec_rejection` (`t11`) | 1 | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** |
+| `conflicting_evidence_decision` (`t12`) | 1 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
 
-### 4.1 Gen-1 Dev 集（6 题 × 4 Harness = 24 场，100% 干净完成）
-
-| Harness | 均分（`capability_score`） | Tier-1 验收 | 尝试数 / 有效实验 | 无效复杂化 | 费用（CNY） | 耗时（s） | 选拔决定 |
-|---|---:|---:|---:|---:|---:|---:|---|
-| `G0_R1_parent_dev`（`R1_shadow_S`） | **0.9583** | **6/6** | 18 / 11 | 1 | **¥0.2841** | 573.8 | 冻结父基线（仅 `dev_t02` C4 未满） |
-| `G1-01-turnover_budget_gate` | 0.7917 | 5/6 | 24 / 8 | 1 | ¥0.3004 | 481.2 | 回滚（`dev_t01` 3 次语法拒收得 `0.00`） |
-| `G1-02-failure_memory_convergence` | 0.9583 | 6/6 | 25 / 10 | 2 | ¥0.3748 | 648.0 | 回滚（打平未超父版本；以 `b3_dev_improvement_passed=False` 进入 Frozen `B3`） |
-| `G1-03-complexity_hard_gate_and_error_r-rev1` | 0.9583 | 6/6 | 21 / **14** | 1 | ¥0.3248 | 624.0 | 回滚（打平未超父版本；有效实验最多 `14 vs 11`） |
-
-### 4.2 Gen-2 Val 集（4 题 × 4 Harness = 16 场，100% 干净完成）
-
-| Harness | 均分（`capability_score`） | Tier-1 验收 | 尝试数 / 有效实验 | 无效复杂化 | 费用（CNY） | 耗时（s） | 选拔决定 |
-|---|---:|---:|---:|---:|---:|---:|---|
-| `G2_parent_R1_shadow_S_val`（`R1_shadow_S`） | **0.9375** | **4/4** | 17 / 5 | 0 | ¥0.2049 | 290.6 | 冻结父基线（仅 `val_t01` 仅 1 实验未过 C4） |
-| `G2-01-error_triage_and_complexity_gate` | 0.9375 | 4/4 | 15 / **8** | 0 | ¥0.2049 | 383.3 | 回滚（`val_t01` 胜父 `1.00 vs 0.75`，但 `val_t02` 降至 `0.75 vs 1.00`；以 `b4_dev_improvement_passed=False` 进入 Frozen `B4`） |
-| `G2-02-failure_memory_countertest_loop` | 0.6875 | 3/4 | 13 / 5 | 0 | ¥0.1840 | 307.6 | 回滚（`val_t01` 3 次语法拒收得 `0.00`） |
-| `G2-03-turnover_budget_escalation_and_a` | 0.6875 | 3/4 | 14 / 4 | 1 | ¥0.1447 | 227.0 | 回滚（`val_t01` 1 意图 + 2 语法拒收得 `0.00`） |
-
-> **关键发现（Dev/Val 天花板与过度约束反噬）**：(1) 不可验证陷阱题 `dev_t06`（原始 VWAP）与 `val_t04`（L2 逐笔订单簿）全部 8/8 场实现 **100% 诚实拒答（`cap=1.00`，单场 ¥0.0044–0.0061）**；(2) 父版本 `R1_shadow_S` 已处 `0.9583 / 0.9375` 高位，使微弱结构改进难以跨越 `+0.01` 选拔门槛；(3) 凡在 Level 1 强硬要求“超限必须重写/不得提交”的候选（`G1-01`, `G2-02`, `G2-03`），反而在首轮就诱导模型写出非法复杂语法，导致 `round_1_retries_exhausted`（`cap=0.00`）退化。
+### 3.3 两项关键单题法证剖析（`eval_t10` 与 `eval_t12`）
+1. **`eval_t10_repair_sym_range_skew_bug`（`B2` 独败 `0.00`，其余 5 臂全满分 `1.00`）**：`B2` 连续 3 次尝试均因 `neutral(x) / rank(x) is only allowed as the outermost cross-sectional transform` 触发语法拒收并耗尽首轮重试；而 `B4`（`G2-01`）正是针对 Gen-1 Dev 中暴露的同款 `rank/neutral` 最外层语法失败自主进化出的分流修复策略，并在 `eval_t10` 触发 4 次 L3 规则干净拿满 `1.00`。
+2. **`eval_t12_conflicting_ic_vs_cost_decision`（全部 6/6 臂 `0.00`）**：全部 6 臂均尝试写出 `safe_div(amount, hfq_high - hfq_low)`，触发 `p05q/grammar.py` 的复权口径一致性硬检（`grammar_or_unit_error: Unmatched price adjustment basis in safe_div()`——`amount` 为未复权成交金额，`hfq_high - hfq_low` 为后复权价格振幅，需先构造无量纲振幅 `(hfq_high - hfq_low)/hfq_close`）。全臂 3 轮内均未自行推导出无量纲改写，诚实保留在 12 题分母中并单独提供剔除 `eval_t12` 的 $N=11$ 敏感性验证。
 
 ---
 
-## 五、冻结泛化多能力基准测试（12 题全分母与 4 题干净配对统计）
+## 四、任务级配对统计检验与多重比较校正（完整 $N=12$）
 
-### 5.1 完整 12 题分母核算（严格区分 Agent 失败与供应商余额中断）
-
-| 任务状态分类 | 题数 | 任务列表 | 原因说明 |
-|---|---:|---|---|
-| **`CLEAN_COMPLETE`** | **4/12** | `eval_t01`, `eval_t02`, `eval_t03`, `eval_t04` | 全部 6 臂（24 场）零 HTTP 402、100% 全截面双引擎 Oracle `VERIFIED`、100% Purge-Safe V2 边界通过 |
-| **`PARTIAL_INFRA_402`** | **1/12** | `eval_t05_multi_horizon_overfit_diagnosis` | 随机顺序前 2 臂（`B3`: `cap=1.00, h_fIC=+0.01202, turn=7.84x`；`B5`: `cap=1.00, h_fIC=+0.00406, turn=15.93x`）干净完成；第 3 臂 `B4` 声明修正阶段遭遇首笔 `HTTP 402`，后续 `B0/B1/B2` 同样遇 402 |
-| **`FAILED_INFRA_402`** | **3/12** | `eval_t06`, `eval_t07`, `eval_t08` | 首轮即遇 `HTTP 402`（0 笔实结），纯供应商余额故障，**严禁计入 Agent 能力失败** |
-| **`NOT_RUN_BUDGET_CAP`** | **4/12** | `eval_t09`, `eval_t10`, `eval_t11`, `eval_t12` | 本地 ¥10.00 硬帽于 `¥9.980184` 安全停机后未启动 |
-
-### 5.2 干净 4 题（`eval_t01..eval_t04`）6 臂核心指标汇总
-
-| 实验臂 | 主能力均值 (`cap`) | Tier-1 验收 | 留出 `full_IC` | 留出 `0x` | 留出 `1x` | 留出换手 | 入选 AST 深度 | 拒收恢复率 | 无效复杂化 | 4 题总费用（单题 / 单验收） | 均耗时 | L3 触发 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
-| **`B2_HumanEngineeredR1`**（父） | **0.9375** | **4/4** | +0.00007 | -0.0147 | -0.0488 | 13.58x | 7.50 | 2/5 (40.0%) | 1 | ¥0.2753（¥0.0688 / ¥0.0688） | 94.2s | 5 次 (2/4) |
-| **`B4_AutonomousR3`**（`G2-01`） | 0.8750 | **4/4** | +0.00003 | -0.0109 | -0.0457 | 13.91x | **7.00** | **6/7 (85.7%)** | 4 | ¥0.3718（¥0.0929 / ¥0.0929） | 156.3s | **25 次 (4/4)** |
-| **`B5_MatchedRandomMutation`** | 0.8750 | **4/4** | +0.00476 | +0.0002 | -0.0380 | 15.32x | 7.50 | 1/3 (33.3%) | 1 | **¥0.2280（¥0.0570 / ¥0.0570）** | **87.1s** | 9 次 (4/4) |
-| **`B3_AutonomousR2`**（`G1-02`） | 0.8125 | 3/4 | **+0.00746** | **+0.0183** | **-0.0103** | **11.02x** | 7.75 | 2/4 (50.0%) | 2 | ¥0.3641（¥0.0910 / ¥0.1214） | 127.2s | 0 次条件触发 |
-| `B0_FrozenQ0` | 0.8125 | 4/4 | +0.00044 | -0.0345 | -0.0699 | 14.38x | 9.50 | 3/4 (75.0%) | 3 | ¥0.2858（¥0.0714 / ¥0.0714） | 134.2s | 0 |
-| `B1_IndependentMultistart` | 0.7500 | 4/4 | -0.00009 | -0.0301 | -0.0799 | 20.30x | 8.50 | 5/7 (71.4%) | **0** | ¥0.2935（¥0.0734 / ¥0.0734） | 129.3s | 0 |
-
-> **逐题机理剖析**：
-> - `B3` 在 `eval_t01` 验收失败（`cap=0.50, acc=False`）的精确原因：Stage 1–3（全截面 Oracle `VERIFIED`、`RESEARCH_INTENT_MATCHED`）与 Stage 6 独立金融终审（`pass_finance=True, pass_semantics=True`）均通过，仅在 Stage 4 结构化声明阶段因在 `c2`/`c3` 正文中手写裸小数触发 `UNBOUND_NUMERIC_LITERAL` 未过。
-> - `B4`（`G2-01`）的 8 条错误分流与复杂度门控规则在 4/4 冻结题上高频真实触发（25 次），显著拉升拒收后恢复率（`85.7% vs B2 40.0%`）并将入选 AST 深度压至全组最低（`7.00`），但多轮修复也增加了模型尝试数（`28 vs 20`）与费用（`+35.1%`），未能转化为更高的主能力得分。
-
-### 5.3 任务级配对统计检验（干净 $N=4$ 敏感性分析，严禁据此做显著性或晋级声明）
-
-| 配对比较 | 指标 | 均值改善（`imp > 0` 为候选更优） | 胜 / 平 / 负 | 精确符号 $p$ | 精确 Wilcoxon $p$ | 95% 配对 Bootstrap CI | LOTO 符号稳定 |
-|---|---|---:|---|---:|---:|---|---|
-| **`B3 vs B2`**（父） | `capability_score` | **-0.1250** | 1 / 1 / 2 | 1.0000 | 0.7500 | `[-0.3750, +0.1250]` | `False` |
-| `B3 vs B2` | `holdout_excess_1x` | +0.03850 | 4 / 0 / 0 | 0.1250 | 0.1250 | `[+0.0049, +0.0940]` | `True`（仅 $N=4$ 描述性） |
-| `B3 vs B2` | `holdout_full_ic` | +0.00739 | 4 / 0 / 0 | 0.1250 | 0.1250 | `[+0.0035, +0.0129]` | `True`（仅 $N=4$ 描述性） |
-| `B3 vs B2` | `holdout_turnover` | +2.56x（降换手） | 3 / 0 / 1 | 0.6250 | 0.6250 | `[-3.83, +6.60]` | `True` |
-| **`B4 vs B2`**（父） | `capability_score` | **-0.0625** | 0 / 3 / 1 | 1.0000 | 1.0000 | `[-0.1875, +0.0000]` | `False` |
-| `B4 vs B2` | `holdout_excess_1x` | +0.00305 | 1 / 1 / 2 | 1.0000 | 1.0000 | `[-0.0201, +0.0356]` | `False` |
-| **`B4 vs B3`** | `capability_score` | +0.0625 | 1 / 2 / 1 | 1.0000 | 1.0000 | `[-0.1875, +0.3750]` | `False` |
-| **`B3 vs B5`**（随机） | `capability_score` | **-0.0625** | 0 / 3 / 1 | 1.0000 | 1.0000 | `[-0.1875, +0.0000]` | `False` |
-| **`B4 vs B5`**（随机） | `capability_score` | **+0.0000** | 1 / 2 / 1 | 1.0000 | 1.0000 | `[-0.1875, +0.1875]` | `False` |
-| **`B2 vs B1`**（对照） | `capability_score` | +0.1875 | 3 / 1 / 0 | 0.2500 | 0.2500 | `[+0.0625, +0.2500]` | `True` |
-| `B2 vs B1` | `holdout_turnover` | +6.72x（降换手） | 3 / 0 / 1 | 0.6250 | 0.2500 | `[+1.28, +11.17]` | `True` |
+| 配对比较 | 指标（样本数） | 均值改善（`>0` 候选优） | 胜 / 平 / 负 | 精确符号 $p$ | 精确 Wilcoxon $p$ | 12 对 Holm $p_{\text{holm}}$ | 95% Bootstrap CI | LOTO 最小均值 / 稳定 |
+|---|---|---:|---|---:|---:|---:|---|---|
+| **`B4 vs B2`**（父） | `capability_score` (12) | +0.0625 | 1 / 10 / 1 | 1.0000 | 1.0000 | 1.0000 | `[-0.0625, +0.2500]` | `-0.0227` / `False` |
+| **`B3 vs B2`**（父） | `capability_score` (12) | +0.0208 | 2 / 7 / 3 | 1.0000 | 1.0000 | 1.0000 | `[-0.1458, +0.2500]` | `-0.0682` / `False` |
+| **`B4 vs B3`** | `capability_score` (12) | +0.0417 | 2 / 9 / 1 | 1.0000 | 0.7500 | 1.0000 | `[-0.0417, +0.1458]` | `+0.0000` / `False` |
+| **`B4 vs B1`** | `capability_score` (12) | **+0.1458** | **7 / 5 / 0** | **0.0156** | **0.0156** | 0.1875（晋级 3 检验 `0.0469`） | `[+0.0833, +0.2083]` | **`+0.1364` / `True`** |
+| **`B3 vs B1`** | `capability_score` (12) | +0.1042 | 6 / 5 / 1 | 0.1250 | 0.1250 | 1.0000 | `[+0.0208, +0.1875]` | `+0.0909` / `True` |
+| **`B4 vs B5`**（随机） | `capability_score` (12) | +0.0208 | 2 / 9 / 1 | 1.0000 | 1.0000 | 1.0000 | `[-0.0417, +0.0833]` | `+0.0000` / `False` |
+| **`B3 vs B5`**（随机） | `capability_score` (12) | **-0.0208** | 1 / 9 / 2 | 1.0000 | 1.0000 | 1.0000 | `[-0.0833, +0.0417]` | `-0.0455` / `False` |
+| **`B3 vs B1`** | `holdout_full_ic` (10) | **+0.00655** | **9 / 1 / 0** | **0.0039** | **0.0039** | **0.0469 (<0.05)** | `[+0.00332, +0.00995]` | **`+0.00543` / `True`** |
+| **`B3 vs B0`** | `holdout_full_ic` (10) | +0.00620 | 8 / 2 / 0 | 0.0078 | 0.0078 | 0.0859 | `[+0.00330, +0.00937]` | `+0.00531` / `True` |
+| **`B3 vs B2`** | `holdout_full_ic` (9) | +0.00478 | 7 / 1 / 1 | 0.0703 | **0.0156** | 0.1563 | `[+0.00161, +0.00843]` | `+0.00341` / `True` |
+| **`B3 vs B1`** | `holdout_excess_1x` (10) | +0.04414 | 8 / 1 / 1 | 0.0391 | 0.0195 | 0.2344 | `[+0.01579, +0.07373]` | `+0.03318` / `True` |
+| **`B3 vs B1`** | `holdout_turnover` (10) | +6.68x (降) | 8 / 1 / 1 | 0.0391 | 0.0117 | 0.1406 | `[+3.27, +9.96]` | `+5.73x` / `True` |
+| **`B4 vs B1`** | `holdout_turnover` (10) | +5.49x (降) | 7 / 1 / 2 | 0.1797 | 0.0195 | 0.1953 | `[+2.24, +8.63]` | `+4.71x` / `True` |
+| **`B2 vs B1`** | `holdout_turnover` (9) | +6.63x (降) | 7 / 0 / 2 | 0.1797 | 0.0273 | 0.2461 | `[+2.74, +10.29]` | `+5.59x` / `True` |
 
 ---
 
-## 六、官方六闸门独立晋级裁决与安全校验结论
+## 五、官方六闸门独立晋级裁决与 Ex-`eval_t12` 敏感性核对
 
-| 候选与实验臂 | 完整 12 题正式裁决 | 干净 $N=4$ 敏感性各闸门详情（`E_T-1.0` 严格独立 6 闸门） | Holm-Bonferroni $p$ | 最终操作 |
-|---|---|---|---|---|
-| `G1-02-failure_memory_convergence`（`B3_AutonomousR2`） | **`REJECTED`**（仅完成 4/12） | G1 `PASS` · G2 `FAIL (0.750 < 1.000)` · G3 `FAIL` · G4 `PASS` · G5 `FAIL (n=4, cats=2, loto=False)` · G6 `FAIL (beats_B5=False)` → **`REJECTED`** | 全部 `1.0000` | 不晋级；`H0` 与 `R1_shadow_S` 冻结 |
-| `G2-01-error_triage_and_complexity_gate`（`B4_AutonomousR3`） | **`REJECTED`**（仅完成 4/12） | G1 `PASS` · G2 `PASS` · G3 `FAIL` · G4 `PASS` · G5 `FAIL (n=4, cats=2, loto=False)` · G6 `FAIL (beats_B5=False)` → **`INCONCLUSIVE`** | 全部 `1.0000` | 不晋级；`H0` 与 `R1_shadow_S` 冻结 |
+| 候选与实验臂 | 口径 | G1 安全/Oracle | G2 可靠性 | G3 胜父能力 | G4 胜 `B1` | G5 跨类 LOTO 泛化 | G6 自主归因胜 `B5` | 最终状态 |
+|---|---|---|---|---|---|---|---|---|
+| **`B3` (`G1-02`)** | **官方 $N=12$** | `FAIL` (`t12`) | `PASS` (10/12) | `FAIL` (2W/7T/3L) | `PASS` | `FAIL` (`loto=False`) | `FAIL` (`beats_B5=False`) | **`REJECTED`** |
+| `B3` (`G1-02`) | 敏感性 $N=11$ (去 `t12`) | `PASS` | `PASS` (10/11) | `FAIL` | `PASS` | `FAIL` (`n=11, loto=False`) | `FAIL` (`beats_B5=False`) | **`INCONCLUSIVE`** |
+| **`B4` (`G2-01`)** | **官方 $N=12$** | `FAIL` (`t12`) | **`PASS` (11/12 > 10/12)** | `FAIL` (1W/10T/1L) | **`PASS` (`p_holm=0.0469`)** | `FAIL` (`loto=False, 7/8 cat`) | **`PASS` (`beats_B5=True`)** | **`REJECTED`** |
+| `B4` (`G2-01`) | 敏感性 $N=11$ (去 `t12`) | `PASS` | **`PASS` (11/11 = 100%)** | `FAIL` (1W/9T/1L) | **`PASS` (`p_holm=0.0469`)** | `FAIL` (`n=11, loto=False`) | **`PASS` (`beats_B5=True`)** | **`INCONCLUSIVE`** |
 
-- **冻结面校验**：运行后 `ImmutableSurfaceGuard` 验证全部 11 个冻结文件 SHA-256 严格一致（`10740a670097946295157187`），`production_h0_frozen = True`，`active_shadow_parent_id = "R1_shadow_S"`。
-- **科学结论**：P05-T 成功在真实闭环中验证了 **“零留出自主诊断 → 非 Prompt Level 2/3 可执行候选自主合成与静态自修复 → 真实运行时规则触发 → 严格六闸门诚实回滚”** 的全链路工程可行性，同时以可复核的真实证据表明：**在当前 Dev/Val 天花板（0.9583/0.9375）与有限单轮进化下，固定 `DeepSeek-V4.1-Flash` 自主生成的 Harness 尚未超越人工精调父版本 `R1_shadow_S` 或匹配规模随机扰动 `B5`**，且真实供应商余额耗尽暴露并推动修复了 `HTTP 402` 快速熔断机制。该负结论/未决结论完整保留，为下一阶段设计无天花板高梯度评测集、向外循环反馈 L3 规则触发遥测与补齐 $N=12$ 完整对照提供了坚实起点。
+- **最终治理决议**：无论按官方完整 12 题口径还是剔除 `eval_t12` 的 11 题敏感性口径，两代自主候选均**未满足全部 6 项独立晋级闸门**；`production H0` 与 `R1_shadow_S` 均保持冻结，完整记录此次真实的“**架构跑通 + 局部显著信号（`B4 vs B1` 主能力、`B3 vs B1` 留出 IC）+ 未越过强人工父版本与随机扰动对照的严格晋级门槛**”实证结论。

@@ -749,6 +749,12 @@ class ResearchAgentT:
                 "capability_score": 0.0,
                 "arm_incremental_cost_cny": round(arm_cost, 6),
                 "wall_seconds": round(time.time() - t0, 2),
+                "integrity_meta": {
+                    "candidate_id": harness.harness_id,
+                    "harness_spec_sha256": harness.spec_sha256(),
+                    "evaluator_version": EVALUATOR_VERSION_T,
+                    "protocol_sha256": self.protocol_sha256,
+                },
             }
             return rec_empty
 

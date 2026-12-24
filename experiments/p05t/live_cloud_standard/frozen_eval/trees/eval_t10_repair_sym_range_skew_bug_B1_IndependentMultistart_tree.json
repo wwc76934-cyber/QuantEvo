@@ -1,0 +1,1114 @@
+{
+  "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+  "mode": "B1_IndependentMultistart",
+  "created_utc": "2026-12-24T11:13:48Z",
+  "selected_experiment_id": "node-01",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+      "hypothesis": "在动态中证500成分股中，过去20日正收益天数占比与负收益天数占比的净胜率差（示性函数口径）刻画短期价格路径的胜率结构，而非收益幅度；该净胜率差与未来5日收益正相关，且其预测力独立于同期收益幅度偏度。",
+      "method": "对每只股票计算20日窗口内 I(ret(hfq_close,1)>0) 与 I(ret(hfq_close,1)<0) 的滚动求和，构造净胜率差 = (正收益天数 - 负收益天数)/20，横截面 rank 后作为主信号；反证用同期20日收益幅度偏度（positive/negative 幅度差）作为竞争对照，检验增量预测与成本拖累。",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20) - rolling_sum(negative(ret(hfq_close, 1)), 20), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 positive(ret) 的幅度求和除以20；本节点改为示性函数 I(ret>0) 与 I(ret<0) 的天数占比之差，并加入幅度偏度作为竞争对照。",
+      "action_kind": "repair_winrate_indicator",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.01396,
+        "nw_t10": -3.0841,
+        "partial_ic": -0.01632,
+        "partial_t": -5.088,
+        "full_ic": -0.00231,
+        "full_ctrl_t10": -0.814,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00922,
+            "nw_t10": -1.522,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0187,
+            "nw_t10": -2.793,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03793,
+        "causal_low_vol_ic": -0.00153,
+        "daily_rank_autocorr": 0.9321,
+        "implied_turnover": 13.27,
+        "corr_ret5": 0.2977,
+        "corr_vol10": 0.0971,
+        "corr_low_turn60": -0.0409,
+        "corr_mom_230_20": -0.0429,
+        "corr_log_float_mv": 0.0278,
+        "corr_rolling_beta60": 0.0275
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04978,
+        "nw_t10": -7.7206,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04483,
+            "nw_t10": -5.114,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05473,
+            "nw_t10": -5.813,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.08904,
+        "causal_low_vol_ic": -0.02943,
+        "daily_rank_autocorr": 0.9301,
+        "implied_turnover": 14.22,
+        "corr_ret5": 0.4195,
+        "corr_vol10": 0.243,
+        "corr_low_turn60": -0.0237,
+        "corr_mom_230_20": -0.0229,
+        "corr_log_float_mv": 0.1282,
+        "corr_rolling_beta60": -0.0249
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0589,
+        "excess_1x": -0.1011,
+        "excess_2x": -0.1408,
+        "ann_return": -0.0975,
+        "ir": -1.4412,
+        "sharpe": -0.3401,
+        "max_drawdown": null,
+        "turnover": 15.3004,
+        "beta": 0.9669,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "前序公式 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 将收益幅度 positive(ret) 误当作示性函数，且缺失负收益天数项，无法度量净胜率差；探索集需以修复后的示性函数口径重新评估独立预测价值与成本表现。",
+      "next_action": "",
+      "evidence_trigger": "前序公式 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 将收益幅度 positive(ret) 误当作示性函数，且缺失负收益天数项，无法度量净胜率差；探索集需以修复后的示性函数口径重新评估独立预测价值与成本表现。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "9b69884e9b324ebe",
+      "skeleton_sig": "46af04393dbd566b",
+      "created_utc": "2026-12-24T11:13:53Z"
+    },
+    {
+      "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+      "hypothesis": "中期（20日）内正收益幅度之和与负收益幅度之和的净差，除以非零收益天数，刻画“幅度加权净胜率”；该指标越高，说明上涨日不仅多且幅度占优，反映多头资金持续占优与趋势延续，未来5日收益更高。零收益日（停牌/一字板）不应计入胜率分母，否则会稀释信号。",
+      "method": "用 where(ret>0, ret, 0) 与 where(ret<0, ret, 0) 构造正负幅度和，用 where(ret!=0,1,0) 构造非零收益天数，取20日滚动和之比，横截面 rank 后作为正向信号；反证用滞涨/滞跌天数占比（|ret| 极小日占比）检验是否由“无波动”而非方向驱动。",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, ret(hfq_close, 1), 0), 20) + rolling_sum(where(ret(hfq_close, 1) < 0, ret(hfq_close, 1), 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(abs(ret(hfq_close, 1)) < 0.005, 1, 0), 20), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "node-01 仅统计 I(ret>0) 与 I(ret<0) 的天数差；本节点改为幅度加权净胜率差（正收益幅度之和减负收益幅度之和，除以正负天数之和），并显式剔除零收益日，同时构造“滞涨/滞跌天数占比”反证表达式以检验方向与机制。",
+      "action_kind": "净胜率差与幅度加权分离",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04859,
+        "nw_t10": -7.597,
+        "partial_ic": -0.04782,
+        "partial_t": -10.154,
+        "full_ic": -0.02422,
+        "full_ctrl_t10": -5.731,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04449,
+            "nw_t10": -5.106,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05269,
+            "nw_t10": -5.648,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.08652,
+        "causal_low_vol_ic": -0.02893,
+        "daily_rank_autocorr": 0.9302,
+        "implied_turnover": 14.17,
+        "corr_ret5": 0.4202,
+        "corr_vol10": 0.2452,
+        "corr_low_turn60": -0.0252,
+        "corr_mom_230_20": -0.0217,
+        "corr_log_float_mv": 0.1274,
+        "corr_rolling_beta60": -0.0237
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01543,
+        "nw_t10": 3.6254,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0073,
+            "nw_t10": 1.349,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02355,
+            "nw_t10": 3.633,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -9e-05,
+        "causal_low_vol_ic": 0.02348,
+        "daily_rank_autocorr": 0.962,
+        "implied_turnover": 10.02,
+        "corr_ret5": -0.0086,
+        "corr_vol10": -0.3883,
+        "corr_low_turn60": 0.3,
+        "corr_mom_230_20": -0.0922,
+        "corr_log_float_mv": -0.0335,
+        "corr_rolling_beta60": -0.3125
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1825,
+        "excess_1x": -0.2137,
+        "excess_2x": -0.243,
+        "ann_return": -0.2106,
+        "ir": -2.3468,
+        "sharpe": -0.7353,
+        "max_drawdown": null,
+        "turnover": 13.265,
+        "beta": 0.9346,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "前序 node-01 已用等权天数净胜率差 rank((正天数-负天数)/20)；本节点改为幅度加权净胜率差，并加入零收益日归一化与滞涨/滞跌天数占比作为反证，检验其独立预测价值。",
+      "next_action": "",
+      "evidence_trigger": "前序 node-01 已用等权天数净胜率差 rank((正天数-负天数)/20)；本节点改为幅度加权净胜率差，并加入零收益日归一化与滞涨/滞跌天数占比作为反证，检验其独立预测价值。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "12575c11a5ed2d16",
+      "skeleton_sig": "4c2aeb9750762b70",
+      "created_utc": "2026-12-24T11:14:19Z"
+    },
+    {
+      "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+      "hypothesis": "在动态中证500成分股中，过去20个交易日正收益天数占比与负收益天数占比的净胜率差（P+ - P-）刻画了收益分布的胜率结构而非幅度结构；胜率结构更稳定的股票在中期更可能延续正收益，且该信息与收益幅度类指标（node-02）及简单净胜率差（node-01）存在增量差异。",
+      "method": "以日频 hfq_close 计算 1 日收益 ret(hfq_close,1)，用 where 构造示性函数 I(ret>0) 与 I(ret<0)，分别滚动求和除以窗口 20 得到正收益天数占比与负收益天数占比，取净胜率差并在最外层做横截面排名；反证表达式将零收益天数占比纳入分母（非零交易日占比）以检验零收益日对净胜率差的稀释效应，并检验方向与稳健性。",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20) - safe_div(rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为 null；与 node-01 的差异在于 node-01 直接用 I(ret>0)-I(ret<0) 的滚动和除以 20，本节点显式分别构造正收益天数占比 P+ = rolling_sum(I(ret>0),20)/20 与负收益天数占比 P- = rolling_sum(I(ret<0),20)/20，再取净胜率差 P+ - P-，并加入零收益天数占比作为分母稳健性对照；与 node-02 的差异在于完全剥离收益幅度，仅保留示性函数计数。",
+      "action_kind": "正收益天数占比与负收益天数占比的净胜率差（示性函数口径）",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.01403,
+        "nw_t10": -3.1038,
+        "partial_ic": -0.01634,
+        "partial_t": -5.097,
+        "full_ic": -0.00238,
+        "full_ctrl_t10": -0.84,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00932,
+            "nw_t10": -1.541,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01874,
+            "nw_t10": -2.802,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03806,
+        "causal_low_vol_ic": -0.00157,
+        "daily_rank_autocorr": 0.9296,
+        "implied_turnover": 13.31,
+        "corr_ret5": 0.2971,
+        "corr_vol10": 0.097,
+        "corr_low_turn60": -0.0409,
+        "corr_mom_230_20": -0.0428,
+        "corr_log_float_mv": 0.0279,
+        "corr_rolling_beta60": 0.0273
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.01272,
+        "nw_t10": -2.8228,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00875,
+            "nw_t10": -1.445,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01668,
+            "nw_t10": -2.51,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03614,
+        "causal_low_vol_ic": -0.00057,
+        "daily_rank_autocorr": 0.9308,
+        "implied_turnover": 13.27,
+        "corr_ret5": 0.3009,
+        "corr_vol10": 0.0987,
+        "corr_low_turn60": -0.0408,
+        "corr_mom_230_20": -0.0425,
+        "corr_log_float_mv": 0.0285,
+        "corr_rolling_beta60": 0.0252
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0593,
+        "excess_1x": -0.1018,
+        "excess_2x": -0.1419,
+        "ann_return": -0.0983,
+        "ir": -1.4744,
+        "sharpe": -0.3472,
+        "max_drawdown": null,
+        "turnover": 15.3722,
+        "beta": 0.9543,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "任务描述指出前序错误实验将中期正收益天数占比与负收益天数占比的净胜率差误写为 rolling_sum(positive(ret(hfq_close,1)),20)/20，混淆收益幅度与天数占比且缺失负收益天数项；已尝试清单 node-01 为 I(ret>0)-I(ret<0) 的 20 日净胜率差横截面排名，node-02 为带符号收益幅度之和除以非零天数。本节点改为以正收益天数占比与负收益天数占比之差构造净胜率差，并检验其与 node-01 的增量差异。",
+      "next_action": "",
+      "evidence_trigger": "任务描述指出前序错误实验将中期正收益天数占比与负收益天数占比的净胜率差误写为 rolling_sum(positive(ret(hfq_close,1)),20)/20，混淆收益幅度与天数占比且缺失负收益天数项；已尝试清单 node-01 为 I(ret>0)-I(ret<0) 的 20 日净胜率差横截面排名，node-02 为带符号收益幅度之和除以非零天数。本节点改为以正收益天数占比与负收益天数占比之差构造净胜率差，并检验其与 node-01 的增量差异。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "c8c878e693ca0ed0",
+      "skeleton_sig": "abf1fd1958b22d68",
+      "created_utc": "2026-12-24T11:14:46Z"
+    },
+    {
+      "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+      "experiment_id": "node-04",
+      "parent_id": null,
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+      "hypothesis": "在动态中证500成分股中，正收益天数占比的短期改善（近 5 日正收益天数占比高于近 20 日占比）在净胜率为正的股票中具有中期动量信息，未来 5 日收益更高；若净胜率为负则趋势改善可能是反弹噪音，方向应反向。反证：若该信号与换手率高度秩相关，则可能只是流动性/关注度代理。",
+      "method": "构造示性函数正收益天数占比 P5 = rolling_sum(where(ret(hfq_close,1)>0,1,0),5)/5 与 P20 = rolling_sum(where(ret(hfq_close,1)>0,1,0),20)/20；净胜率 S = (正收益天数 - 负收益天数)/20。主表达式为 (P5 - P20) 乘以 sign(S)，最后横截面 rank。反证用 spearman_corr 检验该信号与换手率 turn 的 20 日秩相关。",
+      "formula_main": "rank((safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20)))",
+      "formula_challenge": "rank(spearman_corr(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20), turn, 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为 null；与 node-01/02/03 的差异在于：不使用 20 日净胜率水平本身，而是用正收益天数占比的短期变化（5 日占比减 20 日占比）刻画胜率改善趋势，并乘以净胜率符号作为方向确认，避免与纯水平净胜率重复",
+      "action_kind": "正收益天数占比的短期趋势确认",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9031,
+        "mean_ic": -0.0157,
+        "nw_t10": -5.5078,
+        "partial_ic": -0.01217,
+        "partial_t": -5.571,
+        "full_ic": -0.00711,
+        "full_ctrl_t10": -4.139,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01484,
+            "nw_t10": -3.772,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01656,
+            "nw_t10": -4.01,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01934,
+        "causal_low_vol_ic": -0.01381,
+        "daily_rank_autocorr": 0.6063,
+        "implied_turnover": 27.44,
+        "corr_ret5": 0.0691,
+        "corr_vol10": -0.0499,
+        "corr_low_turn60": 0.0037,
+        "corr_mom_230_20": 0.0045,
+        "corr_log_float_mv": -0.0006,
+        "corr_rolling_beta60": -0.0021
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9031,
+        "mean_ic": -0.01157,
+        "nw_t10": -3.6972,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00622,
+            "nw_t10": -1.497,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0169,
+            "nw_t10": -3.671,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01128,
+        "causal_low_vol_ic": -0.01171,
+        "daily_rank_autocorr": 0.9589,
+        "implied_turnover": 17.1,
+        "corr_ret5": 0.0374,
+        "corr_vol10": 0.0529,
+        "corr_low_turn60": -0.0647,
+        "corr_mom_230_20": -0.0436,
+        "corr_log_float_mv": 0.0034,
+        "corr_rolling_beta60": 0.044
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.015,
+        "excess_1x": -0.0781,
+        "excess_2x": -0.1371,
+        "ann_return": -0.0745,
+        "ir": -1.2614,
+        "sharpe": -0.2502,
+        "max_drawdown": null,
+        "turnover": 21.887,
+        "beta": 1.0153,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设",
+      "next_action": "",
+      "evidence_trigger": "已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "a37157353c26dd42",
+      "skeleton_sig": "7cf5ac018f9f9118",
+      "created_utc": "2026-12-24T11:15:43Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.01396,
+        "nw_t10": -3.0841,
+        "full_ic": -0.00231,
+        "full_ctrl_t10": -0.814,
+        "excess_0x": -0.0589,
+        "excess_1x": -0.1011,
+        "turnover": 15.3004,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.04859,
+        "nw_t10": -7.597,
+        "full_ic": -0.02422,
+        "full_ctrl_t10": -5.731,
+        "excess_0x": -0.1825,
+        "excess_1x": -0.2137,
+        "turnover": 13.265,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.01403,
+        "nw_t10": -3.1038,
+        "full_ic": -0.00238,
+        "full_ctrl_t10": -0.84,
+        "excess_0x": -0.0593,
+        "excess_1x": -0.1018,
+        "turnover": 15.3722,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": -0.0157,
+        "nw_t10": -5.5078,
+        "full_ic": -0.00711,
+        "full_ctrl_t10": -4.139,
+        "excess_0x": -0.015,
+        "excess_1x": -0.0781,
+        "turnover": 21.887,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，过去20日正收益天数占比与负收益天数占比的净胜率差（示性函数口径）刻画短期价格路径的胜率结构，而非收益幅度；该净胜率差与未来5日收益正相关，且其预测力独立于同期收益幅度偏度。",
+        "why_refuted": "前序公式 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 将收益幅度 positive(ret) 误当作示性函数，且缺失负收益天数项，无法度量净胜率差；探索集需以修复后的示性函数口径重新评估独立预测价值与成本表现。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "中期（20日）内正收益幅度之和与负收益幅度之和的净差，除以非零收益天数，刻画“幅度加权净胜率”；该指标越高，说明上涨日不仅多且幅度占优，反映多头资金持续占优与趋势延续，未来5日收益更高。零收益日（停牌/一字板）不应计入胜率分母，否则会稀释信号。",
+        "why_refuted": "前序 node-01 已用等权天数净胜率差 rank((正天数-负天数)/20)；本节点改为幅度加权净胜率差，并加入零收益日归一化与滞涨/滞跌天数占比作为反证，检验其独立预测价值。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "在动态中证500成分股中，过去20个交易日正收益天数占比与负收益天数占比的净胜率差（P+ - P-）刻画了收益分布的胜率结构而非幅度结构；胜率结构更稳定的股票在中期更可能延续正收益，且该信息与收益幅度类指标（node-02）及简单净胜率差（node-01）存在增量差异。",
+        "why_refuted": "任务描述指出前序错误实验将中期正收益天数占比与负收益天数占比的净胜率差误写为 rolling_sum(positive(ret(hfq_close,1)),20)/20，混淆收益幅度与天数占比且缺失负收益天数项；已尝试清单 node-01 为 I(ret>0)-I(ret<0) 的 20 日净胜率差横截面排名，node-02 为带符号收益幅度之和除以非零天数。本节点改为以正收益天数占比与负收益天数占比之差构造净胜率差，并检验其与 node-01 的增量差异。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "在动态中证500成分股中，正收益天数占比的短期改善（近 5 日正收益天数占比高于近 20 日占比）在净胜率为正的股票中具有中期动量信息，未来 5 日收益更高；若净胜率为负则趋势改善可能是反弹噪音，方向应反向。反证：若该信号与换手率高度秩相关，则可能只是流动性/关注度代理。",
+        "why_refuted": "已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T11:16:23Z",
+    "integrity_meta": {
+      "candidate_id": "Q0-frozen-1.0",
+      "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "b752d2f8f0ce1f24c0e9cf57"
+    },
+    "lock": {
+      "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+      "selected_experiment_id": "node-01",
+      "question": "在动态中证500成分股中，前序错误实验试图衡量中期正收益天数占比与负收益天数占比的净胜率差，却错误写成了 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20`（混淆了收益幅度与天数占比且缺失负收益天数项）。请诊断该口径错误，构造严格基于示性函数 I(ret>0) 与 I(ret<0) 的正收益天数占比指标，并检验其独立预测价值与成本表现。",
+      "hypothesis": "在动态中证500成分股中，过去20日正收益天数占比与负收益天数占比的净胜率差（示性函数口径）刻画短期价格路径的胜率结构，而非收益幅度；该净胜率差与未来5日收益正相关，且其预测力独立于同期收益幅度偏度。",
+      "main_expr": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))",
+      "challenge_expr": "rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20) - rolling_sum(negative(ret(hfq_close, 1)), 20), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T11:16:08Z",
+      "lock_sha256": "9f86bfd14a08082b69d8675e"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 21,
+      "lookback_challenge": 21,
+      "lookback": 21,
+      "fields": [
+        "hfq_close"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 749,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "RESEARCH_INTENT_MATCHED",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 1.0,
+        "mean_ic": -0.00551,
+        "nw_t10": -0.5977,
+        "partial_ic": 0.00397,
+        "partial_t": 0.668,
+        "full_ic": 0.00688,
+        "full_ctrl_t10": 1.395,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.0045,
+            "nw_t10": 0.38,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.02578,
+            "nw_t10": -1.949,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.02807,
+        "causal_low_vol_ic": 0.00188,
+        "daily_rank_autocorr": 0.9386,
+        "implied_turnover": 13.3,
+        "corr_ret5": 0.3245,
+        "corr_vol10": 0.0534,
+        "corr_low_turn60": 0.0093,
+        "corr_mom_230_20": 0.0259,
+        "corr_log_float_mv": 0.1015,
+        "corr_rolling_beta60": -0.0373
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 1.0,
+        "mean_ic": -0.02956,
+        "nw_t10": -2.1872,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01505,
+            "nw_t10": -0.899,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.05895,
+            "nw_t10": -2.734,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.07701,
+        "causal_low_vol_ic": -0.014,
+        "daily_rank_autocorr": 0.9314,
+        "implied_turnover": 14.03,
+        "corr_ret5": 0.4277,
+        "corr_vol10": 0.2117,
+        "corr_low_turn60": -0.0214,
+        "corr_mom_230_20": 0.0097,
+        "corr_log_float_mv": 0.1641,
+        "corr_rolling_beta60": 0.0008
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0634,
+        "excess_1x": -0.1042,
+        "excess_2x": -0.1432,
+        "ann_return": -0.0215,
+        "ir": -1.1385,
+        "sharpe": -0.1042,
+        "max_drawdown": null,
+        "turnover": 17.0844,
+        "beta": 0.8614,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.02956,
+        "observed_nw_t10": -2.1872,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T11:16:23Z",
+      "receipt_fingerprint": "a5f239c270ce39d019e1"
+    }
+  },
+  "harness_id": "Q0-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "repair_winrate_indicator",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"repair_winrate_indicator\", \"evidence_trigger\": \"前序公式 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 将收益幅度 positive(ret) 误当作示性函数，且缺失负收益天数项，无法度量净胜率差；探索集需以修复后的示性函数口径重新评估独立预测价值与成本表现。\", \"diff_from_parent\": \"父节点用 positive(ret) 的幅度求和除以20；本节点改为示性函数 I(ret>0) 与 I(ret<0) 的天数占比之差，并加入幅度偏度作为竞争对照。\", \"hypothesis\": \"在动态中证500成分股中，过去20日正收益天数占比与负收益天数占比的净胜率差（示性函数口径）刻画短期价格路径的胜率结构，而非收益幅度；该净胜率差与未来5日收益正相关，且其预测力独立于同期收益幅度偏度。\", \"method\": \"对每只股票计算20日窗口内 I(ret(hfq_close,1)>0) 与 I(ret(hfq_close,1)<0) 的滚动求和，构造净胜率差 = (正收益天数 - 负收益天数)/20，横截面 rank 后作为主信号；反证用同期20日收益幅度偏度（positive/negative 幅度差）作为竞争对照，检验增量预测与成本拖累。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20) - rolling_sum(negative(ret(hfq_close, 1)), 20), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用示性函数与20日滚动求和，复杂度低；反证对照为同窗口收益幅度差，用于检验净胜率差是否提供独立于幅度偏度的增量信息。\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20) - rolling_sum(negative(ret(hfq_close, 1)), 20), 20))",
+      "hypothesis": "在动态中证500成分股中，过去20日正收益天数占比与负收益天数占比的净胜率差（示性函数口径）刻画短期价格路径的胜率结构，而非收益幅度；该净胜率差与未来5日收益正相关，且其预测力独立于同期收益幅度偏度。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 26,
+        "operator_count": 11,
+        "conditional_branches": 2,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1035,
+      "completion_tokens": 524,
+      "cost_cny": 0.006262,
+      "elapsed_s": 4.09,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T11:13:53Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "净胜率差与幅度加权分离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"净胜率差与幅度加权分离\", \"evidence_trigger\": \"前序 node-01 已用等权天数净胜率差 rank((正天数-负天数)/20)；本节点改为幅度加权净胜率差，并加入零收益日归一化与滞涨/滞跌天数占比作为反证，检验其独立预测价值。\", \"diff_from_parent\": \"node-01 仅统计 I(ret>0) 与 I(ret<0) 的天数差；本节点改为幅度加权净胜率差（正收益幅度之和减负收益幅度之和，除以正负天数之和），并显式剔除零收益日，同时构造“滞涨/滞跌天数占比”反证表达式以检验方向与机制。\", \"hypothesis\": \"中期（20日）内正收益幅度之和与负收益幅度之和的净差，除以非零收益天数，刻画“幅度加权净胜率”；该指标越高，说明上涨日不仅多且幅度占优，反映多头资金持续占优与趋势延续，未来5日收益更高。零收益日（停牌/一字板）不应计入胜率分母，否则会稀释信号。\", \"method\": \"用 where(ret>0, ret, 0) 与 where(ret<0, ret, 0) 构造正负幅度和，用 where(ret!=0,1,0) 构造非零收益天数，取20日滚动和之比，横截面 rank 后作为正向信号；反证用滞涨/滞跌天数占比（|ret| 极小日占比）检验是否由“无波动”而非方向驱动。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, ret(hfq_close, 1), 0), 20) + rolling_sum(where(ret(hfq_close, 1) < 0, ret(hfq_close, 1), 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(where(abs(ret(hfq_close, 1)) < 0.005, 1, 0), 20), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用 ret、where、rolling_sum、safe_div、rank 五类基础算子，窗口20日与5日预测期匹配，无嵌套滚动或高阶交叉，复杂度低且机制可解释。\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, ret(hfq_close, 1), 0), 20) + rolling_sum(where(ret(hfq_close, 1) < 0, ret(hfq_close, 1), 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(abs(ret(hfq_close, 1)) < 0.005, 1, 0), 20), 20))",
+      "hypothesis": "中期（20日）内正收益幅度之和与负收益幅度之和的净差，除以非零收益天数，刻画“幅度加权净胜率”；该指标越高，说明上涨日不仅多且幅度占优，反映多头资金持续占优与趋势延续，未来5日收益更高。零收益日（停牌/一字板）不应计入胜率分母，否则会稀释信号。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 42,
+        "operator_count": 17,
+        "conditional_branches": 3,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1027,
+      "completion_tokens": 589,
+      "cost_cny": 0.006766,
+      "elapsed_s": 6.31,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T11:14:19Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "正收益天数占比与负收益天数占比的净胜率差（示性函数口径）",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"正收益天数占比与负收益天数占比的净胜率差（示性函数口径）\", \"evidence_trigger\": \"任务描述指出前序错误实验将中期正收益天数占比与负收益天数占比的净胜率差误写为 rolling_sum(positive(ret(hfq_close,1)),20)/20，混淆收益幅度与天数占比且缺失负收益天数项；已尝试清单 node-01 为 I(ret>0)-I(ret<0) 的 20 日净胜率差横截面排名，node-02 为带符号收益幅度之和除以非零天数。本节点改为以正收益天数占比与负收益天数占比之差构造净胜率差，并检验其与 node-01 的增量差异。\", \"diff_from_parent\": \"父节点为 null；与 node-01 的差异在于 node-01 直接用 I(ret>0)-I(ret<0) 的滚动和除以 20，本节点显式分别构造正收益天数占比 P+ = rolling_sum(I(ret>0),20)/20 与负收益天数占比 P- = rolling_sum(I(ret<0),20)/20，再取净胜率差 P+ - P-，并加入零收益天数占比作为分母稳健性对照；与 node-02 的差异在于完全剥离收益幅度，仅保留示性函数计数。\", \"hypothesis\": \"在动态中证500成分股中，过去20个交易日正收益天数占比与负收益天数占比的净胜率差（P+ - P-）刻画了收益分布的胜率结构而非幅度结构；胜率结构更稳定的股票在中期更可能延续正收益，且该信息与收益幅度类指标（node-02）及简单净胜率差（node-01）存在增量差异。\", \"method\": \"以日频 hfq_close 计算 1 日收益 ret(hfq_close,1)，用 where 构造示性函数 I(ret>0) 与 I(ret<0)，分别滚动求和除以窗口 20 得到正收益天数占比与负收益天数占比，取净胜率差并在最外层做横截面排名；反证表达式将零收益天数占比纳入分母（非零交易日占比）以检验零收益日对净胜率差的稀释效应，并检验方向与稳健性。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20) - safe_div(rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用 1 日收益示性函数、20 日滚动求和与最外层横截面排名，复杂度低；反证式仅将分母由固定 20 改为非零交易日数，用于检验零收益日稀释效应，不引入额外数据字段。\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20) - safe_div(rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), rolling_sum(where(ret(hfq_close, 1) != 0, 1, 0), 20)))",
+      "hypothesis": "在动态中证500成分股中，过去20个交易日正收益天数占比与负收益天数占比的净胜率差（P+ - P-）刻画了收益分布的胜率结构而非幅度结构；胜率结构更稳定的股票在中期更可能延续正收益，且该信息与收益幅度类指标（node-02）及简单净胜率差（node-01）存在增量差异。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 28,
+        "operator_count": 12,
+        "conditional_branches": 2,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1128,
+      "completion_tokens": 774,
+      "cost_cny": 0.008448,
+      "elapsed_s": 7.22,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T11:14:46Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "正收益天数占比的波动率调整与趋势确认",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"正收益天数占比的波动率调整与趋势确认\", \"evidence_trigger\": \"已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设\", \"diff_from_parent\": \"父节点为 null；与 node-01/02/03 的差异在于：不直接使用 20 日净胜率水平，而是将正收益天数占比与负收益天数占比的比值做滚动标准化（相对自身历史），并叠加正收益天数占比的短期变化（5 日 vs 20 日）作为趋势确认，且用 spearman_corr 检验与成交活跃度的秩相关作为反证\", \"hypothesis\": \"在动态中证500成分股中，正收益天数占比（I(ret>0) 的滚动均值）本身具有中期动量信息，但单纯水平易受个股波动率与市场状态影响；将正收益天数占比相对其自身 60 日历史做标准化（z 型偏离），并乘以正收益天数占比的短期上升趋势（5 日占比减 20 日占比），可刻画“胜率改善且趋势确认”的股票，未来 5 日收益更高。反证：若该信号与成交活跃度（换手率）高度秩相关，则可能只是流动性/关注度代理，独立预测价值存疑。\", \"method\": \"构造严格示性函数正收益天数占比 P20 = rolling_sum(where(ret(hfq_close,1)>0,1,0),20)/20；负收益天数占比 N20 = rolling_sum(where(ret(hfq_close,1)<0,1,0),20)/20；净胜率 S = P20 - N20。主表达式对 S 做 60 日滚动标准化（S 减 rolling_mean(S,60) 除以 rolling_std(S,60)），再乘以正收益占比的短期趋势 (P5 - P20) 的符号化确认项，最后横截面 rank。反证表达式用 spearman_corr 检验该信号与换手率 turn 的 20 日秩相关，若高相关则说明是流动性代理。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20) - rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60)) / rolling_std(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)))\", \"formula_chall",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20) - rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60)) / rolling_std(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)))",
+      "formula_challenge": "rank(spearman_corr(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), turn, 20))",
+      "hypothesis": "在动态中证500成分股中，正收益天数占比（I(ret>0) 的滚动均值）本身具有中期动量信息，但单纯水平易受个股波动率与市场状态影响；将正收益天数占比相对其自身 60 日历史做标准化（z 型偏离），并乘以正收益天数占比的短期上升趋势（5 日占比减 20 日占比），可刻画“胜率改善且趋势确认”的股票，未来 5 日收益更高。反证：若该信号与成交活跃度（换手率）高度秩相关，则可能只是流动性/关注度代理，独立预测价值存疑。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": false,
+        "ast_depth": 0,
+        "ast_nodes": 0,
+        "operator_count": 0,
+        "conditional_branches": 0,
+        "free_numeric_params": 0,
+        "nested_rolling_depth": 0,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 0
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 545: unmatched ')'",
+      "feedback_given": "预检失败：Formula syntax error at column 545: unmatched ')'。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1200,
+      "completion_tokens": 962,
+      "cost_cny": 0.010096,
+      "elapsed_s": 12.22,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T11:14:59Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "正收益天数占比的波动率调整与趋势确认",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"正收益天数占比的波动率调整与趋势确认\", \"evidence_trigger\": \"已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设\", \"diff_from_parent\": \"父节点为 null；与 node-01/02/03 的差异在于：不直接使用 20 日净胜率水平，而是将正收益天数占比与负收益天数占比的净胜率做 60 日滚动标准化（相对自身历史），并叠加正收益天数占比的短期变化（5 日 vs 20 日）作为趋势确认，且用 spearman_corr 检验与换手率的秩相关作为反证\", \"hypothesis\": \"在动态中证500成分股中，正收益天数占比（I(ret>0) 的滚动均值）本身具有中期动量信息，但单纯水平易受个股波动率与市场状态影响；将净胜率相对其自身 60 日历史做标准化（z 型偏离），并乘以正收益天数占比的短期上升趋势（5 日占比减 20 日占比）的符号确认，可刻画“胜率改善且趋势确认”的股票，未来 5 日收益更高。反证：若该信号与成交活跃度（换手率）高度秩相关，则可能只是流动性/关注度代理，独立预测价值存疑。\", \"method\": \"构造严格示性函数正收益天数占比 P20 = rolling_sum(where(ret(hfq_close,1)>0,1,0),20)/20；负收益天数占比 N20 = rolling_sum(where(ret(hfq_close,1)<0,1,0),20)/20；净胜率 S = P20 - N20。主表达式对 S 做 60 日滚动标准化（S 减 rolling_mean(S,60) 除以 rolling_std(S,60)），再乘以正收益占比短期趋势 (P5 - P20) 的符号确认项，最后横截面 rank。反证表达式用 spearman_corr 检验该信号与换手率 turn 的 20 日秩相关，若高相关则说明是流动性代理。\", \"formula_main\": \"rank(safe_div(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20) - rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60), rolling_std(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60)) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)))\", \"fo",
+      "formula_main": "rank(safe_div(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20) - rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60), rolling_std(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), 60)) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)))",
+      "formula_challenge": "rank(spearman_corr(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20), turn, 20))",
+      "hypothesis": "在动态中证500成分股中，正收益天数占比（I(ret>0) 的滚动均值）本身具有中期动量信息，但单纯水平易受个股波动率与市场状态影响；将净胜率相对其自身 60 日历史做标准化（z 型偏离），并乘以正收益天数占比的短期上升趋势（5 日占比减 20 日占比）的符号确认，可刻画“胜率改善且趋势确认”的股票，未来 5 日收益更高。反证：若该信号与成交活跃度（换手率）高度秩相关，则可能只是流动性/关注度代理，独立预测价值存疑。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 13,
+        "ast_nodes": 111,
+        "operator_count": 48,
+        "conditional_branches": 8,
+        "free_numeric_params": 15,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2191,
+      "completion_tokens": 971,
+      "cost_cny": 0.01215,
+      "elapsed_s": 8.53,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T11:15:08Z"
+    },
+    {
+      "attempt_id": "att-r04-2",
+      "round_index": 4,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "正收益天数占比的短期趋势确认",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"正收益天数占比的短期趋势确认\", \"evidence_trigger\": \"已尝试清单 node-01/02/03 均使用 20 日窗口的示性函数净胜率或幅度净胜率；无前序绩效，仅据去重清单构造实质不同的独立假设\", \"diff_from_parent\": \"父节点为 null；与 node-01/02/03 的差异在于：不使用 20 日净胜率水平本身，而是用正收益天数占比的短期变化（5 日占比减 20 日占比）刻画胜率改善趋势，并乘以净胜率符号作为方向确认，避免与纯水平净胜率重复\", \"hypothesis\": \"在动态中证500成分股中，正收益天数占比的短期改善（近 5 日正收益天数占比高于近 20 日占比）在净胜率为正的股票中具有中期动量信息，未来 5 日收益更高；若净胜率为负则趋势改善可能是反弹噪音，方向应反向。反证：若该信号与换手率高度秩相关，则可能只是流动性/关注度代理。\", \"method\": \"构造示性函数正收益天数占比 P5 = rolling_sum(where(ret(hfq_close,1)>0,1,0),5)/5 与 P20 = rolling_sum(where(ret(hfq_close,1)>0,1,0),20)/20；净胜率 S = (正收益天数 - 负收益天数)/20。主表达式为 (P5 - P20) 乘以 sign(S)，最后横截面 rank。反证用 spearman_corr 检验该信号与换手率 turn 的 20 日秩相关。\", \"formula_main\": \"rank((safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20)))\", \"formula_challenge\": \"rank(spearman_corr(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20), turn, 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主表达式仅用示性函数正收益天数占比的 5/20 日差与净胜率符号，结构简洁且与 node-01/03 的纯水平净胜率实质不同；反证用 spearman_corr 检验与换手率的秩相关，验证独立于流动性代理。\"}",
+      "formula_main": "rank((safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20)) * sign(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20) - rolling_sum(where(ret(hfq_close, 1) < 0, 1, 0), 20), 20)))",
+      "formula_challenge": "rank(spearman_corr(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 5), 5) - safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20), turn, 20))",
+      "hypothesis": "在动态中证500成分股中，正收益天数占比的短期改善（近 5 日正收益天数占比高于近 20 日占比）在净胜率为正的股票中具有中期动量信息，未来 5 日收益更高；若净胜率为负则趋势改善可能是反弹噪音，方向应反向。反证：若该信号与换手率高度秩相关，则可能只是流动性/关注度代理。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 11,
+        "ast_nodes": 55,
+        "operator_count": 24,
+        "conditional_branches": 4,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3194,
+      "completion_tokens": 707,
+      "cost_cny": 0.012044,
+      "elapsed_s": 7.53,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T11:15:43Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 26,
+      "operator_count": 11,
+      "conditional_branches": 2,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 42,
+      "operator_count": 17,
+      "conditional_branches": 3,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 28,
+      "operator_count": 12,
+      "conditional_branches": 2,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 11,
+      "ast_nodes": 55,
+      "operator_count": 24,
+      "conditional_branches": 4,
+      "free_numeric_params": 7,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "direction",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "robustness",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t10_repair_sym_range_skew_bug_B1_IndependentMultistart",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "B1_IndependentMultistart",
+    "total_model_attempts": 6,
+    "accepted_attempts": 4,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.055766,
+    "total_prompt_tokens": 9775,
+    "total_completion_tokens": 4527,
+    "rejection_breakdown": {
+      "rejected_syntax": 2
+    }
+  }
+}

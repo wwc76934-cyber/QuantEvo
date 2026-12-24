@@ -364,6 +364,66 @@
       "parent_dev_capability": 0.9375,
       "dev_decision": "SCREENED_GEN2",
       "lesson_note": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.688 vs parent 0.938"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:28Z",
+      "candidate_id": "G1-01-turnover_budget_gate",
+      "generation": 1,
+      "hypothesis": "将换手约束从“单点触发提示”升级为“持续预算门控”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，同时在 experiment_planning_policy 中按 turnover 分层强制降换手动作（超阈值即要求平滑/行业中性化/减少条件分支），可把平均 turnover 压到 <=14x 并改善 excess_1x。",
+      "dev_mean_capability": 0.7917,
+      "parent_dev_capability": 0.9583,
+      "dev_decision": "SCREENED_GEN1",
+      "lesson_note": "Dev cap=0.792 vs parent 0.958"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:28Z",
+      "candidate_id": "G1-02-failure_memory_convergence",
+      "generation": 1,
+      "hypothesis": "启用失败记忆检索（memory_retrieval_k>0）并优先召回高成本/负毛超额失败节点摘要，同时在 experiment_planning_policy 中增加“连续无增益轮次强制机制切换/降低探索比例”的规则，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升有效候选发现率。",
+      "dev_mean_capability": 0.9583,
+      "parent_dev_capability": 0.9583,
+      "dev_decision": "SCREENED_GEN1",
+      "lesson_note": "Dev cap=0.958 vs parent 0.958"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:28Z",
+      "candidate_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+      "generation": 1,
+      "hypothesis": "将复杂度软提示升级为运行时硬门控（超限即触发结构化重写而非直接提交），并按错误类型（syntax/semantics/novelty）分流定向恢复规则，同时启用意图检查清单提醒与反事实差异度自检，可同时降低 ast_depth/条件分支、减少语法语义拒绝与重试耗尽，并提升 countertest 独立性。",
+      "dev_mean_capability": 0.9583,
+      "parent_dev_capability": 0.9583,
+      "dev_decision": "SCREENED_GEN1",
+      "lesson_note": "Dev cap=0.958 vs parent 0.958"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:29Z",
+      "candidate_id": "G2-01-error_triage_and_complexity_gate",
+      "generation": 2,
+      "hypothesis": "将错误恢复从通用回显升级为按 rejection_category 分流的定向修复（语法错误返回最小合法算子/最外层变换模板，语义错误返回字段与窗口约束检查，novelty 拒绝返回已用结构摘要与允许机制变更方向），并在运行时对 ast_depth/条件分支实施硬门控（超限触发结构化重写而非直接提交），可显著降低同类错误在重试中的重复出现、减少 retries_exhausted，并把平均 ast_depth 压回 <=6，从而提升有效候选产出率。",
+      "dev_mean_capability": 0.9375,
+      "parent_dev_capability": 0.9375,
+      "dev_decision": "SCREENED_GEN2",
+      "lesson_note": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.938 vs parent 0.938"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:29Z",
+      "candidate_id": "G2-02-failure_memory_countertest_loop",
+      "generation": 2,
+      "hypothesis": "启用失败记忆检索（优先召回高成本/负毛超额失败节点摘要）并在规划阶段注入“连续无增益即强制机制切换/降低探索比例”的规则，同时启用意图检查清单提醒与反事实差异度自检，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升 countertest 独立性。",
+      "dev_mean_capability": 0.6875,
+      "parent_dev_capability": 0.9375,
+      "dev_decision": "SCREENED_GEN2",
+      "lesson_note": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.688 vs parent 0.938"
+    },
+    {
+      "recorded_utc": "2026-12-24T09:50:29Z",
+      "candidate_id": "G2-03-turnover_budget_escalation_and_a",
+      "generation": 2,
+      "hypothesis": "将换手约束从“best_exploration_turnover 单点触发”升级为“基于高换手计数与连续无增益轮次的持续预算升级机制”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，在 experiment_planning_policy 中按 high_turnover_count 与 consecutive_no_gain_rounds 分层升级动作（先 prioritize_turnover_reduction，持续超阈值则叠加 prioritize_ast_simplification 强制降复杂度与长半衰期平滑），并在 exploration_branch_policy 中当高换手持续时改从最低换手节点分支，可系统性把平均 turnover 压回阈值内并改善费后超额。",
+      "dev_mean_capability": 0.6875,
+      "parent_dev_capability": 0.9375,
+      "dev_decision": "SCREENED_GEN2",
+      "lesson_note": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.688 vs parent 0.938"
     }
   ],
   "distilled_lessons": [
@@ -425,6 +485,54 @@
     },
     {
       "lesson_id": "lesson-008",
+      "candidate_id": "G2-03-turnover_budget_escalation_and_a",
+      "generation": 2,
+      "outcome": "SCREENED_GEN2",
+      "mechanism_summary": "将换手约束从“best_exploration_turnover 单点触发”升级为“基于高换手计数与连续无增益轮次的持续预算升级机制”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，在 experiment_planning_policy 中按 high_turnover_count",
+      "what_worked_or_failed": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.688 vs parent 0.938"
+    },
+    {
+      "lesson_id": "lesson-009",
+      "candidate_id": "G1-01-turnover_budget_gate",
+      "generation": 1,
+      "outcome": "SCREENED_GEN1",
+      "mechanism_summary": "将换手约束从“单点触发提示”升级为“持续预算门控”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，同时在 experiment_planning_policy 中按 turnover 分层强制降换手动作（超阈值即要求平滑/行业中性化/减少条件分支），可把平均 turnover 压到 ",
+      "what_worked_or_failed": "Dev cap=0.792 vs parent 0.958"
+    },
+    {
+      "lesson_id": "lesson-010",
+      "candidate_id": "G1-02-failure_memory_convergence",
+      "generation": 1,
+      "outcome": "SCREENED_GEN1",
+      "mechanism_summary": "启用失败记忆检索（memory_retrieval_k>0）并优先召回高成本/负毛超额失败节点摘要，同时在 experiment_planning_policy 中增加“连续无增益轮次强制机制切换/降低探索比例”的规则，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升有效候选发现率。",
+      "what_worked_or_failed": "Dev cap=0.958 vs parent 0.958"
+    },
+    {
+      "lesson_id": "lesson-011",
+      "candidate_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+      "generation": 1,
+      "outcome": "SCREENED_GEN1",
+      "mechanism_summary": "将复杂度软提示升级为运行时硬门控（超限即触发结构化重写而非直接提交），并按错误类型（syntax/semantics/novelty）分流定向恢复规则，同时启用意图检查清单提醒与反事实差异度自检，可同时降低 ast_depth/条件分支、减少语法语义拒绝与重试耗尽，并提升 countertest 独立性。",
+      "what_worked_or_failed": "Dev cap=0.958 vs parent 0.958"
+    },
+    {
+      "lesson_id": "lesson-012",
+      "candidate_id": "G2-01-error_triage_and_complexity_gate",
+      "generation": 2,
+      "outcome": "SCREENED_GEN2",
+      "mechanism_summary": "将错误恢复从通用回显升级为按 rejection_category 分流的定向修复（语法错误返回最小合法算子/最外层变换模板，语义错误返回字段与窗口约束检查，novelty 拒绝返回已用结构摘要与允许机制变更方向），并在运行时对 ast_depth/条件分支实施硬门控（超限触发结构化重写而非直接提交），可显著降低同类错误在重试中的重复出现、减少 retrie",
+      "what_worked_or_failed": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.938 vs parent 0.938"
+    },
+    {
+      "lesson_id": "lesson-013",
+      "candidate_id": "G2-02-failure_memory_countertest_loop",
+      "generation": 2,
+      "outcome": "SCREENED_GEN2",
+      "mechanism_summary": "启用失败记忆检索（优先召回高成本/负毛超额失败节点摘要）并在规划阶段注入“连续无增益即强制机制切换/降低探索比例”的规则，同时启用意图检查清单提醒与反事实差异度自检，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升 countertest 独立性。",
+      "what_worked_or_failed": "Gen2 (FAILURE_REVISION_RETRY) val cap=0.688 vs parent 0.938"
+    },
+    {
+      "lesson_id": "lesson-014",
       "candidate_id": "G2-03-turnover_budget_escalation_and_a",
       "generation": 2,
       "outcome": "SCREENED_GEN2",
