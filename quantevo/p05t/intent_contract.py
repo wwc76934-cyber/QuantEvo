@@ -278,13 +278,39 @@ def _has_conditional_weighted_share(tree: ast.AST, weight_field: str) -> bool:
 
 # ---------- Generic Contract Derivation from Natural-Language Research Question ----------
 
+_NON_PRIMARY_CLAUSE_RE = re.compile(
+    r"(?:"
+    r"反证|对照|竞争解释|竞争反证|方向反证"
+    r"|请(?:明确)?控制|请严格控制|请(?:必须)?构造.{0,12}(?:反证|对照)"
+    r"|评估.{0,8}(?:换手|交易)成本|检验.{0,8}(?:换手|交易)成本"
+    r"|换手(?:率)?与(?:真实)?(?:交易)?成本|换手(?:成本|拖累|负担)"
+    r")",
+    re.I,
+)
+_INLINE_SIDE_EFFECT_RE = re.compile(r"(?:通常)?伴随.{0,8}换手率?|将换手率控制在.{0,10}")
+
+
+def _extract_primary_question_text(question: str) -> str:
+    """Keep clauses describing the PRIMARY signal definition; strip countertest/cost/risk clauses."""
+    parts = re.split(r"([，,。；;？！?!\n])", question)
+    kept: list[str] = []
+    for i in range(0, len(parts), 2):
+        clause = _INLINE_SIDE_EFFECT_RE.sub("", parts[i])
+        sep = parts[i + 1] if i + 1 < len(parts) else ""
+        if _NON_PRIMARY_CLAUSE_RE.search(clause):
+            continue
+        kept.append(clause + sep)
+    return "".join(kept) or question
+
+
 def derive_intent_contract(question: str, *, explicit_contract: ResearchIntentContract | None = None) -> ResearchIntentContract:
     """Derive a structured `ResearchIntentContract` from ANY Chinese/English quant research question
     using clause-level semantic rules (ZERO task IDs or hardcoded historical formulas!)."""
     if explicit_contract is not None:
         return explicit_contract
 
-    req_obs = tuple(sorted(required_primary_observables_s(question)))
+    primary_q = _extract_primary_question_text(question)
+    req_obs = tuple(sorted(required_primary_observables_s(primary_q)))
     req_endpoints: list[str] = []
     forbidden_subs: list[str] = []
     req_relations: list[str] = []
@@ -301,15 +327,15 @@ def derive_intent_contract(question: str, *, explicit_contract: ResearchIntentCo
         unverifiable = "Raw unadjusted close price is unavailable to the worker; combining raw VWAP (amount/volume) with adjusted hfq_close is dimensionally invalid."
 
     # 1. Temporal endpoints — CAREFULLY distinguish high-low range volatility vs open-to-close intraday return!
-    if re.search(r"隔夜|跳空", question):
+    if re.search(r"隔夜|跳空", primary_q):
         req_endpoints.append("overnight")
 
-    asks_hl_range = bool(re.search(r"最高价.{0,6}最低价|高低振幅|log\(high/low\)|高低区间|振幅衡量", question, re.I))
-    asks_open_excursion = bool(re.search(r"向上冲高.{0,20}向下探底|high/open.{0,25}low/open", question, re.I))
-    asks_intraday_oc = bool(re.search(r"日内收益|开盘到收盘|开盘至收盘|close/open", question, re.I)) or (
-        bool(re.search(r"日内波动|日内离散", question)) and not asks_hl_range and not asks_open_excursion
+    asks_hl_range = bool(re.search(r"最高价.{0,6}最低价|高低振幅|log\(high/low\)|高低区间|振幅衡量|最高最低总振幅", primary_q, re.I))
+    asks_open_excursion = bool(re.search(r"向上冲高.{0,20}向下探底|high/open.{0,25}low/open", primary_q, re.I))
+    asks_intraday_oc = bool(re.search(r"日内收益|开盘到收盘|开盘至收盘|close/open", primary_q, re.I)) or (
+        bool(re.search(r"日内波动|日内离散", primary_q)) and not asks_hl_range and not asks_open_excursion
     )
-    asks_cc_return = bool(re.search(r"收盘对收盘|日收盘收益率|收盘收益率标准差|收盘上涨日|收盘下跌日", question))
+    asks_cc_return = bool(re.search(r"收盘对收盘|日收盘收益率|收盘收益率标准差|收盘上涨日|收盘下跌日", primary_q))
 
     if asks_hl_range:
         req_endpoints.append("intraday_hl")
@@ -319,33 +345,34 @@ def derive_intent_contract(question: str, *, explicit_contract: ResearchIntentCo
         req_endpoints.append("intraday_oc")
     if asks_cc_return:
         req_endpoints.append("close_to_close")
-    if re.search(r"收盘对收盘收益率标准差", question):
+    if re.search(r"收盘对收盘收益率标准差", primary_q):
         req_relations.append("cc_return_std")
         forbidden_subs.append("intraday_oc_std_for_cc_std")
 
-    # 2. Candlestick shadows
-    if re.search(r"下影线", question):
+    # 2. Candlestick shadows (strictly on primary_q and excluding figurative "上下影线"!)
+    shadow_q = primary_q.replace("上下影线", "")
+    if re.search(r"下影线", shadow_q):
         req_relations.append("lower_shadow")
-    if re.search(r"上影线", question):
+    if re.search(r"上影线", shadow_q):
         req_relations.append("upper_shadow")
 
     # 3. Positive/negative day proportion (win-rate indicator I(x>0) — fixes `eval_s09`!)
-    if re.search(r"(?:正收益|上涨|盈利|下跌|负收益)天数(?:占比|比例|胜率|频率)", question):
+    if re.search(r"(?:正收益|上涨|盈利|下跌|负收益)天数(?:占比|比例|胜率|频率)", primary_q):
         req_relations.append("indicator_proportion")
         stat_kind = "proportion"
         allowed_alts.append("magnitude_or_path_smoothness_proxy")
 
     # 4. Volume / amount change vs raw level
-    if re.search(r"(?:成交股数|成交量)(?:变化|变动|增减|放大|放量)", question):
+    if re.search(r"(?:成交股数|成交量)(?:变化|变动|增减|放大|放量)", primary_q):
         req_relations.append("volume_change")
-    if re.search(r"成交金额(?:变化|变动|变化率|增减|放大)", question):
+    if re.search(r"成交金额(?:变化|变动|变化率|增减|放大)", primary_q):
         req_relations.append("amount_change")
 
     # 5. Primary structural statistic kind: correlation vs ratio vs asymmetry vs anchoring
-    asks_corr = bool(re.search(r"滚动相关性|量价相关性|相关性|相关系数|秩相关", question))
-    asks_ratio = bool(re.search(r"之比|比值|除以|单位.{0,12}引发|单位.{0,12}消耗|变异系数|占比", question))
-    asks_asymmetry = bool(re.search(r"不对称性|不对称偏度|不对称差值|不对称比|偏度", question))
-    asks_high_anchor = bool(re.search(r"最高收盘价的比值|阶段高点.{0,8}(?:接近度|比值)|高点锚定", question))
+    asks_corr = bool(re.search(r"滚动相关性|量价相关性|相关性|相关系数|秩相关", primary_q))
+    asks_ratio = bool(re.search(r"之比|比值|除以|单位.{0,12}引发|单位.{0,12}消耗|变异系数|占比", primary_q))
+    asks_asymmetry = bool(re.search(r"不对称性|不对称偏度|不对称差值|不对称比|偏度", primary_q))
+    asks_high_anchor = bool(re.search(r"最高收盘价的比值|阶段高点.{0,8}(?:接近度|比值)|高点锚定", primary_q))
 
     if asks_corr and not asks_ratio:
         req_relations.append("correlation")
