@@ -1,0 +1,457 @@
+{
+  "research_id": "dev_t02_lower_shadow_support_G0_R1_parent_dev",
+  "goal": "在动态中证500成分股中，个股日内下影线相对实体或振幅的比例是否代表逢低买盘承接？请设计明确的上影线或纯振幅反证以检验其是否仅为短期反转代理。",
+  "mode": "G0_R1_parent_dev",
+  "created_utc": "2026-12-24T07:14:45Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": "探索集两轮证据已充分证伪该假设：node-01 主因子 RankIC=-0.00547、全控制残差 IC=-0.01847 (t=-10.29)、0x 毛超额 -0.50% 且换手 19.9x；node-02 长窗平滑+行业中性化后 RankIC 仅 0.00518 (t=1.91)，全控制残差 IC 仍为 -0.01030 (t=-4.79)，0x 毛超额 -0.13% 无法覆盖 1x 成本（-4.07%），换手 13.3x。两轮均显示信号被 corr_vol10 等波动风格吸收（相关 -0.21/-0.25），且毛超额为负，说明下影线比例并非独立逢低买盘承接，而是短期反转/波动率代理。第 3/3 轮继续堆叠平滑或条件阈值只会增加复杂度而无经济增量，故停止。",
+  "node_count": 2,
+  "nodes": [
+    {
+      "research_id": "dev_t02_lower_shadow_support_G0_R1_parent_dev",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股日内下影线相对实体或振幅的比例是否代表逢低买盘承接？请设计明确的上影线或纯振幅反证以检验其是否仅为短期反转代理。",
+      "hypothesis": "若日内下影线相对实体或振幅的比例代表逢低买盘承接，则在控制短期反转后，下影线比例应正向预测未来 5 日收益，且其预测力应显著强于上影线比例（方向对照）与纯振幅（竞争对照）；若下影线比例与上影线比例或纯振幅的预测力无差异，则说明其仅为短期反转/波动率代理。",
+      "method": "以动态中证500成分为样本，构造下影线比例（下影线/实体或振幅的稳健版本）并做 5 日滚动均值平滑以压降换手；反证一为同结构上影线比例（方向对照），反证二为纯振幅（竞争对照）。三者均做横截面 rank 后比较全控制残差 IC、0x/1x 成本拖累与双周换手。",
+      "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "首轮节点，无父节点；同时提出主表达式与两个竞争反证表达式，均采用 5 日滚动平滑以控制换手，避免多层嵌套。",
+      "action_kind": "下影线承接 vs 上影线/振幅竞争对照",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00547,
+        "nw_t10": -1.9731,
+        "partial_ic": -0.00364,
+        "partial_t": -1.94,
+        "full_ic": -0.01847,
+        "full_ctrl_t10": -10.29,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01135,
+            "nw_t10": -3.12,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00039,
+            "nw_t10": 0.096,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01238,
+        "causal_low_vol_ic": -0.00189,
+        "daily_rank_autocorr": 0.7963,
+        "implied_turnover": 23.5,
+        "corr_ret5": -0.142,
+        "corr_vol10": -0.2139,
+        "corr_low_turn60": 0.1038,
+        "corr_mom_230_20": 0.0008,
+        "corr_log_float_mv": -0.0098,
+        "corr_rolling_beta60": -0.1125
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00934,
+        "nw_t10": -3.6972,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01418,
+            "nw_t10": -4.176,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00451,
+            "nw_t10": -1.224,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00476,
+        "causal_low_vol_ic": -0.01172,
+        "daily_rank_autocorr": 0.7929,
+        "implied_turnover": 23.73,
+        "corr_ret5": 0.1259,
+        "corr_vol10": -0.0002,
+        "corr_low_turn60": -0.0648,
+        "corr_mom_230_20": 0.0208,
+        "corr_log_float_mv": 0.0514,
+        "corr_rolling_beta60": 0.0213
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.005,
+        "excess_1x": -0.0631,
+        "excess_2x": -0.1179,
+        "ann_return": -0.0595,
+        "ir": -1.1235,
+        "sharpe": -0.2174,
+        "max_drawdown": null,
+        "turnover": 19.8842,
+        "beta": 0.9324,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "初始轮无历史探索集回执；依据任务给定的反证方向（上影线比例方向对照、纯振幅竞争对照）与成本感知纪律，先建立简约基线以获取全控制残差 IC 与 0x/1x 成本拖累证据。",
+      "next_action": "",
+      "evidence_trigger": "初始轮无历史探索集回执；依据任务给定的反证方向（上影线比例方向对照、纯振幅竞争对照）与成本感知纪律，先建立简约基线以获取全控制残差 IC 与 0x/1x 成本拖累证据。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "6dd3b8398ef747a2",
+      "skeleton_sig": "56a872c1251ea21f",
+      "created_utc": "2026-12-24T07:15:09Z"
+    },
+    {
+      "research_id": "dev_t02_lower_shadow_support_G0_R1_parent_dev",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股日内下影线相对实体或振幅的比例是否代表逢低买盘承接？请设计明确的上影线或纯振幅反证以检验其是否仅为短期反转代理。",
+      "hypothesis": "个股日内下影线占振幅比例在 20 日窗口平滑后，代表持续性逢低买盘承接强度；行业中性化后若仍对未来 5 日收益有正向预测，则说明承接信息并非短期反转或行业波动风格的代理。",
+      "method": "以 20 日滚动均值平滑下影线占振幅比例（下影线=emin(open,close)-low，振幅=high-low），最外层做行业中性化 neutral 后横截面排序，与未来 5 日收益做 IC 检验，并与上影线/纯振幅对照比较。",
+      "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 5 日 rolling_mean 改为 20 日 rolling_mean 以延长半衰期、压降日度抖动与换手；最外层由 rank 改为 neutral 行业中性化以剥离行业与波动风格暴露；AST 深度由 7 降至约 5，算子数减少，不新增任何条件分支。",
+      "action_kind": "长窗平滑下影线承接并行业中性化压降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00518,
+        "nw_t10": 1.9131,
+        "partial_ic": 0.00608,
+        "partial_t": 2.782,
+        "full_ic": -0.0103,
+        "full_ctrl_t10": -4.787,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00115,
+            "nw_t10": -0.34,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01151,
+            "nw_t10": 2.775,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00121,
+        "causal_low_vol_ic": 0.00724,
+        "daily_rank_autocorr": 0.9546,
+        "implied_turnover": 11.02,
+        "corr_ret5": -0.0514,
+        "corr_vol10": -0.2477,
+        "corr_low_turn60": 0.1569,
+        "corr_mom_230_20": 0.0038,
+        "corr_log_float_mv": -0.0117,
+        "corr_rolling_beta60": -0.1362
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00366,
+        "nw_t10": -1.5632,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00791,
+            "nw_t10": -2.471,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00058,
+            "nw_t10": 0.172,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00032,
+        "causal_low_vol_ic": -0.0054,
+        "daily_rank_autocorr": 0.9533,
+        "implied_turnover": 11.32,
+        "corr_ret5": 0.0429,
+        "corr_vol10": 0.0092,
+        "corr_low_turn60": -0.0909,
+        "corr_mom_230_20": 0.0427,
+        "corr_log_float_mv": 0.0711,
+        "corr_rolling_beta60": 0.0435
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0013,
+        "excess_1x": -0.0407,
+        "excess_2x": -0.0786,
+        "ann_return": -0.037,
+        "ir": -0.747,
+        "sharpe": -0.1411,
+        "max_drawdown": null,
+        "turnover": 13.3212,
+        "beta": 0.892,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：主因子 RankIC=-0.00547(t=-1.97)、全控制残差 IC=-0.01847(t=-10.29)、0x 毛超额 -0.50%/年、1x 费后 -6.31%/年、换手 19.88x（成本拖累 5.81%/年）、最大风格相关 corr_vol10=-0.214，且 AST 深度 7 超限；证据显示 5 日短窗下影线比例信号被波动/反转风格吸收且换手过高，需先验证长窗平滑+行业中性化能否保留微弱正向承接信息并压降换手。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：主因子 RankIC=-0.00547(t=-1.97)、全控制残差 IC=-0.01847(t=-10.29)、0x 毛超额 -0.50%/年、1x 费后 -6.31%/年、换手 19.88x（成本拖累 5.81%/年）、最大风格相关 corr_vol10=-0.214，且 AST 深度 7 超限；证据显示 5 日短窗下影线比例信号被波动/反转风格吸收且换手过高，需先验证长窗平滑+行业中性化能否保留微弱正向承接信息并压降换手。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "77b96b0ebe971595",
+      "skeleton_sig": "67804c1f4b437734",
+      "created_utc": "2026-12-24T07:15:36Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.00547,
+        "nw_t10": -1.9731,
+        "full_ic": -0.01847,
+        "full_ctrl_t10": -10.29,
+        "excess_0x": -0.005,
+        "excess_1x": -0.0631,
+        "turnover": 19.8842,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00518,
+        "nw_t10": 1.9131,
+        "full_ic": -0.0103,
+        "full_ctrl_t10": -4.787,
+        "excess_0x": -0.0013,
+        "excess_1x": -0.0407,
+        "turnover": 13.3212,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "若日内下影线相对实体或振幅的比例代表逢低买盘承接，则在控制短期反转后，下影线比例应正向预测未来 5 日收益，且其预测力应显著强于上影线比例（方向对照）与纯振幅（竞争对照）；若下影线比例与上影线比例或纯振幅的预测力无差异，则说明其仅为短期反转/波动率代理。",
+        "why_refuted": "初始轮无历史探索集回执；依据任务给定的反证方向（上影线比例方向对照、纯振幅竞争对照）与成本感知纪律，先建立简约基线以获取全控制残差 IC 与 0x/1x 成本拖累证据。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股日内下影线占振幅比例在 20 日窗口平滑后，代表持续性逢低买盘承接强度；行业中性化后若仍对未来 5 日收益有正向预测，则说明承接信息并非短期反转或行业波动风格的代理。",
+        "why_refuted": "node-01 探索集回执：主因子 RankIC=-0.00547(t=-1.97)、全控制残差 IC=-0.01847(t=-10.29)、0x 毛超额 -0.50%/年、1x 费后 -6.31%/年、换手 19.88x（成本拖累 5.81%/年）、最大风格相关 corr_vol10=-0.214，且 AST 深度 7 超限；证据显示 5 日短窗下影线比例信号被波动/反转风格吸收且换手过高，需先验证长窗平滑+行业中性化能否保留微弱正向承接信息并压降换手。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "R1_shadow_S",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "下影线承接 vs 上影线/振幅竞争对照",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"下影线承接 vs 上影线/振幅竞争对照\", \"evidence_trigger\": \"初始轮无历史探索集回执；依据任务给定的反证方向（上影线比例方向对照、纯振幅竞争对照）与成本感知纪律，先建立简约基线以获取全控制残差 IC 与 0x/1x 成本拖累证据。\", \"diff_from_parent\": \"首轮节点，无父节点；同时提出主表达式与两个竞争反证表达式，均采用 5 日滚动平滑以控制换手，避免多层嵌套。\", \"hypothesis\": \"若日内下影线相对实体或振幅的比例代表逢低买盘承接，则在控制短期反转后，下影线比例应正向预测未来 5 日收益，且其预测力应显著强于上影线比例（方向对照）与纯振幅（竞争对照）；若下影线比例与上影线比例或纯振幅的预测力无差异，则说明其仅为短期反转/波动率代理。\", \"method\": \"以动态中证500成分为样本，构造下影线比例（下影线/实体或振幅的稳健版本）并做 5 日滚动均值平滑以压降换手；反证一为同结构上影线比例（方向对照），反证二为纯振幅（竞争对照）。三者均做横截面 rank 后比较全控制残差 IC、0x/1x 成本拖累与双周换手。\", \"formula_main\": \"rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 5))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 5))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 5))",
+      "hypothesis": "若日内下影线相对实体或振幅的比例代表逢低买盘承接，则在控制短期反转后，下影线比例应正向预测未来 5 日收益，且其预测力应显著强于上影线比例（方向对照）与纯振幅（竞争对照）；若下影线比例与上影线比例或纯振幅的预测力无差异，则说明其仅为短期反转/波动率代理。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 19,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1104,
+      "completion_tokens": 480,
+      "cost_cny": 0.006048,
+      "elapsed_s": 3.52,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T07:15:09Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "长窗平滑下影线承接并行业中性化压降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"长窗平滑下影线承接并行业中性化压降换手\", \"evidence_trigger\": \"node-01 探索集回执：主因子 RankIC=-0.00547(t=-1.97)、全控制残差 IC=-0.01847(t=-10.29)、0x 毛超额 -0.50%/年、1x 费后 -6.31%/年、换手 19.88x（成本拖累 5.81%/年）、最大风格相关 corr_vol10=-0.214，且 AST 深度 7 超限；证据显示 5 日短窗下影线比例信号被波动/反转风格吸收且换手过高，需先验证长窗平滑+行业中性化能否保留微弱正向承接信息并压降换手。\", \"diff_from_parent\": \"将 5 日 rolling_mean 改为 20 日 rolling_mean 以延长半衰期、压降日度抖动与换手；最外层由 rank 改为 neutral 行业中性化以剥离行业与波动风格暴露；AST 深度由 7 降至约 5，算子数减少，不新增任何条件分支。\", \"hypothesis\": \"个股日内下影线占振幅比例在 20 日窗口平滑后，代表持续性逢低买盘承接强度；行业中性化后若仍对未来 5 日收益有正向预测，则说明承接信息并非短期反转或行业波动风格的代理。\", \"method\": \"以 20 日滚动均值平滑下影线占振幅比例（下影线=emin(open,close)-low，振幅=high-low），最外层做行业中性化 neutral 后横截面排序，与未来 5 日收益做 IC 检验，并与上影线/纯振幅对照比较。\", \"formula_main\": \"neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 20))\", \"formula_challenge\": \"neutral(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮不增加复杂度：AST 深度由 7 降至约 5，条件分支保持 0，自由参数由 2 降至 1（仅窗口 20）；长窗平滑与行业中性化是为压降换手与剥离波动风格暴露的必要简约化，而非堆叠嵌套。\"}",
+      "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high - hfq_low, 1e-12)), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), emax(hfq_high - hfq_low, 1e-12)), 20))",
+      "hypothesis": "个股日内下影线占振幅比例在 20 日窗口平滑后，代表持续性逢低买盘承接强度；行业中性化后若仍对未来 5 日收益有正向预测，则说明承接信息并非短期反转或行业波动风格的代理。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 19,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1679,
+      "completion_tokens": 617,
+      "cost_cny": 0.008294,
+      "elapsed_s": 6.78,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T07:15:36Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"探索集两轮证据已充分证伪该假设：node-01 主因子 RankIC=-0.00547、全控制残差 IC=-0.01847 (t=-10.29)、0x 毛超额 -0.50% 且换手 19.9x；node-02 长窗平滑+行业中性化后 RankIC 仅 0.00518 (t=1.91)，全控制残差 IC 仍为 -0.01030 (t=-4.79)，0x 毛超额 -0.13% 无法覆盖 1x 成本（-4.07%），换手 13.3x。两轮均显示信号被 corr_vol10 等波动风格吸收（相关 -0.21/-0.25），且毛超额为负，说明下影线比例并非独立逢低买盘承接，而是短期反转/波动率代理。第 3/3 轮继续堆叠平滑或条件阈值只会增加复杂度而无经济增量，故停止。\", \"parent_id\": \"node-02\", \"action_kind\": \"停止并证伪\", \"evidence_trigger\": \"node-02 全控制残差 IC=-0.01030 (t=-4.79)、0x 毛超额 -0.13%、1x 费后 -4.07%、换手 13.3x、最大风格相关 corr_vol10=-0.248；node-01 残差 IC=-0.01847、换手 19.9x。\", \"diff_from_parent\": \"不再提出新公式，基于两轮探索证据判定假设证伪并终止。\", \"hypothesis\": \"下影线相对实体/振幅的比例若代表逢低买盘承接，应在控制波动与反转后保留正向残差 IC 且毛超额覆盖成本；两轮证据均不支持。\", \"method\": \"汇总 node-01 与 node-02 的 RankIC、全控制残差 IC、0x/1x 成本拖累、换手与风格相关，判定是否继续。\", \"formula_main\": \"\", \"formula_challenge\": \"\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"\"}",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "探索集两轮证据已充分证伪该假设：node-01 主因子 RankIC=-0.00547、全控制残差 IC=-0.01847 (t=-10.29)、0x 毛超额 -0.50% 且换手 19.9x；node-02 长窗平滑+行业中性化后 RankIC 仅 0.00518 (t=1.91)，全控制残差 IC 仍为 -0.01030 (t=-4.79)，0x 毛超额 -0.13% 无法覆盖 1x 成本（-4.07%），换手 13.3x。两轮均显示信号被 corr_vol10 等波动风格吸收（相关 -0.21/-0.25），且毛超额为负，说明下影线比例并非独立逢低买盘承接，而是短期反转/波动率代理。第 3/3 轮继续堆叠平滑或条件阈值只会增加复杂度而无经济增量，故停止。",
+      "feedback_given": "",
+      "prompt_tokens": 2069,
+      "completion_tokens": 501,
+      "cost_cny": 0.008146,
+      "elapsed_s": 3.8,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T07:15:41Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 19,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 19,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "dev_t02_lower_shadow_support_G0_R1_parent_dev",
+    "harness_id": "R1_shadow_S",
+    "mode": "G0_R1_parent_dev",
+    "total_model_attempts": 3,
+    "accepted_attempts": 2,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 1,
+    "valid_experiments": 2,
+    "distinct_mechanisms": 2,
+    "evidence_based_followups": 1,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.022488,
+    "total_prompt_tokens": 4852,
+    "total_completion_tokens": 1598,
+    "rejection_breakdown": {}
+  }
+}

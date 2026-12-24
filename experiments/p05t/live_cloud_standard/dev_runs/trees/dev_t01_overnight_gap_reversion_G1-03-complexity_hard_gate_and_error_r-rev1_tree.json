@@ -1,0 +1,663 @@
+{
+  "research_id": "dev_t01_overnight_gap_reversion_G1-03-complexity_hard_gate_and_error_r-rev1",
+  "goal": "在动态中证500成分股中，个股短期隔夜跳空收益率（open(t)/close(t-1)-1 的滚动均值）是否对未来五日超额收益具有独立预测能力？请控制传统风格并检验双周交易成本。",
+  "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "created_utc": "2026-12-24T07:41:47Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "dev_t01_overnight_gap_reversion_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股短期隔夜跳空收益率（open(t)/close(t-1)-1 的滚动均值）是否对未来五日超额收益具有独立预测能力？请控制传统风格并检验双周交易成本。",
+      "hypothesis": "动态中证500成分股中，个股短期隔夜跳空收益率的滚动均值反映隔夜信息冲击与情绪定价；若该信息未被日内交易充分吸收，则跳空均值越高，未来五日超额收益越高。控制规模、换手、波动与动量等传统风格后仍应保留独立预测力。",
+      "method": "以 hfq_open/lag(hfq_close,1)-1 定义隔夜跳空，取 5 日滚动均值作为主信号；反证以 hfq_close/hfq_open-1 的 5 日滚动均值作为竞争解释。两者均做横截面 rank 后进入同一检验框架，比较全控制残差 IC、0x/1x 成本拖累与双周换手。",
+      "formula_main": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_close, hfq_open) - 1, 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "首轮节点，无父节点；主公式采用隔夜跳空滚动均值，反证公式以同日日内开收盘收益替换同一平滑结构，保持其余结构一致以隔离机制方向。",
+      "action_kind": "隔夜跳空滚动均值主效应",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00475,
+        "nw_t10": 1.649,
+        "partial_ic": 0.00734,
+        "partial_t": 3.211,
+        "full_ic": 0.01179,
+        "full_ctrl_t10": 5.235,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00608,
+            "nw_t10": -1.684,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01557,
+            "nw_t10": 3.667,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0035,
+        "causal_low_vol_ic": 0.0054,
+        "daily_rank_autocorr": 0.7954,
+        "implied_turnover": 22.97,
+        "corr_ret5": 0.1888,
+        "corr_vol10": -0.1189,
+        "corr_low_turn60": 0.0978,
+        "corr_mom_230_20": -0.0079,
+        "corr_log_float_mv": 0.03,
+        "corr_rolling_beta60": -0.0263
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.05374,
+        "nw_t10": -10.2477,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.06487,
+            "nw_t10": -8.872,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04262,
+            "nw_t10": -5.767,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07392,
+        "causal_low_vol_ic": -0.04328,
+        "daily_rank_autocorr": 0.7608,
+        "implied_turnover": 24.4,
+        "corr_ret5": 0.8753,
+        "corr_vol10": 0.1161,
+        "corr_low_turn60": -0.0214,
+        "corr_mom_230_20": 0.0021,
+        "corr_log_float_mv": 0.0478,
+        "corr_rolling_beta60": -0.0005
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0837,
+        "excess_1x": -0.1374,
+        "excess_2x": -0.1878,
+        "ann_return": -0.134,
+        "ir": -2.2864,
+        "sharpe": -0.467,
+        "max_drawdown": null,
+        "turnover": 20.1364,
+        "beta": 0.975,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "首轮无历史探索集回执；以任务给定的隔夜跳空口径与日内开收盘竞争解释为起点，先建立可检验的简约基线。",
+      "next_action": "",
+      "evidence_trigger": "首轮无历史探索集回执；以任务给定的隔夜跳空口径与日内开收盘竞争解释为起点，先建立可检验的简约基线。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b6128584cb97c38b",
+      "skeleton_sig": "ed41365518e3eae9",
+      "created_utc": "2026-12-24T07:42:10Z"
+    },
+    {
+      "research_id": "dev_t01_overnight_gap_reversion_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股短期隔夜跳空收益率（open(t)/close(t-1)-1 的滚动均值）是否对未来五日超额收益具有独立预测能力？请控制传统风格并检验双周交易成本。",
+      "hypothesis": "个股隔夜跳空收益的 20 日滚动均值反映持续的隔夜流动性/信息不对称溢价；短窗（5日）主要被短期反转与日度噪声主导，长窗平滑后信号更稳定、换手更低，行业中性化可剥离 corr_ret5 风格后保留独立预测力，从而在双周调仓下毛超额覆盖 1x 成本。",
+      "method": "计算隔夜跳空 hfq_open/lag(hfq_close,1)-1，取 20 日滚动均值，最外层做行业中性化 neutral，输出正向分数（越高预测未来 5 日超额收益越高）。",
+      "formula_main": "neutral(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "机制方向差异：父节点用 5 日短窗滚动均值捕捉隔夜跳空短期动量，日度更新导致 20.1x 换手与深度 7 的嵌套结构；本轮改为 20 日中周期平滑（半衰期更长、显著压低换手），并将最外层由 rank 改为 neutral 行业中性化以剥离 corr_ret5 风格暴露，同时把表达式压回单层经济结构（AST 深度<=6、无 where 分支）。",
+      "action_kind": "隔夜跳空长窗平滑+行业中性化降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00819,
+        "nw_t10": 3.4665,
+        "partial_ic": 0.01043,
+        "partial_t": 4.509,
+        "full_ic": 0.01213,
+        "full_ctrl_t10": 5.808,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00491,
+            "nw_t10": 1.536,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01147,
+            "nw_t10": 3.321,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00187,
+        "causal_low_vol_ic": 0.01147,
+        "daily_rank_autocorr": 0.9538,
+        "implied_turnover": 11.12,
+        "corr_ret5": 0.0902,
+        "corr_vol10": -0.0869,
+        "corr_low_turn60": 0.1253,
+        "corr_mom_230_20": -0.0348,
+        "corr_log_float_mv": 0.0549,
+        "corr_rolling_beta60": -0.0297
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00515,
+        "nw_t10": 1.6663,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00196,
+            "nw_t10": 0.463,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00835,
+            "nw_t10": 1.854,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00587,
+        "causal_low_vol_ic": 0.01087,
+        "daily_rank_autocorr": 0.9542,
+        "implied_turnover": 10.86,
+        "corr_ret5": 0.1012,
+        "corr_vol10": -0.1049,
+        "corr_low_turn60": 0.1487,
+        "corr_mom_230_20": -0.0399,
+        "corr_log_float_mv": 0.057,
+        "corr_rolling_beta60": -0.0474
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0644,
+        "excess_1x": -0.1009,
+        "excess_2x": -0.1355,
+        "ann_return": -0.0974,
+        "ir": -1.8236,
+        "sharpe": -0.3413,
+        "max_drawdown": null,
+        "turnover": 13.3163,
+        "beta": 0.9738,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：main RankIC=0.00475(t=1.65)、full_IC=0.01179(t=5.24) 但 0x 毛超额 -8.37%、1x 费后 -13.74%、换手 20.14x（>14x 高换手警告）、AST 深度=7 超限、最大风格相关 corr_ret5=+0.189。证据显示信号在控制风格后仍有残差信息，但 5 日窗口日度抖动导致换手吞噬毛超额，且结构过深。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：main RankIC=0.00475(t=1.65)、full_IC=0.01179(t=5.24) 但 0x 毛超额 -8.37%、1x 费后 -13.74%、换手 20.14x（>14x 高换手警告）、AST 深度=7 超限、最大风格相关 corr_ret5=+0.189。证据显示信号在控制风格后仍有残差信息，但 5 日窗口日度抖动导致换手吞噬毛超额，且结构过深。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b8d6af9b6e2066ce",
+      "skeleton_sig": "79daacbf995563d0",
+      "created_utc": "2026-12-24T07:42:32Z"
+    },
+    {
+      "research_id": "dev_t01_overnight_gap_reversion_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股短期隔夜跳空收益率（open(t)/close(t-1)-1 的滚动均值）是否对未来五日超额收益具有独立预测能力？请控制传统风格并检验双周交易成本。",
+      "hypothesis": "个股 20 日隔夜跳空收益率的滚动标准差（跳空离散度）在横截面排名后，若与未来 5 日超额收益呈显著正相关且毛超额转正，则说明隔夜信息冲击的持续性是独立于低换手风格的定价因子；若毛超额仍为负，则跳空离散度主要被低波/低换手风格吸收，不具备可交易独立预测力。",
+      "method": "对每只股票计算 20 日隔夜跳空收益率的滚动样本标准差，做横截面百分位排名，检验其与未来 5 日超额收益的 RankIC、全控制残差 IC 及双周换手与成本拖累，并与 node-02 的均值型信号对比。",
+      "formula_main": "rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "formula_challenge": "rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 为 neutral(rolling_mean(gap,20))，度量隔夜跳空的平均方向；本轮改为 rank(rolling_std(gap,20))，度量隔夜跳空的离散度/信息冲击强度，去掉行业中性化层、改用横截面排名，AST 深度降至 6 以内，机制方向从‘漂移’切换为‘波动/不确定性’。",
+      "action_kind": "隔夜跳空波动率机制（跳空离散度而非均值）",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.0454,
+        "nw_t10": -8.7848,
+        "partial_ic": -0.04196,
+        "partial_t": -11.816,
+        "full_ic": -0.02537,
+        "full_ctrl_t10": -9.815,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03879,
+            "nw_t10": -6.378,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05201,
+            "nw_t10": -6.268,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03494,
+        "causal_low_vol_ic": -0.05083,
+        "daily_rank_autocorr": 0.9701,
+        "implied_turnover": 8.26,
+        "corr_ret5": 0.0016,
+        "corr_vol10": 0.505,
+        "corr_low_turn60": -0.3701,
+        "corr_mom_230_20": 0.1434,
+        "corr_log_float_mv": 0.0781,
+        "corr_rolling_beta60": 0.2383
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03933,
+        "nw_t10": -6.8318,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03329,
+            "nw_t10": -4.918,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04537,
+            "nw_t10": -4.894,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02081,
+        "causal_low_vol_ic": -0.04894,
+        "daily_rank_autocorr": 0.9922,
+        "implied_turnover": 2.48,
+        "corr_ret5": -0.0167,
+        "corr_vol10": 0.441,
+        "corr_low_turn60": -0.4729,
+        "corr_mom_230_20": 0.1841,
+        "corr_log_float_mv": 0.0732,
+        "corr_rolling_beta60": 0.286
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1363,
+        "excess_1x": -0.163,
+        "excess_2x": -0.1885,
+        "ann_return": -0.1597,
+        "ir": -2.1113,
+        "sharpe": -0.519,
+        "max_drawdown": null,
+        "turnover": 10.6662,
+        "beta": 1.0353,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01/node-02 均以隔夜跳空滚动均值为核心，被 novelty_guard 判定为同一结构骨架的窗口搜索；且 node-02 的 0x 毛超额仍为 -6.44%、最大风格相关转向 corr_low_turn60=+0.125，说明均值型跳空信号可能被低换手风格吸收。本轮改用隔夜跳空的滚动标准差（跳空离散度）作为实质不同的经济机制：均值刻画方向漂移，波动刻画信息冲击的持续性与定价不确定性，二者在横截面上的经济含义与风格暴露不同。",
+      "next_action": "",
+      "evidence_trigger": "node-01/node-02 均以隔夜跳空滚动均值为核心，被 novelty_guard 判定为同一结构骨架的窗口搜索；且 node-02 的 0x 毛超额仍为 -6.44%、最大风格相关转向 corr_low_turn60=+0.125，说明均值型跳空信号可能被低换手风格吸收。本轮改用隔夜跳空的滚动标准差（跳空离散度）作为实质不同的经济机制：均值刻画方向漂移，波动刻画信息冲击的持续性与定价不确定性，二者在横截面上的经济含义与风格暴露不同。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "88a0431ae4207e5c",
+      "skeleton_sig": "7cb2a1eba4517fc8",
+      "created_utc": "2026-12-24T07:43:09Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.00475,
+        "nw_t10": 1.649,
+        "full_ic": 0.01179,
+        "full_ctrl_t10": 5.235,
+        "excess_0x": -0.0837,
+        "excess_1x": -0.1374,
+        "turnover": 20.1364,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00819,
+        "nw_t10": 3.4665,
+        "full_ic": 0.01213,
+        "full_ctrl_t10": 5.808,
+        "excess_0x": -0.0644,
+        "excess_1x": -0.1009,
+        "turnover": 13.3163,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.0454,
+        "nw_t10": -8.7848,
+        "full_ic": -0.02537,
+        "full_ctrl_t10": -9.815,
+        "excess_0x": -0.1363,
+        "excess_1x": -0.163,
+        "turnover": 10.6662,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "动态中证500成分股中，个股短期隔夜跳空收益率的滚动均值反映隔夜信息冲击与情绪定价；若该信息未被日内交易充分吸收，则跳空均值越高，未来五日超额收益越高。控制规模、换手、波动与动量等传统风格后仍应保留独立预测力。",
+        "why_refuted": "首轮无历史探索集回执；以任务给定的隔夜跳空口径与日内开收盘竞争解释为起点，先建立可检验的简约基线。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股隔夜跳空收益的 20 日滚动均值反映持续的隔夜流动性/信息不对称溢价；短窗（5日）主要被短期反转与日度噪声主导，长窗平滑后信号更稳定、换手更低，行业中性化可剥离 corr_ret5 风格后保留独立预测力，从而在双周调仓下毛超额覆盖 1x 成本。",
+        "why_refuted": "node-01 探索集回执：main RankIC=0.00475(t=1.65)、full_IC=0.01179(t=5.24) 但 0x 毛超额 -8.37%、1x 费后 -13.74%、换手 20.14x（>14x 高换手警告）、AST 深度=7 超限、最大风格相关 corr_ret5=+0.189。证据显示信号在控制风格后仍有残差信息，但 5 日窗口日度抖动导致换手吞噬毛超额，且结构过深。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "个股 20 日隔夜跳空收益率的滚动标准差（跳空离散度）在横截面排名后，若与未来 5 日超额收益呈显著正相关且毛超额转正，则说明隔夜信息冲击的持续性是独立于低换手风格的定价因子；若毛超额仍为负，则跳空离散度主要被低波/低换手风格吸收，不具备可交易独立预测力。",
+        "why_refuted": "node-01/node-02 均以隔夜跳空滚动均值为核心，被 novelty_guard 判定为同一结构骨架的窗口搜索；且 node-02 的 0x 毛超额仍为 -6.44%、最大风格相关转向 corr_low_turn60=+0.125，说明均值型跳空信号可能被低换手风格吸收。本轮改用隔夜跳空的滚动标准差（跳空离散度）作为实质不同的经济机制：均值刻画方向漂移，波动刻画信息冲击的持续性与定价不确定性，二者在横截面上的经济含义与风格暴露不同。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "隔夜跳空滚动均值主效应",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"隔夜跳空滚动均值主效应\", \"evidence_trigger\": \"首轮无历史探索集回执；以任务给定的隔夜跳空口径与日内开收盘竞争解释为起点，先建立可检验的简约基线。\", \"diff_from_parent\": \"首轮节点，无父节点；主公式采用隔夜跳空滚动均值，反证公式以同日日内开收盘收益替换同一平滑结构，保持其余结构一致以隔离机制方向。\", \"hypothesis\": \"动态中证500成分股中，个股短期隔夜跳空收益率的滚动均值反映隔夜信息冲击与情绪定价；若该信息未被日内交易充分吸收，则跳空均值越高，未来五日超额收益越高。控制规模、换手、波动与动量等传统风格后仍应保留独立预测力。\", \"method\": \"以 hfq_open/lag(hfq_close,1)-1 定义隔夜跳空，取 5 日滚动均值作为主信号；反证以 hfq_close/hfq_open-1 的 5 日滚动均值作为竞争解释。两者均做横截面 rank 后进入同一检验框架，比较全控制残差 IC、0x/1x 成本拖累与双周换手。\", \"formula_main\": \"rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 5))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(hfq_close, hfq_open) - 1, 5))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_close, hfq_open) - 1, 5))",
+      "hypothesis": "动态中证500成分股中，个股短期隔夜跳空收益率的滚动均值反映隔夜信息冲击与情绪定价；若该信息未被日内交易充分吸收，则跳空均值越高，未来五日超额收益越高。控制规模、换手、波动与动量等传统风格后仍应保留独立预测力。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 12,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1410,
+      "completion_tokens": 387,
+      "cost_cny": 0.005916,
+      "elapsed_s": 4.81,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T07:42:10Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "隔夜跳空长窗平滑+行业中性化降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"隔夜跳空长窗平滑+行业中性化降换手\", \"evidence_trigger\": \"node-01 探索集回执：main RankIC=0.00475(t=1.65)、full_IC=0.01179(t=5.24) 但 0x 毛超额 -8.37%、1x 费后 -13.74%、换手 20.14x（>14x 高换手警告）、AST 深度=7 超限、最大风格相关 corr_ret5=+0.189。证据显示信号在控制风格后仍有残差信息，但 5 日窗口日度抖动导致换手吞噬毛超额，且结构过深。\", \"diff_from_parent\": \"机制方向差异：父节点用 5 日短窗滚动均值捕捉隔夜跳空短期动量，日度更新导致 20.1x 换手与深度 7 的嵌套结构；本轮改为 20 日中周期平滑（半衰期更长、显著压低换手），并将最外层由 rank 改为 neutral 行业中性化以剥离 corr_ret5 风格暴露，同时把表达式压回单层经济结构（AST 深度<=6、无 where 分支）。\", \"hypothesis\": \"个股隔夜跳空收益的 20 日滚动均值反映持续的隔夜流动性/信息不对称溢价；短窗（5日）主要被短期反转与日度噪声主导，长窗平滑后信号更稳定、换手更低，行业中性化可剥离 corr_ret5 风格后保留独立预测力，从而在双周调仓下毛超额覆盖 1x 成本。\", \"method\": \"计算隔夜跳空 hfq_open/lag(hfq_close,1)-1，取 20 日滚动均值，最外层做行业中性化 neutral，输出正向分数（越高预测未来 5 日超额收益越高）。\", \"formula_main\": \"neutral(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "hypothesis": "个股隔夜跳空收益的 20 日滚动均值反映持续的隔夜流动性/信息不对称溢价；短窗（5日）主要被短期反转与日度噪声主导，长窗平滑后信号更稳定、换手更低，行业中性化可剥离 corr_ret5 风格后保留独立预测力，从而在双周调仓下毛超额覆盖 1x 成本。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 12,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1958,
+      "completion_tokens": 542,
+      "cost_cny": 0.008252,
+      "elapsed_s": 4.33,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T07:42:32Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "隔夜跳空长窗平滑+横截面排名降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"隔夜跳空长窗平滑+横截面排名降换手\", \"evidence_trigger\": \"node-02 的 full_IC=0.01213(t=5.81) 高于 node-01 的 0.01179，且 20 日平滑把换手从 20.1x 压到 13.3x、成本拖累从 5.37% 降到 3.65%，说明长窗平滑有效；但 node-02 的 0x 毛超额仍为 -6.44%，且行业中性化后最大风格相关转为 corr_low_turn60=+0.125，提示负毛超额可能来自低换手/低波风格暴露而非隔夜跳空本身。本轮按 Level-3 简约化要求，退回单层结构，用横截面 rank 替代行业中性化，检验隔夜跳空信号在剥离低换手风格后是否仍具独立方向。\", \"diff_from_parent\": \"父节点 node-02 为 neutral(rolling_mean(gap,20))，AST 深度 7；本轮改为 rank(rolling_mean(gap,20))，去掉行业中性化层、改用横截面百分位排名，AST 深度降至 6 以内，且把风格暴露从行业维度切换到全市场低换手维度，以检验 node-02 的负毛超额是否由低换手风格主导。\", \"hypothesis\": \"个股 20 日隔夜跳空均值在横截面排名后，若其 full_IC 仍显著为正而毛超额转正，则说明隔夜跳空具有独立于低换手风格的短期信息；若毛超额仍为负，则隔夜跳空信号主要被低换手/低波风格吸收，不具备可交易独立预测力。\", \"method\": \"对每只股票计算 20 日隔夜跳空收益率滚动均值，做横截面百分位排名，检验其与未来 5 日超额收益的 RankIC、全控制残差 IC 及双周换手与成本拖累，并与 node-02 的行业中性化版本对比。\", \"formula_main\": \"rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 60))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 60))",
+      "hypothesis": "个股 20 日隔夜跳空均值在横截面排名后，若其 full_IC 仍显著为正而毛超额转正，则说明隔夜跳空具有独立于低换手风格的短期信息；若毛超额仍为负，则隔夜跳空信号主要被低换手/低波风格吸收，不具备可交易独立预测力。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 12,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch\n- 当前表达式复杂度：AST深度=7，算子数=5，条件分支=0\n- 【算子签名区分】滚动窗口算子签名：`rolling_mean/rolling_std/rolling_min/rolling_max/rolling_sum(series, int_n)`（第 2 参数必须为 1..252 整数）；双序列逐元素比较请用 `emin(a, b)` 或 `emax(a, b)`。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n禁止微调窗口或翻转正负号，请更换实质金融机制构造。",
+      "prompt_tokens": 2340,
+      "completion_tokens": 584,
+      "cost_cny": 0.009352,
+      "elapsed_s": 5.8,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T07:42:39Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "隔夜跳空波动率机制（跳空离散度而非均值）",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"隔夜跳空波动率机制（跳空离散度而非均值）\", \"evidence_trigger\": \"node-01/node-02 均以隔夜跳空滚动均值为核心，被 novelty_guard 判定为同一结构骨架的窗口搜索；且 node-02 的 0x 毛超额仍为 -6.44%、最大风格相关转向 corr_low_turn60=+0.125，说明均值型跳空信号可能被低换手风格吸收。本轮改用隔夜跳空的滚动标准差（跳空离散度）作为实质不同的经济机制：均值刻画方向漂移，波动刻画信息冲击的持续性与定价不确定性，二者在横截面上的经济含义与风格暴露不同。\", \"diff_from_parent\": \"父节点 node-02 为 neutral(rolling_mean(gap,20))，度量隔夜跳空的平均方向；本轮改为 rank(rolling_std(gap,20))，度量隔夜跳空的离散度/信息冲击强度，去掉行业中性化层、改用横截面排名，AST 深度降至 6 以内，机制方向从‘漂移’切换为‘波动/不确定性’。\", \"hypothesis\": \"个股 20 日隔夜跳空收益率的滚动标准差（跳空离散度）在横截面排名后，若与未来 5 日超额收益呈显著正相关且毛超额转正，则说明隔夜信息冲击的持续性是独立于低换手风格的定价因子；若毛超额仍为负，则跳空离散度主要被低波/低换手风格吸收，不具备可交易独立预测力。\", \"method\": \"对每只股票计算 20 日隔夜跳空收益率的滚动样本标准差，做横截面百分位排名，检验其与未来 5 日超额收益的 RankIC、全控制残差 IC 及双周换手与成本拖累，并与 node-02 的均值型信号对比。\", \"formula_main\": \"rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))\", \"formula_challenge\": \"rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 60))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20))",
+      "formula_challenge": "rank(rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 60))",
+      "hypothesis": "个股 20 日隔夜跳空收益率的滚动标准差（跳空离散度）在横截面排名后，若与未来 5 日超额收益呈显著正相关且毛超额转正，则说明隔夜信息冲击的持续性是独立于低换手风格的定价因子；若毛超额仍为负，则跳空离散度主要被低波/低换手风格吸收，不具备可交易独立预测力。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 12,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3119,
+      "completion_tokens": 542,
+      "cost_cny": 0.010574,
+      "elapsed_s": 4.77,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T07:43:09Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 12,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 12,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 12,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "dev_t01_overnight_gap_reversion_G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.034094,
+    "total_prompt_tokens": 8827,
+    "total_completion_tokens": 2055,
+    "rejection_breakdown": {
+      "rejected_novelty": 1
+    }
+  }
+}

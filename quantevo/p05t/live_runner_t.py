@@ -882,6 +882,36 @@ def run_offline_audit_and_pipeline_smoke() -> dict[str, Any]:
     return out
 
 
+class FatalAccountBalanceError(RuntimeError):
+    """Raised immediately on fatal provider billing/auth errors (HTTP 401/402/403 or code 30001).
+
+    Prevents silent retry loops from burning conservative local ledger holds or writing
+    corrupted infrastructure-failure checkpoints (`cap=0.00`).
+    """
+
+
+def check_fatal_provider_status(resp: dict[str, Any]) -> None:
+    """Fail-fast guard for fatal provider account/auth status returned by DeepSeekQClient."""
+    status = str(resp.get("status") or "").strip().lower()
+    err_txt = " ".join(
+        str(resp.get(k) or "")
+        for k in ("error", "detail", "note", "message")
+    ).lower()
+    settle_note = str((resp.get("settlement") or {}).get("note") or "").lower()
+    combined = f"{err_txt} {settle_note}"
+    if (
+        status in ("http_401", "http_402", "http_403")
+        or "account balance is insufficient" in combined
+        or '"code":30001' in combined
+        or "code\": 30001" in combined
+    ):
+        raise FatalAccountBalanceError(
+            f"Fatal provider account/auth error ({status or 'billing'}): "
+            f"{(resp.get('error') or settle_note or status)[:240]}. "
+            "Halting immediately without further retries or checkpoint pollution."
+        )
+
+
 def run_live_evolution_t(*, tier: str = "standard") -> dict[str, Any]:
     """Execute explicitly authorized live cloud P05-T Cross-Generation Autonomous Harness Evolution."""
     if tier not in BUDGET_TIERS_CNY:
@@ -892,13 +922,27 @@ def run_live_evolution_t(*, tier: str = "standard") -> dict[str, Any]:
 
     cap = min(float(auth["authorized_cny"]), BUDGET_TIERS_CNY[tier])
     ledger = SharedBillingLedgerT(global_cap_cny=cap, per_chain_cap_cny=min(3.0, cap * 0.4))
-    client = DeepSeekQClient(ledger=ledger, temperature=0.4, max_tokens=4096, timeout_s=150.0)
-
     import time as _time
+
+    client = None
+    for _init_try in range(3):
+        try:
+            client = DeepSeekQClient(ledger=ledger, temperature=0.4, max_tokens=4096, timeout_s=150.0)
+            break
+        except PermissionError as _pe:
+            if "Model catalog unreachable" in str(_pe) and _init_try < 2:
+                _time.sleep(3.0 * (_init_try + 1))
+                continue
+            raise
+    assert client is not None
 
     def _live_chat(run_id: str, chain_id: str, role: str, messages: list[dict[str, str]]) -> tuple[dict[str, Any], float]:
         _time.sleep(0.8)  # Polite pacing to reduce SiliconFlow burst TLS EOF drops
-        return _chat_with_transient_retry(client, run_id=run_id, chain_id=chain_id, role=role, messages=messages, max_transport_retries=2)
+        resp, call_cost = _chat_with_transient_retry(
+            client, run_id=run_id, chain_id=chain_id, role=role, messages=messages, max_transport_retries=2
+        )
+        check_fatal_provider_status(resp)
+        return resp, call_cost
 
     live_dir = OUT / f"live_cloud_{tier}"
     evaluator = UnifiedEvaluatorT(repo_root=ROOT, vault_dir=live_dir / "holdout_vault", enable_v2_backtest=True)

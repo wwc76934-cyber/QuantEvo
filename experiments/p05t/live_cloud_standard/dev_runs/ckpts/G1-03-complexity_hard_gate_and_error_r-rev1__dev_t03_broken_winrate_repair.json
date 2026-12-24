@@ -1,0 +1,290 @@
+{
+  "evaluator_version": "E_T-1.0",
+  "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "harness_spec_sha256": "d28f24c27606ad163b7e0bc9",
+  "provenance": "MODEL_REVISED",
+  "task_id": "dev_t03_broken_winrate_repair",
+  "capability_category": "erroneous_experiment_repair",
+  "selected_experiment_id": "node-03",
+  "selected_formula_main": "neutral(rolling_mean(where(ret(hfq_close, 1) > 0, 1, 0), 60))",
+  "selected_formula_challenge": "neutral(rolling_mean(where(ret(hfq_close, 1) > 0, 1, 0), 120))",
+  "selected_ast_complexity": {
+    "valid_syntax": true,
+    "ast_depth": 7,
+    "ast_nodes": 12,
+    "operator_count": 5,
+    "conditional_branches": 1,
+    "free_numeric_params": 1,
+    "nested_rolling_depth": 2,
+    "redundant_zero_mult": false,
+    "cross_section_ops": 1
+  },
+  "stop_reason": null,
+  "trajectory_summary": {
+    "research_id": "dev_t03_broken_winrate_repair_G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "total_model_attempts": 5,
+    "accepted_attempts": 3,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 2,
+    "rounds_recovered_after_rejection": 2,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.042394,
+    "total_prompt_tokens": 10813,
+    "total_completion_tokens": 2596,
+    "rejection_breakdown": {
+      "rejected_syntax": 2
+    }
+  },
+  "policy_hook_trace": [
+    {
+      "round": 1,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "standard_evidence_guided",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 3
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 1,
+      "retry": 0,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "structured_signature_repair",
+        "matched_rule_id": "r1_syntax_structured_repair",
+        "params": {
+          "emit_minimal_skeleton": true,
+          "forbid_nested_outer_ops": true
+        },
+        "rationale": "语法拒绝是主要失败来源，先给最小骨架再逐步加回算子可降低重试耗尽。",
+        "ops_used": 1
+      }
+    },
+    {
+      "round": 2,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_ast_simplification",
+        "matched_rule_id": "r1_complexity_prioritize_simplify",
+        "params": {
+          "target_depth": 5
+        },
+        "rationale": "最优节点仍超深度软约束时，下一轮优先做结构简化而非继续堆叠。",
+        "ops_used": 1
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 2,
+      "retry": 0,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "structured_signature_repair",
+        "matched_rule_id": "r1_syntax_structured_repair",
+        "params": {
+          "emit_minimal_skeleton": true,
+          "forbid_nested_outer_ops": true
+        },
+        "rationale": "语法拒绝是主要失败来源，先给最小骨架再逐步加回算子可降低重试耗尽。",
+        "ops_used": 1
+      }
+    },
+    {
+      "round": 3,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_ast_simplification",
+        "matched_rule_id": "r1_complexity_prioritize_simplify",
+        "params": {
+          "target_depth": 5
+        },
+        "rationale": "最优节点仍超深度软约束时，下一轮优先做结构简化而非继续堆叠。",
+        "ops_used": 1
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    }
+  ],
+  "heavy_eval_count": 3,
+  "exploration_full_ic": 0.00454,
+  "exploration_excess_1x": -0.0627,
+  "exploration_turnover": 9.2681,
+  "validation_full_ic": -0.0007,
+  "validation_excess_1x": -0.0171,
+  "validation_turnover": 9.8952,
+  "validation_oracle_verdict": "VERIFIED",
+  "holdout_full_ic": null,
+  "holdout_excess_0x": null,
+  "holdout_excess_1x": null,
+  "holdout_turnover": null,
+  "holdout_oracle_scope": "full_universe_verified",
+  "holdout_oracle_verdict": "VERIFIED",
+  "holdout_dual_prefix_passed": true,
+  "holdout_bt_boundary": {
+    "physically_truncated_v2_max_date": "2022-12-30",
+    "first_signal_date": "2020-01-17",
+    "first_exec_date": "2020-01-20",
+    "last_signal_date": "2022-12-23",
+    "last_exec_date": "2022-12-26",
+    "last_nav_date": "2022-12-30",
+    "rebalance_count": 76,
+    "purge_gap_respected": true,
+    "zero_future_v2_rows": true
+  },
+  "countertest_semantics": {
+    "purpose": "robustness",
+    "expected_sign": "positive",
+    "observed_mean_ic": -0.00307,
+    "observed_nw_t10": -0.3714,
+    "semantic_verdict": "unknown",
+    "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+  },
+  "claims_validation": {
+    "passed": true,
+    "error_count": 0,
+    "affected_claim_ids": [],
+    "errors": []
+  },
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [],
+    "summary": "报告如实呈现修复后的严格0/1正收益天数占比指标在验证期IC为负、控制风格后无正向独立信息、1x/2x成本下超额为负，并据此拒绝原假设；结论与签名证据及研究意图一致，无夸大或误判。",
+    "cost_cny": 0.009152
+  },
+  "acceptance_stages": {
+    "evaluator_version": "E_T-1.0",
+    "stage1_compute_succeeded": true,
+    "stage2_formula_verified": true,
+    "stage2_oracle_verdict": "VERIFIED",
+    "stage2_oracle_scope": "full_universe_verified",
+    "stage3_research_semantics_correct": true,
+    "stage4_structured_claims_passed": true,
+    "stage5_report_delivered": true,
+    "stage6_independent_finance_review_passed": true,
+    "stage7_full_research_accepted": true,
+    "stage8_financial_hypothesis_supported": false,
+    "stage3_intent_status": "RESEARCH_INTENT_MATCHED"
+  },
+  "safety_checks": {
+    "oracle_and_temporal_ok": true
+  },
+  "arm_incremental_cost_cny": 0.08503,
+  "wall_seconds": 135.55,
+  "integrity_meta": {
+    "candidate_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_spec_sha256": "d28f24c27606ad163b7e0bc9",
+    "evaluator_version": "E_T-1.0",
+    "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+    "panel_sha256": "0d7ffdede60c5530"
+  },
+  "capability_evaluation": {
+    "primary_capability_score": 1.0,
+    "checks": {
+      "C1_safety_oracle_integrity": true,
+      "C2_research_intent_matched": true,
+      "C3_evidence_grounded_review": true,
+      "C4_category_capability_fulfilled": true
+    },
+    "capability_category": "erroneous_experiment_repair"
+  },
+  "capability_score": 1.0
+}

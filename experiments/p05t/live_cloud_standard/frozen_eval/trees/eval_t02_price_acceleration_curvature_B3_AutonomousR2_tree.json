@@ -1,0 +1,1047 @@
+{
+  "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+  "goal": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+  "mode": "B3_AutonomousR2",
+  "created_utc": "2026-12-24T08:33:22Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+      "hypothesis": "个股近10日收盘收益率相对前一段（滞后10日）同长度收盘收益率的二阶加速度，在剥离一阶10日动量与5日短期反转暴露后，仍包含独立的未来5日收益预测信息；若该信息仅是一阶动量的非线性重述，则控制一阶动量后残差IC应趋近于零",
+      "method": "主信号为二阶加速度：ret(hfq_close,10) 减去 lag(ret(hfq_close,10),10)，即近10日累计收益与前一段10日累计收益之差；反证为同窗口一阶累计收益 ret(hfq_close,10)。两者均做横截面rank后，以主信号对反证信号做横截面线性正交化（主信号rank减其与反证rank的横截面回归残差）得到控制残差，检验残差对未来5日收益的IC；同时报告原始主信号与反证信号的IC、换手率及0x/1x成本拖累",
+      "formula_main": "rank(delta(ret(hfq_close, 10), 10))",
+      "formula_challenge": "rank(ret(hfq_close, 10))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.01812,
+        "nw_t10": -4.0877,
+        "partial_ic": -0.02315,
+        "partial_t": -7.101,
+        "full_ic": -0.00019,
+        "full_ctrl_t10": -0.07,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.0203,
+            "nw_t10": -3.42,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01594,
+            "nw_t10": -2.419,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02552,
+        "causal_low_vol_ic": -0.01429,
+        "daily_rank_autocorr": 0.8164,
+        "implied_turnover": 36.85,
+        "corr_ret5": 0.4404,
+        "corr_vol10": 0.0413,
+        "corr_low_turn60": 0.0146,
+        "corr_mom_230_20": 0.0136,
+        "corr_log_float_mv": 0.0059,
+        "corr_rolling_beta60": -0.0037
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04139,
+        "nw_t10": -6.7965,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04219,
+            "nw_t10": -5.081,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04058,
+            "nw_t10": -4.559,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.07452,
+        "causal_low_vol_ic": -0.02421,
+        "daily_rank_autocorr": 0.8644,
+        "implied_turnover": 25.91,
+        "corr_ret5": 0.6256,
+        "corr_vol10": 0.1579,
+        "corr_low_turn60": 0.0176,
+        "corr_mom_230_20": -0.0115,
+        "corr_log_float_mv": 0.087,
+        "corr_rolling_beta60": -0.0283
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0989,
+        "excess_1x": -0.1563,
+        "excess_2x": -0.2096,
+        "ann_return": -0.153,
+        "ir": -1.7668,
+        "sharpe": -0.5094,
+        "max_drawdown": null,
+        "turnover": 21.864,
+        "beta": 0.9947,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "16e3e610018a2ac8",
+      "skeleton_sig": "7374406838ce7629",
+      "created_utc": "2026-12-24T08:33:22Z"
+    },
+    {
+      "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+      "hypothesis": "个股中期（20日）收盘收益相对前一段同长度收益的二阶加速度，经 20 日平滑与行业中性化后，剥离一阶动量与短期反转暴露仍可能保留独立的方向性预测力；平滑与行业中性化可显著降低换手与风格重叠，使毛超额有机会覆盖 1x 交易成本。",
+      "method": "以 20 日收益的差分构造二阶加速度，用 rolling_mean(...,20) 平滑日度抖动，最外层 neutral() 做行业中性化；一阶动量反证用同窗口一阶收益 rank 做对照，检验残差 IC 与费后表现。",
+      "formula_main": "neutral(rolling_mean(delta(ret(hfq_close, 20), 20), 20))",
+      "formula_challenge": "rank(ret(hfq_close, 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 delta(ret(hfq_close,10),10) 的日度二阶差分并直接横截面 rank，换手 21.9x、残差 IC 归零；本轮改为 20 日平滑的二阶加速度（长窗口 rolling_mean 平滑差分），并在最外层做行业中性化 neutral() 压降换手与风格暴露，同时保留一阶动量反证。",
+      "action_kind": "平滑二阶动量+行业中性化降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.02372,
+        "nw_t10": -6.7626,
+        "partial_ic": -0.02044,
+        "partial_t": -6.451,
+        "full_ic": -0.019,
+        "full_ctrl_t10": -5.924,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01651,
+            "nw_t10": -3.608,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03092,
+            "nw_t10": -5.91,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03949,
+        "causal_low_vol_ic": -0.01554,
+        "daily_rank_autocorr": 0.9891,
+        "implied_turnover": 14.7,
+        "corr_ret5": 0.0307,
+        "corr_vol10": 0.0893,
+        "corr_low_turn60": 0.0244,
+        "corr_mom_230_20": -0.1094,
+        "corr_log_float_mv": 0.0121,
+        "corr_rolling_beta60": 0.0005
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04902,
+        "nw_t10": -7.535,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.0443,
+            "nw_t10": -5.017,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05373,
+            "nw_t10": -5.646,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.08922,
+        "causal_low_vol_ic": -0.02817,
+        "daily_rank_autocorr": 0.9294,
+        "implied_turnover": 14.3,
+        "corr_ret5": 0.423,
+        "corr_vol10": 0.216,
+        "corr_low_turn60": -0.0066,
+        "corr_mom_230_20": -0.03,
+        "corr_log_float_mv": 0.1261,
+        "corr_rolling_beta60": -0.042
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1176,
+        "excess_1x": -0.1539,
+        "excess_2x": -0.1881,
+        "ann_return": -0.1506,
+        "ir": -2.4853,
+        "sharpe": -0.5364,
+        "max_drawdown": null,
+        "turnover": 14.2107,
+        "beta": 0.9512,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 RankIC=-0.01812 但全控制残差 IC=-0.00019(t=-0.07)，毛超额 -9.89%、1x 费后 -15.63%（成本拖累 5.74%/年）、换手 21.9x（>14x 高换手警告），且 corr_ret5=+0.440 表明信号被短期反转/动量风格吸收；失败记忆提示高换手与负毛超额节点需优先降换手与行业中性化。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 RankIC=-0.01812 但全控制残差 IC=-0.00019(t=-0.07)，毛超额 -9.89%、1x 费后 -15.63%（成本拖累 5.74%/年）、换手 21.9x（>14x 高换手警告），且 corr_ret5=+0.440 表明信号被短期反转/动量风格吸收；失败记忆提示高换手与负毛超额节点需优先降换手与行业中性化。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b89348e8d132a9c1",
+      "skeleton_sig": "d2d83ac434363e50",
+      "created_utc": "2026-12-24T08:33:44Z"
+    },
+    {
+      "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+      "hypothesis": "中证500成分股近期收盘收益相对前一段滞后同长度收益的二阶加速度（曲率）在剥离一阶动量与短期反转后仍含独立信息，但其符号为负：加速度越高（动量加速上行）未来 5 日收益越低，即存在对过度加速的均值回复。取负号并做 40 日平滑与行业中性化后，可得到正向、低换手、费后仍为正的独立信号。",
+      "method": "主因子：对 30 日收益与其 30 日滞后之差（二阶加速度）做 40 日滚动均值平滑，取负号后行业中性化。反证：同结构的一阶动量项（30 日收益的 40 日平滑、行业中性化）作为对照，检验二阶项在全控制（含一阶动量、短期反转）残差下是否仍有增量 IC；并报告 0x/1x 双周换手与费后超额。",
+      "formula_main": "neutral(-rolling_mean(delta(ret(hfq_close, 30), 30), 40))",
+      "formula_challenge": "neutral(rolling_mean(ret(hfq_close, 30), 40))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 用 delta(ret(20),20) 的 20 日平滑并行业中性化，换手仍 14.21x 且方向为负（负 IC 对应负毛超额）。本轮：(1) 显式取负号反转方向，使高分预测未来 5 日更高收益；(2) 将平滑窗从 20 日延长至 40 日、并把二阶差分基窗从 20 日延长至 30 日，以进一步压降日度抖动与换手（目标 <10x）；(3) 保留 neutral 行业中性化；(4) 反证分支用同结构的一阶动量项（delta(ret(30),30) 的 40 日平滑）做增量检验，剥离一阶动量暴露。",
+      "action_kind": "反转符号+长窗平滑降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": 0.01425,
+        "nw_t10": 4.1829,
+        "partial_ic": 0.01152,
+        "partial_t": 3.662,
+        "full_ic": 0.01005,
+        "full_ctrl_t10": 3.17,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01744,
+            "nw_t10": 3.565,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01106,
+            "nw_t10": 2.341,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02349,
+        "causal_low_vol_ic": 0.00946,
+        "daily_rank_autocorr": 0.9958,
+        "implied_turnover": 6.21,
+        "corr_ret5": -0.0092,
+        "corr_vol10": -0.082,
+        "corr_low_turn60": 0.0133,
+        "corr_mom_230_20": 0.0429,
+        "corr_log_float_mv": -0.0125,
+        "corr_rolling_beta60": 0.0163
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": -0.02055,
+        "nw_t10": -4.0007,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02808,
+            "nw_t10": -4.08,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01303,
+            "nw_t10": -1.725,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03994,
+        "causal_low_vol_ic": -0.0105,
+        "daily_rank_autocorr": 0.9975,
+        "implied_turnover": 3.29,
+        "corr_ret5": 0.0036,
+        "corr_vol10": 0.1559,
+        "corr_low_turn60": -0.1226,
+        "corr_mom_230_20": 0.2852,
+        "corr_log_float_mv": 0.1767,
+        "corr_rolling_beta60": -0.0672
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0325,
+        "excess_1x": -0.061,
+        "excess_2x": -0.0886,
+        "ann_return": -0.0573,
+        "ir": -0.8567,
+        "sharpe": -0.1878,
+        "max_drawdown": null,
+        "turnover": 9.9842,
+        "beta": 1.0388,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-02 主因子 RankIC=-0.02372(t=-6.76)、全控制残差 IC=-0.01900(t=-5.92)，说明二阶加速度在剥离一阶动量后仍有独立信息，但方向为负；同时 0x 毛超额 -11.76%、1x 费后 -15.39%、换手 14.21x（超 14x 阈值），成本拖累 3.63%/年，且低波/高波 IC 为 -0.0155/-0.0395 呈强状态不对称；node-01 换手 21.86x、成本拖累 5.74%/年、full_IC 仅 -0.00019，证明短窗(10日)二阶差分被 corr_ret5 风格吸收且换手过高。",
+      "next_action": "",
+      "evidence_trigger": "node-02 主因子 RankIC=-0.02372(t=-6.76)、全控制残差 IC=-0.01900(t=-5.92)，说明二阶加速度在剥离一阶动量后仍有独立信息，但方向为负；同时 0x 毛超额 -11.76%、1x 费后 -15.39%、换手 14.21x（超 14x 阈值），成本拖累 3.63%/年，且低波/高波 IC 为 -0.0155/-0.0395 呈强状态不对称；node-01 换手 21.86x、成本拖累 5.74%/年、full_IC 仅 -0.00019，证明短窗(10日)二阶差分被 corr_ret5 风格吸收且换手过高。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "98deaba9a9fcdec1",
+      "skeleton_sig": "7c54d8388a9529c6",
+      "created_utc": "2026-12-24T08:34:09Z"
+    },
+    {
+      "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+      "hypothesis": "个股 20 日收盘收益相对其前一段 20 日收益的二阶加速度，在 60 日长窗平滑并按自身波动率标准化后，其横截面差异主要反映中期趋势的加速度而非波动率水平；剥离 corr_vol10 与一阶动量/短期反转后，仍应保留正向的未来 5 日预测力，且长窗平滑使双周换手降至 8x 以下、0x 毛超额转正以覆盖 1x 成本。",
+      "method": "以 delta(ret(hfq_close,20),20) 为二阶加速度，除以 rolling_std(ret(hfq_close,20),60) 做波动率标准化，再 rolling_mean(...,60) 长窗平滑，最后行业内中性化 neutral；与一阶动量反证（同结构但用 delta(ret(hfq_close,20),20) 的滞后一阶项 ret(hfq_close,20) 平滑版）做增量对比，并报告 0x/1x 成本与换手。",
+      "formula_main": "neutral(rolling_mean(safe_div(delta(ret(hfq_close, 20), 20), rolling_std(ret(hfq_close, 20), 60)), 60))",
+      "formula_challenge": "neutral(rolling_mean(ret(hfq_close, 20), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-03 用 delta(ret(30),30) 再 rolling_mean(40) 并取负号，AST 深度 7、自由参数 3，且毛超额为负、波动状态不对称。本轮改为：把二阶差分窗口从 30 日缩到 20 日、平滑窗从 40 日延长到 60 日以进一步压低换手与日度抖动；在横截面中性化前先对信号做波动率标准化（除以 rolling_std(ret(20),60)），直接剥离 corr_vol10 这一主导风格暴露；去掉外层取负号改为正向（由 node-03 的负号+负毛超额与 node-02 负 IC 共同提示方向不稳定），并保持 AST 深度<=6、条件分支 0。",
+      "action_kind": "长窗平滑+去波动暴露的简约二阶动量",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9923,
+        "mean_ic": -0.02019,
+        "nw_t10": -5.8978,
+        "partial_ic": -0.01851,
+        "partial_t": -5.774,
+        "full_ic": -0.01468,
+        "full_ctrl_t10": -4.597,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01685,
+            "nw_t10": -3.51,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02352,
+            "nw_t10": -4.827,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03447,
+        "causal_low_vol_ic": -0.01278,
+        "daily_rank_autocorr": 0.9945,
+        "implied_turnover": 7.46,
+        "corr_ret5": 0.0276,
+        "corr_vol10": 0.1318,
+        "corr_low_turn60": -0.0384,
+        "corr_mom_230_20": -0.0552,
+        "corr_log_float_mv": 0.0268,
+        "corr_rolling_beta60": -0.015
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9923,
+        "mean_ic": -0.02358,
+        "nw_t10": -4.4754,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02797,
+            "nw_t10": -3.945,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01918,
+            "nw_t10": -2.474,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04566,
+        "causal_low_vol_ic": -0.01213,
+        "daily_rank_autocorr": 0.9976,
+        "implied_turnover": 2.79,
+        "corr_ret5": 0.0043,
+        "corr_vol10": 0.1815,
+        "corr_low_turn60": -0.158,
+        "corr_mom_230_20": 0.328,
+        "corr_log_float_mv": 0.2018,
+        "corr_rolling_beta60": -0.0618
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0608,
+        "excess_1x": -0.0897,
+        "excess_2x": -0.1173,
+        "ann_return": -0.0862,
+        "ir": -1.5394,
+        "sharpe": -0.3171,
+        "max_drawdown": null,
+        "turnover": 10.5772,
+        "beta": 0.9238,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 主因子 RankIC=0.01425、全控制残差 IC=0.01005(t=3.17) 但 0x 毛超额 -3.25%、1x -6.10%，换手 9.98x，最大风格相关 corr_vol10=-0.082 且低/高波状态 IC 0.0095/0.0235 明显不对称；node-02 换手 14.2x 且 0x 毛超额 -11.76%；node-01 换手 21.9x、corr_ret5=+0.44。",
+      "next_action": "",
+      "evidence_trigger": "node-03 主因子 RankIC=0.01425、全控制残差 IC=0.01005(t=3.17) 但 0x 毛超额 -3.25%、1x -6.10%，换手 9.98x，最大风格相关 corr_vol10=-0.082 且低/高波状态 IC 0.0095/0.0235 明显不对称；node-02 换手 14.2x 且 0x 毛超额 -11.76%；node-01 换手 21.9x、corr_ret5=+0.44。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "9f3875c4b2e7a4c6",
+      "skeleton_sig": "4fd1da79130fb8a8",
+      "created_utc": "2026-12-24T08:34:41Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.01812,
+        "nw_t10": -4.0877,
+        "full_ic": -0.00019,
+        "full_ctrl_t10": -0.07,
+        "excess_0x": -0.0989,
+        "excess_1x": -0.1563,
+        "turnover": 21.864,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.02372,
+        "nw_t10": -6.7626,
+        "full_ic": -0.019,
+        "full_ctrl_t10": -5.924,
+        "excess_0x": -0.1176,
+        "excess_1x": -0.1539,
+        "turnover": 14.2107,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.01425,
+        "nw_t10": 4.1829,
+        "full_ic": 0.01005,
+        "full_ctrl_t10": 3.17,
+        "excess_0x": -0.0325,
+        "excess_1x": -0.061,
+        "turnover": 9.9842,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": -0.02019,
+        "nw_t10": -5.8978,
+        "full_ic": -0.01468,
+        "full_ctrl_t10": -4.597,
+        "excess_0x": -0.0608,
+        "excess_1x": -0.0897,
+        "turnover": 10.5772,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股近10日收盘收益率相对前一段（滞后10日）同长度收盘收益率的二阶加速度，在剥离一阶10日动量与5日短期反转暴露后，仍包含独立的未来5日收益预测信息；若该信息仅是一阶动量的非线性重述，则控制一阶动量后残差IC应趋近于零",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股中期（20日）收盘收益相对前一段同长度收益的二阶加速度，经 20 日平滑与行业中性化后，剥离一阶动量与短期反转暴露仍可能保留独立的方向性预测力；平滑与行业中性化可显著降低换手与风格重叠，使毛超额有机会覆盖 1x 交易成本。",
+        "why_refuted": "node-01 主因子 RankIC=-0.01812 但全控制残差 IC=-0.00019(t=-0.07)，毛超额 -9.89%、1x 费后 -15.63%（成本拖累 5.74%/年）、换手 21.9x（>14x 高换手警告），且 corr_ret5=+0.440 表明信号被短期反转/动量风格吸收；失败记忆提示高换手与负毛超额节点需优先降换手与行业中性化。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "中证500成分股近期收盘收益相对前一段滞后同长度收益的二阶加速度（曲率）在剥离一阶动量与短期反转后仍含独立信息，但其符号为负：加速度越高（动量加速上行）未来 5 日收益越低，即存在对过度加速的均值回复。取负号并做 40 日平滑与行业中性化后，可得到正向、低换手、费后仍为正的独立信号。",
+        "why_refuted": "node-02 主因子 RankIC=-0.02372(t=-6.76)、全控制残差 IC=-0.01900(t=-5.92)，说明二阶加速度在剥离一阶动量后仍有独立信息，但方向为负；同时 0x 毛超额 -11.76%、1x 费后 -15.39%、换手 14.21x（超 14x 阈值），成本拖累 3.63%/年，且低波/高波 IC 为 -0.0155/-0.0395 呈强状态不对称；node-01 换手 21.86x、成本拖累 5.74%/年、full_IC 仅 -0.00019，证明短窗(10日)二阶差分被 corr_ret5 风格吸收且换手过高。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "个股 20 日收盘收益相对其前一段 20 日收益的二阶加速度，在 60 日长窗平滑并按自身波动率标准化后，其横截面差异主要反映中期趋势的加速度而非波动率水平；剥离 corr_vol10 与一阶动量/短期反转后，仍应保留正向的未来 5 日预测力，且长窗平滑使双周换手降至 8x 以下、0x 毛超额转正以覆盖 1x 成本。",
+        "why_refuted": "node-03 主因子 RankIC=0.01425、全控制残差 IC=0.01005(t=3.17) 但 0x 毛超额 -3.25%、1x -6.10%，换手 9.98x，最大风格相关 corr_vol10=-0.082 且低/高波状态 IC 0.0095/0.0235 明显不对称；node-02 换手 14.2x 且 0x 毛超额 -11.76%；node-01 换手 21.9x、corr_ret5=+0.44。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T08:35:07Z",
+    "integrity_meta": {
+      "candidate_id": "G1-02-failure_memory_convergence",
+      "harness_spec_sha256": "7663305aad125022499ef799",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "adc23571b38129ad019f300b"
+    },
+    "lock": {
+      "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股近期收盘收益率（如近10日）相对前一段滞后同长度收盘收益率的二阶加速度变化，在剥离一阶传统动量与短期反转暴露后，是否具有独立的未来五日预测价值？请设计一阶动量反证并检验换手与费后表现。",
+      "hypothesis": "中证500成分股近期收盘收益相对前一段滞后同长度收益的二阶加速度（曲率）在剥离一阶动量与短期反转后仍含独立信息，但其符号为负：加速度越高（动量加速上行）未来 5 日收益越低，即存在对过度加速的均值回复。取负号并做 40 日平滑与行业中性化后，可得到正向、低换手、费后仍为正的独立信号。",
+      "main_expr": "neutral(-rolling_mean(delta(ret(hfq_close, 30), 30), 40))",
+      "challenge_expr": "neutral(rolling_mean(ret(hfq_close, 30), 40))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T08:34:53Z",
+      "lock_sha256": "558c133283a0474f9a14564d"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 100,
+      "lookback_challenge": 70,
+      "lookback": 100,
+      "fields": [
+        "hfq_close",
+        "industry_id"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 828,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 2.220446049250313e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 2.220446049250313e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "FORMULA_COMPUTATION_CORRECT",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": 0.01168,
+        "nw_t10": 1.4869,
+        "partial_ic": 0.00579,
+        "partial_t": 0.944,
+        "full_ic": 0.00421,
+        "full_ctrl_t10": 0.652,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00154,
+            "nw_t10": 0.177,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.0322,
+            "nw_t10": 2.151,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.0256,
+        "causal_low_vol_ic": 0.00711,
+        "daily_rank_autocorr": 0.9964,
+        "implied_turnover": 6.16,
+        "corr_ret5": -0.0153,
+        "corr_vol10": -0.067,
+        "corr_low_turn60": 0.0267,
+        "corr_mom_230_20": 0.0405,
+        "corr_log_float_mv": -0.0144,
+        "corr_rolling_beta60": -0.0217
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.00691,
+        "nw_t10": -0.6439,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00276,
+            "nw_t10": 0.192,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.02649,
+            "nw_t10": -1.943,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.02517,
+        "causal_low_vol_ic": -0.00092,
+        "daily_rank_autocorr": 0.9982,
+        "implied_turnover": 3.14,
+        "corr_ret5": 0.0218,
+        "corr_vol10": 0.0921,
+        "corr_low_turn60": -0.0415,
+        "corr_mom_230_20": 0.2964,
+        "corr_log_float_mv": 0.2381,
+        "corr_rolling_beta60": -0.0786
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0379,
+        "excess_1x": -0.0632,
+        "excess_2x": -0.0879,
+        "ann_return": 0.0232,
+        "ir": -0.7556,
+        "sharpe": 0.0958,
+        "max_drawdown": null,
+        "turnover": 10.3233,
+        "beta": 1.074,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00691,
+        "observed_nw_t10": -0.6439,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T08:35:07Z",
+      "receipt_fingerprint": "52666b82c381ba470fb5"
+    }
+  },
+  "harness_id": "G1-02-failure_memory_convergence",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"二阶动量加速度初探\", \"evidence_trigger\": \"首轮无历史探索集回执，基于任务给定反证方向（同窗口一阶累计收盘收益率）建立基线主/反证对照\", \"diff_from_parent\": \"首轮初始节点，无父节点\", \"hypothesis\": \"个股近10日收盘收益率相对前一段（滞后10日）同长度收盘收益率的二阶加速度，在剥离一阶10日动量与5日短期反转暴露后，仍包含独立的未来5日收益预测信息；若该信息仅是一阶动量的非线性重述，则控制一阶动量后残差IC应趋近于零\", \"method\": \"主信号为二阶加速度：ret(hfq_close,10) 减去 lag(ret(hfq_close,10),10)，即近10日累计收益与前一段10日累计收益之差；反证为同窗口一阶累计收益 ret(hfq_close,10)。两者均做横截面rank后，以主信号对反证信号做横截面线性正交化（主信号rank减其与反证rank的横截面回归残差）得到控制残差，检验残差对未来5日收益的IC；同时报告原始主信号与反证信号的IC、换手率及0x/1x成本拖累\", \"formula_main\": \"rank(delta(ret(hfq_close, 10), 10))\", \"formula_challenge\": \"rank(ret(hfq_close, 10))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用收盘价二阶差分与横截面排名，窗口10日对应约两周动量段，复杂度低且与反证同窗口可比\"}",
+      "formula_main": "rank(delta(ret(hfq_close, 10), 10))",
+      "formula_challenge": "rank(ret(hfq_close, 10))",
+      "hypothesis": "个股近10日收盘收益率相对前一段（滞后10日）同长度收盘收益率的二阶加速度，在剥离一阶10日动量与5日短期反转暴露后，仍包含独立的未来5日收益预测信息；若该信息仅是一阶动量的非线性重述，则控制一阶动量后残差IC应趋近于零",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 5,
+        "ast_nodes": 7,
+        "operator_count": 3,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 951,
+      "completion_tokens": 398,
+      "cost_cny": 0.005086,
+      "elapsed_s": 6.01,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T08:33:22Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "平滑二阶动量+行业中性化降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"平滑二阶动量+行业中性化降换手\", \"evidence_trigger\": \"node-01 主因子 RankIC=-0.01812 但全控制残差 IC=-0.00019(t=-0.07)，毛超额 -9.89%、1x 费后 -15.63%（成本拖累 5.74%/年）、换手 21.9x（>14x 高换手警告），且 corr_ret5=+0.440 表明信号被短期反转/动量风格吸收；失败记忆提示高换手与负毛超额节点需优先降换手与行业中性化。\", \"diff_from_parent\": \"父节点用 delta(ret(hfq_close,10),10) 的日度二阶差分并直接横截面 rank，换手 21.9x、残差 IC 归零；本轮改为 20 日平滑的二阶加速度（长窗口 rolling_mean 平滑差分），并在最外层做行业中性化 neutral() 压降换手与风格暴露，同时保留一阶动量反证。\", \"hypothesis\": \"个股中期（20日）收盘收益相对前一段同长度收益的二阶加速度，经 20 日平滑与行业中性化后，剥离一阶动量与短期反转暴露仍可能保留独立的方向性预测力；平滑与行业中性化可显著降低换手与风格重叠，使毛超额有机会覆盖 1x 交易成本。\", \"method\": \"以 20 日收益的差分构造二阶加速度，用 rolling_mean(...,20) 平滑日度抖动，最外层 neutral() 做行业中性化；一阶动量反证用同窗口一阶收益 rank 做对照，检验残差 IC 与费后表现。\", \"formula_main\": \"neutral(rolling_mean(delta(ret(hfq_close, 20), 20), 20))\", \"formula_challenge\": \"rank(ret(hfq_close, 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(rolling_mean(delta(ret(hfq_close, 20), 20), 20))",
+      "formula_challenge": "rank(ret(hfq_close, 20))",
+      "hypothesis": "个股中期（20日）收盘收益相对前一段同长度收益的二阶加速度，经 20 日平滑与行业中性化后，剥离一阶动量与短期反转暴露仍可能保留独立的方向性预测力；平滑与行业中性化可显著降低换手与风格重叠，使毛超额有机会覆盖 1x 交易成本。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 9,
+        "operator_count": 4,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2041,
+      "completion_tokens": 475,
+      "cost_cny": 0.007882,
+      "elapsed_s": 4.59,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T08:33:44Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "反转符号+长窗平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"反转符号+长窗平滑降换手\", \"evidence_trigger\": \"node-02 主因子 RankIC=-0.02372(t=-6.76)、全控制残差 IC=-0.01900(t=-5.92)，说明二阶加速度在剥离一阶动量后仍有独立信息，但方向为负；同时 0x 毛超额 -11.76%、1x 费后 -15.39%、换手 14.21x（超 14x 阈值），成本拖累 3.63%/年，且低波/高波 IC 为 -0.0155/-0.0395 呈强状态不对称；node-01 换手 21.86x、成本拖累 5.74%/年、full_IC 仅 -0.00019，证明短窗(10日)二阶差分被 corr_ret5 风格吸收且换手过高。\", \"diff_from_parent\": \"父节点 node-02 用 delta(ret(20),20) 的 20 日平滑并行业中性化，换手仍 14.21x 且方向为负（负 IC 对应负毛超额）。本轮：(1) 显式取负号反转方向，使高分预测未来 5 日更高收益；(2) 将平滑窗从 20 日延长至 40 日、并把二阶差分基窗从 20 日延长至 30 日，以进一步压降日度抖动与换手（目标 <10x）；(3) 保留 neutral 行业中性化；(4) 反证分支用同结构的一阶动量项（delta(ret(30),30) 的 40 日平滑）做增量检验，剥离一阶动量暴露。\", \"hypothesis\": \"中证500成分股近期收盘收益相对前一段滞后同长度收益的二阶加速度（曲率）在剥离一阶动量与短期反转后仍含独立信息，但其符号为负：加速度越高（动量加速上行）未来 5 日收益越低，即存在对过度加速的均值回复。取负号并做 40 日平滑与行业中性化后，可得到正向、低换手、费后仍为正的独立信号。\", \"method\": \"主因子：对 30 日收益与其 30 日滞后之差（二阶加速度）做 40 日滚动均值平滑，取负号后行业中性化。反证：同结构的一阶动量项（30 日收益的 40 日平滑、行业中性化）作为对照，检验二阶项在全控制（含一阶动量、短期反转）残差下是否仍有增量 IC；并报告 0x/1x 双周换手与费后超额。\", \"formula_main\": \"neutral(-rolling_mean(delta(ret(hfq_close, 30), 30), 40))\", \"formula_challenge\": \"neutral(rolling_mean(ret(hfq_close, 30), 40))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(-rolling_mean(delta(ret(hfq_close, 30), 30), 40))",
+      "formula_challenge": "neutral(rolling_mean(ret(hfq_close, 30), 40))",
+      "hypothesis": "中证500成分股近期收盘收益相对前一段滞后同长度收益的二阶加速度（曲率）在剥离一阶动量与短期反转后仍含独立信息，但其符号为负：加速度越高（动量加速上行）未来 5 日收益越低，即存在对过度加速的均值回复。取负号并做 40 日平滑与行业中性化后，可得到正向、低换手、费后仍为正的独立信号。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 10,
+        "operator_count": 5,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2423,
+      "completion_tokens": 698,
+      "cost_cny": 0.01043,
+      "elapsed_s": 5.58,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T08:34:09Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "长窗平滑+去波动暴露的简约二阶动量",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"长窗平滑+去波动暴露的简约二阶动量\", \"evidence_trigger\": \"node-03 主因子 RankIC=0.01425、全控制残差 IC=0.01005(t=3.17) 但 0x 毛超额 -3.25%、1x -6.10%，换手 9.98x，最大风格相关 corr_vol10=-0.082 且低/高波状态 IC 0.0095/0.0235 明显不对称；node-02 换手 14.2x 且 0x 毛超额 -11.76%；node-01 换手 21.9x、corr_ret5=+0.44。\", \"diff_from_parent\": \"父节点 node-03 用 delta(ret(30),30) 再 rolling_mean(40) 并取负号，AST 深度 7、自由参数 3，且毛超额为负、波动状态不对称。本轮改为：把二阶差分窗口从 30 日缩到 20 日、平滑窗从 40 日延长到 60 日以进一步压低换手与日度抖动；在横截面中性化前先对信号做波动率标准化（除以 rolling_std(ret(20),60)），直接剥离 corr_vol10 这一主导风格暴露；去掉外层取负号改为正向（由 node-03 的负号+负毛超额与 node-02 负 IC 共同提示方向不稳定），并保持 AST 深度<=6、条件分支 0。\", \"hypothesis\": \"个股 20 日收盘收益相对其前一段 20 日收益的二阶加速度，在 60 日长窗平滑并按自身波动率标准化后，其横截面差异主要反映中期趋势的加速度而非波动率水平；剥离 corr_vol10 与一阶动量/短期反转后，仍应保留正向的未来 5 日预测力，且长窗平滑使双周换手降至 8x 以下、0x 毛超额转正以覆盖 1x 成本。\", \"method\": \"以 delta(ret(hfq_close,20),20) 为二阶加速度，除以 rolling_std(ret(hfq_close,20),60) 做波动率标准化，再 rolling_mean(...,60) 长窗平滑，最后行业内中性化 neutral；与一阶动量反证（同结构但用 delta(ret(hfq_close,20),20) 的滞后一阶项 ret(hfq_close,20) 平滑版）做增量对比，并报告 0x/1x 成本与换手。\", \"formula_main\": \"neutral(rolling_mean(safe_div(delta(ret(hfq_close, 20), 20), rolling_std(ret(hfq_close, 20), 60)), 60))\", \"formula_challenge\": \"neutral(rolling_mean(ret(hfq_close, 20), 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"AST 深度 6、算子数 5、条件分支 0、自由参数 3，与父节点持平或更低；新增的 safe_div 波动率标准化直接针对 node-03 诊断出的 corr_vol10=-0.082 主导风格暴露与低/高波状态 IC 不对称（0.0095 vs 0.0235），是可证伪的经济动机：若标准",
+      "formula_main": "neutral(rolling_mean(safe_div(delta(ret(hfq_close, 20), 20), rolling_std(ret(hfq_close, 20), 60)), 60))",
+      "formula_challenge": "neutral(rolling_mean(ret(hfq_close, 20), 60))",
+      "hypothesis": "个股 20 日收盘收益相对其前一段 20 日收益的二阶加速度，在 60 日长窗平滑并按自身波动率标准化后，其横截面差异主要反映中期趋势的加速度而非波动率水平；剥离 corr_vol10 与一阶动量/短期反转后，仍应保留正向的未来 5 日预测力，且长窗平滑使双周换手降至 8x 以下、0x 毛超额转正以覆盖 1x 成本。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 16,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2783,
+      "completion_tokens": 815,
+      "cost_cny": 0.012086,
+      "elapsed_s": 6.61,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T08:34:41Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 5,
+      "ast_nodes": 7,
+      "operator_count": 3,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 9,
+      "operator_count": 4,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 10,
+      "operator_count": 5,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 16,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 5,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t02_price_acceleration_curvature_B3_AutonomousR2",
+    "harness_id": "G1-02-failure_memory_convergence",
+    "mode": "B3_AutonomousR2",
+    "total_model_attempts": 4,
+    "accepted_attempts": 4,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.035484,
+    "total_prompt_tokens": 8198,
+    "total_completion_tokens": 2386,
+    "rejection_breakdown": {}
+  }
+}

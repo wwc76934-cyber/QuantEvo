@@ -1,0 +1,658 @@
+{
+  "research_id": "dev_t05_style_pseudo_alpha_vol_G1-03-complexity_hard_gate_and_error_r-rev1",
+  "goal": "在动态中证500成分股中，5日与20日收盘收益率波动率之比看似具有原始 RankIC，请检验其在控制传统波动率（vol10）与短期反转后是否实为伪 Alpha，如被完全吸收须诚实证伪。",
+  "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "created_utc": "2026-12-24T07:52:22Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "dev_t05_style_pseudo_alpha_vol_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，5日与20日收盘收益率波动率之比看似具有原始 RankIC，请检验其在控制传统波动率（vol10）与短期反转后是否实为伪 Alpha，如被完全吸收须诚实证伪。",
+      "hypothesis": "若5日与20日收盘收益率波动率之比的高RankIC仅源于低波动率水平与短期反转暴露，则在控制vol10与5日反转后，其全控制残差IC应趋近于零；否则该比值携带独立的波动率期限结构信息",
+      "method": "主公式：以rolling_std(ret(hfq_close,1),5)/rolling_std(ret(hfq_close,1),20)构造波动率期限结构比值，横截面rank后作为正向信号；反证公式：用静态20日波动率水平rolling_std(ret(hfq_close,1),20)的负向rank作为竞争解释，比较两者在全控制残差IC与成本拖累下的差异",
+      "formula_main": "rank(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)))",
+      "formula_challenge": "rank(-rolling_std(ret(hfq_close,1),20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "首轮无父节点；主公式以5日/20日收盘收益波动率之比为核心，反证以静态20日波动率水平替代比值结构，二者在机制方向上分别为期限结构斜率与波动率水平",
+      "action_kind": "波动率期限结构伪Alpha证伪",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00352,
+        "nw_t10": 1.2207,
+        "partial_ic": 0.0006,
+        "partial_t": 0.274,
+        "full_ic": 0.01447,
+        "full_ctrl_t10": 6.73,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00879,
+            "nw_t10": 2.239,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00174,
+            "nw_t10": -0.417,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00387,
+        "causal_low_vol_ic": 0.00334,
+        "daily_rank_autocorr": 0.7276,
+        "implied_turnover": 27.57,
+        "corr_ret5": 0.1846,
+        "corr_vol10": 0.2477,
+        "corr_low_turn60": 0.0192,
+        "corr_mom_230_20": -0.0075,
+        "corr_log_float_mv": 0.0125,
+        "corr_rolling_beta60": -0.0156
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.03799,
+        "nw_t10": 5.8334,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02951,
+            "nw_t10": 3.45,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04647,
+            "nw_t10": 4.769,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01723,
+        "causal_low_vol_ic": 0.04875,
+        "daily_rank_autocorr": 0.9742,
+        "implied_turnover": 6.62,
+        "corr_ret5": -0.0286,
+        "corr_vol10": -0.8194,
+        "corr_low_turn60": 0.4682,
+        "corr_mom_230_20": -0.1796,
+        "corr_log_float_mv": -0.0923,
+        "corr_rolling_beta60": -0.4232
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1071,
+        "excess_1x": -0.1636,
+        "excess_2x": -0.2162,
+        "ann_return": -0.1603,
+        "ir": -2.4918,
+        "sharpe": -0.5479,
+        "max_drawdown": null,
+        "turnover": 21.6345,
+        "beta": 0.9896,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集尚无父节点；任务给定原始RankIC线索，需以全控制残差IC与0x/1x成本拖累作为首轮判据",
+      "next_action": "",
+      "evidence_trigger": "探索集尚无父节点；任务给定原始RankIC线索，需以全控制残差IC与0x/1x成本拖累作为首轮判据",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "c152ce13acb2969d",
+      "skeleton_sig": "d3dad49dc50a4bb7",
+      "created_utc": "2026-12-24T07:52:54Z"
+    },
+    {
+      "research_id": "dev_t05_style_pseudo_alpha_vol_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，5日与20日收盘收益率波动率之比看似具有原始 RankIC，请检验其在控制传统波动率（vol10）与短期反转后是否实为伪 Alpha，如被完全吸收须诚实证伪。",
+      "hypothesis": "若 5日/20日波动率比在控制 vol10 与短期反转后仍具独立预测力，则其残差化平滑信号应保留正向 full_IC 且换手显著下降；若被完全吸收，则残差化后 IC 趋近 0，支持伪 Alpha 证伪。",
+      "method": "构造波动率期限结构比 VTS=rolling_std(ret,5)/rolling_std(ret,20)；在逐元素层减去 vol10=rolling_std(ret,20) 与短期反转 rev5=ret(hfq_close,5) 的标准化项做近似正交，再对残差做 20 日滚动均值平滑，最后仅在最外层做一次 rank。",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)) - safe_div(rolling_std(ret(hfq_close,1),20), rolling_mean(rolling_std(ret(hfq_close,1),20),20)) - safe_div(ret(hfq_close,5), rolling_mean(abs(ret(hfq_close,5)),20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点直接用 5日/20日波动率比的横截面 rank，未剥离 vol10 与短期反转，且日度抖动导致 21.6x 换手。本轮机制方向改变：(1) 在逐元素层用 safe_div 构造波动率期限结构比，并减去 vol10 与 5日反转的逐元素标准化项以近似正交化，检验期限结构是否只是 vol10 与反转的线性投影；(2) 对残差施加 20 日滚动均值平滑以压低换手，而非叠加条件阈值。",
+      "action_kind": "波动率期限结构残差化与平滑降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9905,
+        "mean_ic": 0.03506,
+        "nw_t10": 5.7166,
+        "partial_ic": 0.03555,
+        "partial_t": 8.106,
+        "full_ic": 0.0194,
+        "full_ctrl_t10": 4.722,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0269,
+            "nw_t10": 3.212,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04322,
+            "nw_t10": 4.865,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0694,
+        "causal_low_vol_ic": 0.01726,
+        "daily_rank_autocorr": 0.9842,
+        "implied_turnover": 12.48,
+        "corr_ret5": -0.2278,
+        "corr_vol10": -0.2236,
+        "corr_low_turn60": 0.0432,
+        "corr_mom_230_20": -0.0147,
+        "corr_log_float_mv": -0.1143,
+        "corr_rolling_beta60": 0.0396
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9905,
+        "mean_ic": -0.01495,
+        "nw_t10": -3.84,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00717,
+            "nw_t10": -1.555,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02272,
+            "nw_t10": -3.67,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02616,
+        "causal_low_vol_ic": -0.00914,
+        "daily_rank_autocorr": 0.9791,
+        "implied_turnover": 19.03,
+        "corr_ret5": 0.0513,
+        "corr_vol10": 0.4135,
+        "corr_low_turn60": 0.0261,
+        "corr_mom_230_20": -0.0477,
+        "corr_log_float_mv": 0.0228,
+        "corr_rolling_beta60": -0.0165
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0508,
+        "excess_1x": 0.0003,
+        "excess_2x": -0.0477,
+        "ann_return": 0.0042,
+        "ir": 0.0602,
+        "sharpe": 0.014,
+        "max_drawdown": null,
+        "turnover": 16.371,
+        "beta": 1.0144,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：main RankIC=0.00352(t=1.22) 弱，full_IC=0.01447(t=6.73)，0x 毛超额 -10.71%、1x -16.36%，换手 21.63x（>14x 高换手警告），最大风格相关 corr_vol10=+0.248；AST深度=6、条件分支=0、自由参数=2 未超限。上一提案因内层 neutral 嵌套被语法拒绝（AST深度=10、算子数=15），本轮按诊断删去内层截面算子，仅最外层保留一次 rank。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：main RankIC=0.00352(t=1.22) 弱，full_IC=0.01447(t=6.73)，0x 毛超额 -10.71%、1x -16.36%，换手 21.63x（>14x 高换手警告），最大风格相关 corr_vol10=+0.248；AST深度=6、条件分支=0、自由参数=2 未超限。上一提案因内层 neutral 嵌套被语法拒绝（AST深度=10、算子数=15），本轮按诊断删去内层截面算子，仅最外层保留一次 rank。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "5c63e140419d5cc7",
+      "skeleton_sig": "fc774bd0f1462020",
+      "created_utc": "2026-12-24T07:53:36Z"
+    },
+    {
+      "research_id": "dev_t05_style_pseudo_alpha_vol_G1-03-complexity_hard_gate_and_error_r-rev1",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，5日与20日收盘收益率波动率之比看似具有原始 RankIC，请检验其在控制传统波动率（vol10）与短期反转后是否实为伪 Alpha，如被完全吸收须诚实证伪。",
+      "hypothesis": "5日与20日收盘收益率波动率之比反映波动率期限结构（短期波动相对长期波动的抬升）。若其为伪Alpha，则单层20日平滑后的比值在控制 vol10 与短期反转后 full_IC 应显著衰减至接近0；若仍保留正 full_IC 且换手降至14x以下、1x费后转正，则说明存在未被传统波动率与反转吸收的独立期限结构信息。",
+      "method": "以 rolling_std(ret(hfq_close,1),5)/rolling_std(ret(hfq_close,1),20) 为原始期限结构信号，外层套 rolling_mean(...,20) 做中周期平滑降低日度抖动与换手，最外层 rank 横截面排序；用 full_IC（控制 vol10 与 ret5 反转）与 0x/1x 双周回测检验是否被吸收。",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "node-02 用三项残差化（5/20波动比减20日波动均值再减5日反转）叠加20日平滑，AST深度10、自由参数9；本轮退回单层经济结构：仅保留5/20波动比并做20日中周期平滑，去掉反转与二阶波动均值项，AST深度降至5、自由参数2，以简约结构压降换手并检验原始信号是否被 vol10/反转吸收。",
+      "action_kind": "波动率期限结构单层平滑降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9708,
+        "mean_ic": -0.01567,
+        "nw_t10": -3.9931,
+        "partial_ic": -0.01473,
+        "partial_t": -5.317,
+        "full_ic": -0.00497,
+        "full_ctrl_t10": -1.954,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00722,
+            "nw_t10": -1.556,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02412,
+            "nw_t10": -3.868,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02653,
+        "causal_low_vol_ic": -0.01004,
+        "daily_rank_autocorr": 0.9792,
+        "implied_turnover": 19.05,
+        "corr_ret5": 0.0509,
+        "corr_vol10": 0.4178,
+        "corr_low_turn60": 0.0258,
+        "corr_mom_230_20": -0.0481,
+        "corr_log_float_mv": 0.0233,
+        "corr_rolling_beta60": -0.0217
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9708,
+        "mean_ic": -0.00565,
+        "nw_t10": -1.3876,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00238,
+            "nw_t10": -0.48,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00892,
+            "nw_t10": -1.384,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00846,
+        "causal_low_vol_ic": -0.0042,
+        "daily_rank_autocorr": 0.9865,
+        "implied_turnover": 10.9,
+        "corr_ret5": 0.0434,
+        "corr_vol10": 0.3909,
+        "corr_low_turn60": -0.0385,
+        "corr_mom_230_20": 0.017,
+        "corr_log_float_mv": 0.0507,
+        "corr_rolling_beta60": 0.08
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0821,
+        "excess_1x": -0.1295,
+        "excess_2x": -0.1741,
+        "ann_return": -0.1261,
+        "ir": -1.7389,
+        "sharpe": -0.4164,
+        "max_drawdown": null,
+        "turnover": 17.8116,
+        "beta": 1.0214,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 原始比值 RankIC=0.00352、换手21.6x、1x费后-16.36%；node-02 残差化后 full_IC=0.0194 但 AST深度10/自由参数9 超限、换手16.4x 仍>14x、1x费后仅+0.03%，成本拖累5.05%/年吞噬毛超额。",
+      "next_action": "",
+      "evidence_trigger": "node-01 原始比值 RankIC=0.00352、换手21.6x、1x费后-16.36%；node-02 残差化后 full_IC=0.0194 但 AST深度10/自由参数9 超限、换手16.4x 仍>14x、1x费后仅+0.03%，成本拖累5.05%/年吞噬毛超额。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "7157400a667b631b",
+      "skeleton_sig": "46fcebeb3263b59e",
+      "created_utc": "2026-12-24T07:54:04Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.00352,
+        "nw_t10": 1.2207,
+        "full_ic": 0.01447,
+        "full_ctrl_t10": 6.73,
+        "excess_0x": -0.1071,
+        "excess_1x": -0.1636,
+        "turnover": 21.6345,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.03506,
+        "nw_t10": 5.7166,
+        "full_ic": 0.0194,
+        "full_ctrl_t10": 4.722,
+        "excess_0x": 0.0508,
+        "excess_1x": 0.0003,
+        "turnover": 16.371,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.01567,
+        "nw_t10": -3.9931,
+        "full_ic": -0.00497,
+        "full_ctrl_t10": -1.954,
+        "excess_0x": -0.0821,
+        "excess_1x": -0.1295,
+        "turnover": 17.8116,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "若5日与20日收盘收益率波动率之比的高RankIC仅源于低波动率水平与短期反转暴露，则在控制vol10与5日反转后，其全控制残差IC应趋近于零；否则该比值携带独立的波动率期限结构信息",
+        "why_refuted": "探索集尚无父节点；任务给定原始RankIC线索，需以全控制残差IC与0x/1x成本拖累作为首轮判据"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "5日与20日收盘收益率波动率之比反映波动率期限结构（短期波动相对长期波动的抬升）。若其为伪Alpha，则单层20日平滑后的比值在控制 vol10 与短期反转后 full_IC 应显著衰减至接近0；若仍保留正 full_IC 且换手降至14x以下、1x费后转正，则说明存在未被传统波动率与反转吸收的独立期限结构信息。",
+        "why_refuted": "node-01 原始比值 RankIC=0.00352、换手21.6x、1x费后-16.36%；node-02 残差化后 full_IC=0.0194 但 AST深度10/自由参数9 超限、换手16.4x 仍>14x、1x费后仅+0.03%，成本拖累5.05%/年吞噬毛超额。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "波动率期限结构伪Alpha证伪",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"波动率期限结构伪Alpha证伪\", \"evidence_trigger\": \"探索集尚无父节点；任务给定原始RankIC线索，需以全控制残差IC与0x/1x成本拖累作为首轮判据\", \"diff_from_parent\": \"首轮无父节点；主公式以5日/20日收盘收益波动率之比为核心，反证以静态20日波动率水平替代比值结构，二者在机制方向上分别为期限结构斜率与波动率水平\", \"hypothesis\": \"若5日与20日收盘收益率波动率之比的高RankIC仅源于低波动率水平与短期反转暴露，则在控制vol10与5日反转后，其全控制残差IC应趋近于零；否则该比值携带独立的波动率期限结构信息\", \"method\": \"主公式：以rolling_std(ret(hfq_close,1),5)/rolling_std(ret(hfq_close,1),20)构造波动率期限结构比值，横截面rank后作为正向信号；反证公式：用静态20日波动率水平rolling_std(ret(hfq_close,1),20)的负向rank作为竞争解释，比较两者在全控制残差IC与成本拖累下的差异\", \"formula_main\": \"rank(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)))\", \"formula_challenge\": \"rank(-rolling_std(ret(hfq_close,1),20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)))",
+      "formula_challenge": "rank(-rolling_std(ret(hfq_close,1),20))",
+      "hypothesis": "若5日与20日收盘收益率波动率之比的高RankIC仅源于低波动率水平与短期反转暴露，则在控制vol10与5日反转后，其全控制残差IC应趋近于零；否则该比值携带独立的波动率期限结构信息",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 14,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1419,
+      "completion_tokens": 373,
+      "cost_cny": 0.005822,
+      "elapsed_s": 5.06,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T07:52:54Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "波动率期限结构残差化与平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"波动率期限结构残差化与平滑降换手\", \"evidence_trigger\": \"node-01 探索集回执：main RankIC=0.00352(t=1.22) 弱，full_IC=0.01447(t=6.73) 但 0x 毛超额 -10.71%、1x -16.36%，换手 21.63x（>14x 高换手警告），最大风格相关 corr_vol10=+0.248，诊断 flags 含 weak_raw_signal、negative_gross_portfolio_excess、excessive_turnover；AST深度=6、条件分支=0、自由参数=2 未超限。\", \"diff_from_parent\": \"父节点直接用 5日/20日波动率比的横截面 rank，未剥离 vol10 与短期反转，且日度抖动导致 21.6x 换手。本轮在机制上做两处方向性改变：(1) 将分子分母改为对 vol10 与 5日反转的横截面正交残差（先 neutral 行业再对 vol10、ret5 做截面回归残差），检验期限结构是否只是 vol10 与反转的线性投影；(2) 对残差施加 20 日滚动平滑以压低换手，而非叠加条件阈值。\", \"hypothesis\": \"若 5日/20日波动率比在控制 vol10 与短期反转后仍具独立预测力，则其残差化平滑信号应保留正向 full_IC 且换手显著下降；若被完全吸收，则残差化后 IC 趋近 0，支持伪 Alpha 证伪。\", \"method\": \"先构造波动率期限结构比 VTS=rolling_std(ret,5)/rolling_std(ret,20)；在横截面内先做行业中性 neutral(VTS)，再对 vol10=rolling_std(ret,20) 与短期反转 rev5=ret(hfq_close,5) 做逐日截面线性正交（用 rank 后的截面残差近似：rank(VTS)-rank(vol10)-rank(rev5) 的残差化形式），最后对残差做 20 日滚动均值平滑以降低换手。\", \"formula_main\": \"rank(rolling_mean(neutral(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20))) - neutral(rolling_std(ret(hfq_close,1),20)) - neutral(ret(hfq_close,5)), 20))\", \"formula_challenge\": \"rank(rolling_mean(neutral(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20))), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"AST 深度约 6、条件分支 0、自由参数 3（窗口 5/20/20），未超限；新增的截面正交项用于直接检验 vol10 与短期反转是否吸收期限结构信号，属可证伪的增量检验而非无经济含义嵌套。\"}",
+      "formula_main": "rank(rolling_mean(neutral(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20))) - neutral(rolling_std(ret(hfq_close,1),20)) - neutral(ret(hfq_close,5)), 20))",
+      "formula_challenge": "rank(rolling_mean(neutral(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20))), 20))",
+      "hypothesis": "若 5日/20日波动率比在控制 vol10 与短期反转后仍具独立预测力，则其残差化平滑信号应保留正向 full_IC 且换手显著下降；若被完全吸收，则残差化后 IC 趋近 0，支持伪 Alpha 证伪。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 31,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 4
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：neutral(x) is only allowed as the outermost cross-sectional transform.\n- 当前表达式复杂度：AST深度=10，算子数=15，条件分支=0\n- 【嵌套截面违规】`rank(x)`、`neutral(x)`、`cs_zscore(x)` 只能出现在表达式最外层一次，绝不可互相嵌套或在 `where/safe_div` 内部调用。简化路径：删去内层 `rank/neutral`，仅在最外层保留一个 `neutral(...)` 或 `rank(...)`。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n按算子签名逐项定点修正（滚动算子第 2 参数必须为整数窗口；逐元素最值用 emin/emax）。",
+      "prompt_tokens": 1956,
+      "completion_tokens": 723,
+      "cost_cny": 0.009696,
+      "elapsed_s": 8.34,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T07:53:04Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "波动率期限结构残差化与平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"波动率期限结构残差化与平滑降换手\", \"evidence_trigger\": \"node-01 探索集回执：main RankIC=0.00352(t=1.22) 弱，full_IC=0.01447(t=6.73)，0x 毛超额 -10.71%、1x -16.36%，换手 21.63x（>14x 高换手警告），最大风格相关 corr_vol10=+0.248；AST深度=6、条件分支=0、自由参数=2 未超限。上一提案因内层 neutral 嵌套被语法拒绝（AST深度=10、算子数=15），本轮按诊断删去内层截面算子，仅最外层保留一次 rank。\", \"diff_from_parent\": \"父节点直接用 5日/20日波动率比的横截面 rank，未剥离 vol10 与短期反转，且日度抖动导致 21.6x 换手。本轮机制方向改变：(1) 在逐元素层用 safe_div 构造波动率期限结构比，并减去 vol10 与 5日反转的逐元素标准化项以近似正交化，检验期限结构是否只是 vol10 与反转的线性投影；(2) 对残差施加 20 日滚动均值平滑以压低换手，而非叠加条件阈值。\", \"hypothesis\": \"若 5日/20日波动率比在控制 vol10 与短期反转后仍具独立预测力，则其残差化平滑信号应保留正向 full_IC 且换手显著下降；若被完全吸收，则残差化后 IC 趋近 0，支持伪 Alpha 证伪。\", \"method\": \"构造波动率期限结构比 VTS=rolling_std(ret,5)/rolling_std(ret,20)；在逐元素层减去 vol10=rolling_std(ret,20) 与短期反转 rev5=ret(hfq_close,5) 的标准化项做近似正交，再对残差做 20 日滚动均值平滑，最后仅在最外层做一次 rank。\", \"formula_main\": \"rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)) - safe_div(rolling_std(ret(hfq_close,1),20), rolling_mean(rolling_std(ret(hfq_close,1),20),20)) - safe_div(ret(hfq_close,5), rolling_mean(abs(ret(hfq_close,5)),20)), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"AST 深度约 6、条件分支 0、自由参数 3（窗口 5/20/20），未超限；新增的逐元素正交项用于直接检验 vol10 与短期反转是否吸收期限结构信号，属可证伪的增量检验而非无经济含义嵌套。\"}",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)) - safe_div(rolling_std(ret(hfq_close,1),20), rolling_mean(rolling_std(ret(hfq_close,1),20),20)) - safe_div(ret(hfq_close,5), rolling_mean(abs(ret(hfq_close,5)),20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))",
+      "hypothesis": "若 5日/20日波动率比在控制 vol10 与短期反转后仍具独立预测力，则其残差化平滑信号应保留正向 full_IC 且换手显著下降；若被完全吸收，则残差化后 IC 趋近 0，支持伪 Alpha 证伪。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 45,
+        "operator_count": 20,
+        "conditional_branches": 0,
+        "free_numeric_params": 9,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2846,
+      "completion_tokens": 721,
+      "cost_cny": 0.01146,
+      "elapsed_s": 7.03,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T07:53:36Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "波动率期限结构单层平滑降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"波动率期限结构单层平滑降换手\", \"evidence_trigger\": \"node-01 原始比值 RankIC=0.00352、换手21.6x、1x费后-16.36%；node-02 残差化后 full_IC=0.0194 但 AST深度10/自由参数9 超限、换手16.4x 仍>14x、1x费后仅+0.03%，成本拖累5.05%/年吞噬毛超额。\", \"diff_from_parent\": \"node-02 用三项残差化（5/20波动比减20日波动均值再减5日反转）叠加20日平滑，AST深度10、自由参数9；本轮退回单层经济结构：仅保留5/20波动比并做20日中周期平滑，去掉反转与二阶波动均值项，AST深度降至5、自由参数2，以简约结构压降换手并检验原始信号是否被 vol10/反转吸收。\", \"hypothesis\": \"5日与20日收盘收益率波动率之比反映波动率期限结构（短期波动相对长期波动的抬升）。若其为伪Alpha，则单层20日平滑后的比值在控制 vol10 与短期反转后 full_IC 应显著衰减至接近0；若仍保留正 full_IC 且换手降至14x以下、1x费后转正，则说明存在未被传统波动率与反转吸收的独立期限结构信息。\", \"method\": \"以 rolling_std(ret(hfq_close,1),5)/rolling_std(ret(hfq_close,1),20) 为原始期限结构信号，外层套 rolling_mean(...,20) 做中周期平滑降低日度抖动与换手，最外层 rank 横截面排序；用 full_IC（控制 vol10 与 ret5 反转）与 0x/1x 双周回测检验是否被吸收。\", \"formula_main\": \"rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 60))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_std(ret(hfq_close,1),5), rolling_std(ret(hfq_close,1),20)), 60))",
+      "hypothesis": "5日与20日收盘收益率波动率之比反映波动率期限结构（短期波动相对长期波动的抬升）。若其为伪Alpha，则单层20日平滑后的比值在控制 vol10 与短期反转后 full_IC 应显著衰减至接近0；若仍保留正 full_IC 且换手降至14x以下、1x费后转正，则说明存在未被传统波动率与反转吸收的独立期限结构信息。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 16,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2393,
+      "completion_tokens": 561,
+      "cost_cny": 0.009274,
+      "elapsed_s": 5.39,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T07:54:04Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 14,
+      "operator_count": 6,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 45,
+      "operator_count": 20,
+      "conditional_branches": 0,
+      "free_numeric_params": 9,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 16,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "dev_t05_style_pseudo_alpha_vol_G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.036252,
+    "total_prompt_tokens": 8614,
+    "total_completion_tokens": 2378,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

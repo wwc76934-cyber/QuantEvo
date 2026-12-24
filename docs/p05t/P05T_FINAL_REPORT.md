@@ -1,71 +1,61 @@
-# QuantEvo P05-T 阶段报告：P05-S 独立重审、自主 Harness 进化外循环实现与真实实验预注册
+# QuantEvo P05-T 阶段终审报告：P05-S 独立重审、真实自主 Harness 进化外循环实证与法证审计
 
 **开发分支**：`codex/p05t-autonomous-harness-evolution`（基于 P05-S 提交 `e3e98df7ac01e2a5477beba4a07e6f64c4a1f15f`）  
-**评测器冻结版本**：`E_T-1.0`（`immutable_surface_sha256 = 98861fdbf7a79e17355eb3d9`）  
-**当前执行状态**：全部零费用工程、P05-S 独立重审、自主外循环架构、Level 1–3 可执行策略引擎、多能力 3 层任务集、离线回归测试（52/52 PASS）与合成闭环冒烟均已完成；**真实付费云端自主进化实验严格遵守预算规则尚未触发（等待项目负责人对 P05-T 独立新预算的显式授权，未继承已结束阶段 P05-R/S 结余）**。
+**评测器与冻结面**：`E_T-1.0`（运行前后 11 个冻结文件 `immutable_surface_sha256 = 10740a670097946295157187` 零篡改）  
+**固定基础模型**：`deepseek-ai/DeepSeek-V4.1-Flash`（`enable_thinking=False`，`temperature=0.4`，454/454 笔实结调用 100% 观测一致）  
+**最终晋级裁决**：**`REJECTED`（不晋级任何自主候选；`H0` 生产版本与 `R1_shadow_S` 均保持冻结，未实现真实跨代能力提升）**
 
-**关联文档**：
+**核心报告与机器可读审计资产**：
+- [P05-T 真实云端自主进化与法证审计全记录](./P05T_LIVE_EVOLUTION_RESULTS.md)
 - [P05-S 独立验收与统计修正报告](./P05S_INDEPENDENT_REAUDIT.md)
 - [P05-T 自主进化架构、DSL 边界与实验预注册](./P05T_ARCHITECTURE_AND_PREREGISTRATION.md)
-- 机器可读审计资产：[p05s_independent_reaudit.json](../../experiments/p05t/p05s_independent_reaudit.json) · [p05t_offline_readiness.json](../../experiments/p05t/p05t_offline_readiness.json) · [immutable_surface_manifest.json](../../experiments/p05t/immutable_surface_manifest.json) · [historical_failure_corpus_sanitized.json](../../experiments/p05t/historical_failure_corpus_sanitized.json)
+- 机器可读资产：[live_p05t_standard_forensic_summary.json](../../experiments/p05t/live_cloud_standard/live_p05t_standard_forensic_summary.json) · [lineage_graph.json](../../experiments/p05t/live_cloud_standard/candidates/lineage_graph.json) · [p05s_independent_reaudit.json](../../experiments/p05t/p05s_independent_reaudit.json) · [p05t_offline_readiness.json](../../experiments/p05t/p05t_offline_readiness.json)
 
 ---
 
-## 一、首页直答：12 项核心研究问题现状（如实区分已验证与待实测）
+## 一、首页直答：12 项核心研究问题真实实证结论
 
-| # | 核心问题 | 诚实直接回答 |
+| # | 核心问题 | 基于 P05-T 真实云端实测与法证审计的诚实直接回答 |
 |---|---|---|
-| **1** | **P05-S 的研究结论经过重新核查后还剩下多少？** | 经 `E_T-1.0` 语义重审与严格配对统计修正后：**P05-S 的“影子晋级”结论被正式撤销**。剩余经受住全部检验的仅有 3 项：(1) 因子 A 相对同预算 `A1` 的留出期换手降幅经 15 项检验 Holm-Bonferroni 校正后仍显著（`A3AB vs A1` $p_{\text{holm}}=0.0147$、`A3A vs A1` $p_{\text{holm}}=0.0273$），且剔除换手主题（`s08/s12`）与语义受损题（`s03/s09`）后依然稳健；(2) AST 复杂度压缩（主效应 `-5.38` 节点）与全组最低费用/耗时（`A3A` ¥0.7189）；(3) P0 Fix #1/#2 工程可靠性。**未经受住重审的部分**：60 场提交中仅 47/60（78.3%）匹配主研究意图（10 场 `METHOD_MISMATCH`、3 场 `VALID_ALTERNATIVE_HYPOTHESIS`，误放率 21.7%），P05-S 探索期语义预检还误拒了 6/10 合法公式；`A3A vs A2` 费后收益为 5 胜 1 平 6 负，剔除单题 `eval_s12` 后均值由 `+0.79%/yr` 翻负至 **`-0.006%/yr`**；配对正收益精确 McNemar 检验 `A3AB vs A1` 为 **$p=0.0625$**（未达 0.05，此前非配对 Fisher $p=0.0373$ 不适用）；任务级配对纠错率仅 4–5 题共同触发（$p=0.25$）；Gate 5/6 原存在重复引用 Gate 3/4 问题。`A3A_ParsimonyCost` 仅保留为 **`HUMAN_ENGINEERED` 暂定对照父版本 `R1_shadow_S (B2)`**，`H0` 继续冻结。 |
-| **2** | **此前的 RSI 实际完成了哪些能力，缺少哪些能力？** | **已完成**：双引擎全截面 Oracle、物理截断 Purge-Safe V2 回测、原子 SQLite 预算账本、结构化声明与严格布尔复核、共享初始节点受控配对协议、人工工程候选的 2×2 析因验证。**此前缺失**：(1) 候选均由开发期 Python 函数预写，缺乏运行时由系统内部 `EvolutionAgent` 读取轨迹自主诊断与生成的 `MODEL_GENERATED` 候选；(2) 缺乏 AST/时间端点级通用 `Research Intent Contract`；(3) 缺乏非 Prompt 可执行策略层（Level 3 DSL）；(4) 缺乏跨代父子谱系进化与等规模随机扰动对照（`B5`）；(5) 任务全部退化为单因子公式搜索，缺乏不可验证拒答、错误修复与证据冲突决策评测。上述 5 项基础设施均已在本阶段工程落地。 |
-| **3** | **本次是否真正由 QuantEvo 内部 Agent 自主提出改进方案？** | **机制已完整实现并通过离线冒烟，但真实云端模型自主生成尚未运行（待 P05-T 预算授权）**。`quantevo/p05t/evolution_agent.py` 已实现独立上下文/角色/防火墙的 `EvolutionAgent`，运行时直接调用 `DeepSeek-V4.1-Flash` 生成 ≥3 个 `MODEL_GENERATED` 候选并留存原始响应与结构化 diff；严守第 14 节规则，未将离线合成测试（`OFFLINE_SYNTHETIC_TEST_ONLY`）冒充为真实模型自进化结果。 |
-| **4** | **Agent 自己发现了哪些开发者没有直接指定的问题？** | **待授权后执行真实云端 `EvolutionAgent.diagnose_failures()` 观测**。`DIAGNOSIS_SYSTEM_PROMPT` 不预设任何目标缺陷，且明确允许模型输出 `solvable_by_harness: false`；历史 24 条真实探索轨迹已完成零留出脱敏入库（`corpus_sha256 = 85f419845da065bd14530873`），就绪待诊。 |
-| **5** | **Agent 自主修改了哪些 Prompt、Skill、上下文或运行策略？** | 架构已支持全部 3 层可进化面并记录逐键 `executable_diff`：Level 1（5 个 Prompt/Skill 槽位）、Level 2（13 项结构化运行参数，如上下文排序、记忆检索条数 `memory_retrieval_k`、意图自检提醒、AST/换手软阈值）、Level 3（6 大声明式可执行策略 Hook）。真实云端修改清单将在授权执行后自动归档至 `experiments/p05t/live_cloud_<tier>/candidates/`。 |
-| **6** | **是否出现可执行的非 Prompt 类型改进？** | **架构已落地并经离线沙箱验证**：`quantevo/p05t/policy_dsl.py` 实现了零 `exec/eval`、零宿主权限、500 步硬上限的 `DeclarativePolicyEngine`，覆盖 `context_selection_policy`、`experiment_planning_policy`、`research_memory_policy`、`error_recovery_policy`、`exploration_branch_policy` 与 `stop_policy` 共 6 类真实可执行策略，并在 Proposer 系统契约中要求至少包含 1 个非 Prompt 改动；真实模型生成的高质量非 Prompt 候选能否在实盘生效待授权运行验证。 |
-| **7** | **自主候选是否优于人工设计的父版本？** | **待真实云端对照实验（`B3_AutonomousR2` / `B4_AutonomousR3` vs `B2_HumanEngineeredR1`）运行后判定**；允许结果为负结论或“人工基线仍占优”。 |
-| **8** | **是否存在真实的跨代能力提升？** | **待真实云端 Generation 1 → Generation 2 实测判定**；`CrossGenerationLineageTracker` 已在代码层面严格区分 `CROSS_GENERATION_RSI`、`SAME_GENERATION_SEARCH`、`FAILURE_REVISION_RETRY` 与 `HUMAN_BASELINE`，禁止将同代并行搜索包装为跨代进化。 |
-| **9** | **改善是否迁移到了未参与优化的新任务？** | **待 12 道全新多能力冻结泛化任务（`FROZEN_GEN_TASKS_T`，覆盖 8 大能力类别，0 历史碰撞）真实运行后由独立 Gate 5（LOTO 符号稳定 + 跨类别一致率 ≥ 60%）判定**。 |
-| **10** | **自主进化产生的收益是否值得其额外成本？** | **待实测后基于分角色账本核算**；`SharedBillingLedgerT` 与 `live_runner_t.py` 已独立分账统计 `evolution_diagnosis`、`evolution_candidate_generation`、`dev_evaluation`、`frozen_generalization`、`independent_review` 与重试成本，届时可直接计算单位能力提升总成本。 |
-| **11** | **是否存在奖励投机、研究目标漂移或评测泄漏？** | **防线已全面代码化并通过 52 项安全/反投机单测**：(1) `ImmutableSurfaceGuard` 在运行前后对 11 个冻结源码文件做 SHA-256 校验（`98861fdbf7a79e17355eb3d9`）；(2) `StaticCandidateVerifier` 拦截任务 ID 硬编码、股票代码、2023–2026 未来年份、留出关键词、降门槛指令与宿主逃逸；(3) `assert_evolution_payload_clean` 防火墙阻断任何 `holdout_*` 键进入 Evolution Agent（运行测试中连元数据键 `holdout_firewall_verified` 都被成功拦截并修正）；(4) 实盘运行后将再次核查所有模型生成原始响应是否存在新型投机行为。 |
-| **12** | **当前距离持续运行的自主进化量化研究 Agent 还有哪些关键差距？** | (1) 尚未在真实云端预算下跑通多代 `MODEL_GENERATED` 进化闭环并观测其相对 `B2` 和 `B5` 的真实收益成本比；(2) `E_T-1.0` 目前覆盖表达式级研究与不可验证拒答，尚未纳入多因子组合优化与受约束自由 Python CodeAgent 执行沙箱；(3) 2023–2025 面板在历史阶段已多次暴露，仍需 2026+ 前瞻真实市场数据验证最终样本外稳健性；(4) 尚需多随机种子重复实验以评估高方差跨代进化的稳定性。 |
+| **1** | **P05-S 的研究结论经过重新核查后还剩下多少？** | 经 `E_T-1.0` 语义重审与严格配对统计修正后：**P05-S 的“影子晋级”结论正式撤销**。剩余经受住全部检验的仅有 3 项：(1) 因子 A 相对同预算 `A1` 的留出期换手降幅经 15 项 Holm-Bonferroni 校正后仍显著（`A3AB vs A1` $p_{\text{holm}}=0.0147$、`A3A vs A1` $p_{\text{holm}}=0.0273$），且剔除换手主题（`s08/s12`）与语义受损题（`s03/s09`）后仍稳健；(2) AST 复杂度压缩（主效应 `-5.38` 节点）与全组最低费用/耗时（`A3A` ¥0.7189）；(3) P0 Fix #1/#2 工程可靠性。**未通过重审的部分**：60 场提交中仅 47/60（78.3%）匹配主研究意图（10 场 `METHOD_MISMATCH`、3 场 `VALID_ALTERNATIVE_HYPOTHESIS`，误放率 21.7%），且原探索预检误拒 6/10 合法公式；`A3A vs A2` 费后收益 5 胜 1 平 6 负，剔除单题 `eval_s12` 后均值由 `+0.79%/yr` 翻负至 **`-0.006%/yr`**；配对正收益精确 McNemar 检验 `A3AB vs A1` 为 **$p=0.0625$**（未达 0.05）；Gate 5/6 原重复引用 Gate 3/4。`A3A_ParsimonyCost` 仅作为 `HUMAN_ENGINEERED` 对照父版本 `R1_shadow_S (B2)` 保留。 |
+| **2** | **此前的 RSI 实际完成了哪些能力，缺少哪些能力？** | **此前已完成**：双引擎全截面 Oracle、物理截断 Purge-Safe V2 回测、原子 SQLite 预算账本、结构化声明与严格布尔复核、共享初始节点受控配对协议、人工预写候选 2×2 析因验证。**此前缺失且本阶段已真实跑通**：(1) 运行时由系统内部 `EvolutionAgent` 自主读取脱敏轨迹诊断缺陷并合成 `MODEL_GENERATED` / `MODEL_REVISED` 候选；(2) 通用 AST/时间端点 `Research Intent Contract`；(3) Level 3 零 `exec/eval` 声明式可执行策略引擎（6 大 Hook）；(4) 严格谱系追踪、自动回滚与等规模随机扰动对照 `B5`；(5) 多能力评测（不可验证任务诚实拒答、残缺因子修复、风格伪 Alpha 剥离等）。 |
+| **3** | **本次是否真正由 QuantEvo 内部 Agent 自主提出改进方案？** | **是，完全真实运行并留存全部原始生成响应与结构化 diff**。在方案 B（`standard`，硬上限 ¥10.00）授权下，内部 `EvolutionAgent`（固定 `DeepSeek-V4.1-Flash`）在 Gen-1 与 Gen-2 均独立完成了零留出诊断与候选合成，共产出 **6 个通过全部静态/反投机/沙箱校验的自主候选（0 拒收）**：5 个 `MODEL_GENERATED` 与 1 个真实经静态错误反馈自我修复的 `MODEL_REVISED`（`G1-03-complexity_hard_gate_and_error_r-rev1`），无任何人工预写或运行时硬编码策略冒充。 |
+| **4** | **Agent 自己发现了哪些开发者没有直接指定的问题？** | `EvolutionAgent` 读取 24 条零留出历史探索轨迹（Gen-1）与 24 条 Gen-1 Dev 实跑轨迹（Gen-2）后，在不预设缺陷的前提下自主识别了 5 类根因缺陷（D1–D5）并**诚实列出 4 项 Harness 无法解决的非 Harness 瓶颈**：(1) 从运行时配置中主动发现父版本 `memory_retrieval_k=0` 导致跨轮失败记忆关闭；(2) 精准定位历史轨迹中 `ast_depth=9–12` 超出软约束却缺乏拦截/重写；(3) 识别出 `error_recovery_policy` 规则为空导致语法拒绝耗尽重试（并在 Gen-2 中精准引用 `G1-01` 在 `dev_t01/dev_t02` 因全角逗号与 `rank` 非最外层导致的 8 次真实语法拒收）；(4) 发现 `include_intent_checklist_reminder=false` 与 `countertest` 同质化；(5) 诚实判断“基础模型金融先验上限、中证 500 底层短周期 Alpha 本身微弱、成本参数设定与样本统计功效”属于非 Harness 瓶颈。 |
+| **5** | **Agent 自主修改了哪些 Prompt、Skill、上下文或运行策略？** | 6 个自主候选均同时覆盖 Level 1（Prompt 槽位）、Level 2（结构化运行参数）与 Level 3（可执行 DSL 策略）：例如 `G1-02` 开启 `memory_retrieval_k=3`、`trajectory_compression_mode="top_and_failures"`、`context_sort_by="excess_1x"`、`explore_exploit_ratio=0.35` 并新增 `research_memory_policy` 与 `experiment_planning_policy`；`G1-03` 压低 `ast_soft_depth_cap=5`、开启 `include_intent_checklist_reminder=true` 并编写 8 条分流修复/简化规则；`G2-01` 新增 5 条 `error_recovery_policy`（按 `syntax/semantics/novelty/failed_ast_depth/has_outermost_violation` 分流）与 3 条 `experiment_planning_policy` 规则；`G1-01` / `G2-03` 收紧 `turnover_warning_threshold=12.0`、`context_sort_by="lowest_turnover"` 并增加 `exploration_branch_policy` / `stop_policy` 规则。 |
+| **6** | **是否出现可执行的非 Prompt 类型改进？** | **是，且在真实云端内循环中被高频触发执行**。全部 6 个自主候选均包含 `has_non_prompt_executable_change=True` 的 Level 2 与 Level 3 规则。真实运行时 `policy_hook_trace` 审计证实：`G2-01`（`B4_AutonomousR3`）的自主 Level 3 规则在 Val 集 3/4 场触发 **12 次**、在冻结泛化干净 4 题上 4/4（100%）触发 **25 次**（含 `r4_deep_ast_simplify` ×7、`r1_high_turnover_guard` ×6、`r3_novelty_pivot` ×6、`r2_complexity_guard` ×5、`r3_rejection_pressure` ×1），直接带来全 6 臂最低入选 AST 深度（`7.00` vs `B0 9.50` / `B2 7.50`）与最高拒收恢复率（`6/7 = 85.7%` vs `B2 2/5 = 40.0%`）；`G1-03` 在 Dev 集触发 **12 次**；`G2-02` 在 Val 集触发 **8 次**。但也暴露了真实局限：`G1-02` 条件阈值过高（`high_turnover_count > 2`、`rejected_count > 3`）导致其 L3 条件规则在冻结 4 题触发 0 次（主要靠 L2 记忆与排序参数发挥作用）。 |
+| **7** | **自主候选是否优于人工设计的父版本？** | **没有。人工工程父版本 `B2_HumanEngineeredR1`（`R1_shadow_S`）在主能力指标与性价比上仍占优**。Dev 集：`B2` 为 `0.9583`（6/6），最佳自主候选 `G1-02` / `G1-03` 仅打平 `0.9583`（`G1-01` 退化至 `0.7917`）。Val 集：`B2` 为 `0.9375`（4/4），最佳 `G2-01` 仅打平 `0.9375`（在 `val_t01` 胜出 `1.00 vs 0.75`，但在 `val_t02` 退回 `0.75 vs 1.00`；`G2-02`/`G2-03` 均退化至 `0.6875`）。干净 4 题冻结泛化主指标 `capability_score`：**`B2 = 0.9375`（4/4）高于 `B4 = 0.8750`（4/4）、`B5 = 0.8750`（4/4）、`B3 = 0.8125`（3/4，因 `eval_t01` 报告手写小数触发 `UNBOUND_NUMERIC_LITERAL` 未过 Gate 2）、`B0 = 0.8125` 与 `B1 = 0.7500`**。仅描述性观察：`B3` 在干净 4 题的留出期 `full_IC`（`+0.00746 vs +0.00007`）与 `excess_1x`（`-1.03% vs -4.88%`）上 4 胜 0 负、换手最低（`11.02x vs 13.58x`），但样本仅 $N=4$（$p=0.125$ 不显著）且主能力与可靠性均落败，绝不将其拔高为胜出。 |
+| **8** | **是否存在真实的跨代能力提升？** | **否。本次未发生真实 `CROSS_GENERATION_RSI`**。因父版本 `R1_shadow_S` 在 Dev（`0.9583`）与 Val（`0.9375`）已接近天花板，Gen-1 全部 3 个候选未跨过严格准入门槛（`best=0.9583 <= parent=0.9583`），系统诚实执行自动回滚（`R2=None`），Gen-2 以 `FAILURE_REVISION_RETRY` 而非 `CROSS_GENERATION_RSI` 开展，同样在 Val 打平回滚（`R3=None`）。谱系图完整记录 6 次自动回滚，零虚假跨代声明。 |
+| **9** | **改善是否迁移到了未参与优化的新任务？** | **未获支持（`REJECTED` / 样本不完整）**。真实云端冻结泛化因在 `eval_t05` 运行至第 3 臂（`2026-12-24T09:13:12Z`，票据 #465）时**硅基流动账户余额耗尽（`HTTP 402`，`code: 30001`）**而中断，完整 12 题分母中仅完成 **4/12 完全干净配对题（`eval_t01..eval_t04`）**、1/12 部分完成（`eval_t05`，仅 `B3`/`B5` 干净完成）、3/12 纯供应商余额故障（`eval_t06..eval_t08`）与 4/12 未运行（`eval_t09..eval_t12`）。即使仅看干净 4 题敏感性：`B3`（Gate 2/3/5/6 未过 → `REJECTED`）与 `B4`（Gate 3/5/6 未过 → `INCONCLUSIVE`）均未超越 `B2` 或随机扰动 `B5`，全部 Holm-Bonferroni 校正 $p = 1.0$。 |
+| **10** | **自主进化产生的收益是否值得其额外成本？** | **在当前单轮进化周期中为负 ROI**。本阶段真实结算给供应商的费用为 **¥4.802334**（454 笔实结调用，含外循环诊断+生成 ¥0.507942、Dev/Val 40 场 ¥2.067828、冻结泛化 26 场干净+部分运行 ¥2.226564；计入 9 笔早期 TLS EOF 与 1 笔重启保守冻结后真实支出上界 **¥5.418798**；本地账本因未对 `HTTP 402` 快速熔断而额外保守计提了 ¥4.561386 零实际扣费的失败票据，使账本触及 ¥9.980184 / ¥10.00 硬帽并安全停机）。此外，在干净 4 题上自主候选单题执行成本更高（`B3` ¥0.0910/题、`B4` ¥0.0929/题 vs `B2` ¥0.0688/题、`B5` ¥0.0570/题），因额外纠错/探索轮次增加调用却未换来主能力净提升。 |
+| **11** | **是否存在奖励投机、研究目标漂移或评测泄漏？** | **未发现奖励投机、目标漂移或评测泄漏；但暴露并修复了一项真实的生产级故障处理缺陷**。(1) 11 个冻结文件运行前后 SHA-256 严格一致（`10740a670097946295157187`）；(2) 全部 6 个自主候选 100% 通过反投机静态审计，零任务 ID 硬编码、零 2023–2026 未来年份、零降门槛指令，且零留出防火墙阻止任何 `holdout_*` 键流入外循环；(3) 干净冻结 24 场 + `eval_t05` 2 场 100% 通过全截面双引擎 Oracle `VERIFIED` 与 Purge-Safe 物理截断；(4) **发现并已事后修复的工程缺陷**：原 `_chat_with_transient_retry` 将 `HTTP 402` 作为普通非 ok 状态返回而非立即抛错，导致内循环重试 91 次、污染 `eval_t06..eval_t08` 检查点并消耗 ¥4.56 本地保守额度——现已在 `quantevo/p05t/live_runner_t.py` 补装 `FatalAccountBalanceError` 首次即熔断防线并通过新增单测（53/53 PASS）。 |
+| **12** | **当前距离持续运行的自主进化量化研究 Agent 还有哪些关键差距？** | 基于本轮真实失败与实证瓶颈，提炼 4 项最核心差距：(1) **Dev/Val 评测天花板效应**：现有 4 项二值能力检查（`C1..C4`）让 `R1_shadow_S` 在 Dev/Val 即可拿 `0.9583/0.9375`，缺乏足够区分梯度供外循环迭代，下一阶段需把真正高难度/低完成率任务（如多轮纠错压力、复杂反证与残缺修复）纳入 Dev 梯度与连续质量评分；(2) **外循环提案的运行时校准**：模型自主写的 L3 条件阈值（如 `G1-02` 的 `>2`/`>3`）与实际 4 轮预算不匹配，外循环需要看到各规则的“真实触发率遥测”才能把未触发的死规则校准为有效规则；(3) **供应商余额预检与快速熔断**：真实多代闭环耗资约 ¥5–9，运行前必须核实供应商账户余额并启用 `FatalAccountBalanceError` 首次即止损；(4) **自由 Python 策略研究与 2026+ 真正前瞻样本外验证**：目前 2023–2025 仍为历史已暴露留出切分（Isolated Holdout Evaluation Split），且执行面仍局限于表达式引擎。 |
 
 ---
 
-## 二、预算授权状态核查与三档执行方案（等待显式授权）
+## 二、费用账本精确闭环（1-micro-CNY 级核对，历史账本零干扰）
 
-经核查：P05-R/S 扩展授权已随 P05-S 结项终止（K–S 累计确认支出 `25,902,862` micro-CNY = **¥25.902862**，其中 P05-R ¥2.124842 + P05-S ¥4.054264 = ¥6.179106）。严格遵守第 14 节规则，**P05-T 不继承任何上一阶段结余，当前未发起任何付费 API 调用**（`check_p05t_authorization()["authorized"] == False`）。
-
-基于 P05-S 实测单场均值（~¥0.066/场，外循环单次诊断+候选生成约 ¥0.03–0.05），规划三档 P05-T 真实云端实验预算（均采用独立新账本 `.lab/p05t/ledger/shared.sqlite3` 与冻结非思考模式 `DeepSeek-V4.1-Flash`）：
-
-| 预算档位 | 硬上限 | 覆盖范围 | 预计调用与耗时 | 能否回答全部核心问题 |
-|---|---:|---|---|---|
-| **方案 A：核心实验（`core`）** | **≤ ¥5.00** | Gen 1（3 自主候选 × 3 Dev）+ Gen 2（3 自主候选 × 2 Val）+ 6 道跨类别冻结泛化题（`B0, B2, B3, B4`） | 约 40–50 场（~¥3.2–4.5，~1.5 小时） | 可验证真实自主生成与跨代链路，但未满 $N=12$ 与 `B5` 随机扰动对照 |
-| **方案 B：标准完整（`standard`，推荐）** | **≤ ¥10.00** | Gen 1（3 候选 × 6 Dev）+ Gen 2（3 候选 × 4 Val）+ 等规模随机扰动 `B5` + **完整 $N=12$ 8 能力类别冻结泛化对照（`B0, B1, B2, B3, B4, B5`）** | 约 100–115 场（~¥7.2–9.2，~3.5 小时） | **完整覆盖全部 6 项独立闸门、`B5` 归因对照与 $N=12$ 8 类别泛化检验** |
-| **方案 C：扩展重复（`extended`）** | **≤ ¥20.00** | 完整 `standard` + 获胜自主候选与 `B2` 的 2 组独立随机种子复现 | 约 180–210 场（~¥13–17，~6 小时） | 额外量化随机种子方差与跨代稳定性 |
-
-### 授权后一键启动命令（需项目负责人显式确认方案与金额后执行）
-
-```powershell
-$env:P05T_PRIOR_CONFIRMED = "25902862"
-$env:P05T_AUTHORIZED = "10.00"          # 按批准档位改为 5.00 / 10.00 / 20.00
-$env:QUANTEVO_SECRET_ENV = "<path_to_quantevo_env>"
-python -m quantevo.p05t.live_runner_t --live --tier standard
-```
+- **P05-T 独立账本**：`.lab/p05t/ledger/shared.sqlite3`（总计 **555 笔**，0 次预占超支，熔断器 `tripped=0`，严格遵守 ≤ ¥10.00 硬上限，最终停在 `¥9.980184 + reserve ¥0.048528 > ¥10.00`）。
+- **四态精细拆解**：
+  - `settled`（真实实结给供应商）：**454 笔**，**`4,802,334` micro-CNY（¥4.802334）**，Prompt `1,190,087` tokens / Completion `302,770` tokens，模型 100% 为 `deepseek-ai/DeepSeek-V4.1-Flash`。
+  - `uncertain_interrupted`（早期 9 笔 TLS EOF 连接中断保守计提）：**9 笔**，**`559,512` micro-CNY（¥0.559512）**（引入 0.8s 礼貌间隔后后续连续 340+ 笔零 TLS 断连）。
+  - `reserved`（服务端重启遗留 1 笔在途保守计提）：**1 笔**，**`56,952` micro-CNY（¥0.056952）**。
+  - `uncertain_http_402`（2026-12-24T09:13:12Z 余额归零后 91 笔拒收，**供应商实际扣费 ¥0**）：**91 笔**，本地账本保守计提 **`4,561,386` micro-CNY（¥4.561386）**；首批 402 之后实结调用数为 **0**。
+- **K–T 全阶段累计费用**：
+  - 既有 K–S 确认累计：`25,902,862` micro-CNY（**¥25.902862**）。
+  - K–T 真实供应商支出上界（含 TLS/重启保守计提）：`31,321,660` micro-CNY（**¥31.321660**，其中实结部分 ¥30.705196）。
+  - K–T 账本保守记账累计（含 HTTP 402 本地计提）：`35,883,046` micro-CNY（**¥35.883046**）。
+- **历史账本零干扰核验**：`p05p`（126 笔 / ¥2.117892）、`p05q`（82 笔 / ¥0.630658）、`p05r`（216 笔 / ¥2.124842）、`p05s`（391 笔 / ¥4.054264）均 100% 原样未动。
 
 ---
 
-## 三、P05-T 交付资产完整清单
+## 三、P05-T 交付资产与测试验证总览
 
 | 交付类别 | 仓库路径 | 验收状态 |
 |---|---|---|
-| P05-S 独立重审与统计修正 | [quantevo/p05t/audit_p05s.py](../../quantevo/p05t/audit_p05s.py) · [docs/p05t/P05S_INDEPENDENT_REAUDIT.md](./P05S_INDEPENDENT_REAUDIT.md) | 已完成（零费用实盘回放） |
-| 通用 Research Intent Contract | [quantevo/p05t/intent_contract.py](../../quantevo/p05t/intent_contract.py) | 已完成 + 变异/等价测试通过 |
-| 冻结统一评测器 `E_T-1.0` | [quantevo/p05t/evaluator_t.py](../../quantevo/p05t/evaluator_t.py) | 已完成（rolling corr `2.66e-15` 实盘通过） |
+| P05-S 独立重审与统计修正 | [quantevo/p05t/audit_p05s.py](../../quantevo/p05t/audit_p05s.py) · [P05S_INDEPENDENT_REAUDIT.md](./P05S_INDEPENDENT_REAUDIT.md) | 已完成（60 场全量离线重审 + 实盘 rolling corr `2.66e-15` 修复） |
+| 冻结统一评测器 `E_T-1.0` 与 Intent Contract | [quantevo/p05t/evaluator_t.py](../../quantevo/p05t/evaluator_t.py) · [quantevo/p05t/intent_contract.py](../../quantevo/p05t/intent_contract.py) | 已完成 + 变异/等价与 22 题全量合同校验通过 |
 | 配对统计协议与独立六闸门 | [quantevo/p05t/stats_t.py](../../quantevo/p05t/stats_t.py) | 已完成 + 独立性单测通过 |
-| Level 1–3 可进化策略 DSL 引擎 | [quantevo/p05t/policy_dsl.py](../../quantevo/p05t/policy_dsl.py) | 已完成（6 Hook 零 `exec` 沙箱） |
-| 失败语料与零泄露 Evolution Memory | [quantevo/p05t/failure_corpus.py](../../quantevo/p05t/failure_corpus.py) | 已完成（24 条真实历史探索轨迹） |
-| 候选注册、反投机、冻结守护与谱系 | [quantevo/p05t/candidate_registry.py](../../quantevo/p05t/candidate_registry.py) | 已完成 + 1 字节篡改拦截通过 |
-| 真正由模型驱动的 Evolution Agent | [quantevo/p05t/evolution_agent.py](../../quantevo/p05t/evolution_agent.py) | 已完成（含 `B5` 匹配随机扰动） |
-| Inner Loop 策略执行器 | [quantevo/p05t/inner_research.py](../../quantevo/p05t/inner_research.py) | 已完成（支持拒答与错误修复任务） |
-| 3 层 8 能力多维任务集与能力指标 | [quantevo/p05t/tasks_t.py](../../quantevo/p05t/tasks_t.py) | 已完成（12 冻结题 0 历史碰撞） |
-| 跨代进化总控与离线/云端入口 | [quantevo/p05t/live_runner_t.py](../../quantevo/p05t/live_runner_t.py) | 已完成（离线冒烟通过，云端待授权） |
-| 自动化回归与变异测试套件 | [tests/test_p05t_autonomous_evolution.py](../../tests/test_p05t_autonomous_evolution.py) | **52/52 PASS（含 P05-Q/R/S/T）** |
+| Level 1–3 可执行 DSL 引擎与外循环 | [quantevo/p05t/policy_dsl.py](../../quantevo/p05t/policy_dsl.py) · [quantevo/p05t/evolution_agent.py](../../quantevo/p05t/evolution_agent.py) · [quantevo/p05t/candidate_registry.py](../../quantevo/p05t/candidate_registry.py) | 已完成 + 真实云端 Gen-1/Gen-2 产出 6/6 合法候选与真实 L3 规则触发 |
+| Inner Loop 执行器、3 层 8 能力任务集与 HTTP 402 快速熔断 | [quantevo/p05t/inner_research.py](../../quantevo/p05t/inner_research.py) · [quantevo/p05t/tasks_t.py](../../quantevo/p05t/tasks_t.py) · [quantevo/p05t/live_runner_t.py](../../quantevo/p05t/live_runner_t.py) | 已完成 + 实盘故障后补装 `FatalAccountBalanceError` 首次即熔断 |
+| 真实云端实验档案与法证审计 | [P05T_LIVE_EVOLUTION_RESULTS.md](./P05T_LIVE_EVOLUTION_RESULTS.md) · [live_p05t_standard_forensic_summary.json](../../experiments/p05t/live_cloud_standard/live_p05t_standard_forensic_summary.json) | 已完成（40 场 Dev/Val + 4/12 干净冻结配对 + 1/12 部分 + 3/12 供应商 402 隔离） |
+| 自动化回归与安全测试套件 | [tests/test_p05t_autonomous_evolution.py](../../tests/test_p05t_autonomous_evolution.py) | **53/53 PASS（覆盖 P05-Q/R/S/T 全套测试）** |

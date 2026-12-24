@@ -456,3 +456,17 @@ def test_task_suite_audit_auth_gate_and_lineage_rollback(monkeypatch, tmp_path: 
     rb = tracker.rollback_to(parent.harness_id, failed_candidate_id="G1-01-dsl", reason="dev_no_gain")
     assert tracker.state["active_shadow_parent_id"] == parent.harness_id
     assert rb["restored_parent_id"] == parent.harness_id
+
+
+def test_fatal_provider_account_balance_guard():
+    from quantevo.p05t.live_runner_t import FatalAccountBalanceError, check_fatal_provider_status
+
+    check_fatal_provider_status({"status": "ok", "content": "{}"})
+    check_fatal_provider_status({"status": "http_429", "error": "rate limit"})
+    with pytest.raises(FatalAccountBalanceError):
+        check_fatal_provider_status({
+            "status": "http_402",
+            "settlement": {"note": '{"code":30001,"message":"Sorry, your account balance is insufficient"}'},
+        })
+    with pytest.raises(FatalAccountBalanceError):
+        check_fatal_provider_status({"status": "http_401", "error": "invalid api key"})

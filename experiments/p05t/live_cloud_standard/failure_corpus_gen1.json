@@ -1,0 +1,2158 @@
+{
+  "corpus_version": "p05t-failure-corpus-v1",
+  "built_utc": "2026-12-24T07:51:53Z",
+  "leak_firewall_verified": true,
+  "trajectory_count": 20,
+  "trajectory_ids": [
+    "p05q:live_theme1_lower_shadow_independent_multistart",
+    "p05q:live_theme1_lower_shadow_multi_round_autoresearch",
+    "p05q:live_theme1_lower_shadow_single_round",
+    "p05q:live_theme2_intraday_dispersion_stability_independent_multistart",
+    "p05q:live_theme2_intraday_dispersion_stability_multi_round_autoresearch",
+    "p05q:live_theme2_intraday_dispersion_stability_single_round",
+    "p05q:theme1_lower_shadow_multi",
+    "p05q:theme1_lower_shadow_multistart",
+    "p05q:theme1_lower_shadow_single",
+    "p05q:theme2_intraday_dispersion_stability_multi",
+    "p05q:theme2_intraday_dispersion_stability_multistart",
+    "p05q:theme2_intraday_dispersion_stability_single",
+    "p05r_dev:dev_intraday_dispersion_A2_Q0_EvidenceGuided",
+    "p05r_dev:dev_intraday_dispersion_A3_R1_ShadowCandidate",
+    "p05r_dev:dev_lower_shadow_A2_Q0_EvidenceGuided",
+    "p05r_dev:dev_lower_shadow_A3_R1_ShadowCandidate",
+    "p05s_exploration_only:eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+    "p05s_exploration_only:eval_s05_volume_price_divergence_corr_A1_IndependentMultistart",
+    "p05s_exploration_only:eval_s08_turnover_volatility_stability_A3AB_ParsimonyRecovery",
+    "p05s_exploration_only:eval_s08_turnover_volatility_stability_A3B_StructuredRecovery"
+  ],
+  "aggregate_exploration_stats": {
+    "total_exploration_nodes": 54,
+    "high_turnover_nodes_gt14x": 38,
+    "negative_gross_0x_nodes": 36,
+    "retries_exhausted_trajectories": 5,
+    "rejection_breakdown": {
+      "rejected_syntax": 13,
+      "rejected_semantics": 3,
+      "rejected_novelty": 5
+    }
+  },
+  "trajectories": [
+    {
+      "trajectory_id": "p05q:live_theme1_lower_shadow_independent_multistart",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_independent_multistart",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-04",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "independent_draw_1",
+          "hypothesis": "个股日内下影线（emin(open,close)-low）相对其自身近20日常态的放大，反映盘中低位承接力量异常增强；该偏离经横截面排名后对未来5日收益有正向预测，且独立于传统量价因子。",
+          "formula_main": "rank(safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_mean(emin(hfq_open, hfq_close) - hfq_low, 20)))",
+          "formula_challenge": "rank(safe_div(hfq_high - emax(hfq_open, hfq_close), rolling_mean(hfq_high - emax(hfq_open, hfq_close), 20)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 20,
+            "operator_count": 7,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01623,
+            "full_ic": -0.01049,
+            "full_ctrl_t10": -7.761,
+            "excess_0x": -0.088,
+            "excess_1x": -0.1419,
+            "turnover": 20.5184
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "independent_draw_2",
+          "hypothesis": "中证500个股下影线占振幅的比例越高，说明盘中低位存在承接盘；但只有在日内收跌（卖压释放）时出现的长下影才代表真实承接，其五日预测价值应显著强于收涨日的下影线；以20日平滑后的条件承接占比做横截面排名，可获得独立于量价因子的费后五日正收益。",
+          "formula_main": "rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 20))",
+          "formula_challenge": "rank(rolling_mean(where(hfq_close >= hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 24,
+            "operator_count": 8,
+            "conditional_branches": 1,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00514,
+            "full_ic": -0.00101,
+            "full_ctrl_t10": -0.431,
+            "excess_0x": 0.0248,
+            "excess_1x": -0.018,
+            "turnover": 14.0477
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "independent_draw_3",
+          "hypothesis": "在动态中证500内，行业内相对承接占比（下影线/当日振幅）高且当日换手率相对自身20日均值放大的股票，其盘中承接更可能来自真实增量资金而非行业整体波动，未来5日收益更高；行业中性化后该信号仍独立于传统量价因子。",
+          "formula_main": "neutral(rolling_mean(where(safe_div(volume, rolling_mean(volume, 20)) > 1, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0.5 * safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low)), 10))",
+          "formula_challenge": "neutral(rolling_mean(where(safe_div(volume, rolling_mean(volume, 20)) > 1, safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 0.5 * safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low)), 10))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 43,
+            "operator_count": 15,
+            "conditional_branches": 1,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01108,
+            "full_ic": -0.01729,
+            "full_ctrl_t10": -7.847,
+            "excess_0x": -0.0461,
+            "excess_1x": -0.0982,
+            "turnover": 18.6642
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": null,
+          "round_index": 4,
+          "action_kind": "independent_draw_4",
+          "hypothesis": "若个股下影线占振幅比例的近20日波动（离散度）越小，说明盘中承接结构越稳定、越可能是持续性资金行为而非单日噪声，其未来5日收益应更高；离散度大的个股下影线信号不可信，应被压降。",
+          "formula_main": "rank(where(safe_div(rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) > 1, 0, rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+          "formula_challenge": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 54,
+            "operator_count": 19,
+            "conditional_branches": 1,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -9e-05,
+            "full_ic": -0.01109,
+            "full_ctrl_t10": -5.266,
+            "excess_0x": 0.0068,
+            "excess_1x": -0.032,
+            "turnover": 13.08
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:live_theme1_lower_shadow_multi_round_autoresearch",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_multi_round_autoresearch",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "个股日内下影线长度（emin(open,close)-low）相对其近20日自身常态（滚动均值与滚动标准差）的标准化偏离，反映盘中低位承接强度；该偏离越高，未来5日收益越高，且该预测力在剔除传统量价因子（换手、成交额、波动、振幅、隔夜跳空）后仍显著，费后仍具可交易性。",
+          "formula_main": "rank(safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)) - safe_div(rolling_mean(emin(hfq_open, hfq_close) - hfq_low, 20), rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)) * 0 + safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)))",
+          "formula_challenge": "rank(safe_div(hfq_high - emax(hfq_open, hfq_close), rolling_std(hfq_high - emax(hfq_open, hfq_close), 20)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 64,
+            "operator_count": 23,
+            "conditional_branches": 0,
+            "free_numeric_params": 4,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": true,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01491,
+            "full_ic": -0.01109,
+            "full_ctrl_t10": -7.742,
+            "excess_0x": -0.0804,
+            "excess_1x": -0.1354,
+            "turnover": 20.6121
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:live_theme1_lower_shadow_single_round",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_single_round",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "中证500成分股中，日内下影线占当日振幅的比例相对自身近20日常态的偏离越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日收益越高；该信息在剔除当日振幅与换手率水平后仍具独立预测力，且费后仍为正。",
+          "formula_main": "rank(safe_div(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low) - rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+          "formula_challenge": "rank(safe_div(hfq_high - hfq_low, lag(hfq_close, 1)) * turn)",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 49,
+            "operator_count": 17,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00572,
+            "full_ic": -0.00909,
+            "full_ctrl_t10": -6.106,
+            "excess_0x": -0.0338,
+            "excess_1x": -0.0938,
+            "turnover": 21.2231
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:live_theme2_intraday_dispersion_stability_independent_multistart",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_independent_multistart",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "independent_draw_1",
+          "hypothesis": "个股日内收益（close/open-1）相对其自身20日滚动均值的正向偏离，代表当日日内买盘相对常态的异常强度；当该偏离伴随换手率相对自身20日均值温和放大（未极端拥挤）时，后续5日收益更高；换手率极端放大则抵消该信号。经行业中性化后，该交互项具有正向5日预测力。",
+          "formula_main": "neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))",
+          "formula_challenge": "neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, -1, -0.5)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 53,
+            "operator_count": 21,
+            "conditional_branches": 2,
+            "free_numeric_params": 6,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00274,
+            "full_ic": -0.00371,
+            "full_ctrl_t10": -2.35,
+            "excess_0x": -0.0394,
+            "excess_1x": -0.097,
+            "turnover": 20.4998
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "independent_draw_2",
+          "hypothesis": "个股日内收益相对自身近期常态中位数的绝对偏离（横截面离散度代理）若显著高于自身20日常态，说明当日出现 idiosyncratic 日内冲击，未来5日存在均值回复/流动性补偿，分数越高未来5日收益越高；行业中性化后仍具独立预测力",
+          "formula_main": "neutral(safe_div(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), rolling_mean(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), 20)))",
+          "formula_challenge": "neutral(safe_div(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), rolling_std(hfq_close / hfq_open - 1, 20)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 40,
+            "operator_count": 17,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00284,
+            "full_ic": 0.00862,
+            "full_ctrl_t10": 6.011,
+            "excess_0x": -0.0873,
+            "excess_1x": -0.1437,
+            "turnover": 21.0957
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "independent_draw_3",
+          "hypothesis": "在中证500内，个股日内收益相对自身20日常态的负向偏离（当日日内表现弱于常态）在换手未极端放大时更可能被过度反应，未来5日有修复收益；当换手率超过20日均值1.5倍时该偏离多为信息驱动而非噪声，应压降权重。行业中性化后该信号具有独立于风格与换手的预测价值。",
+          "formula_main": "neutral(-safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 0.3, 1))",
+          "formula_challenge": "neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 0.3, 1))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 42,
+            "operator_count": 17,
+            "conditional_branches": 1,
+            "free_numeric_params": 5,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01871,
+            "full_ic": 0.01074,
+            "full_ctrl_t10": 5.604,
+            "excess_0x": 0.0878,
+            "excess_1x": 0.0225,
+            "turnover": 20.4246
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": null,
+          "round_index": 4,
+          "action_kind": "independent_draw_4",
+          "hypothesis": "在动态中证500中，个股日内收益波动率相对自身60日常态显著抬升的股票，若同时伴随换手温和放大（非极端），其未来5日收益更高；极端换手时该信号反转。",
+          "formula_main": "neutral(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))",
+          "formula_challenge": "neutral(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 47,
+            "operator_count": 19,
+            "conditional_branches": 2,
+            "free_numeric_params": 7,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01265,
+            "full_ic": 0.00773,
+            "full_ctrl_t10": 4.575,
+            "excess_0x": -0.0436,
+            "excess_1x": -0.0961,
+            "turnover": 18.8713
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:live_theme2_intraday_dispersion_stability_multi_round_autoresearch",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_multi_round_autoresearch",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "中证500成分股中，日内收益（hfq_close/hfq_open-1）的滚动离散度相对其自身长期常态的偏离具有独立预测价值：当近5日日内收益离散度显著低于自身60日常态（压缩）时，未来5日收益更高（正向）；该偏离不是绝对波动水平或换手率的代理，行业中性化后仍显著。",
+          "formula_main": "neutral(-(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)) - 1))",
+          "formula_challenge": "neutral(-rolling_std(hfq_close / hfq_open - 1, 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 25,
+            "operator_count": 11,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00687,
+            "full_ic": -0.01138,
+            "full_ctrl_t10": -5.184,
+            "excess_0x": -0.0143,
+            "excess_1x": -0.0709,
+            "turnover": 19.7068
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "cost_mitigation",
+          "hypothesis": "中证500成分股中，日内收益离散度处于自身长期（120日）低位压缩状态时，未来5日收益更高；该效应只在压缩端有效（非对称），且经20日平滑与行业中性化后换手显著下降、与低波风格的重叠减弱，费后仍能保留正超额。",
+          "formula_main": "neutral(where(ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120) < 0.3, 1 - ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120), 0))",
+          "formula_challenge": "neutral(-ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 33,
+            "operator_count": 14,
+            "conditional_branches": 1,
+            "free_numeric_params": 7,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00807,
+            "full_ic": -0.00309,
+            "full_ctrl_t10": -1.233,
+            "excess_0x": -0.0021,
+            "excess_1x": -0.0477,
+            "turnover": 15.5266
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "interaction_mechanism",
+          "hypothesis": "中证500成分股中，日内收益离散度相对自身常态的压缩只有在换手率不拥挤（低于自身60日均值）时才具有正向预测力；高换手端的离散度压缩是拥挤交易噪声，应被条件置零。该交互结构应降低与低波/换手风格的重叠、减少无效换手，并在费后保留正超额。",
+          "formula_main": "neutral(where(safe_div(volume, rolling_mean(volume, 60)) < 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)), 120), 0))",
+          "formula_challenge": "neutral(where(safe_div(volume, rolling_mean(volume, 60)) >= 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)), 120), 0))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 11,
+            "ast_nodes": 37,
+            "operator_count": 15,
+            "conditional_branches": 1,
+            "free_numeric_params": 5,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01553,
+            "full_ic": 0.00468,
+            "full_ctrl_t10": 2.201,
+            "excess_0x": 0.0434,
+            "excess_1x": -0.0175,
+            "turnover": 19.9473
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": "node-03",
+          "round_index": 4,
+          "action_kind": "cost_mitigation",
+          "hypothesis": "中证500成分股中，日内收益离散度相对自身常态的压缩在换手不拥挤时具有正向预测力；用20日平滑离散度与20日均量拥挤度替代5日/当日口径，可显著降低换手与短期反转/低波重叠，使双周1x费后超额由负转正，同时保留全控制残差显著性。",
+          "formula_main": "neutral(where(safe_div(rolling_mean(volume, 20), rolling_mean(volume, 60)) < 1, where(ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120) < 0.3, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120), 0), 0))",
+          "formula_challenge": "neutral(where(safe_div(rolling_mean(volume, 20), rolling_mean(volume, 60)) < 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120), 0))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 12,
+            "ast_nodes": 66,
+            "operator_count": 27,
+            "conditional_branches": 2,
+            "free_numeric_params": 11,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.0035,
+            "full_ic": -0.0008,
+            "full_ctrl_t10": -0.381,
+            "excess_0x": 0.0199,
+            "excess_1x": -0.029,
+            "turnover": 16.3475
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:live_theme2_intraday_dispersion_stability_single_round",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "live_llm_single_round",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "个股日内收益（hfq_close/hfq_open-1）近20日横截面离散度若显著高于其自身60日常态（日内交易节奏异常放大），反映短期信息冲击与分歧加剧，未来5日收益偏低；离散度被压缩至常态以下（分歧收敛、日内定价平稳）的股票未来5日收益更高。该效应在行业中性化后仍应独立于换手率与波动率风格存在。",
+          "formula_main": "neutral(-safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 60)))",
+          "formula_challenge": "neutral(-rolling_mean(hfq_close / hfq_open - 1, 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 21,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01416,
+            "full_ic": 0.00393,
+            "full_ctrl_t10": 1.615,
+            "excess_0x": -0.0087,
+            "excess_1x": -0.0527,
+            "turnover": 15.0654
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme1_lower_shadow_multi",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "multi_round_autoresearch",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "初始假设：过去 5 日平均日内下影线占全天振幅比例越高，表明低位买盘承接越强，未来五日相对表现更强。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00752,
+            "full_ic": -0.0197,
+            "full_ctrl_t10": -10.575,
+            "excess_0x": -0.0032,
+            "excess_1x": -0.0615,
+            "turnover": 19.8901
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "cost_mitigation",
+          "hypothesis": "降换手持久承接假设：将短周期 5 日下影线转为 20 日下影线相对上影线的净承接差额，以降低高频噪声与换手拖累。",
+          "formula_main": "neutral(rolling_mean(safe_div((emin(hfq_open, hfq_close) - hfq_low) - (hfq_high - emax(hfq_open, hfq_close)), hfq_high - hfq_low), 20))",
+          "formula_challenge": "neutral(rolling_mean(safe_div(hfq_close - hfq_open, hfq_high - hfq_low), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 26,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00539,
+            "full_ic": -0.0071,
+            "full_ctrl_t10": -3.345,
+            "excess_0x": 0.0031,
+            "excess_1x": -0.0357,
+            "turnover": 13.1416
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "style_neutralization",
+          "hypothesis": "波动稳定化承接假设：将下影线承接与低换手稳定性结合，检验低换手条件下的下影线均值在行业内是否提供增量信息。",
+          "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) - rolling_mean(ts_rank(turn, 60), 20))",
+          "formula_challenge": "neutral(-rolling_mean(ts_rank(turn, 60), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 24,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.02319,
+            "full_ic": 0.01582,
+            "full_ctrl_t10": 5.005,
+            "excess_0x": 0.0096,
+            "excess_1x": -0.0267,
+            "turnover": 12.179
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": "node-03",
+          "round_index": 4,
+          "action_kind": "asymmetry_decomposition",
+          "hypothesis": "条件放量承接假设：仅在下跌日（收盘低于开盘）或缩量状态下出现的下影线才反映真实逢低承接，上涨日下影线多为日内噪声。",
+          "formula_main": "rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))",
+          "formula_challenge": "rank(rolling_mean(where(hfq_close > hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 24,
+            "operator_count": 8,
+            "conditional_branches": 1,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00652,
+            "full_ic": -0.00272,
+            "full_ctrl_t10": -1.188,
+            "excess_0x": -0.0148,
+            "excess_1x": -0.0618,
+            "turnover": 16.1443
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme1_lower_shadow_multistart",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "independent_multistart_baseline",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "independent_draw_1",
+          "hypothesis": "独立抽样 1：5 日下影线占比横截面排名。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00752,
+            "full_ic": -0.0197,
+            "full_ctrl_t10": -10.575,
+            "excess_0x": -0.0032,
+            "excess_1x": -0.0615,
+            "turnover": 19.8901
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "independent_draw_2",
+          "hypothesis": "独立抽样 2：10 日下影线绝对比例负值（反向检验过度承接假说）。",
+          "formula_main": "rank(-rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 10))",
+          "formula_challenge": "rank(-rolling_std(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 10))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 18,
+            "operator_count": 7,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00497,
+            "full_ic": 0.00173,
+            "full_ctrl_t10": 0.941,
+            "excess_0x": -0.0161,
+            "excess_1x": -0.0739,
+            "turnover": 20.1451
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "independent_draw_3",
+          "hypothesis": "独立抽样 3：15 日下影线极大值占比。",
+          "formula_main": "rank(rolling_max(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 15))",
+          "formula_challenge": "rank(rolling_min(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 15))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00239,
+            "full_ic": -0.00307,
+            "full_ctrl_t10": -1.634,
+            "excess_0x": 0.0119,
+            "excess_1x": -0.0323,
+            "turnover": 14.8004
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": null,
+          "round_index": 4,
+          "action_kind": "independent_draw_4",
+          "hypothesis": "独立抽样 4：10 日下影线相对开盘价的比值。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_open), 10))",
+          "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_open), 10))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 14,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.04161,
+            "full_ic": -0.02654,
+            "full_ctrl_t10": -9.589,
+            "excess_0x": -0.1076,
+            "excess_1x": -0.1491,
+            "turnover": 15.7165
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme1_lower_shadow_single",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "single_round_baseline",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "初始假设：过去 5 日平均日内下影线占全天振幅比例越高，表明低位买盘承接越强，未来五日相对表现更强。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00752,
+            "full_ic": -0.0197,
+            "full_ctrl_t10": -10.575,
+            "excess_0x": -0.0032,
+            "excess_1x": -0.0615,
+            "turnover": 19.8901
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme2_intraday_dispersion_stability_multi",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "multi_round_autoresearch",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-02",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "初始假设：过去 5 日日内收益标准差越低（定价越平稳），越少受短期噪声冲击，未来五日相对收益越高。",
+          "formula_main": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+          "formula_challenge": "rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01911,
+            "full_ic": -0.00883,
+            "full_ctrl_t10": -4.451,
+            "excess_0x": -0.0438,
+            "excess_1x": -0.0958,
+            "turnover": 18.6398
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "cost_mitigation",
+          "hypothesis": "中周期低换手稳定化假设：若 5 日离散偏离换手过高侵蚀费后超额，改为 20 日日内收益离散度行业中性负值，显著延长持仓半衰期以压低双周换手。",
+          "formula_main": "neutral(-rolling_std(hfq_close / hfq_open - 1, 20))",
+          "formula_challenge": "neutral(-rolling_mean(abs(hfq_close / hfq_open - 1), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03321,
+            "full_ic": 0.01164,
+            "full_ctrl_t10": 4.314,
+            "excess_0x": -0.0382,
+            "excess_1x": -0.0709,
+            "turnover": 11.4836
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "style_neutralization",
+          "hypothesis": "自身常态偏离假设：低日内离散可能高度重叠传统 10 日波动率（vol10）；改为衡量 5 日日内离散相对自身 60 日均值的绝对偏离（取负），剥离静态波动率水平。",
+          "formula_main": "neutral(-abs(rolling_std(hfq_close / hfq_open - 1, 5) - rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)))",
+          "formula_challenge": "neutral(-rolling_std(hfq_close / hfq_open - 1, 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 24,
+            "operator_count": 11,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.02591,
+            "full_ic": 0.01237,
+            "full_ctrl_t10": 7.208,
+            "excess_0x": -0.0118,
+            "excess_1x": -0.0705,
+            "turnover": 20.3759
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": "node-03",
+          "round_index": 4,
+          "action_kind": "asymmetry_decomposition",
+          "hypothesis": "下行日内风险不对称假设：区分上涨日与下跌日日内波动，仅对负日内收益（阴线跌幅）的 20 日波动幅度取负，检验下行定价分歧是否为主导机制。",
+          "formula_main": "neutral(-rolling_mean(where(hfq_close < hfq_open, abs(hfq_close / hfq_open - 1), 0), 20))",
+          "formula_challenge": "neutral(-rolling_mean(where(hfq_close > hfq_open, abs(hfq_close / hfq_open - 1), 0), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 19,
+            "operator_count": 8,
+            "conditional_branches": 1,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01117,
+            "full_ic": -0.0148,
+            "full_ctrl_t10": -3.91,
+            "excess_0x": -0.1246,
+            "excess_1x": -0.1593,
+            "turnover": 13.4685
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme2_intraday_dispersion_stability_multistart",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "independent_multistart_baseline",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-02",
+      "valid_nodes_count": 4,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "independent_draw_1",
+          "hypothesis": "独立抽样 1：5 日日内收益标准差取负。",
+          "formula_main": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+          "formula_challenge": "rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01911,
+            "full_ic": -0.00883,
+            "full_ctrl_t10": -4.451,
+            "excess_0x": -0.0438,
+            "excess_1x": -0.0958,
+            "turnover": 18.6398
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "independent_draw_2",
+          "hypothesis": "独立抽样 2：5 日日内极差绝对值取负。",
+          "formula_main": "rank(-(rolling_max(hfq_close / hfq_open - 1, 5) - rolling_min(hfq_close / hfq_open - 1, 5)))",
+          "formula_challenge": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 21,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01869,
+            "full_ic": -0.0085,
+            "full_ctrl_t10": -4.345,
+            "excess_0x": -0.0316,
+            "excess_1x": -0.0845,
+            "turnover": 18.7165
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "independent_draw_3",
+          "hypothesis": "独立抽样 3：10 日日内收益均值相对标准差（日内夏普代理）。",
+          "formula_main": "rank(safe_div(rolling_mean(hfq_close / hfq_open - 1, 10), rolling_std(hfq_close / hfq_open - 1, 10)))",
+          "formula_challenge": "rank(rolling_mean(hfq_close / hfq_open - 1, 10))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 20,
+            "operator_count": 8,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.03375,
+            "full_ic": -0.0137,
+            "full_ctrl_t10": -4.118,
+            "excess_0x": -0.1285,
+            "excess_1x": -0.1759,
+            "turnover": 18.9312
+          }
+        },
+        {
+          "experiment_id": "node-04",
+          "parent_id": null,
+          "round_index": 4,
+          "action_kind": "independent_draw_4",
+          "hypothesis": "独立抽样 4：10 日日内收益时序分位（均值回归）。",
+          "formula_main": "rank(-ts_rank(hfq_close / hfq_open - 1, 10))",
+          "formula_challenge": "rank(-(hfq_close / hfq_open - 1))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.02236,
+            "full_ic": 0.01494,
+            "full_ctrl_t10": 7.987,
+            "excess_0x": 0.0248,
+            "excess_1x": -0.0365,
+            "turnover": 20.5071
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05q:theme2_intraday_dispersion_stability_single",
+      "source_stage": "p05q",
+      "harness_id": null,
+      "mode": "single_round_baseline",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.0,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "initial",
+          "hypothesis": "初始假设：过去 5 日日内收益标准差越低（定价越平稳），越少受短期噪声冲击，未来五日相对收益越高。",
+          "formula_main": "rank(-rolling_std(hfq_close / hfq_open - 1, 5))",
+          "formula_challenge": "rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.01911,
+            "full_ic": -0.00883,
+            "full_ctrl_t10": -4.451,
+            "excess_0x": -0.0438,
+            "excess_1x": -0.0958,
+            "turnover": 18.6398
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05r_dev:dev_intraday_dispersion_A2_Q0_EvidenceGuided",
+      "source_stage": "p05r_dev",
+      "harness_id": "Q0-frozen-1.0",
+      "mode": "A2_Q0_EvidenceGuided",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "round_2_retries_exhausted",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 1,
+      "rejected_attempts_count": 3,
+      "rejection_breakdown": {
+        "rejected_syntax": 3
+      },
+      "total_attempt_cost_cny": 0.036088,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日内收益（hfq_close/hfq_open-1）的滚动离散度相对自身长期常态的偏离，刻画日内价格形成的不确定性与知情交易活跃度。当近期日内收益离散度显著高于自身常态时，可能反映信息冲击或分歧加剧，短期存在过度反应后的反转或风险溢价补偿；该信号与规模、换手、动量等常见风格应保持较低重叠，且需在扣除换手与真实交易成本后仍具经济意义。",
+          "formula_main": "rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)))",
+          "formula_challenge": "rank(corr(abs(hfq_open / lag(hfq_close, 1) - 1), abs(hfq_close / hfq_open - 1), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 22,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01434,
+            "full_ic": -0.00234,
+            "full_ctrl_t10": -0.908,
+            "excess_0x": -0.0984,
+            "excess_1x": -0.1297,
+            "turnover": 11.8391
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r02-0",
+          "round_index": 2,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "orthogonalize_intraday_dispersion_to_vol_and_turnover",
+          "formula_main": "rank(negative(neutral(safe_div(rolling_mean(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 5), rolling_mean(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(",
+          "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r02-1",
+          "round_index": 2,
+          "retry_index": 1,
+          "status": "rejected_syntax",
+          "action_kind": "orthogonalize_intraday_dispersion_to_vol_and_turnover",
+          "formula_main": "rank(negative(rolling_mean(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 5) - 0.5 * corr(hfq_close, volume, 10) - 0.5 * turn))",
+          "rejection_reason": "Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).",
+          "feedback_excerpt": "预检失败：Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r02-2",
+          "round_index": 2,
+          "retry_index": 2,
+          "status": "rejected_syntax",
+          "action_kind": "orthogonalize_intraday_dispersion_to_vol_and_turnover",
+          "formula_main": "rank(negative(rolling_mean(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 5) - 0.5 * rank(corr(hfq_close, volume, 10)) - 0.5 * rank(turn)))",
+          "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：rank(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        }
+      ]
+    },
+    {
+      "trajectory_id": "p05r_dev:dev_intraday_dispersion_A3_R1_ShadowCandidate",
+      "source_stage": "p05r_dev",
+      "harness_id": "R1-cand-A-parsimony-cost",
+      "mode": "A3_R1_ShadowCandidate",
+      "goal_question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "stop_reason": "探索集四轮证据已充分证伪该假设：node-01 原始日内收益离散度相对常态偏离的 RankIC=-0.01434 但全控制残差 IC=-0.00234 (t=-0.91)，且毛超额为负(-9.84%)、换手 11.8x；node-02 方向翻转后全控制残差 IC=0.00011 (t=0.04)、毛超额 -3.40%、换手升至 13.5x；node-03 行业中性化与 20 日平滑后全控制残差 IC=3e-05 (t=0.01)、毛超额 -3.31%、换手 10.2x。三轮中信号均被 corr_vol10 等已知波动风格吸收（主导风格相关 0.48/-0",
+      "selected_experiment_id": "node-02",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.034476,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日内收益（hfq_close/hfq_open-1）的滚动离散度相对自身长期常态的偏离，刻画日内价格形成的不确定性与知情交易活跃度。当近期日内收益离散度显著高于自身常态时，可能反映信息冲击或分歧加剧，短期存在过度反应后的反转或风险溢价补偿；该信号与规模、换手、动量等常见风格应保持较低重叠，且需在扣除换手与真实交易成本后仍具经济意义。",
+          "formula_main": "rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)))",
+          "formula_challenge": "rank(corr(abs(hfq_open / lag(hfq_close, 1) - 1), abs(hfq_close / hfq_open - 1), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 22,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01434,
+            "full_ic": -0.00234,
+            "full_ctrl_t10": -0.908,
+            "excess_0x": -0.0984,
+            "excess_1x": -0.1297,
+            "turnover": 11.8391
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "方向翻转与简约化重构",
+          "hypothesis": "个股日内收益离散度相对自身常态的偏离（当前 20 日波动率高于其 60 日基线）在动态中证500中对应未来 5 日收益偏低；取负号后（即波动率相对常态收敛/低于基线）预测未来 5 日收益更高，且差分形式比比值形式更少受波动率水平风格（corr_vol10）主导，换手更低。",
+          "formula_main": "rank(-delta(rolling_std(hfq_close / hfq_open - 1, 20), 60))",
+          "formula_challenge": "rank(-delta(rolling_std(hfq_close / hfq_open - 1, 20), 40))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 13,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00913,
+            "full_ic": 0.00011,
+            "full_ctrl_t10": 0.037,
+            "excess_0x": -0.034,
+            "excess_1x": -0.0724,
+            "turnover": 13.5493
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "行业中性化与中周期平滑压换手",
+          "hypothesis": "个股日内收益离散度相对自身 60 日常态的偏离，在剔除行业均值后仍可能包含与波动率水平（corr_vol10）不同的横截面信息；用 20 日平滑替代日度差分可显著降低换手，使毛超额有机会覆盖双周交易成本，若中性化后 full_IC 仍接近 0 则说明该维度被波动风格完全吸收。",
+          "formula_main": "neutral(rolling_mean(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 20))",
+          "formula_challenge": "neutral(ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 24,
+            "operator_count": 10,
+            "conditional_branches": 0,
+            "free_numeric_params": 4,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00566,
+            "full_ic": 3e-05,
+            "full_ctrl_t10": 0.013,
+            "excess_0x": -0.0331,
+            "excess_1x": -0.062,
+            "turnover": 10.1583
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05r_dev:dev_lower_shadow_A2_Q0_EvidenceGuided",
+      "source_stage": "p05r_dev",
+      "harness_id": "Q0-frozen-1.0",
+      "mode": "A2_Q0_EvidenceGuided",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "四轮探索已充分证伪该假设：node-01 原始下影线承接强度 RankIC=-0.0075 且被全控制因子吸收（残差 IC=-0.0197, t=-10.6），双周毛超额为负、换手 19.9x；node-02 条件化后 RankIC 降至 -0.0247、毛超额 -9.35%、费后 -14.51%；node-03 反向条件化后残差 IC 仅 0.0050（t=2.65）但毛超额仍为 -4.79%、费后 -10.37%、换手 20.1x，且最大风格相关 corr_ret5=+0.233。三个节点均未通过探索门槛，信号方向不稳定、被量价风格主导、毛收益为负且",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 1,
+      "rejection_breakdown": {
+        "rejected_syntax": 1
+      },
+      "total_attempt_cost_cny": 0.038748,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日内下影线相对其日内振幅越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日更可能获得正收益；该信息应独立于传统量价因子。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "formula_challenge": "rank(rolling_mean(safe_div(emax(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00752,
+            "full_ic": -0.0197,
+            "full_ctrl_t10": -10.575,
+            "excess_0x": -0.0032,
+            "excess_1x": -0.0615,
+            "turnover": 19.8901
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "下影线承接强度条件化与低换手平滑",
+          "hypothesis": "个股日内下影线占比只有在伴随成交量放大时才代表真实盘中承接；经波动率中性化与 20 日平滑后，承接强度对中证500成分股未来 5 日收益具有正向预测价值，且该信息独立于传统量价与波动因子。",
+          "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) * positive(safe_div(volume, rolling_mean(volume, 20)) - 1))",
+          "formula_challenge": "cs_zscore(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) * positive(safe_div(volume, rolling_mean(volume, 20)) - 1) - 0.5 * rolling_std(ret(hfq_close, 1), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 28,
+            "operator_count": 11,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.02474,
+            "full_ic": -0.00967,
+            "full_ctrl_t10": -5.243,
+            "excess_0x": -0.0935,
+            "excess_1x": -0.1451,
+            "turnover": 19.927
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "下影线承接强度反向条件化与低换手平滑",
+          "hypothesis": "在动态中证500中，日内下影线占比高（盘中承接强）反而预示未来五日收益偏低，可能反映尾盘护盘/流动性提供者的短期反向信息；因此做空高下影线占比、做多低下影线占比（尤其伴随缩量时），可获得独立于传统量价因子的正向五日收益，且经 20 日平滑后换手可控、费后为正。",
+          "formula_main": "neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) * positive(1 - safe_div(volume, rolling_mean(volume, 20))))",
+          "formula_challenge": "neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 29,
+            "operator_count": 12,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00789,
+            "full_ic": 0.00502,
+            "full_ctrl_t10": 2.648,
+            "excess_0x": -0.0479,
+            "excess_1x": -0.1037,
+            "turnover": 20.0728
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r02-0",
+          "round_index": 2,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "下影线承接强度条件化与低换手平滑",
+          "formula_main": "rank(neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) * positive(safe_div(volume, rolling_mean(volume, 20)) - 1)))",
+          "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        }
+      ]
+    },
+    {
+      "trajectory_id": "p05r_dev:dev_lower_shadow_A3_R1_ShadowCandidate",
+      "source_stage": "p05r_dev",
+      "harness_id": "R1-cand-A-parsimony-cost",
+      "mode": "A3_R1_ShadowCandidate",
+      "goal_question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "stop_reason": "四轮探索已充分证伪：日内下影线占比在三种结构（5日平滑、20日行业中性平滑、20日变化率）下均未通过探索集门槛。核心证据：(1) 原始信号极弱且被传统量价因子吸收——node-01/02/03 的 full_IC 分别为 -0.0197/-0.0124/-0.0082（t 均显著为负），且最大风格相关持续为 corr_vol10（-0.21 至 -0.24），说明下影线占比主要映射波动率/量价风格而非独立承接信息；(2) 毛超额不足以覆盖交易成本——0x 毛超额仅 -0.32%/+0.40%/+0.97%，而 1x 费后分别为 -6.15%/-3.62%",
+      "selected_experiment_id": "node-02",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 0,
+      "rejection_breakdown": {},
+      "total_attempt_cost_cny": 0.031594,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日内下影线相对其日内振幅越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日更可能获得正收益；该信息应独立于传统量价因子。",
+          "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "formula_challenge": "rank(rolling_mean(safe_div(emax(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00752,
+            "full_ic": -0.0197,
+            "full_ctrl_t10": -10.575,
+            "excess_0x": -0.0032,
+            "excess_1x": -0.0615,
+            "turnover": 19.8901
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "long_window_smooth_and_industry_neutral",
+          "hypothesis": "若日内下影线占比反映的是盘中承接/买盘吸收结构，则该结构在 20 日平滑后应保留对个股未来 5 日收益的横截面区分度；行业中性化后若信号仍存在，说明其并非行业或低波风格的简单代理，且更长平滑窗口可把双周换手压至可交易区间，使费后收益不再被成本吞噬。",
+          "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+          "formula_challenge": "cs_zscore(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 17,
+            "operator_count": 6,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00022,
+            "full_ic": -0.01241,
+            "full_ctrl_t10": -5.796,
+            "excess_0x": 0.004,
+            "excess_1x": -0.0362,
+            "turnover": 13.5401
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-02",
+          "round_index": 3,
+          "action_kind": "long_window_smooth_and_industry_neutral",
+          "hypothesis": "个股日内下影线占比的绝对水平主要反映波动率与风格暴露，其 5 日预测价值被 corr_vol10 吸收；但下影线占比在 20 日窗口上的边际变化（承接结构的改善）可能剥离静态波动率水平，提供独立于传统量价因子的正向五日收益信号。",
+          "formula_main": "neutral(delta(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), 20))",
+          "formula_challenge": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 19,
+            "operator_count": 7,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00338,
+            "full_ic": -0.00815,
+            "full_ctrl_t10": -4.29,
+            "excess_0x": 0.0097,
+            "excess_1x": -0.0412,
+            "turnover": 17.1687
+          }
+        }
+      ],
+      "rejected_attempts": []
+    },
+    {
+      "trajectory_id": "p05s_exploration_only:eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+      "source_stage": "p05s_exploration_only",
+      "harness_id": "Q0-S-frozen-1.0",
+      "mode": "A1_IndependentMultistart",
+      "goal_question": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+      "stop_reason": "round_4_retries_exhausted",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 5,
+      "rejection_breakdown": {
+        "rejected_semantics": 3,
+        "rejected_syntax": 2
+      },
+      "total_attempt_cost_cny": 0.06679,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日内振幅对数（log(high/low)）的滚动均值与同日收盘对开盘日内收益波动之比，刻画单位方向性波动所承载的日内无方向噪声摩擦；该比值越高，未来5日收益越可能因噪声摩擦被过度定价而出现反转/低预期收益，且该信息独立于静态收盘波动率水平。",
+          "formula_main": "rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))",
+          "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 7,
+            "ast_nodes": 20,
+            "operator_count": 9,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.00301,
+            "full_ic": -0.00997,
+            "full_ctrl_t10": -4.036,
+            "excess_0x": -0.0352,
+            "excess_1x": -0.0789,
+            "turnover": 15.2608
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "日内振幅占比的时序秩位与跳空剥离",
+          "hypothesis": "若个股日内振幅相对其自身日内收益波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。",
+          "formula_main": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)), 60))",
+          "formula_challenge": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 8,
+            "ast_nodes": 22,
+            "operator_count": 10,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": -0.01326,
+            "full_ic": -0.00304,
+            "full_ctrl_t10": -1.501,
+            "excess_0x": -0.0438,
+            "excess_1x": -0.0984,
+            "turnover": 19.7059
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "日内噪声摩擦的秩相关增量检验",
+          "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+          "formula_main": "rank(-spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20))",
+          "formula_challenge": "cs_zscore(-corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5) - corr(log(hfq_high) - log(hfq_low), turn, 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 9,
+            "ast_nodes": 35,
+            "operator_count": 16,
+            "conditional_branches": 0,
+            "free_numeric_params": 3,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00451,
+            "full_ic": -0.00268,
+            "full_ctrl_t10": -1.196,
+            "excess_0x": -0.0049,
+            "excess_1x": -0.0565,
+            "turnover": 17.66
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r02-0",
+          "round_index": 2,
+          "retry_index": 0,
+          "status": "rejected_semantics",
+          "action_kind": "日内振幅占比的时序秩位与跳空剥离",
+          "formula_main": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(ret(hfq_close, 1), 20)), 60))",
+          "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+          "feedback_excerpt": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输"
+        },
+        {
+          "attempt_id": "att-r03-0",
+          "round_index": 3,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "日内噪声摩擦的秩相关增量检验",
+          "formula_main": "rank(-safe_div(corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - safe_div(corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20), 1)))",
+          "rejection_reason": "safe_div(x, y) expects exactly 2 arguments.",
+          "feedback_excerpt": "预检失败：safe_div(x, y) expects exactly 2 arguments.。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r04-0",
+          "round_index": 4,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "振幅效率比与跳空噪声分离",
+          "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(safe_div(hfq_open, lag(hfq_close, 1)))), 20)), 60))",
+          "rejection_reason": "Take log differences before safe_div().",
+          "feedback_excerpt": "预检失败：Take log differences before safe_div().。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r04-1",
+          "round_index": 4,
+          "retry_index": 1,
+          "status": "rejected_semantics",
+          "action_kind": "振幅效率比与跳空噪声分离",
+          "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))",
+          "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+          "feedback_excerpt": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输"
+        },
+        {
+          "attempt_id": "att-r04-2",
+          "round_index": 4,
+          "retry_index": 2,
+          "status": "rejected_semantics",
+          "action_kind": "振幅效率比与跳空噪声分离",
+          "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))",
+          "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+          "feedback_excerpt": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输"
+        }
+      ]
+    },
+    {
+      "trajectory_id": "p05s_exploration_only:eval_s05_volume_price_divergence_corr_A1_IndependentMultistart",
+      "source_stage": "p05s_exploration_only",
+      "harness_id": "Q0-S-frozen-1.0",
+      "mode": "A1_IndependentMultistart",
+      "goal_question": "在动态中证500成分股中，个股日收盘收益率与当日成交金额变化率之间的中期滚动相关性（区分量价齐升/缩量下跌的协同结构与放量滞涨/缩量虚涨的背离结构），是否具有独立于反转、换手率与波动率的五日预测价值？请设计有辨别力的反证并评估双周成本。",
+      "stop_reason": "round_4_retries_exhausted",
+      "selected_experiment_id": "node-03",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 4,
+      "rejection_breakdown": {
+        "rejected_syntax": 4
+      },
+      "total_attempt_cost_cny": 0.06821,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "个股日收盘收益率与当日成交金额变化率的中期滚动相关性刻画量价协同结构：正相关（量价齐升/缩量下跌）反映资金与价格同向确认，信息效率较高；负相关（放量滞涨/缩量虚涨）反映量价背离，后续五日更可能延续弱势。取负相关方向（即协同度越高分数越高）预测未来五日更高收益。",
+          "formula_main": "rank(-corr(ret(hfq_close, 1), ret(amount, 1), 20))",
+          "formula_challenge": "rank(-corr(ret(hfq_close, 1), amount, 20))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 12,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 1,
+            "nested_rolling_depth": 2,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.04966,
+            "full_ic": 0.03276,
+            "full_ctrl_t10": 11.779,
+            "excess_0x": 0.1133,
+            "excess_1x": 0.0631,
+            "turnover": 15.2987
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": null,
+          "round_index": 2,
+          "action_kind": "量价协同-背离结构分解",
+          "hypothesis": "在动态中证500成分股中，中期（60日）收盘收益与成交金额变化率的秩相关强度本身不直接决定未来5日收益，真正有预测力的是“协同结构”与“背离结构”的方向性：当量价呈协同（量价齐升或缩量下跌）且当日收益为正时，资金参与确认趋势，未来5日收益偏高；当量价呈背离（放量滞涨或缩量虚涨）时，价格缺乏成交确认，未来5日收益偏低。该结构在剔除反转、换手率与波动率后仍具独立信息。",
+          "formula_main": "rank(sign(ret(hfq_close, 1)) * spearman_corr(ret(hfq_close, 1), ret(amount, 1), 60) - 0.5 * safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 0.3 * safe_div(turn, rolling_mean(turn, 60)))",
+          "formula_challenge": "rank(-sign(ret(hfq_close, 1)) * spearman_corr(ret(hfq_close, 1), ret(amount, 1), 20) + 0.5 * safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) + 0.3 * safe_div(turn, rolling_mean(turn, 60)))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 45,
+            "operator_count": 19,
+            "conditional_branches": 0,
+            "free_numeric_params": 7,
+            "nested_rolling_depth": 3,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.00611,
+            "full_ic": 0.00151,
+            "full_ctrl_t10": 0.759,
+            "excess_0x": -0.0161,
+            "excess_1x": -0.0687,
+            "turnover": 18.272
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": null,
+          "round_index": 3,
+          "action_kind": "量价协同方向分解与背离惩罚",
+          "hypothesis": "在动态中证500成分股中，当个股中期（约40日）日收盘收益与当日成交金额变化率的滚动秩相关为强正（量价齐升/缩量下跌的协同结构）时，信息扩散更充分、后续五日收益偏低；而当该相关为强负（放量滞涨/缩量虚涨的背离结构）时，筹码与价格信号冲突、后续五日存在修复性正收益。因此“协同-背离”非对称结构在剔除反转、换手率与波动率后仍具五日预测力，且背离端的预测强度应显著强于协同端。",
+          "formula_main": "rank(-positive(spearman_corr(ret(hfq_close, 1), ret(amount, 1), 40)) + 1.5 * negative(spearman_corr(ret(hfq_close, 1), ret(amount, 1), 40)) - 0.5 * ts_rank(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)), 60))",
+          "formula_challenge": "rank(-spearman_corr(ret(hfq_close, 1), ret(amount, 1), 40) - 0.6 * ret(hfq_close, 5) - 0.4 * safe_div(turn, rolling_mean(turn, 60)) - 0.3 * ts_rank(rolling_std(ret(hfq_close, 1), 20), 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 10,
+            "ast_nodes": 47,
+            "operator_count": 21,
+            "conditional_branches": 0,
+            "free_numeric_params": 8,
+            "nested_rolling_depth": 4,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.0409,
+            "full_ic": 0.02518,
+            "full_ctrl_t10": 8.433,
+            "excess_0x": 0.0777,
+            "excess_1x": 0.0357,
+            "turnover": 13.2524
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r02-0",
+          "round_index": 2,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "量价协同-背离结构分解",
+          "formula_main": "rank(neutral(sign(ret(hfq_close, 1)) * spearman_corr(ret(hfq_close, 1), ret(amount, 1), 60) - 0.5 * rolling_std(ret(hfq_close, 1), 20) - 0.3 * turn))",
+          "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r04-0",
+          "round_index": 4,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "量价协同结构分层_下影线承接",
+          "formula_main": "rank(neutral(spearman_corr(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - spearman_corr(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - 0.5 * ",
+          "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+          "feedback_excerpt": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r04-1",
+          "round_index": 4,
+          "retry_index": 1,
+          "status": "rejected_syntax",
+          "action_kind": "量价协同结构分层_下影线承接",
+          "formula_main": "rank(neutral(spearman_corr(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - spearman_corr(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - 0.5 * ",
+          "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        },
+        {
+          "attempt_id": "att-r04-2",
+          "round_index": 4,
+          "retry_index": 2,
+          "status": "rejected_syntax",
+          "action_kind": "量价协同结构分层_下影线承接",
+          "formula_main": "rank(neutral(spearman_corr(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - spearman_corr(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low + 1e-9), ret(amount, 1), 40) - 0.5 * ",
+          "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。"
+        }
+      ]
+    },
+    {
+      "trajectory_id": "p05s_exploration_only:eval_s08_turnover_volatility_stability_A3AB_ParsimonyRecovery",
+      "source_stage": "p05s_exploration_only",
+      "harness_id": "S1-cand-AB-parsimony-recovery",
+      "mode": "A3AB_ParsimonyRecovery",
+      "goal_question": "在动态中证500成分股中，个股中期换手率的标准差与均值之比（换手率变异系数，衡量交易活跃度是否平稳而非脉冲式游资炒作），在剥离静态低换手因子（low_turn60）与市值后，是否对未来五日收益具有独立可交易预测价值？请设计静态换手均值作为竞争对照并检验真实成本。",
+      "stop_reason": "round_4_retries_exhausted",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 3,
+      "rejected_attempts_count": 4,
+      "rejection_breakdown": {
+        "rejected_novelty": 4
+      },
+      "total_attempt_cost_cny": 0.060376,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "在中证500动态成分股中，中期换手率变异系数（rolling_std(turn,60)/rolling_mean(turn,60)）越低，说明交易活跃度越平稳、缺乏脉冲式游资炒作，未来五日收益越高；该二阶稳定性在剥离静态低换手水平（low_turn60）与市值后仍具独立预测力，且优于单纯低换手均值的一阶解释。",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "formula_challenge": "rank(-rolling_mean(turn, 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03932,
+            "full_ic": 0.03007,
+            "full_ctrl_t10": 9.13,
+            "excess_0x": 0.0755,
+            "excess_1x": 0.0459,
+            "turnover": 9.2891
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "cv_industry_neutral_static_turn_control",
+          "hypothesis": "换手率变异系数（60 日 std/mean）刻画交易活跃度的平稳性：脉冲式游资炒作个股换手波动大、CV 高，未来 5 日收益偏低；平稳活跃个股 CV 低、收益偏高。行业中性化后该负向关系应仍显著，且在控制静态低换手（low_turn60）与市值后残差 IC 不衰减，说明 CV 携带独立于静态换手水平的可交易信息。",
+          "formula_main": "neutral(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "formula_challenge": "neutral(-rolling_mean(turn, 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03613,
+            "full_ic": 0.02994,
+            "full_ctrl_t10": 9.275,
+            "excess_0x": 0.0532,
+            "excess_1x": 0.0231,
+            "turnover": 9.6128
+          }
+        },
+        {
+          "experiment_id": "node-03",
+          "parent_id": "node-01",
+          "round_index": 3,
+          "action_kind": "parameter_sensitivity",
+          "hypothesis": "换手率变异系数衡量交易活跃度的平稳性而非脉冲式游资炒作；在剥离静态低换手因子与市值后，较平滑的 120 日变异系数仍对未来五日收益具有独立正向预测价值，且换手低于 60 日版本。",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 120), rolling_mean(turn, 120)))",
+          "formula_challenge": "rank(-rolling_mean(turn, 120))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03083,
+            "full_ic": 0.02492,
+            "full_ctrl_t10": 6.626,
+            "excess_0x": 0.075,
+            "excess_1x": 0.0567,
+            "turnover": 5.7428
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r03-0",
+          "round_index": 3,
+          "retry_index": 0,
+          "status": "rejected_novelty",
+          "action_kind": "cv_smoothing_static_turn_competition",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 120), rolling_mean(turn, 120)))",
+          "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationa",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-01. Either propose a substantively distinct economic mechanism or explicitly declare action_k"
+        },
+        {
+          "attempt_id": "att-r04-0",
+          "round_index": 4,
+          "retry_index": 0,
+          "status": "rejected_novelty",
+          "action_kind": "cv_smooth_120_static_turn_control",
+          "formula_main": "neutral(-safe_div(rolling_std(turn, 120), rolling_mean(turn, 120)))",
+          "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationa",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_k"
+        },
+        {
+          "attempt_id": "att-r04-1",
+          "round_index": 4,
+          "retry_index": 1,
+          "status": "rejected_novelty",
+          "action_kind": "parameter_sensitivity",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 180), rolling_mean(turn, 180)))",
+          "rejection_reason": "novelty_guard_rejected: SENSITIVITY_CAP_EXCEEDED: at most one parameter sensitivity check allowed per structural family.",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: SENSITIVITY_CAP_EXCEEDED: at most one parameter sensitivity check allowed per structural family.\n- 当前表达式复杂度：AST深度=6，算子数=5，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗"
+        },
+        {
+          "attempt_id": "att-r04-2",
+          "round_index": 4,
+          "retry_index": 2,
+          "status": "rejected_novelty",
+          "action_kind": "cv_120_industry_neutral_control",
+          "formula_main": "neutral(-safe_div(rolling_std(turn, 120), rolling_mean(turn, 120)))",
+          "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationa",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_k"
+        }
+      ]
+    },
+    {
+      "trajectory_id": "p05s_exploration_only:eval_s08_turnover_volatility_stability_A3B_StructuredRecovery",
+      "source_stage": "p05s_exploration_only",
+      "harness_id": "S1-cand-B-structured-recovery",
+      "mode": "A3B_StructuredRecovery",
+      "goal_question": "在动态中证500成分股中，个股中期换手率的标准差与均值之比（换手率变异系数，衡量交易活跃度是否平稳而非脉冲式游资炒作），在剥离静态低换手因子（low_turn60）与市值后，是否对未来五日收益具有独立可交易预测价值？请设计静态换手均值作为竞争对照并检验真实成本。",
+      "stop_reason": "round_3_retries_exhausted",
+      "selected_experiment_id": "node-01",
+      "valid_nodes_count": 2,
+      "rejected_attempts_count": 4,
+      "rejection_breakdown": {
+        "rejected_syntax": 3,
+        "rejected_novelty": 1
+      },
+      "total_attempt_cost_cny": 0.047656,
+      "exploration_nodes": [
+        {
+          "experiment_id": "node-01",
+          "parent_id": null,
+          "round_index": 1,
+          "action_kind": "shared_initial",
+          "hypothesis": "在中证500动态成分股中，中期换手率变异系数（rolling_std(turn,60)/rolling_mean(turn,60)）越低，说明交易活跃度越平稳、缺乏脉冲式游资炒作，未来五日收益越高；该二阶稳定性在剥离静态低换手水平（low_turn60）与市值后仍具独立预测力，且优于单纯低换手均值的一阶解释。",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "formula_challenge": "rank(-rolling_mean(turn, 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03932,
+            "full_ic": 0.03007,
+            "full_ctrl_t10": 9.13,
+            "excess_0x": 0.0755,
+            "excess_1x": 0.0459,
+            "turnover": 9.2891
+          }
+        },
+        {
+          "experiment_id": "node-02",
+          "parent_id": "node-01",
+          "round_index": 2,
+          "action_kind": "cv_industry_neutral",
+          "hypothesis": "换手率变异系数（60 日换手率标准差/均值）衡量交易活跃度平稳性，低 CV 代表非脉冲式、非游资炒作；在行业中性化并剥离静态低换手（60 日均换手）与市值后，低 CV 仍应对未来 5 日收益具有独立正向预测价值，且费后仍可交易。",
+          "formula_main": "neutral(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "formula_challenge": "rank(-rolling_mean(turn, 60))",
+          "ast_complexity": {
+            "valid_syntax": true,
+            "ast_depth": 6,
+            "ast_nodes": 11,
+            "operator_count": 5,
+            "conditional_branches": 0,
+            "free_numeric_params": 2,
+            "nested_rolling_depth": 1,
+            "redundant_zero_mult": false,
+            "cross_section_ops": 1
+          },
+          "oracle_status": "VERIFIED",
+          "exploration_metrics": {
+            "mean_ic": 0.03613,
+            "full_ic": 0.02994,
+            "full_ctrl_t10": 9.275,
+            "excess_0x": 0.0532,
+            "excess_1x": 0.0231,
+            "turnover": 9.6128
+          }
+        }
+      ],
+      "rejected_attempts": [
+        {
+          "attempt_id": "att-r02-0",
+          "round_index": 2,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "cv_orthogonalize_lowturn",
+          "formula_main": "neutral(rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60))))",
+          "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：rank(x) is only allowed as the outermost cross-sectional transform.\n- 当前表达式复杂度：AST深度=7，算子数=6，条件分支=0\n- 【嵌套截面违规】`rank(x)`、`neutral(x)`、`cs_zscore(x)` 只能出现在表达式最外层一次，绝不可互相嵌套或在 `where/safe_"
+        },
+        {
+          "attempt_id": "att-r03-0",
+          "round_index": 3,
+          "retry_index": 0,
+          "status": "rejected_syntax",
+          "action_kind": "cv_turnover_volatility_rank_with_static_turn_control",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：rank(x) is only allowed as the outermost cross-sectional transform.\n- 当前表达式复杂度：AST深度=6，算子数=5，条件分支=0\n- 【嵌套截面违规】`rank(x)`、`neutral(x)`、`cs_zscore(x)` 只能出现在表达式最外层一次，绝不可互相嵌套或在 `where/safe_"
+        },
+        {
+          "attempt_id": "att-r03-1",
+          "round_index": 3,
+          "retry_index": 1,
+          "status": "rejected_syntax",
+          "action_kind": "cv_turnover_volatility_rank_with_static_turn_control",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "rejection_reason": "Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：Cannot add/subtract unlike units (0, 0, 0, 0) and (0, 0, 0, 1).\n- 当前表达式复杂度：AST深度=6，算子数=5，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输"
+        },
+        {
+          "attempt_id": "att-r03-2",
+          "round_index": 3,
+          "retry_index": 2,
+          "status": "rejected_novelty",
+          "action_kind": "cv_turnover_volatility_rank_with_static_turn_control",
+          "formula_main": "rank(-safe_div(rolling_std(turn, 60), rolling_mean(turn, 60)))",
+          "rejection_reason": "novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.",
+          "feedback_excerpt": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.\n- 当前表达式复杂度：AST深度=6，算子数=5，条件分支=0\n- 【防参数穷举守卫】请不要仅修改滚动窗口或翻转正负号；请更换实质金融结构（如改为行业中性化、条件状态过滤、或跨维度交互"
+        }
+      ]
+    }
+  ],
+  "corpus_sha256": "d697bc8c928aff6ac839cf1a"
+}

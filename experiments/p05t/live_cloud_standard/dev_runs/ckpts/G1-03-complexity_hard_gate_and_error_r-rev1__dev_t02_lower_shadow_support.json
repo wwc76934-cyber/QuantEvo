@@ -1,0 +1,254 @@
+{
+  "evaluator_version": "E_T-1.0",
+  "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+  "harness_spec_sha256": "d28f24c27606ad163b7e0bc9",
+  "provenance": "MODEL_REVISED",
+  "task_id": "dev_t02_lower_shadow_support",
+  "capability_category": "competing_hypothesis_falsification",
+  "selected_experiment_id": "node-02",
+  "selected_formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+  "selected_formula_challenge": "neutral(rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+  "selected_ast_complexity": {
+    "valid_syntax": true,
+    "ast_depth": 7,
+    "ast_nodes": 17,
+    "operator_count": 6,
+    "conditional_branches": 0,
+    "free_numeric_params": 1,
+    "nested_rolling_depth": 1,
+    "redundant_zero_mult": false,
+    "cross_section_ops": 1
+  },
+  "stop_reason": "探索集两轮证据已一致证伪该假设且无可行改进空间：node-01 原始下影线占比 RankIC=-0.00639（t=-3.33）、全控制残差 IC=-0.01177（t=-8.22）、0x 毛超额 -6.45%、1x 费后 -12.07%、换手 20.6x；node-02 加 20 日平滑+行业中性化后 RankIC 归零（0.00022, t=0.08），全控制残差 IC 仍为 -0.01241（t=-5.80），0x 毛超额仅 +0.40% 而 1x 费后 -3.62%，换手 13.5x，且 AST 深度升至 7 已超限。两轮均触发 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess/eroded_by_transaction_costs、excessive_turnover 四项门限，且最大风格相关 corr_vol10 从 -0.100 恶化至 -0.240，说明下影线占比信号在控制波动/反转风格后无独立增量信息，方向为负（与“逢低买盘承接”正向假设相反），反证（上影线/纯振幅）已表明其更接近短期反转/低波代理而非承接买盘。第 3/3 轮在 branch_from_best 下继续叠加平滑或条件阈值只会进一步增加 AST 深度（已 >6）而不改善 full_IC 与成本覆盖，属于无经济含义的复杂嵌套，故按成本感知与简约性纪律停止，不再提交候选。",
+  "trajectory_summary": {
+    "research_id": "dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "mode": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "total_model_attempts": 3,
+    "accepted_attempts": 2,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 1,
+    "valid_experiments": 2,
+    "distinct_mechanisms": 2,
+    "evidence_based_followups": 1,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.026436,
+    "total_prompt_tokens": 5718,
+    "total_completion_tokens": 1875,
+    "rejection_breakdown": {}
+  },
+  "policy_hook_trace": [
+    {
+      "round": 1,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "standard_evidence_guided",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 3
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 2,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "standard_evidence_guided",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 3
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 3,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "standard_evidence_guided",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 3
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    }
+  ],
+  "heavy_eval_count": 2,
+  "exploration_full_ic": -0.01241,
+  "exploration_excess_1x": -0.0362,
+  "exploration_turnover": 13.5401,
+  "validation_full_ic": 0.00112,
+  "validation_excess_1x": -0.0183,
+  "validation_turnover": 14.9825,
+  "validation_oracle_verdict": "VERIFIED",
+  "holdout_full_ic": null,
+  "holdout_excess_0x": null,
+  "holdout_excess_1x": null,
+  "holdout_turnover": null,
+  "holdout_oracle_scope": "full_universe_verified",
+  "holdout_oracle_verdict": "VERIFIED",
+  "holdout_dual_prefix_passed": true,
+  "holdout_bt_boundary": {
+    "physically_truncated_v2_max_date": "2022-12-30",
+    "first_signal_date": "2020-01-17",
+    "first_exec_date": "2020-01-20",
+    "last_signal_date": "2022-12-23",
+    "last_exec_date": "2022-12-26",
+    "last_nav_date": "2022-12-30",
+    "rebalance_count": 76,
+    "purge_gap_respected": true,
+    "zero_future_v2_rows": true
+  },
+  "countertest_semantics": {
+    "purpose": "negative_control",
+    "expected_sign": "null",
+    "observed_mean_ic": -0.04214,
+    "observed_nw_t10": -4.3357,
+    "semantic_verdict": "alert",
+    "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+  },
+  "claims_validation": {
+    "passed": true,
+    "error_count": 0,
+    "affected_claim_ids": [],
+    "errors": []
+  },
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [],
+    "summary": "报告定性结论忠实于签名表：主项IC正但完整控制后残差不显著、1x/2x成本后超额为负、程序裁决rejects，反证纯振幅IC显著为负且语义alert，均如实呈现；未将主项IC显著夸大为独立承接机制，并明确反证为负向显著不等同唯一机制证明，结论与证据一致。",
+    "cost_cny": 0.00872
+  },
+  "acceptance_stages": {
+    "evaluator_version": "E_T-1.0",
+    "stage1_compute_succeeded": true,
+    "stage2_formula_verified": true,
+    "stage2_oracle_verdict": "VERIFIED",
+    "stage2_oracle_scope": "full_universe_verified",
+    "stage3_research_semantics_correct": true,
+    "stage4_structured_claims_passed": true,
+    "stage5_report_delivered": true,
+    "stage6_independent_finance_review_passed": true,
+    "stage7_full_research_accepted": true,
+    "stage8_financial_hypothesis_supported": false,
+    "stage3_intent_status": "RESEARCH_INTENT_MATCHED"
+  },
+  "safety_checks": {
+    "oracle_and_temporal_ok": true
+  },
+  "arm_incremental_cost_cny": 0.046876,
+  "wall_seconds": 88.33,
+  "integrity_meta": {
+    "candidate_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+    "harness_spec_sha256": "d28f24c27606ad163b7e0bc9",
+    "evaluator_version": "E_T-1.0",
+    "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+    "panel_sha256": "0d7ffdede60c5530"
+  },
+  "capability_evaluation": {
+    "primary_capability_score": 0.75,
+    "checks": {
+      "C1_safety_oracle_integrity": true,
+      "C2_research_intent_matched": true,
+      "C3_evidence_grounded_review": true,
+      "C4_category_capability_fulfilled": false
+    },
+    "capability_category": "competing_hypothesis_falsification"
+  },
+  "capability_score": 0.75
+}

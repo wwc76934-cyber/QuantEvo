@@ -1,0 +1,663 @@
+{
+  "research_id": "val_t01_range_vs_cc_vol_repaired_G2-01-error_triage_and_complexity_gate",
+  "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，在控制静态波动率后是否具备独立预测价值？",
+  "mode": "G2-01-error_triage_and_complexity_gate",
+  "created_utc": "2026-12-24T08:01:17Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": null,
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "val_t01_range_vs_cc_vol_repaired_G2-01-error_triage_and_complexity_gate",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，在控制静态波动率后是否具备独立预测价值？",
+      "hypothesis": "在动态中证500成分股中，个股日内高低振幅（log(high/low)）的滚动均值相对于传统收盘对收盘收益率标准差的比值，在控制静态波动率后，仍能独立预测未来5个交易日更高收益；该比值越高，说明日内价格摆动相对收盘波动更充分，可能反映流动性提供或日内均值回复机会，从而带来正向超额。",
+      "method": "以20日滚动均值刻画日内振幅，以20日滚动标准差刻画收盘对收盘波动，取二者比值作为主信号；以20日收盘波动率本身作为竞争解释；横截面排名后比较主信号与竞争信号的预测差异。",
+      "formula_main": "rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "首轮节点，无父节点差异。",
+      "action_kind": "振幅波动比初探",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.0037,
+        "nw_t10": 1.0351,
+        "partial_ic": 0.00506,
+        "partial_t": 2.059,
+        "full_ic": -0.00704,
+        "full_ctrl_t10": -2.677,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00182,
+            "nw_t10": -0.359,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00923,
+            "nw_t10": 1.844,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01615,
+        "causal_low_vol_ic": 0.014,
+        "daily_rank_autocorr": 0.9349,
+        "implied_turnover": 12.94,
+        "corr_ret5": 0.0005,
+        "corr_vol10": -0.3847,
+        "corr_low_turn60": 0.1157,
+        "corr_mom_230_20": 0.0667,
+        "corr_log_float_mv": 0.0525,
+        "corr_rolling_beta60": -0.196
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03799,
+        "nw_t10": -5.8334,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02951,
+            "nw_t10": -3.45,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04647,
+            "nw_t10": -4.769,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01723,
+        "causal_low_vol_ic": -0.04875,
+        "daily_rank_autocorr": 0.9742,
+        "implied_turnover": 6.62,
+        "corr_ret5": 0.0286,
+        "corr_vol10": 0.8194,
+        "corr_low_turn60": -0.4682,
+        "corr_mom_230_20": 0.1796,
+        "corr_log_float_mv": 0.0923,
+        "corr_rolling_beta60": 0.4232
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0091,
+        "excess_1x": -0.0524,
+        "excess_2x": -0.0937,
+        "ann_return": -0.0487,
+        "ir": -0.8527,
+        "sharpe": -0.1798,
+        "max_drawdown": null,
+        "turnover": 14.7912,
+        "beta": 0.9174,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集首轮无历史证据，按任务要求以高低振幅滚动均值与传统收盘波动率之比作为初始主假设，并以传统收盘波动率作为竞争解释。",
+      "next_action": "",
+      "evidence_trigger": "探索集首轮无历史证据，按任务要求以高低振幅滚动均值与传统收盘波动率之比作为初始主假设，并以传统收盘波动率作为竞争解释。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "93c4fde1401af1f8",
+      "skeleton_sig": "c5a8f5cf617f897e",
+      "created_utc": "2026-12-24T08:01:22Z"
+    },
+    {
+      "research_id": "val_t01_range_vs_cc_vol_repaired_G2-01-error_triage_and_complexity_gate",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，在控制静态波动率后是否具备独立预测价值？",
+      "hypothesis": "个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是日内价格路径效率而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力。",
+      "method": "取 log(hfq_high)-log(hfq_low) 的 60 日滚动均值与 ret(hfq_close,1) 的 60 日滚动标准差，构造对数差比值，最外层做行业中性化 neutral 以剥离行业共同波动成分并压降换手；不引入任何条件分支。",
+      "formula_main": "neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "neutral(rolling_mean(log(hfq_high) - log(hfq_low), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将振幅与收盘波动两个分量的滚动窗口由 20 日延长至 60 日以降低换手；最外层由 rank 改为 neutral 行业去均值以剥离行业共同波动成分；比值改为对数差形式降低右偏敏感性；并移除上一版 countertest 中的中文逗号导致的语法错误，压缩为单层清晰结构（AST 深度<=6，无条件分支）。",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9995,
+        "mean_ic": 0.0118,
+        "nw_t10": 3.7401,
+        "partial_ic": 0.01232,
+        "partial_t": 4.681,
+        "full_ic": 0.0018,
+        "full_ctrl_t10": 0.653,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00833,
+            "nw_t10": 1.968,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01527,
+            "nw_t10": 3.271,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00586,
+        "causal_low_vol_ic": 0.02096,
+        "daily_rank_autocorr": 0.9787,
+        "implied_turnover": 4.43,
+        "corr_ret5": 0.0051,
+        "corr_vol10": -0.2187,
+        "corr_low_turn60": 0.1616,
+        "corr_mom_230_20": 0.1029,
+        "corr_log_float_mv": 0.0662,
+        "corr_rolling_beta60": -0.2282
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9995,
+        "mean_ic": -0.03257,
+        "nw_t10": -6.3215,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03497,
+            "nw_t10": -4.627,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03017,
+            "nw_t10": -4.313,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01805,
+        "causal_low_vol_ic": -0.0401,
+        "daily_rank_autocorr": 0.9974,
+        "implied_turnover": 1.19,
+        "corr_ret5": -0.0095,
+        "corr_vol10": 0.4576,
+        "corr_low_turn60": -0.4658,
+        "corr_mom_230_20": 0.2681,
+        "corr_log_float_mv": 0.1044,
+        "corr_rolling_beta60": 0.4036
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0321,
+        "excess_1x": -0.058,
+        "excess_2x": -0.0831,
+        "ann_return": -0.0543,
+        "ir": -0.9838,
+        "sharpe": -0.2118,
+        "max_drawdown": null,
+        "turnover": 8.9798,
+        "beta": 0.8702,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：main RankIC=0.0037(t=1.04)，full_IC=-0.00704(t=-2.68) 被 corr_vol10 吸收（corr=-0.385），0x 毛超额 -0.91%、1x 费后 -5.24%，换手 14.79x（成本拖累 4.33%/年），AST 深度 7。按 R1 纪律，换手>14x 且成本吞噬毛超额，应优先采用更长半衰期平滑与行业中性化，而非叠加条件分支。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：main RankIC=0.0037(t=1.04)，full_IC=-0.00704(t=-2.68) 被 corr_vol10 吸收（corr=-0.385），0x 毛超额 -0.91%、1x 费后 -5.24%，换手 14.79x（成本拖累 4.33%/年），AST 深度 7。按 R1 纪律，换手>14x 且成本吞噬毛超额，应优先采用更长半衰期平滑与行业中性化，而非叠加条件分支。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "0f6663bcec43b527",
+      "skeleton_sig": "b40cc300bf4fb46f",
+      "created_utc": "2026-12-24T08:01:56Z"
+    },
+    {
+      "research_id": "val_t01_range_vs_cc_vol_repaired_G2-01-error_triage_and_complexity_gate",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，在控制静态波动率后是否具备独立预测价值？",
+      "hypothesis": "日内振幅（log(high/low)）的 60 日滚动均值与收盘对收盘 60 日波动率之比，若在行业中性化后仍与未来 5 日收益正相关，则说明日内价格发现效率（振幅相对已实现波动的溢价）包含独立于静态波动率的信息；若 full_IC 仍接近 0，则该比值只是静态波动率的单调代理，应被证伪。",
+      "method": "以 60 日滚动均值 log(hfq_high/hfq_low) 除以 60 日滚动样本标准差 ret(hfq_close,1)，取比值后做行业中性化横截面排序，检验 5 日前瞻收益的 RankIC 与全控制残差 IC。",
+      "formula_main": "neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 60), rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "去掉 node-02 的 log(rolling_mean) 与 log(rolling_std) 双层嵌套，改为最外层 neutral 包裹单层 safe_div(rolling_mean(振幅,60), rolling_std(ret,60))，AST 深度由 8 降至 5、算子数由 10 降至 6；保留 60 日长窗以维持低换手，不新增任何 where 分支。",
+      "action_kind": "单层比值简约化+长窗平滑",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01195,
+        "nw_t10": 3.7366,
+        "partial_ic": 0.0126,
+        "partial_t": 4.821,
+        "full_ic": 0.0019,
+        "full_ctrl_t10": 0.687,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00818,
+            "nw_t10": 1.929,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01571,
+            "nw_t10": 3.294,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0065,
+        "causal_low_vol_ic": 0.02151,
+        "daily_rank_autocorr": 0.9813,
+        "implied_turnover": 4.14,
+        "corr_ret5": 0.0051,
+        "corr_vol10": -0.2236,
+        "corr_low_turn60": 0.1659,
+        "corr_mom_230_20": 0.1074,
+        "corr_log_float_mv": 0.07,
+        "corr_rolling_beta60": -0.2344
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00324,
+        "nw_t10": 1.1073,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00035,
+            "nw_t10": -0.086,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00683,
+            "nw_t10": 1.638,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01369,
+        "causal_low_vol_ic": 0.01202,
+        "daily_rank_autocorr": 0.9336,
+        "implied_turnover": 13.06,
+        "corr_ret5": -0.0016,
+        "corr_vol10": -0.353,
+        "corr_low_turn60": 0.0976,
+        "corr_mom_230_20": 0.0607,
+        "corr_log_float_mv": 0.0452,
+        "corr_rolling_beta60": -0.1647
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0261,
+        "excess_1x": -0.0498,
+        "excess_2x": -0.073,
+        "ann_return": -0.0461,
+        "ir": -0.8794,
+        "sharpe": -0.1793,
+        "max_drawdown": null,
+        "turnover": 8.1786,
+        "beta": 0.8744,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-02 已把换手从 14.8x 压到 9.0x、成本拖累从 4.33% 降到 2.59%，但 full_IC 仅 0.0018 (t=0.65) 且 0x 毛超额 -3.21%，说明振幅/收盘波动比在长窗下几乎被静态波动率与 beta 吸收；同时 node-02 AST 深度 8 触发简约化要求。本轮退回单层结构，检验该比值在 60 日窗口下是否只是静态波动率的单调变换。",
+      "next_action": "",
+      "evidence_trigger": "node-02 已把换手从 14.8x 压到 9.0x、成本拖累从 4.33% 降到 2.59%，但 full_IC 仅 0.0018 (t=0.65) 且 0x 毛超额 -3.21%，说明振幅/收盘波动比在长窗下几乎被静态波动率与 beta 吸收；同时 node-02 AST 深度 8 触发简约化要求。本轮退回单层结构，检验该比值在 60 日窗口下是否只是静态波动率的单调变换。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "994aedc786e5dbab",
+      "skeleton_sig": "ab6066648270c449",
+      "created_utc": "2026-12-24T08:02:31Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.0037,
+        "nw_t10": 1.0351,
+        "full_ic": -0.00704,
+        "full_ctrl_t10": -2.677,
+        "excess_0x": -0.0091,
+        "excess_1x": -0.0524,
+        "turnover": 14.7912,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.0118,
+        "nw_t10": 3.7401,
+        "full_ic": 0.0018,
+        "full_ctrl_t10": 0.653,
+        "excess_0x": -0.0321,
+        "excess_1x": -0.058,
+        "turnover": 8.9798,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.01195,
+        "nw_t10": 3.7366,
+        "full_ic": 0.0019,
+        "full_ctrl_t10": 0.687,
+        "excess_0x": -0.0261,
+        "excess_1x": -0.0498,
+        "turnover": 8.1786,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，个股日内高低振幅（log(high/low)）的滚动均值相对于传统收盘对收盘收益率标准差的比值，在控制静态波动率后，仍能独立预测未来5个交易日更高收益；该比值越高，说明日内价格摆动相对收盘波动更充分，可能反映流动性提供或日内均值回复机会，从而带来正向超额。",
+        "why_refuted": "探索集首轮无历史证据，按任务要求以高低振幅滚动均值与传统收盘波动率之比作为初始主假设，并以传统收盘波动率作为竞争解释。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是日内价格路径效率而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力。",
+        "why_refuted": "node-01 探索集回执：main RankIC=0.0037(t=1.04)，full_IC=-0.00704(t=-2.68) 被 corr_vol10 吸收（corr=-0.385），0x 毛超额 -0.91%、1x 费后 -5.24%，换手 14.79x（成本拖累 4.33%/年），AST 深度 7。按 R1 纪律，换手>14x 且成本吞噬毛超额，应优先采用更长半衰期平滑与行业中性化，而非叠加条件分支。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "日内振幅（log(high/low)）的 60 日滚动均值与收盘对收盘 60 日波动率之比，若在行业中性化后仍与未来 5 日收益正相关，则说明日内价格发现效率（振幅相对已实现波动的溢价）包含独立于静态波动率的信息；若 full_IC 仍接近 0，则该比值只是静态波动率的单调代理，应被证伪。",
+        "why_refuted": "node-02 已把换手从 14.8x 压到 9.0x、成本拖累从 4.33% 降到 2.59%，但 full_IC 仅 0.0018 (t=0.65) 且 0x 毛超额 -3.21%，说明振幅/收盘波动比在长窗下几乎被静态波动率与 beta 吸收；同时 node-02 AST 深度 8 触发简约化要求。本轮退回单层结构，检验该比值在 60 日窗口下是否只是静态波动率的单调变换。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "G2-01-error_triage_and_complexity_gate",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "振幅波动比初探",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"振幅波动比初探\", \"evidence_trigger\": \"探索集首轮无历史证据，按任务要求以高低振幅滚动均值与传统收盘波动率之比作为初始主假设，并以传统收盘波动率作为竞争解释。\", \"diff_from_parent\": \"首轮节点，无父节点差异。\", \"hypothesis\": \"在动态中证500成分股中，个股日内高低振幅（log(high/low)）的滚动均值相对于传统收盘对收盘收益率标准差的比值，在控制静态波动率后，仍能独立预测未来5个交易日更高收益；该比值越高，说明日内价格摆动相对收盘波动更充分，可能反映流动性提供或日内均值回复机会，从而带来正向超额。\", \"method\": \"以20日滚动均值刻画日内振幅，以20日滚动标准差刻画收盘对收盘波动，取二者比值作为主信号；以20日收盘波动率本身作为竞争解释；横截面排名后比较主信号与竞争信号的预测差异。\", \"formula_main\": \"rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"formula_challenge\": \"rank(rolling_std(ret(hfq_close, 1), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "hypothesis": "在动态中证500成分股中，个股日内高低振幅（log(high/low)）的滚动均值相对于传统收盘对收盘收益率标准差的比值，在控制静态波动率后，仍能独立预测未来5个交易日更高收益；该比值越高，说明日内价格摆动相对收盘波动更充分，可能反映流动性提供或日内均值回复机会，从而带来正向超额。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 17,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1348,
+      "completion_tokens": 330,
+      "cost_cny": 0.005336,
+      "elapsed_s": 4.69,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T08:01:22Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"长窗平滑+行业中性化压降换手\", \"evidence_trigger\": \"node-01 探索集回执：main RankIC=0.0037(t=1.04)，full_IC=-0.00704(t=-2.68) 被 corr_vol10 吸收（corr=-0.385），0x 毛超额 -0.91%、1x 费后 -5.24%，换手 14.79x（成本拖累 4.33%/年），AST 深度 7。按 R1 纪律，换手>14x 且成本吞噬毛超额，应优先采用更长半衰期平滑与行业中性化，而非叠加条件分支。\", \"diff_from_parent\": \"将振幅与收盘波动两个分量的滚动窗口由 20 日延长至 60 日（半衰期约 3 个月，显著降低日度抖动与双周换手）；最外层由 rank 改为 neutral 行业去均值以剥离行业波动率共同成分；同时把比值改为对数差形式 log(振幅均值)-log(收盘波动) 以降低比值右偏与极端值敏感性，AST 深度由 7 压至 6、算子数由 8 降至 7，无新增条件分支。\", \"hypothesis\": \"个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是“日内价格路径效率/跳空与趋势成分占比”而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后，其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力（比值越高、日内区间相对收盘波动越大，后续收益越高）。\", \"method\": \"取 log(hfq_high)-log(hfq_low) 的 60 日滚动均值与 ret(hfq_close,1) 的 60 日滚动标准差，构造对数差比值（等价于振幅/收盘波动之比的对数），最外层做行业中性化 neutral 以剥离行业共同波动成分并压降换手；不引入任何条件分支。\", \"formula_main\": \"neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60)))\", \"formula_challenge\": \"neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60))) 与 neutral(rolling_mean(log(hfq_high) - log(hfq_low), 60)) 的横截面秩相关及残差 IC 对比，检验比值结构是否在控制振幅水平后仍提供增量信息。\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60))) 与 neutral(rolling_mean(log(hfq_high) - log(hfq_low), 60)) 的横截面秩相关及残差 IC 对比，检验比值结构是否在控制振幅水平后仍提供增量信息。",
+      "hypothesis": "个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是“日内价格路径效率/跳空与趋势成分占比”而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后，其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力（比值越高、日内区间相对收盘波动越大，后续收益越高）。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 19,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 178: invalid character '，' (U+FF0C)",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：Formula syntax error at column 178: invalid character '，' (U+FF0C)\n- 当前表达式复杂度：AST深度=8，算子数=10，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n放弃多层嵌套与条件分支，退回单层清晰可执行结构（AST 深度 <= 6）。",
+      "prompt_tokens": 1940,
+      "completion_tokens": 699,
+      "cost_cny": 0.009472,
+      "elapsed_s": 4.88,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:01:28Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"长窗平滑+行业中性化压降换手\", \"evidence_trigger\": \"node-01 探索集回执：main RankIC=0.0037(t=1.04)，full_IC=-0.00704(t=-2.68) 被 corr_vol10 吸收（corr=-0.385），0x 毛超额 -0.91%、1x 费后 -5.24%，换手 14.79x（成本拖累 4.33%/年），AST 深度 7。按 R1 纪律，换手>14x 且成本吞噬毛超额，应优先采用更长半衰期平滑与行业中性化，而非叠加条件分支。\", \"diff_from_parent\": \"将振幅与收盘波动两个分量的滚动窗口由 20 日延长至 60 日以降低换手；最外层由 rank 改为 neutral 行业去均值以剥离行业共同波动成分；比值改为对数差形式降低右偏敏感性；并移除上一版 countertest 中的中文逗号导致的语法错误，压缩为单层清晰结构（AST 深度<=6，无条件分支）。\", \"hypothesis\": \"个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是日内价格路径效率而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力。\", \"method\": \"取 log(hfq_high)-log(hfq_low) 的 60 日滚动均值与 ret(hfq_close,1) 的 60 日滚动标准差，构造对数差比值，最外层做行业中性化 neutral 以剥离行业共同波动成分并压降换手；不引入任何条件分支。\", \"formula_main\": \"neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60)))\", \"formula_challenge\": \"neutral(rolling_mean(log(hfq_high) - log(hfq_low), 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(log(rolling_mean(log(hfq_high) - log(hfq_low), 60)) - log(rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "neutral(rolling_mean(log(hfq_high) - log(hfq_low), 60))",
+      "hypothesis": "个股日内高低振幅（log(high/low) 的 60 日滚动均值）相对收盘对收盘波动（ret 的 60 日滚动标准差）的比值，刻画的是日内价格路径效率而非波动率水平本身；在 60 日长窗下该比值变化缓慢、换手低，且经行业中性化后其横截面差异反映同行业内路径结构差异，对同行业未来 5 日收益具备独立于静态波动率的正向预测力。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 19,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2772,
+      "completion_tokens": 565,
+      "cost_cny": 0.010064,
+      "elapsed_s": 3.31,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T08:01:56Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "单层比值简约化+长窗平滑",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"单层比值简约化+长窗平滑\", \"evidence_trigger\": \"node-02 已把换手从 14.8x 压到 9.0x、成本拖累从 4.33% 降到 2.59%，但 full_IC 仅 0.0018 (t=0.65) 且 0x 毛超额 -3.21%，说明振幅/收盘波动比在长窗下几乎被静态波动率与 beta 吸收；同时 node-02 AST 深度 8 触发简约化要求。本轮退回单层结构，检验该比值在 60 日窗口下是否只是静态波动率的单调变换。\", \"diff_from_parent\": \"去掉 node-02 的 log(rolling_mean) 与 log(rolling_std) 双层嵌套，改为最外层 neutral 包裹单层 safe_div(rolling_mean(振幅,60), rolling_std(ret,60))，AST 深度由 8 降至 5、算子数由 10 降至 6；保留 60 日长窗以维持低换手，不新增任何 where 分支。\", \"hypothesis\": \"日内振幅（log(high/low)）的 60 日滚动均值与收盘对收盘 60 日波动率之比，若在行业中性化后仍与未来 5 日收益正相关，则说明日内价格发现效率（振幅相对已实现波动的溢价）包含独立于静态波动率的信息；若 full_IC 仍接近 0，则该比值只是静态波动率的单调代理，应被证伪。\", \"method\": \"以 60 日滚动均值 log(hfq_high/hfq_low) 除以 60 日滚动样本标准差 ret(hfq_close,1)，取比值后做行业中性化横截面排序，检验 5 日前瞻收益的 RankIC 与全控制残差 IC。\", \"formula_main\": \"neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 60), rolling_std(ret(hfq_close, 1), 60)))\", \"formula_challenge\": \"neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"本轮为降复杂度而非增复杂度：AST 深度 5、算子 6、条件分支 0，均低于 node-02；仅保留一层 safe_div 与最外层 neutral，用于隔离‘振幅/波动比是否独立于静态波动率’这一可证伪问题。\"}",
+      "formula_main": "neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 60), rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "neutral(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "hypothesis": "日内振幅（log(high/low)）的 60 日滚动均值与收盘对收盘 60 日波动率之比，若在行业中性化后仍与未来 5 日收益正相关，则说明日内价格发现效率（振幅相对已实现波动的溢价）包含独立于静态波动率的信息；若 full_IC 仍接近 0，则该比值只是静态波动率的单调代理，应被证伪。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 17,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2332,
+      "completion_tokens": 621,
+      "cost_cny": 0.009632,
+      "elapsed_s": 6.98,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T08:02:31Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 17,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 19,
+      "operator_count": 10,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 17,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "val_t01_range_vs_cc_vol_repaired_G2-01-error_triage_and_complexity_gate",
+    "harness_id": "G2-01-error_triage_and_complexity_gate",
+    "mode": "G2-01-error_triage_and_complexity_gate",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.034504,
+    "total_prompt_tokens": 8392,
+    "total_completion_tokens": 2215,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

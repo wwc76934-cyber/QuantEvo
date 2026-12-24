@@ -1,0 +1,192 @@
+{
+  "candidate_id": "B5-matched-mutation-of-G1-02-failure_memory",
+  "parent_id": "R1_shadow_S",
+  "generation": 1,
+  "provenance": "DETERMINISTIC_COMPOSITION",
+  "lineage_transition": "MATCHED_RANDOM_MUTATION",
+  "source_model": "deterministic_random_control",
+  "generation_prompt_hash": "f28d019ed72b6607baf8ed35",
+  "source_trajectory_ids": [],
+  "failure_evidence": [
+    "Control arm B5: matched-magnitude non-diagnostic mutation."
+  ],
+  "diagnosis": {
+    "control": "B5_matched_random_mutation"
+  },
+  "hypothesis": "Null control: equal-size non-diagnostic harness perturbation should underperform genuine diagnosis-driven RSI.",
+  "proposed_change": {
+    "harness_id": "B5-matched-mutation-of-G1-02-failure_memory",
+    "parent_id": "R1_shadow_S",
+    "generation": 1,
+    "provenance": "DETERMINISTIC_COMPOSITION",
+    "level1_prompt": {
+      "research_instruction": "【成本感知与简约性纪律（R1_shadow_S 人工基线 B2）】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而非堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（默认保持 AST 深度 <= 6、条件分支 <= 1）；如确需复杂结构须在 complexity_justification 中给出可证伪理由。\n3. 必须诚实声明 countertest_purpose 与 countertest_expected。",
+      "planning_template": "",
+      "reflection_requirement": "",
+      "tool_guidance": "在开展多轮量化研究时，请保持表述条理清晰、步骤有序，认真核对每次提交的 JSON 结构字段是否齐全。",
+      "error_recovery_guidance": ""
+    },
+    "level2_runtime": {
+      "context_max_nodes": 4,
+      "context_sort_by": "excess_1x",
+      "memory_retrieval_k": 0,
+      "trajectory_compression_mode": "full",
+      "feedback_fields": [
+        "mean_ic",
+        "full_ic",
+        "full_ctrl_t10",
+        "excess_0x",
+        "excess_1x",
+        "turnover",
+        "cost_drag",
+        "ast_depth"
+      ],
+      "include_cost_drag_telemetry": true,
+      "include_ast_complexity_telemetry": true,
+      "include_intent_checklist_reminder": false,
+      "max_retries_per_round": 3,
+      "ast_soft_depth_cap": 6,
+      "turnover_warning_threshold": 14.0,
+      "explore_exploit_ratio": 0.64,
+      "early_stop_patience": 3
+    },
+    "level3_policies": {
+      "error_recovery_policy": {
+        "hook_name": "error_recovery_policy",
+        "default_action": "standard_error_echo",
+        "default_params": {},
+        "rules": []
+      },
+      "experiment_planning_policy": {
+        "hook_name": "experiment_planning_policy",
+        "default_action": "standard_evidence_guided",
+        "default_params": {},
+        "rules": [
+          {
+            "rule_id": "r1_high_turnover_guard",
+            "condition": {
+              "var": "best_exploration_turnover",
+              "op": "gt",
+              "value": 14.0
+            },
+            "action": "prioritize_turnover_reduction",
+            "params": {
+              "target_turnover_max": 14.0
+            },
+            "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+          }
+        ]
+      },
+      "exploration_branch_policy": {
+        "hook_name": "exploration_branch_policy",
+        "default_action": "branch_from_best",
+        "default_params": {},
+        "rules": [
+          {
+            "rule_id": "b5_random_matched_rule",
+            "condition": {
+              "var": "round_index",
+              "op": "gte",
+              "value": 3
+            },
+            "action": "branch_from_simplest_valid",
+            "params": {},
+            "rationale": "Matched-size non-diagnostic random perturbation (Arm B5 control)."
+          }
+        ]
+      },
+      "stop_policy": {
+        "hook_name": "stop_policy",
+        "default_action": "continue",
+        "default_params": {},
+        "rules": []
+      }
+    }
+  },
+  "executable_diff": {
+    "parent_sha256": "551e9f2ed8eaa749d2b46fc1",
+    "candidate_sha256": "910e8fc5c50bda0b67ff5f2b",
+    "edit_magnitude": {
+      "level1_slots_changed": 1,
+      "level1_char_delta": 50,
+      "level2_keys_changed": 2,
+      "level3_hooks_changed": 1
+    },
+    "level1_prompt_changed": true,
+    "level2_runtime_changed": true,
+    "level3_executable_policy_changed": true,
+    "has_non_prompt_executable_change": true,
+    "changes": {
+      "level1_prompt": {
+        "tool_guidance": {
+          "before": "",
+          "after": "在开展多轮量化研究时，请保持表述条理清晰、步骤有序，认真核对每次提交的 JSON 结构字段是否齐全。"
+        }
+      },
+      "level2_runtime": {
+        "context_sort_by": {
+          "before": "chronological",
+          "after": "excess_1x"
+        },
+        "explore_exploit_ratio": {
+          "before": 0.5,
+          "after": 0.64
+        }
+      },
+      "level3_policies": {
+        "exploration_branch_policy": {
+          "before": {
+            "hook_name": "exploration_branch_policy",
+            "default_action": "branch_from_best",
+            "default_params": {},
+            "rules": []
+          },
+          "after": {
+            "hook_name": "exploration_branch_policy",
+            "default_action": "branch_from_best",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "b5_random_matched_rule",
+                "condition": {
+                  "var": "round_index",
+                  "op": "gte",
+                  "value": 3
+                },
+                "action": "branch_from_simplest_valid",
+                "params": {},
+                "rationale": "Matched-size non-diagnostic random perturbation (Arm B5 control)."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "target_module": "quantevo.p05t.policy_dsl (matched_random_control)",
+  "expected_effect": "Null / baseline control for Gate 6 causal attribution.",
+  "risk": "May degrade capability due to unguided edits.",
+  "rollback_plan": "Revert to R1_shadow_S.",
+  "evaluation_results": {},
+  "promotion_decision": "PENDING",
+  "raw_model_response_sanitized": "",
+  "static_verification": {
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "dsl_meta": {
+      "valid": true,
+      "level1_chars": 344,
+      "level3_hooks": [
+        "error_recovery_policy",
+        "experiment_planning_policy",
+        "exploration_branch_policy",
+        "stop_policy"
+      ],
+      "level3_total_rules": 2,
+      "level3_total_ast_nodes": 2
+    },
+    "verified_utc": "2026-12-24T08:16:35Z"
+  },
+  "created_utc": "2026-12-24T08:16:35Z"
+}
