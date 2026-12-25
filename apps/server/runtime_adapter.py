@@ -133,6 +133,11 @@ def _check_secret_configured() -> dict[str, Any]:
             return {"configured": has_key, "source": "QUANTEVO_SECRET_ENV", "provider": "SiliconFlow"}
         except Exception:
             return {"configured": False, "source": "QUANTEVO_SECRET_ENV_UNREADABLE", "provider": "SiliconFlow"}
+    if os.name == "nt":
+        from .desktop import CredentialStore
+
+        if CredentialStore().get():
+            return {"configured": True, "source": "WINDOWS_CREDENTIAL_MANAGER", "provider": "SiliconFlow"}
     if os.environ.get("LLM_API_KEY"):
         return {"configured": True, "source": "ENV_LLM_API_KEY", "provider": "SiliconFlow"}
     return {"configured": False, "source": "not_configured", "provider": "SiliconFlow"}

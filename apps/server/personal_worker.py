@@ -96,6 +96,24 @@ def main() -> int:
         from quantevo.p05k.pilot import config as base_config, prompt as build_prompt, safe
         from quantevo.p05o import native as o_native
 
+        # Desktop: chat spend counts against the same cap, and the key stays in Credential Manager.
+        desk_db = lab_dir.parent / "desktop.sqlite3"
+        if desk_db.is_file():
+            import sqlite3
+
+            con = sqlite3.connect(desk_db, timeout=15)
+            chat = con.execute("SELECT COALESCE(SUM(MAX(charged_micro, CASE state WHEN 'reserved' THEN reserved_micro ELSE 0 END)),0) FROM calls").fetchone()[0]
+            con.close()
+            args.cap = max(0.0, args.cap - chat / 1e6)
+        if os.name == "nt" and not os.environ.get("QUANTEVO_SECRET_ENV"):
+            from apps.server.desktop import CredentialStore
+            import quantevo.p05g.autonomous as driver_module
+
+            key = CredentialStore().get()
+            if key:
+                base_url = base_config()["billing"]["provider_base_url"]
+                driver_module.load_llm_secret = lambda: {"LLM_BASE_URL": base_url, "LLM_API_KEY": key}
+
         if (run_dir / "pause").exists():
             state["status"] = "paused"
             state["updated_utc"] = _utc()

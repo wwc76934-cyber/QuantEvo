@@ -1,0 +1,91 @@
+/* QuantEvo desktop shell. One accent; everything else follows Pi Web's theme variables. */
+:root { --qe-accent: #0f766e; }
+html.dark { --qe-accent: #2dd4bf; }
+
+.qe-shell { position: relative; display: flex; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text); }
+.qe-stage { position: relative; flex: 1; min-width: 0; }
+/* Pi Web sizes itself to the viewport; inside the shell it sizes to the stage. */
+.qe-chat { position: absolute; inset: 0; transform: translateZ(0); overflow: hidden; }
+.qe-overlay { position: absolute; inset: 0; z-index: 40; background: var(--bg); }
+
+.qe-rail { width: 60px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-right: 1px solid var(--border); background: var(--bg-panel); }
+.qe-rail button { width: 48px; height: 48px; display: grid; place-items: center; align-content: center; gap: 3px; border: 0; border-radius: 8px; background: none; color: var(--text-muted); font-size: 11px; cursor: pointer; }
+.qe-rail button:hover { background: var(--bg-hover); color: var(--text); }
+.qe-rail button.is-active { color: var(--qe-accent); background: var(--bg-selected, var(--bg-hover)); }
+.qe-grow { flex: 1; }
+
+.qe-panel { position: relative; flex: none; display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--border); background: var(--bg); }
+.qe-panel.is-wide { position: absolute; z-index: 45; top: 0; bottom: 0; right: 0; left: 60px; width: auto !important; }
+.qe-panel.is-wide .qe-resize { display: none; }
+.qe-resize { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; z-index: 2; }
+.qe-panel > header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.qe-panel > header h2 { flex: 1; margin: 0; font-size: 14px; font-weight: 600; }
+.qe-panel-body { overflow: auto; padding: 8px 14px 24px; }
+.qe-panel-body > .qe-list { max-height: 168px; overflow: auto; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+
+.qe-page { height: 100%; display: flex; flex-direction: column; min-width: 0; font-size: 13.5px; line-height: 1.7; }
+.qe-page > header { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+.qe-page h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.qe-page > header nav { display: flex; gap: 4px; }
+.qe-split { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.qe-split > aside { overflow: auto; border-right: 1px solid var(--border); padding: 12px; }
+.qe-main { flex: 1; min-height: 0; overflow: auto; padding: 20px 28px 48px; }
+.qe-detail { max-width: 920px; margin: 0 auto; }
+.qe-detail h3 { margin: 4px 0; font-size: 17px; }
+.qe-detail h4 { margin: 22px 0 8px; font-size: 13.5px; }
+
+.qe-page button, .qe-panel button, .qe-actions a { border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); padding: 4px 11px; font-size: 12.5px; cursor: pointer; text-decoration: none; }
+.qe-page button:hover:not(:disabled), .qe-panel button:hover, .qe-actions a:hover { background: var(--bg-hover); }
+.qe-page button:disabled { opacity: .45; cursor: default; }
+.qe-page button.is-active { border-color: var(--qe-accent); color: var(--qe-accent); }
+.qe-shell button:focus-visible, .qe-shell a:focus-visible, .qe-shell input:focus-visible { outline: 2px solid var(--qe-accent); outline-offset: 1px; }
+.qe-page input[type="search"], .qe-form input:not([type="checkbox"]) { width: 100%; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); padding: 6px 10px; font: inherit; }
+.qe-page button.qe-wide { width: 100%; margin: 8px 0; }
+.qe-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+.qe-list { list-style: none; margin: 0; padding: 0; }
+.qe-list li { display: flex; align-items: center; gap: 6px; border-radius: 8px; }
+.qe-list li.is-active { background: var(--bg-hover); }
+.qe-shell .qe-list li button { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 7px 8px; }
+.qe-list span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.qe-list small, .qe-row small { display: block; color: var(--text-muted); font-size: 11.5px; }
+
+.qe-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin: 12px 0; }
+.qe-tiles div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; }
+.qe-tiles dt { color: var(--text-muted); font-size: 11.5px; }
+.qe-tiles dd { margin: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.qe-detail table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.qe-detail th, .qe-detail td { border-bottom: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+.qe-scroll { overflow-x: auto; }
+.qe-formula { white-space: pre-wrap; word-break: break-all; background: var(--bg-panel); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; }
+.qe-chart { margin: 18px 0; background: var(--bg); }
+.qe-chart figcaption { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+.qe-chart figcaption button { border: 0; background: none; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.qe-chart:fullscreen { padding: 32px; }
+.qe-chart:fullscreen > div { height: 85vh !important; }
+
+.qe-form section { max-width: 620px; margin: 0 auto 28px; }
+.qe-form h3 { font-size: 14.5px; margin: 0 0 8px; }
+.qe-form label { display: block; margin: 8px 0; color: var(--text-muted); }
+.qe-form label.qe-check { display: flex; align-items: center; gap: 8px; color: var(--text); }
+.qe-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 8px 0; }
+.qe-row span { flex: 1; min-width: 0; }
+.qe-muted, .qe-empty { color: var(--text-muted); }
+.qe-empty { padding: 12px 4px; }
+.qe-error { color: #b91c1c; padding: 0 4px; }
+.qe-ok { color: var(--qe-accent); }
+html.dark .qe-error { color: #fca5a5; }
+
+.qe-starters { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.qe-starters button { border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-muted); padding: 5px 13px; font-size: 13px; cursor: pointer; }
+.qe-starters button:hover { color: var(--text); background: var(--bg-hover); }
+
+@media print { .qe-rail, .qe-page > header, .qe-split > aside, .qe-actions { display: none !important; } .qe-shell, .qe-main { height: auto; overflow: visible; } .qe-split { display: block; } }
+
+/* A research client: coding-agent controls stay out of sight (their routes are also closed server side). */
+.qe-chat .sidebar-files-panel, .qe-chat .session-tree-footer,
+.qe-chat :is([aria-label="模型"], [aria-label="技能"], [aria-label="设置"], [aria-label="Models"], [aria-label="Skills"], [aria-label="Settings"]),
+.qe-chat :is([aria-label="生成标题"], [aria-label="Agents"], [aria-label="系统提示词"], [aria-label="工具定义"], [aria-label="调试"]),
+.qe-chat :is([aria-label="Generate title"], [aria-label="System prompt"], [aria-label="Tool definitions"], [aria-label="Debug"]),
+.qe-chat :is([aria-label="更改推理级别"], [aria-label="更改工具预设"], [aria-label="Change reasoning level"], [aria-label="Change tool preset"]),
+.qe-chat :is([aria-label="显示文件面板"], [aria-label="Show file panel"]) { display: none !important; }
