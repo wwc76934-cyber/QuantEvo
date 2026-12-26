@@ -1,5 +1,7 @@
 # QuantEvo P05-U — Behaviorally Verified Harness Evolution & Cross-Generation RSI 阶段报告与预算申请
 
+> 本文保存 E_U-1.0 的历史离线状态。当前验收请见 [E_U-1.1 协议](P05U_ACCEPTANCE.md) 与 [真实实验结果](P05U_LIVE_RESULTS.md)。
+
 > **分支**：`codex/p05u-behavioral-harness-rsi`（基于 P05-T 验收提交 `d7f6fdbca92a351a82beaa53c2ad5d3a0145a787`）  
 > **评测器版本**：`E_U-1.0`（不可变评测面 SHA-256：`84cb57f7cd7d7f675113cb0d`，覆盖 13 份核心文件；冻结任务池 SHA-256：`2502d56d3312d4db5c509e74`）  
 > **固定基础模型**：`deepseek-ai/DeepSeek-V4.1-Flash`（`enable_thinking=False`，`T=0.4`）  
