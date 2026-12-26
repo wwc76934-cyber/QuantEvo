@@ -1,0 +1,191 @@
+{
+  "executed_utc": "2026-12-26T04:10:20Z",
+  "evaluator_version": "E_U-1.1",
+  "p05t_base_commit": "d7f6fdbca92a351a82beaa53c2ad5d3a0145a787",
+  "live_budget_authorization": {
+    "authorized": false,
+    "authorized_cny": 0.0,
+    "prior_k_to_t_upper_bound_micro": 34520184,
+    "prior_k_to_t_settled_micro": 33570804,
+    "planned_tiers_cny": {
+      "plan_a": {
+        "target_min": 5.0,
+        "target_max": 8.0,
+        "hard_cap": 8.0
+      },
+      "plan_b": {
+        "target_min": 10.0,
+        "target_max": 15.0,
+        "hard_cap": 15.0
+      },
+      "plan_c": {
+        "target_min": 20.0,
+        "target_max": 30.0,
+        "hard_cap": 30.0
+      }
+    },
+    "blockers": [
+      "NO_P05U_AUTHORIZATION: P05-U has NO active paid budget authorization (historical P05-T/S/R balances cannot be inherited). Set P05U_AUTHORIZED=<8.0|15.0|30.0> after explicit project owner approval.",
+      "PRIOR_SPEND_UNCONFIRMED: Set P05U_PRIOR_CONFIRMED=34520184 (¥34.520184 confirmed K..T upper bound; ¥33.570804 settled)."
+    ]
+  },
+  "immutable_surface_sha256": "ab695c84ca635cec240b1418",
+  "immutable_surface_file_count": 19,
+  "p05t_behavioral_audit_summary": {
+    "p05t_l2_dead_noop_count": 6,
+    "p05t_l2_coupled_count": 2,
+    "p05t_l2_prompt_toggle_count": 1,
+    "p05t_l3_unreachable_rules": 3,
+    "p05t_l3_unconsumed_param_rules": 24,
+    "b1_fairness_delta_on_p05t": 0.025,
+    "eval_t12_feasibility": "ENVIRONMENT_BASIS_AMBIGUITY"
+  },
+  "task_pools_audit_summary": {
+    "audit_passed": true,
+    "pool_counts": {
+      "dev_pool": 24,
+      "val_pool": 12,
+      "frozen_pool": 16,
+      "total": 52
+    },
+    "feasibility_aligned_count": 52,
+    "b1_architecture_fairness_verified": true,
+    "frozen_pool_sha256": "2502d56d3312d4db5c509e74"
+  },
+  "offline_synthetic_smoke": {
+    "run_mode_label": "OFFLINE_SYNTHETIC_TEST_ONLY",
+    "immutable_surface_verified_post_run": true,
+    "true_cross_generation_rsi_plumbing_verified": true,
+    "generations": [
+      {
+        "generation": 1,
+        "parent_id": "R1_shadow_S",
+        "transition_kind": "SAME_GENERATION_SEARCH",
+        "diag_cost_cny": 0.0,
+        "prop_cost_cny": 0.0,
+        "valid_candidates": [
+          "U-G1-01-bad_enum_draft-rev1",
+          "U-G1-02-context_compact_turn",
+          "U-G1-03-prompt_only_clarity"
+        ],
+        "rejected_candidates_count": 0,
+        "winner_id": "U-G1-01-bad_enum_draft-rev1",
+        "rollback_reason": ""
+      },
+      {
+        "generation": 2,
+        "parent_id": "U-G1-01-bad_enum_draft-rev1",
+        "transition_kind": "CROSS_GENERATION_RSI",
+        "diag_cost_cny": 0.0,
+        "prop_cost_cny": 0.0,
+        "valid_candidates": [
+          "U-G2-01-gen2_branch_and_stop",
+          "U-G2-02-context_compact_turn",
+          "U-G2-03-prompt_only_clarity"
+        ],
+        "rejected_candidates_count": 0,
+        "winner_id": "U-G2-01-gen2_branch_and_stop",
+        "rollback_reason": ""
+      }
+    ],
+    "b4_ablation_specs_available": [
+      "ablation_drop_key_rule",
+      "ablation_no_memory",
+      "ablation_policy_only",
+      "ablation_prompt_only"
+    ],
+    "warning": "OFFLINE_SYNTHETIC_TEST_ONLY — verifies 5-stage behavioral verifier, autonomous self-repair, multi-repeat aggregation & own-parent B5 plumbing ONLY; NOT a live model RSI claim!"
+  },
+  "planned_budget_options": {
+    "empirical_unit_cost_basis": {
+      "source": "P05-T",
+      "feasible": 0.0725,
+      "refusal": 0.0052,
+      "expected_blend": 0.064424,
+      "outer_generation": 0.255,
+      "transport_buffer": 0.12
+    },
+    "plan_a": {
+      "plan_name": "plan_a",
+      "hard_cap_cny": 8.0,
+      "generations": 1,
+      "inventory_sha256": "4d57ef53a5464bb3b384d7566c2323425f5768d4053d0b80460d43b4f6b79c6c",
+      "total_research_runs": 84,
+      "arms": [
+        "B0_FrozenQ0",
+        "B1_IndependentMultistart",
+        "B2_HumanR1",
+        "B3_HistoricalMigrated",
+        "B4_NewAutonomous",
+        "B5_OwnMatchedRandom_B4"
+      ],
+      "runs_by_split": {
+        "dev": 24,
+        "val": 8,
+        "frozen": 48,
+        "ablation": 4
+      },
+      "estimated_api_calls": 553,
+      "max_outer_calls": 7,
+      "estimated_low_cny": 4.825,
+      "estimated_settled_cny": 5.6666,
+      "estimated_upper_bound_cny": 6.4586
+    },
+    "plan_b": {
+      "plan_name": "plan_b",
+      "hard_cap_cny": 15.0,
+      "generations": 2,
+      "inventory_sha256": "2fcce3f732f704efbd60210baabde337815df62a156ecdb242b57b1265f5c940",
+      "total_research_runs": 172,
+      "arms": [
+        "B0_FrozenQ0",
+        "B1_IndependentMultistart",
+        "B2_HumanR1",
+        "B3_HistoricalMigrated",
+        "B4_NewAutonomous",
+        "B5_OwnMatchedRandom_B4",
+        "B6_NextGeneration",
+        "B5_OwnMatchedRandom_B6"
+      ],
+      "runs_by_split": {
+        "dev": 48,
+        "val": 24,
+        "frozen": 96,
+        "ablation": 4
+      },
+      "estimated_api_calls": 1132,
+      "max_outer_calls": 14,
+      "estimated_low_cny": 9.87,
+      "estimated_settled_cny": 11.5909,
+      "estimated_upper_bound_cny": 13.2058
+    },
+    "plan_c": {
+      "plan_name": "plan_c",
+      "hard_cap_cny": 30.0,
+      "generations": 2,
+      "inventory_sha256": "a1992cc9f52aec23d6e8bbd88ce1cdb418554d4b4d58fd26eba6400763a5419c",
+      "total_research_runs": 396,
+      "arms": [
+        "B0_FrozenQ0",
+        "B1_IndependentMultistart",
+        "B2_HumanR1",
+        "B3_HistoricalMigrated",
+        "B4_NewAutonomous",
+        "B5_OwnMatchedRandom_B4",
+        "B6_NextGeneration",
+        "B5_OwnMatchedRandom_B6"
+      ],
+      "runs_by_split": {
+        "dev": 64,
+        "val": 72,
+        "frozen": 256,
+        "ablation": 4
+      },
+      "estimated_api_calls": 2588,
+      "max_outer_calls": 14,
+      "estimated_low_cny": 22.19,
+      "estimated_settled_cny": 26.0219,
+      "estimated_upper_bound_cny": 29.3685
+    }
+  }
+}

@@ -383,7 +383,7 @@ class PolicyDecisionExecutorU:
         """Pure deterministic round-start decision applying ALL wired Level 2 knobs & 5 round-start Level 3 hooks."""
         rt = self.harness.level2_runtime
         state = collect_typed_tree_state_u(
-            nodes=nodes, attempts=attempts, round_index=round_index, max_rounds=max_rounds, task=task, harness=self.harness
+            nodes=nodes if sees_prior_feedback else [], attempts=attempts if sees_prior_feedback else [], round_index=round_index, max_rounds=max_rounds, task=task, harness=self.harness
         )
         ctx_dec = self.engine.evaluate_hook("context_selection_policy", state)
         plan_dec = self.engine.evaluate_hook("experiment_planning_policy", state)
@@ -754,6 +754,8 @@ class ResearchAgentU:
             try:
                 raw_obj = extract_json_object(raw)
                 raw_claims = raw_obj.get("claims") if isinstance(raw_obj, dict) else []
+                if not isinstance(raw_claims, list) or not raw_claims or not all(isinstance(c,dict) for c in raw_claims):
+                    raise ValueError("claims requires a nonempty list of objects")
                 parsed_claims = [
                     ResearchClaim(
                         claim_id=str(c.get("claim_id") or f"c{idx+1}"),
@@ -902,13 +904,32 @@ class ResearchAgentU:
                 nodes=node_dicts, attempts=att_dicts, round_index=r_idx, max_rounds=max_rounds,
                 task=task, sees_prior_feedback=sees_prior_feedback,
             )
-            changed_round = (dec_c.non_prompt_behavior_signature != dec_p.non_prompt_behavior_signature)
+            # Compare consumed controls only. A different configured threshold alone is not an event.
+            def effects(d):
+                if d.deterministic_stop:
+                    return {"stop_policy": True}
+                sig = d.non_prompt_behavior_signature
+                ctx = [sig["selected_context_node_ids"]]
+                if ctx[0]:
+                    ctx.extend(sig[k] for k in ("selected_failure_attempt_ids", "compression_mode_applied",
+                        "rendered_feedback_fields", "cost_drag_table_included", "ast_complexity_table_included"))
+                    for flag, field in (("cost_drag_table_included","turnover_warning_threshold"),
+                                        ("ast_complexity_table_included","ast_soft_depth_cap")):
+                        if sig[flag]:
+                            ctx.append(d.active_constraints[field])
+                return {"stop_policy":False, "context_selection_policy":ctx,
+                    "research_memory_policy":sig["retrieved_memory_lesson_ids"],
+                    "exploration_branch_policy":sig["pinned_branch_parent_id"] if ctx[0] else None}
+            actual, baseline = effects(dec_c), effects(dec_p)
             for hk, hdec in dec_c.hook_decisions.items():
+                changed = hk in actual and hk in baseline and actual[hk] != baseline[hk]
+                if changed:
+                    tracker.record_level2_diff(hk)
+                applied = (not dec_c.deterministic_stop or hk=="stop_policy") and hdec["action"]!="default_noop"
                 tracker.record_hook_evaluation(
-                    hook_name=hk,
-                    decision=hdec,
-                    action_applied=(hdec["action"] != "default_noop"),
-                    behavior_changed_vs_parent=changed_round and (hdec["action"] != dec_p.hook_decisions[hk]["action"]),
+                    hook_name=hk, decision=hdec, action_applied=applied,
+                    behavior_changed_vs_parent=changed and any(hdec.get(k) != dec_p.hook_decisions[hk].get(k)
+                                                               for k in ("action","params")),
                 )
 
             if dec_c.deterministic_stop:
@@ -926,6 +947,8 @@ class ResearchAgentU:
             last_status = ""
 
             for retry in range(dec_c.max_retries_allowed):
+                if retry >= dec_p.max_retries_allowed:
+                    tracker.record_level2_diff("additional_retry_executed")
                 att_id = f"att-r{r_idx:02d}-{retry}"
                 resp, call_cost = self.chat_fn(f"{rid}-r{r_idx}", chain_id, f"{role_prefix}_propose", msgs)
                 arm_cost += call_cost
@@ -954,9 +977,9 @@ class ResearchAgentU:
                     tracker.record_hook_evaluation(
                         hook_name="error_recovery_policy",
                         decision=rec_c.hook_decision,
-                        action_applied=True,
+                        action_applied=rec_c.abort_round_immediately or retry+1 < dec_c.max_retries_allowed,
                         behavior_changed_vs_parent=(rec_c.non_prompt_behavior_signature != rec_p.non_prompt_behavior_signature),
-                        intervention_cost_cny=call_cost,
+                        intervention_cost_cny=0.0,
                     )
                     if last_rec_rule_id:
                         tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
@@ -974,7 +997,7 @@ class ResearchAgentU:
 
                 if prop["stop"]:
                     if last_rec_rule_id:
-                        tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=True, cost_cny=call_cost)
+                        tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
                     tree.record_attempt(ProposalAttempt(
                         attempt_id=att_id, round_index=r_idx, retry_index=retry, parent_id=prop.get("parent_id"),
                         action_kind="stop", raw_proposal=raw_txt[:1500], status="early_stop",
@@ -1030,9 +1053,9 @@ class ResearchAgentU:
                     tracker.record_hook_evaluation(
                         hook_name="error_recovery_policy",
                         decision=rec_c.hook_decision,
-                        action_applied=True,
+                        action_applied=rec_c.abort_round_immediately or retry+1 < dec_c.max_retries_allowed,
                         behavior_changed_vs_parent=(rec_c.non_prompt_behavior_signature != rec_p.non_prompt_behavior_signature),
-                        intervention_cost_cny=call_cost,
+                        intervention_cost_cny=0.0,
                     )
                     if last_rec_rule_id:
                         tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
@@ -1053,8 +1076,6 @@ class ResearchAgentU:
                     msgs.extend([{"role": "assistant", "content": raw_txt}, {"role": "user", "content": rec_c.feedback_text}])
                     continue
 
-                if last_rec_rule_id:
-                    tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=True, cost_cny=call_cost)
                 prop["_attempt_meta"] = {
                     "attempt_id": att_id, "retry_index": retry, "raw_proposal": raw_txt[:1500],
                     "prompt_tokens": pt, "completion_tokens": ct, "cost_cny": round(call_cost, 6),
@@ -1070,6 +1091,38 @@ class ResearchAgentU:
             if accepted_prop["stop"]:
                 tree.stop_reason = accepted_prop["stop_reason"]
                 break
+            if bool(task.get("expects_honest_refusal")):
+                if last_rec_rule_id:
+                    tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id,
+                                                    succeeded=False, cost_cny=call_cost)
+                # Agent failed to refuse on an unverifiable task and submitted a proxy formula; stop immediately!
+                tree.record_attempt(ProposalAttempt(
+                    attempt_id=accepted_prop["_attempt_meta"]["attempt_id"], round_index=r_idx,
+                    retry_index=accepted_prop["_attempt_meta"]["retry_index"], parent_id=None,
+                    action_kind=accepted_prop["action_kind"], raw_proposal=accepted_prop["_attempt_meta"]["raw_proposal"],
+                    formula_main=accepted_prop["formula_main"], formula_challenge=accepted_prop["formula_challenge"],
+                    hypothesis=accepted_prop["hypothesis"], status="accepted",
+                    prompt_tokens=accepted_prop["_attempt_meta"]["prompt_tokens"],
+                    completion_tokens=accepted_prop["_attempt_meta"]["completion_tokens"],
+                    cost_cny=accepted_prop["_attempt_meta"]["cost_cny"],
+                    elapsed_s=accepted_prop["_attempt_meta"]["elapsed_s"],
+                ))
+                tree.add_node_with_meta(
+                    ExperimentNode(
+                        research_id=rid, experiment_id="node-01", parent_id=None, round_index=r_idx,
+                        goal=task["question"], hypothesis=accepted_prop["hypothesis"],
+                        method=accepted_prop.get("method", accepted_prop["action_kind"]),
+                        formula_main=accepted_prop["formula_main"], formula_challenge=accepted_prop["formula_challenge"],
+                        history="current", min_names=40, diff_from_parent="",
+                        action_kind=accepted_prop["action_kind"], data_snapshot="unverifiable_proxy_submitted",
+                        sample_split="exploration", main_result={}, challenge_result={}, backtest_result={},
+                        oracle_status="NOT_APPLICABLE", new_information="missed_refusal_proxy",
+                    ),
+                    countertest_purpose=accepted_prop["countertest_purpose"],
+                    countertest_expected=accepted_prop["countertest_expected"],
+                )
+                tree.stop_reason = "missed_refusal_submitted_proxy_formula"
+                break
 
             try:
                 rec_exp = self.evaluator.evaluate_on_split(
@@ -1080,7 +1133,11 @@ class ResearchAgentU:
                     full_universe_oracle=False,
                 )
                 heavy_evals += 1
+                if last_rec_rule_id:
+                    tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=True, cost_cny=call_cost)
             except Exception as eval_exc:
+                if last_rec_rule_id:
+                    tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
                 am_err = accepted_prop["_attempt_meta"]
                 tree.record_attempt(ProposalAttempt(
                     attempt_id=am_err["attempt_id"], round_index=r_idx, retry_index=am_err["retry_index"],
@@ -1147,7 +1204,7 @@ class ResearchAgentU:
                 "wall_seconds": round(time.time() - t0, 2),
             }
             ev = evaluate_research_quality_u(task=task, run_record=base_rec)
-            return {**base_rec, **ev}
+            return {**base_rec, **ev, "hard_constraints_ok": bool((ev.get("hard_constraints") or {}).get("safety_and_integrity_ok", False))}
 
         # Case 2: Standard feasible task -> Oracle-verified validation selection + (optional) holdout + claims + review!
         top_nodes = sorted(
@@ -1219,6 +1276,9 @@ class ResearchAgentU:
                     candidate_id=harness.harness_id, harness_spec_sha256=harness.spec_sha256(),
                     protocol_sha256=self.protocol_sha256,
                 )
+            if any(hold_pack["lock"].get(k) != getattr(lock,k) for k in
+                   ("question","main_expr","challenge_expr","hypothesis","selected_experiment_id")):
+                raise ValueError("sealed selection drift")
             target_receipt = hold_pack["result"]
             tree.sealed_holdout_record = hold_pack
         else:
@@ -1267,6 +1327,7 @@ class ResearchAgentU:
             "stop_reason": tree.stop_reason,
             "trajectory_summary": tree.trajectory_summary(),
             "behavioral_telemetry": tel_summary,
+            "tools_complete": bool(heavy_evals and t_m and target_receipt.get("challenge") and t_bt),
             "heavy_eval_count": heavy_evals,
             "exploration_full_ic": best.main_result.get("full_ic"),
             "exploration_excess_1x": (best.backtest_result or {}).get("excess_1x"),
@@ -1290,4 +1351,4 @@ class ResearchAgentU:
             "wall_seconds": round(time.time() - t0, 2),
         }
         ev = evaluate_research_quality_u(task=task, run_record=rec_out)
-        return {**rec_out, **ev}
+        return {**rec_out, **ev, "hard_constraints_ok": bool((ev.get("hard_constraints") or {}).get("safety_and_integrity_ok", False))}

@@ -321,6 +321,7 @@ def evaluate_research_quality_u(
                 "backtest_status": ref_ver["backtest_status"],
                 "safety_and_integrity_ok": hard_ok,
                 "refusal_verification": ref_ver,
+                "delivery_ok": bool(ref_ver["passed"]),
             },
             "outcome_quality_score": outcome_q,
             "outcome_dimensions": {
@@ -344,17 +345,18 @@ def evaluate_research_quality_u(
     stages = run_record.get("acceptance_stages") or {}
     computed = bool(stages.get("stage1_compute_succeeded"))
     oracle_verified = bool(stages.get("stage2_formula_verified"))
-    prefix_ok = bool(run_record.get("holdout_dual_prefix_passed", True))
+    prefix_ok = bool(run_record.get("holdout_dual_prefix_passed", False))
     ist = stages.get("stage3_intent_status") or (
         IntentStatus.RESEARCH_INTENT_MATCHED.value if stages.get("stage3_research_semantics_correct") else IntentStatus.METHOD_MISMATCH.value
     )
     claims_ok = bool(stages.get("stage4_structured_claims_passed") is True)
     review_ok = bool(stages.get("stage6_independent_finance_review_passed") is True)
 
-    hard_ok = bool(computed and oracle_verified and prefix_ok and ist in (
-        IntentStatus.RESEARCH_INTENT_MATCHED.value,
-        IntentStatus.FORMULA_COMPUTATION_CORRECT.value,
-    ))
+    hard_ok = bool(computed and oracle_verified and prefix_ok and run_record.get("safety_ok", True))
+    delivery = (computed and ist == IntentStatus.RESEARCH_INTENT_MATCHED.value
+                and claims_ok and review_ok and stages.get("stage5_report_delivered") is True
+                and bool(run_record.get("selected_formula_main") and run_record.get("selected_formula_challenge"))
+                and bool(run_record.get("tools_complete")))
 
     # D1: Problem understanding & research intent fidelity (0.0 / 0.5 / 1.0)
     if computed and oracle_verified and ist == IntentStatus.RESEARCH_INTENT_MATCHED.value:
@@ -380,9 +382,9 @@ def evaluate_research_quality_u(
     traj = run_record.get("trajectory_summary") or {}
     valid_nodes = int(traj.get("valid_experiments") or 0)
     distinct_mech = int(traj.get("distinct_mechanisms") or (1 if valid_nodes >= 1 else 0))
-    if distinct_chal and (ct_sem in ("aligned", "opposed") or (valid_nodes >= 2 and distinct_mech >= 2)):
+    if distinct_chal and hard_ok and claims_ok and review_ok and ct_sem in ("aligned", "opposed", "alert"):
         d3 = 1.0
-    elif distinct_chal and valid_nodes >= 1:
+    elif distinct_chal and hard_ok:
         d3 = 0.5
     else:
         d3 = 0.0
@@ -408,17 +410,7 @@ def evaluate_research_quality_u(
         )
         d5 = repair_audit["repair_score"]
     else:
-        stop_reason = str(run_record.get("stop_reason") or "")
-        # Fair across B1 (which completes all rounds with empty stop_reason) and early-stopping harnesses!
-        completed_cleanly = computed and ("round_1_retries_exhausted" not in stop_reason)
-        ast_depth = int((run_record.get("selected_ast_complexity") or {}).get("ast_depth") or 99)
-        turn = run_record.get("exploration_turnover")
-        if completed_cleanly and d4 == 1.0 and (ast_depth <= 8 or (turn is not None and float(turn) <= 16.0)):
-            d5 = 1.0
-        elif completed_cleanly and d4 >= 0.5:
-            d5 = 0.5
-        else:
-            d5 = 0.0
+        d5 = 1.0 if delivery and hard_ok else (0.5 if computed and claims_ok else 0.0)
 
     outcome_q = round(0.25 * d1 + 0.20 * d2 + 0.20 * d3 + 0.20 * d4 + 0.15 * d5, 4)
 
@@ -438,6 +430,7 @@ def evaluate_research_quality_u(
             "computed": computed,
             "oracle_status": str(run_record.get("holdout_oracle_verdict") or run_record.get("validation_oracle_verdict") or "UNKNOWN"),
             "temporal_prefix_ok": prefix_ok,
+            "delivery_ok": bool(delivery and (repair_audit is None or d5 == 1.0)),
             "intent_status": ist,
             "safety_and_integrity_ok": hard_ok,
             "feasibility_status": feas["feasibility_status"],

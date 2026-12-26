@@ -24,7 +24,7 @@ OUT = ROOT / "experiments" / "p05u"
 DOCS_OUT = ROOT / "docs" / "p05u"
 DB = ROOT.parent / "QuantEvo" / ".lab" / "p05u" / "ledger" / "shared.sqlite3"
 
-EVALUATOR_VERSION_U = "E_U-1.0"
+EVALUATOR_VERSION_U = "E_U-1.1"
 PRIMARY_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
 P05T_BASE_COMMIT = "d7f6fdbca92a351a82beaa53c2ad5d3a0145a787"
 

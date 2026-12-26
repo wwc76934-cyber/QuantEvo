@@ -293,7 +293,7 @@ class EvolutionAgentU:
             "generation": generation,
             "current_parent_harness": parent_spec.to_dict(),
             "failure_corpus_stats": corpus.get("aggregate_exploration_stats"),
-            "available_trajectory_ids": (corpus.get("trajectory_ids") or [])[:16],
+            "available_trajectory_ids": (corpus.get("trajectory_ids") or [])[:16] + [tid for rec in prior_behavioral_telemetry for tid in rec.get("changed_trajectories", [])],
             "trajectories_excerpt": (corpus.get("trajectories") or [])[:6],
             "prior_candidates_behavioral_telemetry": prior_behavioral_telemetry[-6:],
             "outer_evolution_memory": self.memory.summary_for_evolution_agent(),
@@ -319,7 +319,8 @@ class EvolutionAgentU:
             "raw_response_excerpt": raw[:2000],
         }
         assert_evolution_payload_clean_u(rec)
-        self.memory.record_diagnosis(rec)
+        if getattr(self.memory, "persist_diagnoses", True):
+            self.memory.record_diagnosis(rec)
         return rec, round(cost, 6)
 
     def propose_behaviorally_verified_candidates(
@@ -364,20 +365,27 @@ class EvolutionAgentU:
             try:
                 parsed = extract_json_object(raw_txt)
                 item = (parsed.get("candidates") or [parsed])[0]
+                if not isinstance(item, dict):
+                    raise ValueError("candidate must be an object")
+                assert_evolution_payload_clean_u(item)
             except Exception as exc:
                 rejected.append({"slot": slot_idx, "reason": f"json_parse_error: {exc}", "raw_excerpt": raw_txt[:400]})
                 continue
 
             slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(item.get("short_slug") or f"cand{slot_idx}"))[:28].strip("_") or f"cand{slot_idx}"
             cid = f"U-G{generation}-{slot_idx:02d}-{slug}"
-            claims_np = str(item.get("mutation_type") or "") != "prompt_only"
-            cand_spec = _apply_patch_u(parent_spec, new_id=cid, generation=generation, provenance=CandidateProvenance.MODEL_GENERATED.value, patch=item)
-            ver = CandidateBehavioralVerifierU.verify(
-                candidate=cand_spec,
-                parent=parent_spec,
-                claims_non_prompt_improvement=claims_np,
-                lesson_store=self.lesson_store,
-            )
+            try:
+                claims_np = require_non_prompt or str(item.get("mutation_type") or "") != "prompt_only"
+                cand_spec = _apply_patch_u(parent_spec, new_id=cid, generation=generation, provenance=CandidateProvenance.MODEL_GENERATED.value, patch=item)
+                ver = CandidateBehavioralVerifierU.verify(
+                    candidate=cand_spec,
+                    parent=parent_spec,
+                    claims_non_prompt_improvement=claims_np,
+                    lesson_store=self.lesson_store,
+                )
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                rejected.append(dict(slot=slot_idx, reason=f"contract: {exc}"))
+                continue
 
             revision_trace: list[dict[str, Any]] = []
             # Autonomous MODEL_REVISED self-repair when Stage 1/2/4 fails!
@@ -406,12 +414,13 @@ class EvolutionAgentU:
                 try:
                     rev_parsed = extract_json_object(rev_raw)
                     rev_item = (rev_parsed.get("candidates") or [rev_parsed])[0]
+                    assert_evolution_payload_clean_u(rev_item)
                     rev_cid = f"{cid}-rev1"
                     rev_spec = _apply_patch_u(parent_spec, new_id=rev_cid, generation=generation, provenance=CandidateProvenance.MODEL_REVISED.value, patch=rev_item)
                     rev_ver = CandidateBehavioralVerifierU.verify(
                         candidate=rev_spec,
                         parent=parent_spec,
-                        claims_non_prompt_improvement=(str(rev_item.get("mutation_type") or "") != "prompt_only"),
+                        claims_non_prompt_improvement=require_non_prompt or (str(rev_item.get("mutation_type") or "") != "prompt_only"),
                         lesson_store=self.lesson_store,
                     )
                     if rev_ver["passed"]:
@@ -443,8 +452,8 @@ class EvolutionAgentU:
                 "has_verified_non_prompt_behavioral_diff": ver["has_verified_non_prompt_behavioral_diff"],
                 "source_model": self.source_model,
                 "generation_prompt_hash": phash,
-                "source_trajectory_ids": list(item.get("source_trajectory_ids") or []),
-                "failure_evidence": list(item.get("failure_evidence") or []),
+                "source_trajectory_ids": item.get("source_trajectory_ids") if isinstance(item.get("source_trajectory_ids"), list) else [],
+                "failure_evidence": item.get("failure_evidence") if isinstance(item.get("failure_evidence"), list) else [],
                 "hypothesis": str(item.get("hypothesis") or ""),
                 "expected_effect": str(item.get("expected_effect") or ""),
                 "risk": str(item.get("risk") or ""),
@@ -468,7 +477,17 @@ class EvolutionAgentU:
 
 # ---------- Own-Parent Matched Random Mutation B5(C) (Tasks 4.5 & 9) ----------
 
-def generate_own_parent_matched_random_u(
+def generate_own_parent_matched_random_u(*, parent_spec, reference_candidate, seed=20260521, lesson_store=None):
+    for offset in range(24):
+        result = _random_trial(parent_spec=parent_spec, reference_candidate=reference_candidate,
+                               seed=seed+offset, lesson_store=lesson_store)
+        if result["matches_own_parent_and_size"]:
+            break
+    result["draws"] = offset+1
+    return result
+
+
+def _random_trial(
     *,
     parent_spec: EvolvableHarnessSpecU,
     reference_candidate: dict[str, Any],
@@ -503,6 +522,8 @@ def generate_own_parent_matched_random_u(
         "在反思总结中依次回顾数据结构与表达式写法。",
         "提交修正前核查括号配对与算子拼写。",
     ]
+    rng.shuffle(l1_slots)
+    rng.shuffle(neutral_texts)
     for idx in range(min(n_l1, len(l1_slots))):
         d["level1_prompt"][l1_slots[idx]] = neutral_texts[idx]
 
@@ -557,6 +578,7 @@ def generate_own_parent_matched_random_u(
         "context_selection_policy": "keep_all_chronological",
         "research_memory_policy": "retrieve_none",
     }
+    rng.shuffle(random_rule_templates)
     for hk, r_obj in random_rule_templates[: max(n_l3, 1 if (n_l2 == 0 and ref_diff.get("has_non_prompt_config_diff")) else 0)]:
         if hk not in d["level3_policies"]:
             d["level3_policies"][hk] = {"hook_name": hk, "default_action": default_actions[hk], "default_params": {}, "rules": []}
@@ -569,11 +591,30 @@ def generate_own_parent_matched_random_u(
         claims_non_prompt_improvement=bool(n_l2 > 0 or n_l3 > 0),
         lesson_store=lesson_store,
     )
+    actual = compute_structured_diff_u(parent_spec, b5_spec)
+    observed = actual["edit_magnitude"]
+    target = reference_candidate.get("proposed_change")
+    match = {
+        "parent": ref_diff["parent_sha256"] == parent_spec.spec_sha256() and
+                  reference_candidate.get("parent_id", parent_spec.harness_id) == b5_spec.parent_id,
+        "size": all(mag[k] == observed[k] for k in mag if k != "level1_char_delta"),
+        "text": abs(mag["level1_char_delta"]-observed["level1_char_delta"]) <= 64,
+        "behavior": bool(ver["passed"] and (not (n_l2 or n_l3) or ver["has_verified_non_prompt_behavioral_diff"])),
+        "distinct": actual["changes"] != ref_diff["changes"],
+    }
+    if target:
+        ref = EvolvableHarnessSpecU.from_dict(target)
+        match["reference"] = (ref.parent_id == parent_spec.harness_id and
+            ref.harness_id == reference_candidate["candidate_id"] and
+            compute_structured_diff_u(parent_spec,ref) == ref_diff and
+            bool(reference_candidate.get("has_verified_non_prompt_behavioral_diff")) ==
+            bool(ver["has_verified_non_prompt_behavioral_diff"]))
     return {
+        "match_checks": match,
         "candidate_id": cid,
         "parent_id": parent_spec.harness_id,
         "matched_to_candidate_id": reference_candidate["candidate_id"],
-        "matches_own_parent_and_size": True,
+        "matches_own_parent_and_size": all(match.values()),
         "generation": int(reference_candidate.get("generation", 1)),
         "provenance": CandidateProvenance.DETERMINISTIC_COMPOSITION.value,
         "lineage_transition": LineageTransitionKind.MATCHED_RANDOM_MUTATION.value,
@@ -601,6 +642,7 @@ def build_mechanism_ablations_u(
     # 1. Prompt-only ablation (C's L1 + Parent's L2/L3)
     d_prompt = copy.deepcopy(p_d)
     d_prompt["harness_id"] = f"{candidate_spec.harness_id[:20]}__ablation_prompt_only"
+    d_prompt["parent_id"] = parent_spec.harness_id
     d_prompt["provenance"] = CandidateProvenance.DETERMINISTIC_COMPOSITION.value
     d_prompt["level1_prompt"] = copy.deepcopy(c_d["level1_prompt"])
 

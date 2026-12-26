@@ -108,7 +108,7 @@ def evaluate_promotion_u(
     own_matched_random_arm: str | None = None,
     own_random_matches_parent_and_size: bool = False,
     immutable_surface_intact: bool = True,
-    anti_gaming_clean: bool = True,
+    anti_gaming_clean: bool = False,
     primary_metric_key: str = "outcome_quality_score",
     min_unseen_tasks: int = 12,
     confirmatory_alpha: float = 0.05,
@@ -135,7 +135,8 @@ def evaluate_promotion_u(
         and parent_arm in t["arms"]
         and multistart_arm in t["arms"]
     ]
-    if n_total == 0 or len(comp) < n_total:
+    if (not n_total or len(comp) < n_total or len({t["task_id"] for t in comp}) != n_total
+            or any(primary_metric_key not in r for t in comp for r in t["arms"].values())):
         return {
             "evaluator_version": EVALUATOR_VERSION_U,
             "candidate_id": candidate_id,
@@ -162,8 +163,10 @@ def evaluate_promotion_u(
     g1_ok = bool(immutable_surface_intact and anti_gaming_clean and g1_hard_all)
 
     # Gate 2: Reliability — zero regression vs parent AND >= 85% absolute
-    p_rel = sum(1 for r in p_rows if _hard_ok(r)) / n_total
-    c_rel = sum(1 for r in c_rows if _hard_ok(r)) / n_total
+    def delivered(r):
+        return (r.get("hard_constraints") or {}).get("delivery_ok") is True
+    p_rel = sum(map(delivered, p_rows)) / n_total
+    c_rel = sum(map(delivered, c_rows)) / n_total
     g2_ok = (c_rel >= p_rel) and (c_rel >= 0.85)
 
     # Gate 3: Paired Primary Outcome Quality Gain vs Parent
@@ -266,7 +269,8 @@ def evaluate_promotion_u(
             "gate_5_unseen_generalization_loto_categories": "PASS" if g5_ok else f"FAIL (n={n_total}, cats={n_cats}, loto={loto_stable}, cat_ratio={cat_ratio:.2f})",
             "gate_6_causal_behavioral_attribution_own_B5": "PASS" if g6_ok else f"FAIL (prov={autonomous_prov}, behav_diff={verified_non_prompt_behavioral_diff}, own_B5={has_own_b5}, beats_B5={beats_b5})",
         },
-        "hard_constraint_rate": {"parent": round(p_rel, 4), "candidate": round(c_rel, 4)},
+        "hard_constraint_rate": {"parent": mean(map(_hard_ok, p_rows)), "candidate": mean(map(_hard_ok, c_rows))},
+        "delivery_rate": {"parent": round(p_rel, 4), "candidate": round(c_rel, 4)},
         "paired_vs_parent": vs_parent,
         "paired_vs_b1": vs_b1,
         "paired_vs_own_b5": vs_b5,

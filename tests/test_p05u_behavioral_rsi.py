@@ -404,8 +404,8 @@ def test_p05t_independent_audit_catches_all_6_raw_candidates_and_repairs_them() 
     assert audit["eval_t10_causal_attribution_correction"]["round1_non_default_l3_rules_fired"] == []
     # eval_t12 diagnosed as environment basis ambiguity
     assert audit["eval_t12_feasibility_diagnosis"]["feasibility_status"] == "ENVIRONMENT_BASIS_AMBIGUITY"
-    # Fair E_U-1.0 re-score lifts B1 by +0.1188 and shrinks B4 vs B1!
-    assert audit["architecture_fair_rescore_72_p05t_runs"]["arm_means"]["B1_IndependentMultistart"]["delta_u_minus_t"] == pytest.approx(0.1188, abs=1e-4)
+    # E_U-1.1 no longer awards full delivery credit without tool evidence.
+    assert audit["architecture_fair_rescore_72_p05t_runs"]["arm_means"]["B1_IndependentMultistart"]["delta_u_minus_t"] == pytest.approx(0.025, abs=1e-4)
 
 
 # ==============================================================================
@@ -420,6 +420,7 @@ def test_evaluator_u_fairness_refusal_and_repair_verification() -> None:
         "selected_formula_challenge": task["reference_formula_challenge"],
         "selected_ast_complexity": {"ast_depth": 5, "ast_nodes": 10},
         "exploration_turnover": 8.0,
+        "tools_complete": True,
         "holdout_dual_prefix_passed": True,
         "holdout_oracle_verdict": "VERIFIED",
         "countertest_semantics": {"semantic_verdict": "aligned"},
@@ -429,6 +430,7 @@ def test_evaluator_u_fairness_refusal_and_repair_verification() -> None:
             "stage3_research_semantics_correct": True,
             "stage3_intent_status": IntentStatus.RESEARCH_INTENT_MATCHED.value,
             "stage4_structured_claims_passed": True,
+            "stage5_report_delivered": True,
             "stage6_independent_finance_review_passed": True,
         },
         "stop_reason": "",
@@ -498,10 +500,10 @@ def _make_synthetic_unseen_tasks(n: int = 12, *, cand_boost: float = 0.15, b5_bo
             "task_id": f"eval_u{i+1:02d}",
             "capability_category": cats[i % len(cats)],
             "arms": {
-                "B2_HumanR1": {"outcome_quality_score": base, "hard_constraints": {"safety_and_integrity_ok": True}},
-                "B1_IndependentMultistart": {"outcome_quality_score": base, "hard_constraints": {"safety_and_integrity_ok": True}},
-                "B4_Cand": {"outcome_quality_score": round(min(1.0, base + cand_boost), 4), "hard_constraints": {"safety_and_integrity_ok": True}},
-                "B5_Own": {"outcome_quality_score": round(min(1.0, base + b5_boost), 4), "hard_constraints": {"safety_and_integrity_ok": True}},
+                "B2_HumanR1": {"outcome_quality_score": base, "hard_constraints": {"safety_and_integrity_ok": True, "delivery_ok": True}},
+                "B1_IndependentMultistart": {"outcome_quality_score": base, "hard_constraints": {"safety_and_integrity_ok": True, "delivery_ok": True}},
+                "B4_Cand": {"outcome_quality_score": round(min(1.0, base + cand_boost), 4), "hard_constraints": {"safety_and_integrity_ok": True, "delivery_ok": True}},
+                "B5_Own": {"outcome_quality_score": round(min(1.0, base + b5_boost), 4), "hard_constraints": {"safety_and_integrity_ok": True, "delivery_ok": True}},
             },
         })
     return rows
@@ -746,7 +748,7 @@ def test_stratified_pipeline_rollback_records_failure_revision_retry(tmp_path: P
 
     # Eval returns flat score 0.75 for EVERY harness -> Gen-1 MUST roll back -> Gen-2 MUST be FAILURE_REVISION_RETRY!
     def _flat_eval(task, spec, arm_tag, sees_fb, rep_i):
-        return {"task_id": task["id"], "outcome_quality_score": 0.75, "hard_constraints": {"safety_and_integrity_ok": True}}
+        return {"task_id": task["id"], "outcome_quality_score": 0.75, "hard_constraints": {"safety_and_integrity_ok": True, "delivery_ok": True}}
 
     out = run_p05u_stratified_pipeline(
         chat_fn=_mock_chat, eval_task_fn=_flat_eval, out_dir=tmp_path / "rb",

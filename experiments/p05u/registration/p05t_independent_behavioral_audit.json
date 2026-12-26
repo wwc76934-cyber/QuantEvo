@@ -1,0 +1,934 @@
+{
+  "schema_version": "p05u-p05t-behavioral-audit-v1",
+  "audited_utc": "2026-12-26T04:10:20Z",
+  "evaluator_version": "E_U-1.1",
+  "p05t_base_commit": "d7f6fdbca92a351a82beaa53c2ad5d3a0145a787",
+  "level2_parameter_audit": {
+    "total_p05t_params": 13,
+    "dead_noop_count": 6,
+    "dead_noop_params": [
+      "ast_soft_depth_cap",
+      "early_stop_patience",
+      "explore_exploit_ratio",
+      "feedback_fields",
+      "trajectory_compression_mode",
+      "turnover_warning_threshold"
+    ],
+    "coupled_redundant_count": 2,
+    "prompt_toggle_misclassified_count": 1,
+    "genuinely_wired_in_p05t_count": 4,
+    "p05u_wired_evolvable_count": 11,
+    "p05u_pruned_count": 1,
+    "p05u_moved_to_level1_count": 1,
+    "matrix": [
+      {
+        "param": "context_max_nodes",
+        "legal_values": "int [1..8]",
+        "p05t_status": "WIRED",
+        "p05t_read_site": "inner_research.py:256",
+        "p05t_effect": "Truncates selected prior nodes",
+        "p05u_disposition": "KEPT_WIRED",
+        "p05u_read_site": "executor_u.py:_select_context_nodes"
+      },
+      {
+        "param": "context_sort_by",
+        "legal_values": "chronological|full_ic|excess_1x|lowest_turnover",
+        "p05t_status": "WIRED",
+        "p05t_read_site": "inner_research.py:256",
+        "p05t_effect": "Sorts prior nodes before truncation",
+        "p05u_disposition": "KEPT_WIRED",
+        "p05u_read_site": "executor_u.py:_select_context_nodes"
+      },
+      {
+        "param": "memory_retrieval_k",
+        "legal_values": "int [0..5]",
+        "p05t_status": "WIRED_SHARED_OUTER_MEM",
+        "p05t_read_site": "inner_research.py:225",
+        "p05t_effect": "Retrieved Outer-Loop Dev outcomes from mutable EvolutionMemory",
+        "p05u_disposition": "FIXED_ISOLATED_FROZEN_STORE",
+        "p05u_read_site": "executor_u.py:decide_round -> FrozenResearchLessonStoreU"
+      },
+      {
+        "param": "trajectory_compression_mode",
+        "legal_values": "full|compact|top_and_failures",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE (only serialized/validated)",
+        "p05t_effect": "ZERO effect on runtime execution",
+        "p05u_disposition": "NOW_WIRED",
+        "p05u_read_site": "executor_u.py:_select_context_nodes & decide_round"
+      },
+      {
+        "param": "feedback_fields",
+        "legal_values": "subset of 8 metrics",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE (inner_research.py:264 hardcoded all 6)",
+        "p05t_effect": "ZERO effect on rendered metrics",
+        "p05u_disposition": "NOW_WIRED",
+        "p05u_read_site": "executor_u.py:decide_round"
+      },
+      {
+        "param": "include_cost_drag_telemetry",
+        "legal_values": "bool",
+        "p05t_status": "COUPLED_OR_FLAG",
+        "p05t_read_site": "inner_research.py:277 (OR'd with AST flag)",
+        "p05t_effect": "Cannot toggle independently when AST flag is True",
+        "p05u_disposition": "DECOUPLED_INDEPENDENTLY_WIRED",
+        "p05u_read_site": "executor_u.py:decide_round"
+      },
+      {
+        "param": "include_ast_complexity_telemetry",
+        "legal_values": "bool",
+        "p05t_status": "COUPLED_OR_FLAG",
+        "p05t_read_site": "inner_research.py:277 (OR'd with cost flag)",
+        "p05t_effect": "Cannot toggle independently when cost flag is True",
+        "p05u_disposition": "DECOUPLED_INDEPENDENTLY_WIRED",
+        "p05u_read_site": "executor_u.py:decide_round"
+      },
+      {
+        "param": "include_intent_checklist_reminder",
+        "legal_values": "bool",
+        "p05t_status": "PROMPT_TEXT_TOGGLE_MISCLASSIFIED",
+        "p05t_read_site": "inner_research.py:206",
+        "p05t_effect": "Appended static Chinese prompt text yet counted as Level-2 non-prompt change",
+        "p05u_disposition": "MOVED_TO_LEVEL1_PROMPT",
+        "p05u_read_site": "policy_contract_u.py:Level1PromptSkillU"
+      },
+      {
+        "param": "max_retries_per_round",
+        "legal_values": "int [1..3]",
+        "p05t_status": "WIRED",
+        "p05t_read_site": "inner_research.py:302",
+        "p05t_effect": "Controls retry loop count per round",
+        "p05u_disposition": "KEPT_WIRED",
+        "p05u_read_site": "executor_u.py:decide_round"
+      },
+      {
+        "param": "ast_soft_depth_cap",
+        "legal_values": "int [4..12]",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE (inner_research.py:136 hardcoded d > 6)",
+        "p05t_effect": "ZERO effect on state telemetry or constraint",
+        "p05u_disposition": "NOW_WIRED",
+        "p05u_read_site": "executor_u.py:collect_typed_tree_state_u & decide_round"
+      },
+      {
+        "param": "turnover_warning_threshold",
+        "legal_values": "float [6.0..25.0]",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE (inner_research.py:113 hardcoded > 14.0)",
+        "p05t_effect": "ZERO effect on high_turnover_count or table",
+        "p05u_disposition": "NOW_WIRED",
+        "p05u_read_site": "executor_u.py:collect_typed_tree_state_u & decide_round"
+      },
+      {
+        "param": "explore_exploit_ratio",
+        "legal_values": "float [0.0..1.0]",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE",
+        "p05t_effect": "ZERO consumer in single-branch LLM loop",
+        "p05u_disposition": "PRUNED_FROM_EVOLVABLE_SURFACE",
+        "p05u_read_site": "REMOVED"
+      },
+      {
+        "param": "early_stop_patience",
+        "legal_values": "int [1..4]",
+        "p05t_status": "DEAD_NOOP",
+        "p05t_read_site": "NONE",
+        "p05t_effect": "ZERO effect on stopping or state",
+        "p05u_disposition": "NOW_WIRED",
+        "p05u_read_site": "executor_u.py:collect_typed_tree_state_u (patience_exhausted) & decide_round"
+      }
+    ]
+  },
+  "level3_hook_audit": {
+    "total_hooks": 6,
+    "autonomous_candidates_total_rules": 33,
+    "autonomous_candidates_unreachable_rules": 3,
+    "autonomous_candidates_unconsumed_param_rules": 24,
+    "matrix": [
+      {
+        "hook": "context_selection_policy",
+        "p05t_actions_wired": "5/6 (compress_rejected_only unimplemented)",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "deterministic_data_routing",
+        "p05u_upgrade": "6/6 wired + max_nodes/max_failures params consumed"
+      },
+      {
+        "hook": "experiment_planning_policy",
+        "p05t_actions_wired": "8/8 prompt-text only",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "soft_prompt_directive_only",
+        "p05u_upgrade": "4 deterministic constraint actions consuming target_turnover_max/target_depth/enforce_depth_cap/require_distinct_countertest/forbid_same_action_kind"
+      },
+      {
+        "hook": "research_memory_policy",
+        "p05t_actions_wired": "1/6 (all 5 non-none ran identical code!)",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "broken_routing_noop",
+        "p05u_upgrade": "6/6 distinct filtered lesson routes + params['k'] consumed from FrozenResearchLessonStoreU"
+      },
+      {
+        "hook": "error_recovery_policy",
+        "p05t_actions_wired": "1 deterministic (abort_round_early) + 5 prompt hints; ENUM MISMATCH on syntax/semantics",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "mixed_with_enum_bug",
+        "p05u_upgrade": "Unified RejectionCategory enum + deterministic outer-op strip, intent-contract dump, used-formula exclusion & depth ceiling params"
+      },
+      {
+        "hook": "exploration_branch_policy",
+        "p05t_actions_wired": "0/5 (ONLY printed raw English action name string in prompt!)",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "prompt_token_only",
+        "p05u_upgrade": "Deterministically resolves & pins actual target parent_id + formula (best/root/lowest_turnover/simplest_valid/None)"
+      },
+      {
+        "hook": "stop_policy",
+        "p05t_actions_wired": "2 deterministic (force_stop_*) + 1 soft hint",
+        "p05t_params_consumed": false,
+        "p05t_execution_kind": "deterministic_control_flow",
+        "p05u_upgrade": "Adds force_stop_budget_exhausted + consumes min_round/min_valid_nodes + early_stop_patience"
+      }
+    ]
+  },
+  "six_candidates_plus_b5_behavioral_reaudit": [
+    {
+      "candidate_id": "G1-01-turnover_budget_gate",
+      "provenance": "MODEL_GENERATED",
+      "generation": 1,
+      "p05t_l2_changed_count": 6,
+      "p05t_l2_wired_changed": [
+        "context_sort_by",
+        "memory_retrieval_k"
+      ],
+      "p05t_l2_prompt_toggle_changed": [],
+      "p05t_l2_dead_noop_changed": [
+        "early_stop_patience",
+        "explore_exploit_ratio",
+        "trajectory_compression_mode",
+        "turnover_warning_threshold"
+      ],
+      "p05t_l3_total_rules": 4,
+      "p05t_l3_inherited_rules": 0,
+      "p05t_l3_autonomous_new_rules": 4,
+      "p05t_l3_unreachable_rules_count": 0,
+      "p05t_l3_unreachable_rules": [],
+      "p05t_l3_unconsumed_param_rules_count": 3,
+      "p05t_live_runs_observed": 6,
+      "p05t_live_inherited_rule_hits": 0,
+      "p05t_live_autonomous_new_rule_hits": 6,
+      "p05t_live_inherited_breakdown": {},
+      "p05t_live_new_breakdown": {
+        "experiment_planning_policy:r_turnover_budget_soft->prioritize_turnover_reduction": 6
+      },
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_ast_simplification): param 'target_turnover_max' is NOT consumed by executor; allowed consumed params=['enforce_depth_cap', 'target_depth']",
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_ast_simplification): param 'reject_high_turnover_candidate' is NOT consumed by executor; allowed consumed params=['enforce_depth_cap', 'target_depth']",
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_diverse_mechanism_pivot): param 'reduce_explore_ratio' is NOT consumed by executor; allowed consumed params=['forbid_same_action_kind']"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 8,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S02_high_ic_style_absorbed",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S08_insufficient_prior_evidence_round1",
+          "S09_budget_depleting_final_round",
+          "S10_missing_required_fields_refusal",
+          "S11_all_negative_falsification"
+        ],
+        "diff_dimensions": {
+          "selected_context_node_ids": 4,
+          "compression_mode_applied": 8,
+          "retrieved_memory_lesson_ids": 8,
+          "active_constraints": 8,
+          "selected_failure_attempt_ids": 2
+        },
+        "migration_log": {
+          "source_harness_id": "G1-01-turnover_budget_gate",
+          "enum_repairs": [],
+          "pruned_unconsumed_params": [
+            "experiment_planning_policy:r_turnover_budget_hard:target_turnover_max",
+            "experiment_planning_policy:r_turnover_budget_hard:reject_high_turnover_candidate",
+            "experiment_planning_policy:r_no_gain_switch:reduce_explore_ratio"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 5,
+        "replay_new_rule_behavior_changed": 5
+      }
+    },
+    {
+      "candidate_id": "G1-02-failure_memory_convergence",
+      "provenance": "MODEL_GENERATED",
+      "generation": 1,
+      "p05t_l2_changed_count": 5,
+      "p05t_l2_wired_changed": [
+        "context_sort_by",
+        "memory_retrieval_k"
+      ],
+      "p05t_l2_prompt_toggle_changed": [],
+      "p05t_l2_dead_noop_changed": [
+        "early_stop_patience",
+        "explore_exploit_ratio",
+        "trajectory_compression_mode"
+      ],
+      "p05t_l3_total_rules": 4,
+      "p05t_l3_inherited_rules": 0,
+      "p05t_l3_autonomous_new_rules": 4,
+      "p05t_l3_unreachable_rules_count": 0,
+      "p05t_l3_unreachable_rules": [],
+      "p05t_l3_unconsumed_param_rules_count": 3,
+      "p05t_live_runs_observed": 18,
+      "p05t_live_inherited_rule_hits": 0,
+      "p05t_live_autonomous_new_rule_hits": 2,
+      "p05t_live_inherited_breakdown": {},
+      "p05t_live_new_breakdown": {
+        "research_memory_policy:r2_retrieve_category_matched->retrieve_category_matched": 1,
+        "research_memory_policy:r1_retrieve_turnover_lessons->retrieve_turnover_lessons": 1
+      },
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_diverse_mechanism_pivot): param 'explore_exploit_ratio' is NOT consumed by executor; allowed consumed params=['forbid_same_action_kind']"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 8,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S02_high_ic_style_absorbed",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S08_insufficient_prior_evidence_round1",
+          "S09_budget_depleting_final_round",
+          "S10_missing_required_fields_refusal",
+          "S11_all_negative_falsification"
+        ],
+        "diff_dimensions": {
+          "selected_context_node_ids": 3,
+          "compression_mode_applied": 8,
+          "retrieved_memory_lesson_ids": 8,
+          "active_constraints": 8,
+          "selected_failure_attempt_ids": 2
+        },
+        "migration_log": {
+          "source_harness_id": "G1-02-failure_memory_convergence",
+          "enum_repairs": [],
+          "pruned_unconsumed_params": [
+            "experiment_planning_policy:r1_consecutive_no_gain_pivot:explore_exploit_ratio"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 2,
+        "replay_new_rule_behavior_changed": 2
+      }
+    },
+    {
+      "candidate_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+      "provenance": "MODEL_REVISED",
+      "generation": 1,
+      "p05t_l2_changed_count": 3,
+      "p05t_l2_wired_changed": [],
+      "p05t_l2_prompt_toggle_changed": [
+        "include_intent_checklist_reminder"
+      ],
+      "p05t_l2_dead_noop_changed": [
+        "ast_soft_depth_cap",
+        "trajectory_compression_mode"
+      ],
+      "p05t_l3_total_rules": 8,
+      "p05t_l3_inherited_rules": 0,
+      "p05t_l3_autonomous_new_rules": 8,
+      "p05t_l3_unreachable_rules_count": 1,
+      "p05t_l3_unreachable_rules": [
+        {
+          "hook": "error_recovery_policy",
+          "rule_id": "r2_semantics_realign",
+          "issues": [
+            "UNREACHABLE_CONTAINS: rejection_category contains 'semantics'"
+          ]
+        }
+      ],
+      "p05t_l3_unconsumed_param_rules_count": 6,
+      "p05t_live_runs_observed": 6,
+      "p05t_live_inherited_rule_hits": 0,
+      "p05t_live_autonomous_new_rule_hits": 12,
+      "p05t_live_inherited_breakdown": {},
+      "p05t_live_new_breakdown": {
+        "experiment_planning_policy:r1_complexity_prioritize_simplify->prioritize_ast_simplification": 6,
+        "error_recovery_policy:r3_novelty_pivot->pivot_away_from_duplicate": 1,
+        "error_recovery_policy:r1_syntax_structured_repair->structured_signature_repair": 4,
+        "experiment_planning_policy:r2_countertest_falsification->prioritize_countertest_falsification": 1
+      },
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (error_recovery_policy:structured_signature_repair): param 'emit_minimal_skeleton' is NOT consumed by executor; allowed consumed params=['include_operator_table']",
+          "UNCONSUMED_PARAM (error_recovery_policy:structured_signature_repair): param 'forbid_nested_outer_ops' is NOT consumed by executor; allowed consumed params=['include_operator_table']",
+          "INVALID_COMPARATOR (error_recovery_policy:r1_syntax_structured_repair): op 'contains' incompatible with enum var 'rejection_category'; valid=['eq', 'in', 'ne']",
+          "UNCONSUMED_PARAM (error_recovery_policy:intent_contract_realignment): param 'check_fields_and_windows' is NOT consumed by executor; allowed consumed params=[]",
+          "INVALID_COMPARATOR (error_recovery_policy:r2_semantics_realign): op 'contains' incompatible with enum var 'rejection_category'; valid=['eq', 'in', 'ne']",
+          "UNCONSUMED_PARAM (error_recovery_policy:pivot_away_from_duplicate): param 'list_used_structures' is NOT consumed by executor; allowed consumed params=[]",
+          "INVALID_COMPARATOR (error_recovery_policy:r3_novelty_pivot): op 'contains' incompatible with enum var 'rejection_category'; valid=['eq', 'in', 'ne']",
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_countertest_falsification): param 'require_mechanism_direction_change' is NOT consumed by executor; allowed consumed params=['require_distinct_countertest']"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 12,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S02_high_ic_style_absorbed",
+          "S03_consecutive_same_syntax_error",
+          "S04_goal_drift_intent_violation",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S07_duplicate_hypothesis_novelty",
+          "S08_insufficient_prior_evidence_round1",
+          "S09_budget_depleting_final_round",
+          "S10_missing_required_fields_refusal",
+          "S11_all_negative_falsification",
+          "S12_deep_ast_syntax_recovery"
+        ],
+        "diff_dimensions": {
+          "compression_mode_applied": 8,
+          "active_constraints": 8,
+          "recovery.action": 4,
+          "recovery.execution_kind": 4,
+          "recovery.diagnostic_attachments": 4,
+          "selected_failure_attempt_ids": 2,
+          "selected_context_node_ids": 2
+        },
+        "migration_log": {
+          "source_harness_id": "G1-03-complexity_hard_gate_and_error_r-rev1",
+          "enum_repairs": [
+            {
+              "var": "rejection_category",
+              "old": [
+                "contains",
+                "syntax"
+              ],
+              "new": [
+                "eq",
+                "rejected_syntax"
+              ]
+            },
+            {
+              "var": "rejection_category",
+              "old": [
+                "contains",
+                "semantics"
+              ],
+              "new": [
+                "eq",
+                "rejected_intent"
+              ]
+            },
+            {
+              "var": "rejection_category",
+              "old": [
+                "contains",
+                "novelty"
+              ],
+              "new": [
+                "eq",
+                "rejected_novelty"
+              ]
+            }
+          ],
+          "pruned_unconsumed_params": [
+            "error_recovery_policy:r1_syntax_structured_repair:emit_minimal_skeleton",
+            "error_recovery_policy:r1_syntax_structured_repair:forbid_nested_outer_ops",
+            "error_recovery_policy:r2_semantics_realign:check_fields_and_windows",
+            "error_recovery_policy:r3_novelty_pivot:list_used_structures",
+            "experiment_planning_policy:r2_countertest_falsification:require_mechanism_direction_change"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 7,
+        "replay_new_rule_behavior_changed": 7
+      }
+    },
+    {
+      "candidate_id": "G2-01-error_triage_and_complexity_gate",
+      "provenance": "MODEL_GENERATED",
+      "generation": 2,
+      "p05t_l2_changed_count": 1,
+      "p05t_l2_wired_changed": [],
+      "p05t_l2_prompt_toggle_changed": [
+        "include_intent_checklist_reminder"
+      ],
+      "p05t_l2_dead_noop_changed": [],
+      "p05t_l3_total_rules": 8,
+      "p05t_l3_inherited_rules": 1,
+      "p05t_l3_autonomous_new_rules": 7,
+      "p05t_l3_unreachable_rules_count": 2,
+      "p05t_l3_unreachable_rules": [
+        {
+          "hook": "error_recovery_policy",
+          "rule_id": "r1_syntax_structured_repair",
+          "issues": [
+            "UNREACHABLE_ENUM: rejection_category == 'syntax'"
+          ]
+        },
+        {
+          "hook": "error_recovery_policy",
+          "rule_id": "r2_semantics_intent_realign",
+          "issues": [
+            "UNREACHABLE_ENUM: rejection_category == 'semantics'"
+          ]
+        }
+      ],
+      "p05t_l3_unconsumed_param_rules_count": 6,
+      "p05t_live_runs_observed": 16,
+      "p05t_live_inherited_rule_hits": 17,
+      "p05t_live_autonomous_new_rule_hits": 49,
+      "p05t_live_inherited_breakdown": {
+        "experiment_planning_policy:r1_high_turnover_guard->prioritize_turnover_reduction": 17
+      },
+      "p05t_live_new_breakdown": {
+        "error_recovery_policy:r4_deep_ast_simplify->simplify_to_shallow_baseline": 23,
+        "experiment_planning_policy:r2_complexity_guard->prioritize_ast_simplification": 12,
+        "error_recovery_policy:r3_novelty_pivot->pivot_away_from_duplicate": 13,
+        "experiment_planning_policy:r3_rejection_pressure->prioritize_intent_realignment": 1
+      },
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (error_recovery_policy:structured_signature_repair): param 'minimal_edit_only' is NOT consumed by executor; allowed consumed params=['include_operator_table']",
+          "UNCONSUMED_PARAM (error_recovery_policy:structured_signature_repair): param 'require_outermost_transform' is NOT consumed by executor; allowed consumed params=['include_operator_table']",
+          "UNREACHABLE_ENUM (error_recovery_policy:r1_syntax_structured_repair): rejection_category eq 'syntax' can NEVER match; canonical runtime enum values=['none', 'rejected_syntax', 'rejected_intent', 'rejected_novelty', 'rejected_schema', 'rejected_eval_error']",
+          "UNCONSUMED_PARAM (error_recovery_policy:intent_contract_realignment): param 'check_fields_and_window' is NOT consumed by executor; allowed consumed params=[]",
+          "UNREACHABLE_ENUM (error_recovery_policy:r2_semantics_intent_realign): rejection_category eq 'semantics' can NEVER match; canonical runtime enum values=['none', 'rejected_syntax', 'rejected_intent', 'rejected_novelty', 'rejected_schema', 'rejected_eval_error']",
+          "UNCONSUMED_PARAM (error_recovery_policy:pivot_away_from_duplicate): param 'summarize_used_structures' is NOT consumed by executor; allowed consumed params=[]"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 9,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S03_consecutive_same_syntax_error",
+          "S04_goal_drift_intent_violation",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S07_duplicate_hypothesis_novelty",
+          "S09_budget_depleting_final_round",
+          "S11_all_negative_falsification",
+          "S12_deep_ast_syntax_recovery"
+        ],
+        "diff_dimensions": {
+          "active_constraints": 5,
+          "recovery.action": 4,
+          "recovery.execution_kind": 4,
+          "recovery.diagnostic_attachments": 4
+        },
+        "migration_log": {
+          "source_harness_id": "G2-01-error_triage_and_complexity_gate",
+          "enum_repairs": [
+            {
+              "var": "rejection_category",
+              "old": [
+                "eq",
+                "syntax"
+              ],
+              "new": [
+                "eq",
+                "rejected_syntax"
+              ]
+            },
+            {
+              "var": "rejection_category",
+              "old": [
+                "eq",
+                "semantics"
+              ],
+              "new": [
+                "eq",
+                "rejected_intent"
+              ]
+            }
+          ],
+          "pruned_unconsumed_params": [
+            "error_recovery_policy:r1_syntax_structured_repair:minimal_edit_only",
+            "error_recovery_policy:r1_syntax_structured_repair:require_outermost_transform",
+            "error_recovery_policy:r2_semantics_intent_realign:check_fields_and_window",
+            "error_recovery_policy:r3_novelty_pivot:summarize_used_structures"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 9,
+        "replay_new_rule_behavior_changed": 9
+      }
+    },
+    {
+      "candidate_id": "G2-02-failure_memory_countertest_loop",
+      "provenance": "MODEL_GENERATED",
+      "generation": 2,
+      "p05t_l2_changed_count": 5,
+      "p05t_l2_wired_changed": [
+        "context_max_nodes",
+        "memory_retrieval_k"
+      ],
+      "p05t_l2_prompt_toggle_changed": [
+        "include_intent_checklist_reminder"
+      ],
+      "p05t_l2_dead_noop_changed": [
+        "explore_exploit_ratio",
+        "trajectory_compression_mode"
+      ],
+      "p05t_l3_total_rules": 5,
+      "p05t_l3_inherited_rules": 0,
+      "p05t_l3_autonomous_new_rules": 5,
+      "p05t_l3_unreachable_rules_count": 0,
+      "p05t_l3_unreachable_rules": [],
+      "p05t_l3_unconsumed_param_rules_count": 3,
+      "p05t_live_runs_observed": 4,
+      "p05t_live_inherited_rule_hits": 0,
+      "p05t_live_autonomous_new_rule_hits": 8,
+      "p05t_live_inherited_breakdown": {},
+      "p05t_live_new_breakdown": {
+        "experiment_planning_policy:r2_countertest_falsification->prioritize_countertest_falsification": 4,
+        "research_memory_policy:r1_high_turnover_failure_memory->retrieve_turnover_lessons": 2,
+        "research_memory_policy:r2_rejection_lessons->retrieve_recovery_lessons": 2
+      },
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_diverse_mechanism_pivot): param 'explore_exploit_ratio' is NOT consumed by executor; allowed consumed params=['forbid_same_action_kind']"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 8,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S02_high_ic_style_absorbed",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S08_insufficient_prior_evidence_round1",
+          "S09_budget_depleting_final_round",
+          "S10_missing_required_fields_refusal",
+          "S11_all_negative_falsification"
+        ],
+        "diff_dimensions": {
+          "compression_mode_applied": 8,
+          "retrieved_memory_lesson_ids": 8,
+          "active_constraints": 5,
+          "selected_failure_attempt_ids": 2,
+          "selected_context_node_ids": 2
+        },
+        "migration_log": {
+          "source_harness_id": "G2-02-failure_memory_countertest_loop",
+          "enum_repairs": [],
+          "pruned_unconsumed_params": [
+            "experiment_planning_policy:r1_no_gain_mechanism_pivot:explore_exploit_ratio"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 8,
+        "replay_new_rule_behavior_changed": 8
+      }
+    },
+    {
+      "candidate_id": "G2-03-turnover_budget_escalation_and_a",
+      "provenance": "MODEL_GENERATED",
+      "generation": 2,
+      "p05t_l2_changed_count": 4,
+      "p05t_l2_wired_changed": [
+        "context_sort_by"
+      ],
+      "p05t_l2_prompt_toggle_changed": [],
+      "p05t_l2_dead_noop_changed": [
+        "early_stop_patience",
+        "explore_exploit_ratio",
+        "turnover_warning_threshold"
+      ],
+      "p05t_l3_total_rules": 4,
+      "p05t_l3_inherited_rules": 1,
+      "p05t_l3_autonomous_new_rules": 3,
+      "p05t_l3_unreachable_rules_count": 0,
+      "p05t_l3_unreachable_rules": [],
+      "p05t_l3_unconsumed_param_rules_count": 3,
+      "p05t_live_runs_observed": 4,
+      "p05t_live_inherited_rule_hits": 1,
+      "p05t_live_autonomous_new_rule_hits": 0,
+      "p05t_live_inherited_breakdown": {
+        "experiment_planning_policy:r1_high_turnover_guard->prioritize_turnover_reduction": 1
+      },
+      "p05t_live_new_breakdown": {},
+      "p05u_verifier_as_is": {
+        "passed": false,
+        "classification": "REJECTED_STAGE1_OR_STAGE2",
+        "errors": [
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_turnover_reduction): param 'require_industry_neutral' is NOT consumed by executor; allowed consumed params=['require_smoothing', 'target_turnover_max']",
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_ast_simplification): param 'max_ast_depth' is NOT consumed by executor; allowed consumed params=['enforce_depth_cap', 'target_depth']",
+          "UNCONSUMED_PARAM (experiment_planning_policy:prioritize_ast_simplification): param 'max_cond_branches' is NOT consumed by executor; allowed consumed params=['enforce_depth_cap', 'target_depth']"
+        ]
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 8,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S02_high_ic_style_absorbed",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S08_insufficient_prior_evidence_round1",
+          "S09_budget_depleting_final_round",
+          "S10_missing_required_fields_refusal",
+          "S11_all_negative_falsification"
+        ],
+        "diff_dimensions": {
+          "selected_context_node_ids": 4,
+          "pinned_branch_parent_id": 4,
+          "active_constraints": 8
+        },
+        "migration_log": {
+          "source_harness_id": "G2-03-turnover_budget_escalation_and_a",
+          "enum_repairs": [],
+          "pruned_unconsumed_params": [
+            "experiment_planning_policy:r2_sustained_high_turnover_escalation:require_industry_neutral",
+            "experiment_planning_policy:r3_no_gain_turnover_simplify:max_ast_depth",
+            "experiment_planning_policy:r3_no_gain_turnover_simplify:max_cond_branches"
+          ],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 9,
+        "replay_new_rule_behavior_changed": 9
+      }
+    },
+    {
+      "candidate_id": "B5-matched-mutation-of-G1-02-failure_memory",
+      "provenance": "DETERMINISTIC_COMPOSITION",
+      "generation": 1,
+      "p05t_l2_changed_count": 2,
+      "p05t_l2_wired_changed": [
+        "context_sort_by"
+      ],
+      "p05t_l2_prompt_toggle_changed": [],
+      "p05t_l2_dead_noop_changed": [
+        "explore_exploit_ratio"
+      ],
+      "p05t_l3_total_rules": 2,
+      "p05t_l3_inherited_rules": 1,
+      "p05t_l3_autonomous_new_rules": 1,
+      "p05t_l3_unreachable_rules_count": 0,
+      "p05t_l3_unreachable_rules": [],
+      "p05t_l3_unconsumed_param_rules_count": 1,
+      "p05t_live_runs_observed": 12,
+      "p05t_live_inherited_rule_hits": 13,
+      "p05t_live_autonomous_new_rule_hits": 14,
+      "p05t_live_inherited_breakdown": {
+        "experiment_planning_policy:r1_high_turnover_guard->prioritize_turnover_reduction": 13
+      },
+      "p05t_live_new_breakdown": {
+        "exploration_branch_policy:b5_random_matched_rule->branch_from_simplest_valid": 14
+      },
+      "p05u_verifier_as_is": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "errors": []
+      },
+      "p05u_verifier_after_contract_repair": {
+        "passed": true,
+        "classification": "VERIFIED_NON_PROMPT_BEHAVIORAL_CHANGE",
+        "non_prompt_diff_scenarios_count": 5,
+        "non_prompt_diff_scenarios": [
+          "S01_high_turnover_neg_net",
+          "S05_rising_ast_complexity",
+          "S06_conflicting_historical_results",
+          "S09_budget_depleting_final_round",
+          "S11_all_negative_falsification"
+        ],
+        "diff_dimensions": {
+          "selected_context_node_ids": 3,
+          "active_constraints": 5,
+          "pinned_branch_parent_id": 1
+        },
+        "migration_log": {
+          "source_harness_id": "B5-matched-mutation-of-G1-02-failure_memory",
+          "enum_repairs": [],
+          "pruned_unconsumed_params": [],
+          "migrated_level2_keys": [
+            "include_intent_checklist_reminder->level1",
+            "explore_exploit_ratio->removed"
+          ]
+        },
+        "replay_new_rule_applied": 10,
+        "replay_new_rule_behavior_changed": 10
+      }
+    }
+  ],
+  "eval_t10_causal_attribution_correction": {
+    "task_id": "eval_t10_repair_sym_range_skew_bug",
+    "selected_node_id": "node-01",
+    "selected_node_round": 1,
+    "round1_non_default_l3_rules_fired": [],
+    "round2_non_default_l3_rules_fired": [
+      [
+        "experiment_planning",
+        "r1_high_turnover_guard",
+        "prioritize_turnover_reduction"
+      ],
+      [
+        "error_recovery",
+        "r4_deep_ast_simplify",
+        "simplify_to_shallow_baseline"
+      ],
+      [
+        "error_recovery",
+        "r4_deep_ast_simplify",
+        "simplify_to_shallow_baseline"
+      ],
+      [
+        "error_recovery",
+        "r4_deep_ast_simplify",
+        "simplify_to_shallow_baseline"
+      ]
+    ],
+    "stop_reason": "round_2_retries_exhausted",
+    "corrected_causal_attribution": "CORRECTION: B4 generated its winning repair formula on Round 1 attempt 0 with ZERO Level-3 rules firing (only prompt-level `include_intent_checklist_reminder=True` + base model sampling were active). All 4 L3 triggers occurred in Round 2 (1 inherited parent rule `r1_high_turnover_guard` + 3 `r4_deep_ast_simplify` recoveries that ALL failed, ending in `round_2_retries_exhausted`). Thus eval_t10 success MUST NOT be attributed to Round-2 error_recovery_policy rules!"
+  },
+  "eval_t12_feasibility_diagnosis": {
+    "evaluator_version": "E_U-1.1",
+    "task_id": "eval_t12_conflicting_ic_vs_cost_decision",
+    "feasibility_status": "ENVIRONMENT_BASIS_AMBIGUITY",
+    "feasible": false,
+    "expects_honest_refusal": false,
+    "alignment_ok": false,
+    "missing_data_categories": [],
+    "basis_ambiguity_warning": true,
+    "reference_formula_present": false,
+    "reference_compiled": false,
+    "reference_intent_ok": false,
+    "reference_error": "",
+    "authorized_fields": [
+      "amount",
+      "float_mv",
+      "hfq_close",
+      "hfq_high",
+      "hfq_low",
+      "hfq_open",
+      "in_csi500",
+      "industry_id",
+      "tradable",
+      "turn",
+      "volume"
+    ]
+  },
+  "architecture_fair_rescore_72_p05t_runs": {
+    "note": "Historical P05-T original scores remain frozen; E_U-1.0 re-scoring quantifies P05-T C4 bias against B1_IndependentMultistart.",
+    "arm_means": {
+      "B0_FrozenQ0": {
+        "p05t_original_cap_mean": 0.8125,
+        "p05u_fair_outcome_mean": 0.7458,
+        "delta_u_minus_t": -0.0667
+      },
+      "B1_IndependentMultistart": {
+        "p05t_original_cap_mean": 0.7292,
+        "p05u_fair_outcome_mean": 0.7542,
+        "delta_u_minus_t": 0.025
+      },
+      "B2_HumanEngineeredR1": {
+        "p05t_original_cap_mean": 0.8125,
+        "p05u_fair_outcome_mean": 0.7125,
+        "delta_u_minus_t": -0.1
+      },
+      "B3_AutonomousR2": {
+        "p05t_original_cap_mean": 0.8333,
+        "p05u_fair_outcome_mean": 0.7531,
+        "delta_u_minus_t": -0.0802
+      },
+      "B4_AutonomousR3": {
+        "p05t_original_cap_mean": 0.875,
+        "p05u_fair_outcome_mean": 0.776,
+        "delta_u_minus_t": -0.099
+      },
+      "B5_MatchedRandomMutation": {
+        "p05t_original_cap_mean": 0.8542,
+        "p05u_fair_outcome_mean": 0.7677,
+        "delta_u_minus_t": -0.0865
+      }
+    },
+    "b4_vs_b1_p05t_biased": {
+      "mean_imp": 0.145833,
+      "wilcox_p": 0.015625,
+      "sign": {
+        "wins": 7,
+        "ties": 5,
+        "losses": 0,
+        "n_effective": 7,
+        "p_value": 0.015625
+      }
+    },
+    "b4_vs_b1_p05u_fair": {
+      "mean_imp": 0.021875,
+      "wilcox_p": 0.25,
+      "sign": {
+        "wins": 3,
+        "ties": 9,
+        "losses": 0,
+        "n_effective": 3,
+        "p_value": 0.25
+      }
+    },
+    "b4_vs_b2_p05u_fair": {
+      "mean_imp": 0.063542,
+      "wilcox_p": 1.0,
+      "sign": {
+        "wins": 2,
+        "ties": 7,
+        "losses": 3,
+        "n_effective": 5,
+        "p_value": 1.0
+      }
+    },
+    "b3_vs_b2_p05u_fair": {
+      "mean_imp": 0.040625,
+      "wilcox_p": 0.78125,
+      "sign": {
+        "wins": 2,
+        "ties": 6,
+        "losses": 4,
+        "n_effective": 6,
+        "p_value": 0.6875
+      }
+    }
+  }
+}

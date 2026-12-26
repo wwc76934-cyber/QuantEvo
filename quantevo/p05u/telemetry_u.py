@@ -73,7 +73,7 @@ class BehavioralTelemetryTrackerU:
         for hname, pspec in candidate.level3_policies.items():
             for r in pspec.rules:
                 pr = self.parent_rule_map.get((hname, r.rule_id))
-                is_inh = (pr is not None and pr.condition == r.condition and pr.action == r.action)
+                is_inh = (pr is not None and pr.condition == r.condition and pr.action == r.action and pr.params == r.params)
                 if is_inh:
                     self.inherited_rule_count += 1
                 else:
@@ -128,7 +128,7 @@ class BehavioralTelemetryTrackerU:
                 rec.action_selected_count += 1
                 if action_applied:
                     rec.action_applied_count += 1
-                if behavior_changed_vs_parent:
+                if action_applied and behavior_changed_vs_parent:
                     rec.behavior_changed_count += 1
                 rec.intervention_cost_cny = round(rec.intervention_cost_cny + float(intervention_cost_cny), 6)
 
