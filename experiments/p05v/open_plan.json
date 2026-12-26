@@ -1,0 +1,38 @@
+{
+  "sha": "51e74058a4e73b6fc47ca101cb86edc347a11a7a582a412aa747dddf961045b6",
+  "plan": {
+    "cases": [
+      [
+        "沉寂后的流动性补偿",
+        "成交额近期相对过去一个月萎缩，是否预示随后补偿？以同期成交股数萎缩为竞争解释。",
+        "相对缩量越强，后续收益越高。若股数同样有效，金额特有机制缺乏证据。",
+        "-rolling_mean(amount,5)/rolling_mean(amount,22)",
+        "-rolling_mean(volume,5)/rolling_mean(volume,22)"
+      ],
+      [
+        "日内承接与隔夜跳空",
+        "近十二天日内收益相对隔夜收益的优势能否预测接下来一周收益？与单纯日内强势比较。",
+        "日内强于隔夜意味着持续买盘，单独日内收益可能已解释主要变化。",
+        "rolling_mean(hfq_close/hfq_open - hfq_open/lag(hfq_close,1),12)",
+        "rolling_mean(hfq_close/hfq_open-1,12)"
+      ],
+      [
+        "换手稳定与振幅稳定",
+        "低换手变异系数是否预示更高收益？用近十五天日内相对振幅的稳定性检验共同风险解释。",
+        "交易参与稳定意味着较低的抛售压力。振幅标准差低也可能反映同一风险。",
+        "-rolling_std(turn,15)/rolling_mean(turn,15)",
+        "-rolling_std((hfq_high-hfq_low)/hfq_open,15)"
+      ]
+    ],
+    "data": "1704c1bddcf528c9f92d77010de685e7045bc86841c0c30e544d37cadf2bdff0",
+    "outer": "neutral",
+    "direction": 1,
+    "rule": "no selection, T six gates plus countertest, compare signed IC descriptively",
+    "stages": [
+      "exploration",
+      "validation",
+      "sealed_holdout"
+    ],
+    "min_names": 40
+  }
+}
