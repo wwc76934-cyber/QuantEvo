@@ -428,6 +428,8 @@ class DeepSeekQClient:
             "stream": True,
             "stream_options": {"include_usage": True},
         }
+        if getattr(self, "json_mode", False):
+            payload["response_format"] = {"type": "json_object"}
         scan_outbound_egress(payload)
         resv = self.ledger.reserve(
             run_id=run_id,
