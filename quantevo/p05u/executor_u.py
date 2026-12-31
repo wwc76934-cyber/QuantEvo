@@ -849,6 +849,7 @@ class ResearchAgentU:
         open_holdout: bool = False,
         repeat_index: int = 0,
         role_prefix: str = "p05u_eval",
+        shortlist=None,
     ) -> dict[str, Any]:
         """Run ONE complete Inner-Loop research study under `PolicyDecisionExecutorU` & grade with `E_U-1.0`."""
         from pathlib import Path as _Path
@@ -1215,6 +1216,19 @@ class ResearchAgentU:
             }),
             reverse=True,
         )[:2]
+        if shortlist is not None:
+            # Explicit projection: no validation state, oracle or hidden task fields.
+            fields = ("mean_ic", "full_ic", "full_ctrl_t10")
+            public = [dict(experiment_id=n.experiment_id, parent_id=n.parent_id,
+                           formula_main=n.formula_main, formula_challenge=n.formula_challenge,
+                           hypothesis=n.hypothesis, main_result={k: n.main_result.get(k) for k in fields},
+                           backtest_result={"excess_1x": (n.backtest_result or {}).get("excess_1x")})
+                      for n in tree.nodes]
+            ids = shortlist(task["question"], public)
+            by_id = {n.experiment_id: n for n in tree.nodes}
+            if len(set(ids)) != len(ids) or len(ids) != len(top_nodes) or not set(ids) <= by_id.keys():
+                raise ValueError("invalid shortlist")
+            top_nodes = [by_id[key] for key in ids]
         val_records: dict[str, dict[str, Any]] = {}
         for cn in top_nodes:
             ct_m = tree.node_countertest_meta.get(cn.experiment_id, {"purpose": "competition", "expected": "positive"})
