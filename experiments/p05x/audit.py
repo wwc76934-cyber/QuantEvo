@@ -44,8 +44,15 @@ def audit():
                 t["state"]=="uncertain_interrupted" and t["charged_micro"]==t["reserved_micro"])
         requests.setdefault(t["run_id"],[]).append(t)
     for uid,items in requests.items():
-        b,(resp,cost) = checked(home/"calls"/(hash_value(uid)+".json"))
-        assert b["uid"]==uid and b["protocol"]==sha and items[-1]["state"]=="settled"
+        if uid.startswith("v-"+sha[:12]+"-"):
+            folder = home
+        else:
+            assert items[0]["chain_id"].startswith("probe_")
+            folders = list(home.parent.glob(uid.split("-")[1]+"*"))
+            assert len(folders)==1
+            folder = folders[0]
+        b,(resp,cost) = checked(folder/"calls"/(hash_value(uid)+".json"))
+        assert b["uid"]==uid and b["protocol"]==folder.name and items[-1]["state"]=="settled"
         assert all(t["chain_id"]==b["chain"] and t["role"]==b["role"] for t in items)
         assert sum(t["charged_micro"] for t in items)==round(cost*1e6)
         assert resp["settlement"]["attempt_index"]==len(items)

@@ -19,7 +19,7 @@ from quantevo.p05v.evaluation import grade
 from quantevo.p05w.agent import Engine, assess_pair, review_discovery
 from quantevo.p05w.decision import mode, Candidate, decide
 from .tasks import TASKS
-from .calibration import calibrate
+from .calibration import calibrate,fixtures,independent_cases
 from .correction import repair
 from .review import strict,VERSION
 from .stats import summarize,classify
@@ -238,7 +238,9 @@ def run_live(phase):
     home.mkdir(parents=True,exist_ok=True)
     with closing(sqlite3.connect(LAB/"live.lock", timeout=0)) as lock:
         lock.execute("BEGIN EXCLUSIVE")
-        u.pin_u(LAB/"protocol.json",dict(sha=sha))
+        if (LAB/"study_protocol.json").exists():
+            u.pin_u(LAB/"study_protocol.json",dict(sha=sha))
+        u.pin_u(home/"protocol.json",dict(sha=sha))
         def charges(rid):
             with closing(sqlite3.connect(ledger.db_path)) as db:
                 return db.execute("select count(*),coalesce(sum(charged_micro),0) from tickets where chain_id=?",(rid,)).fetchone()
@@ -264,8 +266,9 @@ def run_live(phase):
         if phase=="probe":
             return dict(passed=pre["passed"],metrics=pre["metrics"],ledger=ledger.summary())
         if not pre["passed"] or any(r["outcome"]!=("PASS" if r["good"] else "SEMANTIC_REJECTED")
-                                    for r in pre["rows"]) or len(pre["rows"])!=21:
+                                    for r in pre["rows"]) or len(pre["rows"])!=len(fixtures())+len(independent_cases())+3:
             raise RuntimeError("independent calibration failed")
+        u.pin_u(LAB/"study_protocol.json",dict(sha=sha))
         u.pin_u(home/"acceptance.json",dict(protocol=sha,probe=digest(probe)))
         protected("repair",lambda:u.checkpoint_u(home/"repairs.json",bind,lambda:repair(remote.send)))
         engine = Engine(vault_dir=home/"vault",repo_root=ROOT)
@@ -313,7 +316,7 @@ if __name__=="__main__":
     parser.add_argument("phase",choices=["register","probe","study"])
     action = parser.parse_args().phase
     if action=="register":
-        if (LAB/"protocol.json").exists():
+        if (LAB/"study_protocol.json").exists():
             raise RuntimeError("already locked")
         sha,reg = registered(plan())
         u._write_json(OUT/"registration.json",reg)

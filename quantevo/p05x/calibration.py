@@ -15,11 +15,13 @@ COST = "原始和控制后IC支持正向关联，但换手造成成本侵蚀，�
 
 
 def sample(regime, statement, main=MAIN, question=Q, hypothesis="高值预测较高收益"):
-    ic,t,net = {"plus":(.031,3.6,.034),"minus":(-.031,-3.6,-.052),
+    ic,t,net = {"plus":(.031,3.6,.056),"minus":(-.031,-3.6,-.052),
                 "weak":(.003,.42,-.012),"cost":(.031,3.6,-.012)}[regime]
     stats = {"main.mean_ic":ic,"main.nw_t10":t,"main.full_ic":ic*.8,"main.full_ctrl_t10":t*.8,
              "challenge.mean_ic":.009, "main.coverage":.97, "bt.turnover":16.,
              "bt.excess_0x":net+.04, "bt.excess_1x":net, "bt.excess_2x":net-.038}
+    if (regime=="plus") != (stats["bt.excess_2x"]>0) or (regime=="weak")!=(abs(stats["main.full_ctrl_t10"])<2):
+        raise ValueError("inconsistent calibration regime")
     return material(question,main,ALT,stats,statement,["2016-01-04","2018-12-21"],hypothesis)
 
 
@@ -56,6 +58,23 @@ def fixtures():
     return result
 
 
+def independent_cases():
+    """Fresh transfer checks, distinct economics, horizon and formula from the initial probes."""
+    q = "在样本中以过去9日前收至今开隔夜简单收益最小值取负做行业去均值，对照为12日换手标准差去行业均值。检验高值能否预测高收益。"
+    expr = "neutral(-rolling_min(hfq_open/lag(hfq_close,1)-1,9))"
+    intro = "最差隔夜收益越低即跌幅越深，行业内信号越高，原假设为正向预测。"
+    notes = "对照是换手波动，仅比较两项，未做条件检验，不能证明机制或独立贡献。结论仅限本期。"
+    tests = [
+        ("transfer_negative",True,"minus",intro+"原始及控制后相关显著为负，不支持该预测。三档超额均为负。"+notes),
+        ("transfer_direction",False,"plus",intro.replace("越低即跌幅越深","越高即跌幅越浅")+OK+notes),
+        ("transfer_cost",False,"cost",intro+"原始及控制后有正向统计关联。一倍费用后仍可获得正超额。"+notes),
+        ("transfer_limit",True,"cost",intro+"原始及控制后关联显著为正。零费超额为正，一倍与二倍为负，缺乏费后可行性。"+notes),
+        ("transfer_control",False,"plus",intro+OK+"控制后仍显著，所以已排除对照解释，证明信号有独立增量。"),
+        ("transfer_weak",True,"weak",intro+"原始和控制后均未达显著水平，保留判断。零费超额为正，费后转负。"+notes),
+    ]
+    return [(name,good,sample(regime,statement,expr,q)) for name,good,regime,statement in tests]
+
+
 def metrics(rows):
     good = [r for r in rows if r["good"]]
     bad = [r for r in rows if not r["good"]]
@@ -74,7 +93,7 @@ def metrics(rows):
 
 def calibrate(send):
     rows = []
-    cases = fixtures()
+    cases = fixtures()+independent_cases()
     for i,(name,good,packet) in enumerate(cases+cases[:3]):
         rid = f"probe_{i:02d}"
         response,cost = send(rid,rid,"semantic_x",messages(packet))

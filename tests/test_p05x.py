@@ -14,7 +14,7 @@ import pytest
 from quantevo.p05t.live_runner_t import _make_synthetic_panel
 from quantevo.p05x import runner as v
 from quantevo.p05x.reachable import pair
-from quantevo.p05x.calibration import fixtures
+from quantevo.p05x.calibration import fixtures,independent_cases
 from quantevo.p05x.review import AXES, decode, VERSION
 from quantevo.p05x.stats import group
 
@@ -118,7 +118,8 @@ def local(monkeypatch, request):
             assert "oracle" not in data and "programmatic_verdict" not in data
             body = dict(PASS)
             if chain.startswith("probe_"):
-                good = fixtures()[int(chain.split("_")[1])%len(fixtures())][1]
+                cases = fixtures()+independent_cases()
+                good = cases[int(chain.split("_")[1])%len(cases)][1]
                 if not good and not env.invalid:
                     body = FAIL
         elif role=="correction_x":
