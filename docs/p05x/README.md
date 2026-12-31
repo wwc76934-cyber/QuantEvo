@@ -61,9 +61,9 @@ python -m quantevo.p05x.reachable
 python -m quantevo.p05x.correction
 python -m quantevo.p05x.recompute
 python -m pytest -q tests/test_p05x.py
-python -m quantevo.p05x.runner register
+python -m experiments.p05x.audit
 ```
 
-启动锁定后不要重新登记。仅在 X 独立预算授权且账号确认后，设置 QUANTEVO_SECRET_ENV、P05X_AUTHORIZED 与 P05X_ACCOUNT_READY，依次运行 `python -m quantevo.p05x.runner probe` 和 `python -m quantevo.p05x.runner study`。完整结果用 `python -m experiments.p05x.audit` 对账导出。云端调用、报告、树、留出与票据均在本机隔离保存。恢复按问题、分组、协议和父版绑定。历史 W 复核请用原始 W 工作区，因为模型客户端源码已增加可选 JSON 模式。
+上面最后一项要求原始实验档案，只复核和导出，不重新打开留出。新的空工作区在首轮登记时才可用 `python -m quantevo.p05x.runner register`，启动锁定后不要重新登记。仅在 X 独立预算授权且账号确认后，设置 QUANTEVO_SECRET_ENV、P05X_AUTHORIZED 与 P05X_ACCOUNT_READY，依次运行 `python -m quantevo.p05x.runner probe` 和 `python -m quantevo.p05x.runner study`。本次 x09 后使用 `python -m experiments.p05x.paced` 继续，缩减请求频率，保持相同冻结逻辑。云端调用、报告、树、留出与票据均在本机隔离保存。恢复按问题、分组、协议和父版绑定。历史 W 复核请用原始 W 工作区，因为模型客户端源码已增加可选 JSON 模式。
 
-[开发样本独立复算](../../experiments/p05x/development.json) 使用 13 日量比乘日内振幅的均值与未乘量比的对照，在验证时间段逐日按动态成员、交易和行业共同样本计算。独立 Pandas 因子对照数值 Oracle，未来收益用 t+1 开至 t+6 开，按日并列平均秩相关。独立向量持仓代码按实际可买可卖、锁仓、冲击费用档和基准净值重新记账。711 天平均 RankIC −0.04802336，原值 −0.04802。零、一、二倍费后超额约 −4.17%、−8.30%、−12.25%，换手 14.70885。只作计算回归，未计模型交付。
+[开发样本独立复算](../../experiments/p05x/development.json) 使用 13 日量比乘日内振幅的均值与未乘量比的对照，在验证时间段逐日按动态成员、交易和行业共同样本计算。独立 Pandas 因子对照数值 Oracle，未来收益用 t+1 开至 t+6 开，按日并列平均秩相关。独立向量持仓代码按实际可买可卖、锁仓、冲击费用档和基准净值重新记账。711 天平均 RankIC −0.04802336，原值 −0.04802。零、一、二倍费用下超额约 −4.17%、−8.30%、−12.25%，换手 14.70885。只作计算回归，未计模型交付。
