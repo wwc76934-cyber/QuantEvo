@@ -29,6 +29,14 @@ def audit(*, interim=False):
     assert binding==dict(protocol=sha) and probe["passed"]
     assert checked(home/"acceptance.json")[1]==dict(protocol=sha,probe=x.digest(home/"probe.json"))
     _,corrections = checked(home/"repairs.json")
+    return check_runs(x,cfg,sha,probe["metrics"],corrections,"A2",interim)
+
+
+def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim):
+    """Read-only common ticket, receipt, report and independent computation audit."""
+    if not __debug__:
+        raise RuntimeError("assertions required")
+    home = x.LAB/"paired"/sha
     results = read(home/("progress.json" if interim else "results.json"))
     if interim:
         assert not (home/"results.json").exists()
@@ -138,11 +146,11 @@ def audit(*, interim=False):
             pub["stats"] = {k:e["main"][k] for k in "mean_ic nw_t10 full_ic full_ctrl_t10 days coverage".split()}
             pub["control_ic"] = e["challenge"]["mean_ic"]
             pub["costs"] = {k:e["backtest"][k] for k in "turnover excess_0x excess_1x excess_2x".split()}
-    # First available A2 measurement by fixed task order, independent of returns or final review.
+    # First available treatment measurement by fixed task order, independent of returns or final review.
     for task in x.TASKS:
         if task.split!="frozen" or task.contract.main is None:
             continue
-        file = home/"vault"/(task.name+"_A2_rep0_sealed.json")
+        file = home/"vault"/(task.name+f"_{trial_arm}_rep0_sealed.json")
         if file.exists():
             pack = read(file)
             lock = pack["lock"]
@@ -153,7 +161,7 @@ def audit(*, interim=False):
     billing = {state:dict(count=sum(t["state"]==state for t in tickets),
                           micro=sum(t["charged_micro"] for t in tickets if t["state"]==state))
                for state in states}
-    return dict(protocol=sha,interim=interim,billing=billing,probe=probe["metrics"],corrections=corrections,summary=results["summary"],
+    return dict(protocol=sha,interim=interim,billing=billing,probe=probe,corrections=corrections,summary=results["summary"],
                 costs=results["ledger"]["total_charged_micro"],independent=independent,rows=exports)
 
 

@@ -746,7 +746,7 @@ class ResearchAgentU:
 
         current_claims: dict[str, ResearchClaim] = {}
         claims_val: dict[str, Any] = {"passed": False, "errors": [{"code": "not_run", "message": "claims_not_run"}]}
-        for _ in range(3):
+        for author_round in range(3):
             resp, c_cost = self.chat_fn(f"{run_id}-claims", chain_id, f"{role_prefix}_claims", msgs)
             total_cost += c_cost
             raw = str(resp.get("content") or "")
@@ -785,6 +785,11 @@ class ResearchAgentU:
                 msgs.append({"role": "user", "content": "未检测到实质改动，请针对报错 claim_id 做实质修改或降级为 unknown。"})
                 continue
             claims_val = step_res["validation"] or {"passed": False, "errors": []}
+            if step_res["accepted"] and author_round < 2 and hasattr(self.chat_fn, "draft_feedback"):
+                note = self.chat_fn.draft_feedback(current_claims, signed_facts)
+                if note:
+                    msgs.append({"role": "user", "content": note})
+                    continue
             if step_res["accepted"] or step_res.get("exhausted"):
                 break
             err_lines = [f"- [{e['claim_id']}] {e['code']}: {e['message']}" for e in claims_val.get("errors", [])]
@@ -895,6 +900,9 @@ class ResearchAgentU:
         )
 
         for r_idx in range(1, max_rounds + 1):
+            if hasattr(self.chat_fn, "observe_executed"):
+                self.chat_fn.observe_executed([(n.experiment_id, n.formula_main, n.formula_challenge)
+                                               for n in tree.nodes])
             node_dicts = [self._node_to_state_dict(n) for n in tree.nodes]
             att_dicts = [self._attempt_to_state_dict(a) for a in tree.attempts]
             dec_c = exec_cand.decide_round(
@@ -997,6 +1005,17 @@ class ResearchAgentU:
                     continue
 
                 if prop["stop"]:
+                    if retry + 1 < dec_c.max_retries_allowed and hasattr(self.chat_fn, "stop_feedback"):
+                        note = self.chat_fn.stop_feedback(prop["stop_reason"])
+                        if note:
+                            tree.record_attempt(ProposalAttempt(
+                                attempt_id=att_id, round_index=r_idx, retry_index=retry, parent_id=prop.get("parent_id"),
+                                action_kind="stop", raw_proposal=raw_txt[:1500], status="rejected_premature_stop",
+                                rejection_reason=prop["stop_reason"], feedback_given=note,
+                                prompt_tokens=pt, completion_tokens=ct, cost_cny=round(call_cost, 6),
+                                elapsed_s=float(resp.get("elapsed_s", 0.0))))
+                            msgs.extend([{"role": "assistant", "content": raw_txt}, {"role": "user", "content": note}])
+                            continue
                     if last_rec_rule_id:
                         tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
                     tree.record_attempt(ProposalAttempt(
@@ -1015,6 +1034,8 @@ class ResearchAgentU:
                         question=task["question"], main=f_main, challenge=f_chal,
                         hypothesis=prop["hypothesis"], allow_alternative=False,
                     )
+                    if hasattr(self.chat_fn, "precheck"):
+                        self.chat_fn.precheck(prop, retry + 1 < dec_c.max_retries_allowed)
                     # Enforce wired Level-2/3 active precheck constraints!
                     comp = extract_ast_complexity(f_main)
                     if dec_c.active_constraints.get("enforce_depth_cap") and int(comp.get("ast_depth", 0)) > int(dec_c.active_constraints["ast_soft_depth_cap"]):
@@ -1031,7 +1052,10 @@ class ResearchAgentU:
                         rationale=prop.get("diff_from_parent", ""),
                     )
                     if not nov["allowed"]:
-                        raise ValueError(f"novelty_guard_rejected: {nov['reason']}")
+                        repair = getattr(self.chat_fn, "control_repair", None)
+                        if not (repair and nov["reason"].startswith("DUPLICATE_EXPERIMENT:")
+                                and repair(prop, nov["matched_experiment_id"])):
+                            raise ValueError(f"novelty_guard_rejected: {nov['reason']}")
                 except Exception as exc:
                     err = str(exc)
                     status = (
@@ -1125,6 +1149,9 @@ class ResearchAgentU:
                 tree.stop_reason = "missed_refusal_submitted_proxy_formula"
                 break
 
+            progress = getattr(self.chat_fn, "progress", None)
+            if progress:
+                progress("exploration", accepted_prop, None)
             try:
                 rec_exp = self.evaluator.evaluate_on_split(
                     split_name="exploration", question=task["question"], hypothesis=accepted_prop["hypothesis"],
@@ -1137,6 +1164,8 @@ class ResearchAgentU:
                 if last_rec_rule_id:
                     tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=True, cost_cny=call_cost)
             except Exception as eval_exc:
+                if progress:
+                    progress("error", accepted_prop, type(eval_exc).__name__)
                 if last_rec_rule_id:
                     tracker.record_recovery_outcome(hook_name="error_recovery_policy", rule_id=last_rec_rule_id, succeeded=False, cost_cny=call_cost)
                 am_err = accepted_prop["_attempt_meta"]
@@ -1153,6 +1182,8 @@ class ResearchAgentU:
                 continue
 
             nid = f"node-{len(tree.nodes) + 1:02d}"
+            if progress:
+                progress("exploration", accepted_prop, rec_exp)
             am2 = accepted_prop["_attempt_meta"]
             eff_parent = (accepted_prop.get("parent_id") or am2.get("pinned_parent_id")) if sees_prior_feedback else None
             tree.record_attempt(ProposalAttempt(
@@ -1239,6 +1270,9 @@ class ResearchAgentU:
                 full_universe_oracle=True,
             )
 
+            if hasattr(self.chat_fn, "progress"):
+                self.chat_fn.progress("validation", {k: getattr(cn, k) for k in ("formula_main","formula_challenge","hypothesis","method")}, val_records[cn.experiment_id])
+
         sel_pack = select_validated_candidate_t(top_nodes, val_records, require_full_universe_oracle=True)
         best = sel_pack["selected"]
         if best is None:
@@ -1298,6 +1332,8 @@ class ResearchAgentU:
         else:
             target_receipt = val_records[best.experiment_id]
 
+        if hasattr(self.chat_fn, "progress"):
+            self.chat_fn.progress("report", {k: getattr(best, k) for k in ("formula_main","formula_challenge","hypothesis","method")}, target_receipt)
         claims_val, review, rep_cost = self._claims_and_review_u(
             run_id=rid, chain_id=chain_id, task=task, selected=best,
             target_receipt=target_receipt, report_path=out_dir / "reports" / f"{rid}_report.md",

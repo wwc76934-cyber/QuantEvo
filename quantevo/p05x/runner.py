@@ -89,9 +89,10 @@ class Remote(Transport):
         return resp,cost
 
 
-def execute(task, arm, send, engine, home, sha):
+def execute(task, arm, send, engine, home, sha, *, chat_type=Chat, use_planner=None):
     parent = u.build_generation0_baselines_u()["B2_HumanR1"]
     upgraded = arm != "A0"
+    planned = arm == "A2" if use_planner is None else use_planner
     bind = dict(task=u.canonical_hash(asdict(task)), protocol=sha, arm=arm, parent=parent.spec_sha256())
     rid = f"{task.name}_{arm}_rep0"
     work = home / rid
@@ -103,7 +104,7 @@ def execute(task, arm, send, engine, home, sha):
 
     def run():
         engine.begin(task, upgraded)
-        chat = Chat(send,task.question,upgraded,report)
+        chat = chat_type(send,task.question,upgraded,report)
         agent = u.ResearchAgentU(chat_fn=chat, evaluator=engine, lesson_store=u.FrozenResearchLessonStoreU(),
                                  protocol_sha256=sha)
         evidence = None
@@ -111,7 +112,7 @@ def execute(task, arm, send, engine, home, sha):
             record = agent.run_task(task=task.public(), harness=parent, parent_for_telemetry=parent,
                                     arm_name=arm, output_dir=work, max_rounds=3, sees_prior_feedback=True,
                                     open_holdout=frozen, repeat_index=0, role_prefix="live_x",
-                                    shortlist=chat.shortlist if arm == "A2" else None)
+                                    shortlist=chat.shortlist if planned else None)
             if record.get("selected_experiment_id"):
                 pair = record["selected_formula_main"], record["selected_formula_challenge"]
                 if frozen:
@@ -128,7 +129,7 @@ def execute(task, arm, send, engine, home, sha):
             result = grade(task, engine, record, log, chat, evidence, text)
             items = [Candidate.from_node(n) for n in log["nodes"]]
             choices = {s: decide(chat.public_question, items, s)[0] for s in ("S0", "S1", "S2")}
-            strategy = "S2" if arm == "A2" else "S0"
+            strategy = "S2" if planned else "S0"
             chosen = choices[strategy]
             if len(chosen) != len(engine.observed):
                 raise RuntimeError("shortlist drift")
@@ -172,6 +173,10 @@ def execute(task, arm, send, engine, home, sha):
             result["delivered"] = result["outcome"]=="DELIVERED"
             result["repaired"] = (bool(items) and judgments[items[0].key]!=MATCH and result["generated"])
             result["schema_steps"] = audit_record["steps"] if audit_record else []
+            if hasattr(chat, "interventions"):
+                result["interventions"] = chat.interventions
+            if hasattr(chat, "journal"):
+                u._write_json(work/"journal.json",chat.journal)
             result["interface_errors"] = chat.trace
             if chat.trace and not items and not result["correct_refusal"]:
                 result.update(outcome="EVAL_ERROR",stage="model_interface",reason="invalid_author_output",
@@ -186,6 +191,8 @@ def execute(task, arm, send, engine, home, sha):
         if vault.exists() and not frozen:
             raise RuntimeError("unexpected holdout")
         files = [tree, report, vault, work / "research.json"]
+        if (work/"journal.json").exists():
+            files.append(work/"journal.json")
         return dict(task=task.name, split=task.split, mode=mode(task.question), arm=arm, answerable=not task.contract.missing,
                     artifacts={str(p.relative_to(home)): digest(p) for p in files if p.exists()}, **result)
 
