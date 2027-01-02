@@ -1,5 +1,7 @@
 # P05-Y 研究状态、纠错与跨任务经验
 
+**[正式结果与复盘](RESULTS.md) · [真实案例和研究报告](CASES.md)**
+
 [独立验收 X](X_AUDIT.md) · [调研与决策](DESIGN.md) · [实验清单](../../experiments/p05y/registration.json) · [经验候选和反例](../../experiments/p05y/memory.json)
 
 基线为 a8b97599561951e28f4f9e0a74bb521bed20a103。Y 使用新分支 codex/p05y-experience-learning。旧分支的 33 场草案从未收费运行，不纳入 E_Y-1.0。H0、留出规则和 X1.2 独立审核保持冻结。只检验固定经验快照，不启动在线学习或 RSI。

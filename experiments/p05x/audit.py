@@ -32,7 +32,7 @@ def audit(*, interim=False):
     return check_runs(x,cfg,sha,probe["metrics"],corrections,"A2",interim)
 
 
-def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim):
+def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim,*,interruption=None):
     """Read-only common ticket, receipt, report and independent computation audit."""
     if not __debug__:
         raise RuntimeError("assertions required")
@@ -44,6 +44,8 @@ def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim):
     rows = results["rows"]
     if interim:
         for r in rows:
+            if interruption and r==interruption:
+                continue
             if r["outcome"]=="TRANSPORT_ERROR" and "failed_uid" not in r:
                 saved = home/(r["task"]+"_"+r["arm"]+"_rep0")/"completed.json"
                 _,record = checked(saved)
@@ -60,9 +62,15 @@ def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim):
         assert t["model"]==x.MODEL and not t["enable_thinking"] and not t["reasoning_tokens"]
         assert (t["state"]=="settled" and t["observed_model"]==x.MODEL or
                 t["state"]=="rejected_http_429" and t["charged_micro"]==0 or
+                interruption and t["state"]=="uncertain_http_402" and t["charged_micro"]==t["reserved_micro"] or
                 t["state"]=="uncertain_interrupted" and t["charged_micro"]==t["reserved_micro"])
         requests.setdefault(t["run_id"],[]).append(t)
     for uid,items in requests.items():
+        if interruption and items[-1]["state"]=="uncertain_http_402":
+            assert len(items)==1 and items[0]["chain_id"]==interruption["task"]+"_"+interruption["arm"]+"_rep0"
+            assert items[0]["role"]=="live_x_propose" and items[0]["attempt_index"]==1
+            assert not (home/"calls"/(hash_value(uid)+".json")).exists()
+            continue
         if items[-1]["state"]=="rejected_http_429":
             assert len(items)==3 and all(t["state"]=="rejected_http_429" for t in items)
             assert any(row.get("failed_uid")==uid and row["outcome"]=="TRANSPORT_ERROR" for row in rows)
@@ -90,6 +98,13 @@ def check_runs(x,cfg,sha,probe,corrections,trial_arm,interim):
         work = home/rid
         if interim and row["outcome"]=="NOT_STARTED":
             exports.append(row)
+            continue
+        if interruption and row==interruption:
+            local=[t for t in tickets if t["chain_id"]==rid]
+            assert len(local)==row["calls"] and sum(t["charged_micro"] for t in local)==row["micro"]
+            assert local[-1]["state"]=="uncertain_http_402" and not (work/"completed.json").exists()
+            assert not (home/"vault"/(rid+"_sealed.json")).exists()
+            exports.append(dict(row,tickets=[dict(role=t["role"],state=t["state"],micro=t["charged_micro"]) for t in local]))
             continue
         binding,original = checked(work/"completed.json")
         assert binding==dict(task=cfg["tasks"][task.name],protocol=sha,arm=arm,parent=cfg["parent"])
