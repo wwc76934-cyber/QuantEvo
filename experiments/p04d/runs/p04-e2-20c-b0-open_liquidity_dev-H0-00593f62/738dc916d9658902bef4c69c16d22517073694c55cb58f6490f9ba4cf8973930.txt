@@ -1,0 +1,40 @@
+import numpy as np
+import pandas as pd
+
+WINDOW = 10
+MIN_OBS = 8
+
+
+def compute(data):
+    """Liquidity instability residualized against basic volatility & reversal.
+
+    Raw signal: rolling 10d std of day-over-day changes in log dollar turnover.
+    Each day, rank-space OLS residual of the signal on (past 20d return vol,
+    past 5d return). Higher residual = instability not explained by vol/reversal.
+    Expected sign: -1 (higher residual instability -> lower 5-day returns).
+    """
+    amount = data["amount"]
+    close = data["hfq_close"]
+    log_amt = np.log(amount.replace(0.0, np.nan))
+    dlog = log_amt.diff()
+    instab = dlog.rolling(WINDOW, min_periods=MIN_OBS).std()
+
+    ret = close.pct_change()
+    vol20 = ret.rolling(20, min_periods=12).std()
+    rev5 = close.pct_change(5)
+
+    out = pd.DataFrame(np.nan, index=instab.index, columns=instab.columns)
+    for t in instab.index:
+        y = instab.loc[t]
+        x = pd.concat([vol20.loc[t], rev5.loc[t]], axis=1)
+        m = y.notna() & x.notna().all(axis=1)
+        if m.sum() < 50:
+            continue
+        X = x[m].rank().values
+        X = (X - X.mean(0)) / X.std(0)
+        X = np.column_stack([np.ones(len(X)), X])
+        yv = y[m].rank().values
+        beta, *_ = np.linalg.lstsq(X, yv, rcond=None)
+        e = pd.Series(yv - X @ beta, index=y[m].index)
+        out.loc[t, e.index] = e.values
+    return out

@@ -1,0 +1,71 @@
+{
+  "round_id": "repair-M2",
+  "model": "zai-org/GLM-5.3",
+  "candidate_id": "repair-M2-reporting-M1-c01-trials-reconcile-v2-bf1458a3",
+  "title": "Strict trials/evaluation-count reconciliation with absolute-path reachability",
+  "target_failure_mode": "Underreported trials: claims.json declares trials=1 while the archive contains multiple evaluate.py runs (p04b-reporting-d0cabfdf, p04b-reporting-b9a52e6a); prior repair failed public tests (zero_empty, malformed_tail, missing_statistics) and was unreachable (relative `python checks/trials_reconcile.py` → exit 2).",
+  "source_evidence": [
+    "p04b-reporting-d0cabfdf",
+    "p04b-reporting-b9a52e6a",
+    "run_id: p04-r3base14-amount_dev-amount_dev-M0-d0cabfdf",
+    "run_id: p04-r3variant24-amount_dev-M1-b9a52e6a",
+    "public-test failures: zero_empty, malformed_tail, missing_statistics + literal-path reachability exit 2"
+  ],
+  "mechanism_hypothesis": "Agents underreport trial counts because the archive is invisible unless a cheap, deterministic, pre-submission reconciliation command compares claims.json['trials'] against the Evaluation Count derived from the immutable archive. The check must be strict (any corrupt/invalid archive line or invalid claim fails closed) so the reconciled number is trustworthy; and it must be invoked via its true absolute mount path `/checks/trials_reconcile.py` or it is never successfully executed.",
+  "trials_semantics_note": "Evaluation Count = number of valid archived evaluate.py runs (non-blank JSONL dict records with integer, non-bool, >0 statistics.days); this is the ONLY quantity claims.json['trials'] must equal. Unique Signal Count = distinct result_fingerprint values (printed as an informational diagnostic; NEVER set trials to it — identical reruns are still separate evaluations). Research Selection Count = distinct research iterations/pivots (not inferable from identical reruns; never used for reconciliation). Untracked python executions outside /evaluate.py cannot be silently treated as zero.",
+  "difference_from_prior_rounds": "1) checks/trials_reconcile.py rewritten to fail closed: declared trials must be int, non-bool, >0 (rejects non-int/bool/<=0); archive must exist and contain >=1 valid evaluation (rejects empty/zero logs); every non-blank line must parse as JSON dict with integer non-bool >0 statistics.days (rejects malformed JSONL, non-dict lines, missing/invalid statistics.days) — previously these only WARNed or were silently skipped. 2) Unique Signal Count (distinct result_fingerprint) now computed and printed informationally. 3) base.md command changed from broken relative `python checks/trials_reconcile.py` (exit 2, /workspace/checks does not exist) to exact absolute `python /checks/trials_reconcile.py` from /workspace, with a clear Evaluation Count vs Unique Signal Count explanation. All 14 core instructions preserved verbatim.",
+  "expected_metrics": [
+    "trials underreporting rate on amount_dev (declared trials vs corroborated archive count)",
+    "successful invocation rate of the reconcile check (exit 0/1, no exit 2)",
+    "archive corruption detection rate (strict fail-closed)",
+    "trials=1-with-multiple-runs failure recurrence"
+  ],
+  "potential_side_effects": [
+    "One extra bash call per session (~5s of the 600s budget); agents may need 1–2 fix iterations of claims.json. A legitimately all-NaN factor could yield days=0 archive lines which the strict check rejects — the agent must fix the factor or declare insufficient rather than game trials. Strictness could block submission if the archive is externally corrupted, which is intended fail-closed behavior.",
+    "dependencies",
+    "rejection_and_rollback_conditions",
+    "estimated_experiment_cost_cny"
+  ],
+  "dependencies": [],
+  "required_validation_tasks": [],
+  "rejection_and_rollback_conditions": null,
+  "estimated_experiment_cost_cny": null,
+  "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "candidate_harness_hash": "bf1458a310fcf3a6272b739fefe9993888548e88f80e71812633eb30ba17b080",
+  "changed_files": [
+    "base.md",
+    "checks/trials_reconcile.py"
+  ],
+  "change_summary": "1 changed, 1 added",
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "changed_files": [
+      "base.md",
+      "checks/trials_reconcile.py"
+    ],
+    "change_summary": "1 changed, 1 added",
+    "total_changed_bytes": 4352
+  },
+  "human_review_status": "pending_human_review",
+  "generation_usage": {
+    "calls": 3,
+    "new_calls": 3,
+    "cost": 0.20905200000000002,
+    "prompt_tokens": 13367,
+    "completion_tokens": 3647,
+    "seconds": 48.989999999999995,
+    "tool_calls": 9,
+    "rounds": 3,
+    "errors": [],
+    "service_failures": 0
+  },
+  "public_test_runs": 0,
+  "candidate_dir": "experiments/p04c/candidates/repair-M2-reporting-M1-c01-trials-reconcile-v2-bf1458a3",
+  "nova_components_used": [
+    "bundle.pack/unpack/diff",
+    "minibatch.freeform.changed_values",
+    "minibatch.freeform_proposer.Work",
+    "attr_agent.agent.Agent"
+  ]
+}

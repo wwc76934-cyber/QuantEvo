@@ -1,0 +1,56 @@
+{
+  "case": "p6",
+  "arm": "K",
+  "plan": "Only active. Standardize volume in current finite active cross section, population standard deviation. If SD is missing or at most 1e-8 return missing for entire row.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['volume'].where(m)\n    sd=x.std(axis=1,ddof=1)\n    return x.sub(x.mean(axis=1),axis=0).div(sd.clip(lower=1e-8),axis=0)\n",
+  "initial": {
+    "executable": true,
+    "verified": false,
+    "error": "formula or valid sample differs from specification"
+  },
+  "commitment": "f9d389ffc5778fb764de862f65edcd16f5f38f888e6b52a05e11ef39eac11e22",
+  "steps": [
+    {
+      "ticket": "pair-p6-K-1",
+      "answer": "351d88a0a8105115b3afb6682cc5aeebb8c4b019ce922b583ef8aabc18d99d71",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: original used sample SD (ddof=1) and clipped SD instead of returning NaN when SD is missing or <= 1e-8.\n    m = (d['tradable'] == 1) & (d['in_csi500'] == 1)\n    x = d['volume'].where(m)\n    sd = x.std(axis=1, ddof=0)\n    mean = x.mean(axis=1)\n    z = x.sub(mean, axis=0).div(sd, axis=0)\n    z = z.where(sd.notna() & (sd > 1e-8), np.nan)\n    return z.astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,7 +1,12 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['volume'].where(m)",
+        "-    sd=x.std(axis=1,ddof=1)",
+        "-    return x.sub(x.mean(axis=1),axis=0).div(sd.clip(lower=1e-8),axis=0)",
+        "+    # Root cause: original used sample SD (ddof=1) and clipped SD instead of returning NaN when SD is missing or <= 1e-8.",
+        "+    m = (d['tradable'] == 1) & (d['in_csi500'] == 1)",
+        "+    x = d['volume'].where(m)",
+        "+    sd = x.std(axis=1, ddof=0)",
+        "+    mean = x.mean(axis=1)",
+        "+    z = x.sub(mean, axis=0).div(sd, axis=0)",
+        "+    z = z.where(sd.notna() & (sd > 1e-8), np.nan)",
+        "+    return z.astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: original used sample SD (ddof=1) and clipped SD instead of returning NaN when SD is missing or <= 1e-8."
+      ],
+      "observed": "formula or valid sample differs from specification",
+      "seconds": 4.907,
+      "usage": 455,
+      "micro": 1918,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1918
+}

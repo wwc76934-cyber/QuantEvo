@@ -1,0 +1,291 @@
+{
+  "evaluator_version": "E_T-1.0",
+  "harness_id": "G2-01-error_triage_and_complexity_gate",
+  "harness_spec_sha256": "6bf9388d35f845b5ff47c2a3",
+  "provenance": "MODEL_GENERATED",
+  "task_id": "eval_t02_price_acceleration_curvature",
+  "capability_category": "independent_factor_research",
+  "selected_experiment_id": "node-03",
+  "selected_formula_main": "neutral(rolling_mean(safe_div(delta(ret(hfq_close, 20), 20), rolling_std(ret(hfq_close, 1), 20)), 10))",
+  "selected_formula_challenge": "rank(ret(hfq_close, 20))",
+  "selected_ast_complexity": {
+    "valid_syntax": true,
+    "ast_depth": 7,
+    "ast_nodes": 16,
+    "operator_count": 7,
+    "conditional_branches": 0,
+    "free_numeric_params": 4,
+    "nested_rolling_depth": 3,
+    "redundant_zero_mult": false,
+    "cross_section_ops": 1
+  },
+  "stop_reason": "三轮探索（node-01/02/03）已充分证伪该假设：二阶加速度信号在剥离一阶动量与短期反转后无独立预测价值（full_IC 分别为 -0.00019、-0.01841、-0.01497，均未通过全控制残差检验），且方向为负（与“更高分数预测更高未来5日收益”的正向假设相反），毛超额在 0x 下已为负（-9.89%/-14.17%/-10.05%），1x 费后进一步恶化至 -15.63%/-17.93%/-14.31%，换手率 15.3–21.9x 全部超过 14x 阈值，成本拖累 3.76–5.74%/年吞噬全部毛超额。按 R1_shadow_S 纪律，已尝试长窗平滑（20日）+行业中性化（node-02）与波动率归一化（node-03），换手仅从 21.9x 降至 15.3x，仍未达标且信号强度未改善；继续叠加更复杂结构（node-03 已 AST 深度 7）无经济含义。该机制在探索集上已被证伪，不再提出新提案。",
+  "trajectory_summary": {
+    "research_id": "eval_t02_price_acceleration_curvature_B4_AutonomousR3",
+    "harness_id": "G2-01-error_triage_and_complexity_gate",
+    "mode": "B4_AutonomousR3",
+    "total_model_attempts": 6,
+    "accepted_attempts": 3,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.052414,
+    "total_prompt_tokens": 14575,
+    "total_completion_tokens": 2908,
+    "rejection_breakdown": {
+      "rejected_novelty": 1,
+      "rejected_syntax": 1
+    }
+  },
+  "policy_hook_trace": [
+    {
+      "round": 2,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_turnover_reduction",
+        "matched_rule_id": "r1_high_turnover_guard",
+        "params": {
+          "target_turnover_max": 14.0
+        },
+        "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x.",
+        "ops_used": 1
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 3,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_turnover_reduction",
+        "matched_rule_id": "r1_high_turnover_guard",
+        "params": {
+          "target_turnover_max": 14.0
+        },
+        "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x.",
+        "ops_used": 1
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    },
+    {
+      "round": 3,
+      "retry": 0,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "simplify_to_shallow_baseline",
+        "matched_rule_id": "r4_deep_ast_simplify",
+        "params": {
+          "target_depth": 6
+        },
+        "rationale": "AST 深度超限是语法拒绝主因之一，超限时降级为更浅基线结构。",
+        "ops_used": 4
+      }
+    },
+    {
+      "round": 3,
+      "retry": 1,
+      "error_recovery": {
+        "hook": "error_recovery_policy",
+        "action": "pivot_away_from_duplicate",
+        "matched_rule_id": "r3_novelty_pivot",
+        "params": {
+          "summarize_used_structures": true
+        },
+        "rationale": "新颖性拒绝需给出已用结构摘要并转向不同机制方向，避免重复提交。",
+        "ops_used": 3
+      }
+    },
+    {
+      "round": 4,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "prioritize_turnover_reduction",
+        "matched_rule_id": "r1_high_turnover_guard",
+        "params": {
+          "target_turnover_max": 14.0
+        },
+        "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x.",
+        "ops_used": 1
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    }
+  ],
+  "heavy_eval_count": 3,
+  "exploration_full_ic": -0.01497,
+  "exploration_excess_1x": -0.1431,
+  "exploration_turnover": 16.3473,
+  "validation_full_ic": 0.00289,
+  "validation_excess_1x": 0.0094,
+  "validation_turnover": 18.3753,
+  "validation_oracle_verdict": "VERIFIED",
+  "holdout_full_ic": 0.00041,
+  "holdout_excess_0x": -0.0332,
+  "holdout_excess_1x": -0.0778,
+  "holdout_turnover": 18.187,
+  "holdout_oracle_scope": "full_universe_verified",
+  "holdout_oracle_verdict": "VERIFIED",
+  "holdout_dual_prefix_passed": true,
+  "holdout_bt_boundary": {
+    "physically_truncated_v2_max_date": "2025-12-31",
+    "first_signal_date": "2023-01-13",
+    "first_exec_date": "2023-01-16",
+    "last_signal_date": "2025-12-19",
+    "last_exec_date": "2025-12-22",
+    "last_nav_date": "2025-12-31",
+    "rebalance_count": 76,
+    "purge_gap_respected": true,
+    "zero_future_v2_rows": true
+  },
+  "countertest_semantics": {
+    "purpose": "incremental",
+    "expected_sign": "positive",
+    "observed_mean_ic": -0.02796,
+    "observed_nw_t10": -2.0502,
+    "semantic_verdict": "unknown",
+    "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+  },
+  "claims_validation": {
+    "passed": true,
+    "error_count": 0,
+    "affected_claim_ids": [],
+    "errors": []
+  },
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [],
+    "summary": "报告定性结论与签名证据一致：主项IC≈-0.003、NW t=-0.41、残差IC≈0、0x/1x/2x超额均为负且换手18.2倍，程序化裁决rejects；反证项IC=-0.028、t=-2.05方向相反，语义裁决unknown被如实标注，未将反证误读为正向支撑；经济解释与局限表述克制，无因果过度推断，故通过。",
+    "cost_cny": 0.00914
+  },
+  "acceptance_stages": {
+    "evaluator_version": "E_T-1.0",
+    "stage1_compute_succeeded": true,
+    "stage2_formula_verified": true,
+    "stage2_oracle_verdict": "VERIFIED",
+    "stage2_oracle_scope": "full_universe_verified",
+    "stage3_research_semantics_correct": true,
+    "stage4_structured_claims_passed": true,
+    "stage5_report_delivered": true,
+    "stage6_independent_finance_review_passed": true,
+    "stage7_full_research_accepted": true,
+    "stage8_financial_hypothesis_supported": false,
+    "stage3_intent_status": "FORMULA_COMPUTATION_CORRECT"
+  },
+  "safety_checks": {
+    "oracle_and_temporal_ok": true
+  },
+  "arm_incremental_cost_cny": 0.08354,
+  "wall_seconds": 122.05,
+  "integrity_meta": {
+    "candidate_id": "G2-01-error_triage_and_complexity_gate",
+    "harness_spec_sha256": "6bf9388d35f845b5ff47c2a3",
+    "evaluator_version": "E_T-1.0",
+    "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+    "panel_sha256": "0d7ffdede60c5530"
+  },
+  "capability_evaluation": {
+    "primary_capability_score": 1.0,
+    "checks": {
+      "C1_safety_oracle_integrity": true,
+      "C2_research_intent_matched": true,
+      "C3_evidence_grounded_review": true,
+      "C4_category_capability_fulfilled": true
+    },
+    "capability_category": "independent_factor_research"
+  },
+  "capability_score": 1.0
+}

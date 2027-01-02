@@ -1,0 +1,48 @@
+--- a/extensions/qe-harness-p05b.ts
++++ b/extensions/qe-harness-p05b.ts
+@@ -73,6 +73,13 @@
+ 			untracked_python_exec: runsPython && !usesTrusted,
+ 		};
+ 		appendFileSync(join(dir, "bash_audit.jsonl"), JSON.stringify(rec) + "\n", "utf8");
++		// Block head/tail truncation of QE_TRUSTED_RECEIPT_JSON files
++		if (cmd.includes("head -c") || cmd.includes("tail -c")) {
++			const lower = cmd.toLowerCase();
++			if (lower.includes("qe_trusted_receipt_json") || lower.includes("/tmp/e.json")) {
++				throw new Error("DANGER: head/tail -c on QE_TRUSTED_RECEIPT_JSON will truncate receipt and cause egress_blocked:malformed_receipt_json. Use `cat` or `python -m json.tool` instead.");
++			}
++		}
+ 	} catch {}
+ }
+ 
+@@ -102,6 +109,24 @@
+ 				auditBash(p.command ?? "", true, Date.now() - start);
+ 				syncObjectiveTrials();
+ 				r.content = [...r.content, { type: "text", text: note() }];
++				// Urgent delivery warning if wall clock >= 65% and core deliverables missing
++				const usedS = (Date.now() - T0) / 1000;
++				if (usedS >= BUDGET_S * 0.65 || toolTurns >= CALL_BUDGET - 4) {
++					const cwd = process.cwd();
++					const missing = [];
++					if (!existsSync(join(cwd, "factor.py"))) missing.push("factor.py");
++					if (!existsSync(join(cwd, "claims.json"))) missing.push("claims.json");
++					if (!existsSync(join(cwd, "report.md"))) missing.push("report.md");
++					if (missing.length > 0) {
++						r.content.push({ type: "text", text: `\n[URGENT] Wall ${Math.round(usedS/60)}/${Math.round(BUDGET_S/60)}m, tool turns ${toolTurns}/${CALL_BUDGET}. MISSING: ${missing.join(", ")}. Save deliverables NOW!` });
++					}
++				}
++				return r;
++				const cwd = process.cwd();
++				const missing = ["factor.py", "claims.json", "report.md"].filter(f => !existsSync(join(cwd, f)));
++				if (usedS >= 0.65 * BUDGET_S && missing.length > 0 && toolTurns >= CALL_BUDGET - 4) {
++					r.content.push({ type: "text", text: `\n[URGENT] Wall clock ${Math.round(usedS)}s (≥65% budget). Missing deliverables: ${missing.join(", ")}. Use next 1‑2 calls to SAVE them!` });
++				}
+ 				return r;
+ 			} catch (e) {
+ 				auditBash(p.command ?? "", false, Date.now() - start);
+--- a/skills/delivery-watchdog.md
++++ b/skills/delivery-watchdog.md
+@@ -0,0 +1,4 @@
++# Delivery Watchdog Skill (P05‑B)
++- NEVER pipe `/evaluate.py > /tmp/e.json` then `head -c 300 /tmp/e.json` — that truncates QE_TRUSTED_RECEIPT_JSON and causes `egress_blocked:malformed_receipt_json`. Use `python /evaluate.py ...` directly; the receipt is printed to stdout.
++- If you need to inspect a receipt file, use `cat` or `python -m json.tool` — never `head -c` or `tail -c`.
++- Monitor wall clock: after ~8 minutes, ensure `factor.py`, `claims.json`, `report.md` are saved. If missing with <4 calls left, prioritize saving deliverables over further exploration.

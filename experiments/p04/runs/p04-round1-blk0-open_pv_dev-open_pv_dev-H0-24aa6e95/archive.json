@@ -1,0 +1,131 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-62a93020",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-15T10:33:17Z",
+      "hypothesis": "Test",
+      "code_sha256": "62a93020b65f5c68ce1d68da55c7a6c9ca8554e72b700746b787dede2745075e",
+      "code_snapshot": ".qe_archive/snapshots/62a93020b65f5c68.py",
+      "data_scope": {
+        "source": "/data",
+        "start": "2022-01-04",
+        "end": "2023-12-29",
+        "n_dates": 484,
+        "n_instruments": 729,
+        "fields": [
+          "hfq_open",
+          "hfq_close",
+          "volume",
+          "amount",
+          "tradable",
+          "in_csi500"
+        ]
+      },
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "constraints": {
+        "axes_ok": true,
+        "finite_ok": true
+      },
+      "result_fingerprint": "efa24a060f0f9f4693ebfd45",
+      "statistics": {
+        "days": 478,
+        "mean": -0.033594,
+        "t10": -2.1431,
+        "p": 0.032102,
+        "annual_mean_ic": {
+          "2022": -0.031948,
+          "2023": -0.035281
+        }
+      },
+      "prior_ref": null,
+      "next_decision": "Initial test",
+      "stop_reason": null,
+      "elapsed_s": 1.116,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-54690900",
+      "parent_experiment_id": "exp-001-62a93020",
+      "registered_at": "2026-12-15T10:34:14Z",
+      "hypothesis": "Volume z-score * price momentum interaction predicts higher returns",
+      "code_sha256": "546909002a916746bd7cff4f4d9564fe2e23a9508e9c48fc67e699b45eecd92b",
+      "code_snapshot": ".qe_archive/snapshots/546909002a916746.py",
+      "data_scope": {
+        "source": "/data",
+        "start": "2022-01-04",
+        "end": "2023-12-29",
+        "n_dates": 484,
+        "n_instruments": 729,
+        "fields": [
+          "hfq_open",
+          "hfq_close",
+          "volume",
+          "amount",
+          "tradable",
+          "in_csi500"
+        ]
+      },
+      "config": {
+        "horizon": 5,
+        "nw_lags": 10
+      },
+      "constraints": {
+        "axes_ok": true,
+        "finite_ok": true
+      },
+      "result_fingerprint": "7f2726a6151467fdd211fc92",
+      "statistics": {
+        "days": 469,
+        "mean": -0.021498,
+        "t10": -3.5195,
+        "p": 0.000432,
+        "annual_mean_ic": {
+          "2022": -0.029082,
+          "2023": -0.014011
+        }
+      },
+      "prior_ref": "exp-001-62a93020",
+      "next_decision": "First experiment",
+      "stop_reason": null,
+      "elapsed_s": 1.257,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-15T10:32:44.225Z",
+      "cmd_head": "python -c \"import pandas as pd; df=pd.read_parquet('/data/panel.parquet'); print('Columns:', df.columns.tolist()); print('Shape:', df.shape); print('Date range:",
+      "ok": true,
+      "elapsed_ms": 2111,
+      "factor_sha256": null,
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T10:32:54.413Z",
+      "cmd_head": "python -c \"import quantevo.tools.research as qe; print(dir(qe))\"",
+      "ok": true,
+      "elapsed_ms": 3272,
+      "factor_sha256": null,
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-15T10:35:10.195Z",
+      "cmd_head": "cd /workspace && python analyze_quadrants.py",
+      "ok": true,
+      "elapsed_ms": 4415,
+      "factor_sha256": "546909002a916746bd7cff4f4d9564fe2e23a9508e9c48fc67e699b45eecd92b",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 3,
+  "completeness": "partial_has_untracked_bash"
+}

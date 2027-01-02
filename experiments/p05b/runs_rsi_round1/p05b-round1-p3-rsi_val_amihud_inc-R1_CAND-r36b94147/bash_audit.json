@@ -1,0 +1,128 @@
+[
+  {
+    "ts": "2026-12-16T21:06:32.996Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /checks /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 38,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:06:33.242Z",
+    "cmd_head": "python3 /tools/kb_query.py \"Amihud illiquidity\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 283,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:06:37.898Z",
+    "cmd_head": "python3 /tools/kb_query.py \"illiquidity liquidity turnover\" 2>&1 | head -30; python3 /tools/kb_query.py \"incremental size\" 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 530,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:08:26.671Z",
+    "cmd_head": "python3 - <<'EOF'",
+    "ok": false,
+    "elapsed_ms": 60011,
+    "factor_sha256": "ad669cb8b31e13fb54c73a998abc4f7e6e1c2381c35cd142ed286292f3c84e18",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:09:29.999Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Trailing 20-day Amihud illiquidity mean(|ret1|/amount) positively predicts 5d returns (illiquidity premium)\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 59405,
+    "factor_sha256": "ad669cb8b31e13fb54c73a998abc4f7e6e1c2381c35cd142ed286292f3c84e18",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:11:02.693Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Trailing 60-day Amihud illiquidity mean(|ret1|/amount) positively predicts 5d returns; refinement of 20d window for stability\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 59088,
+    "factor_sha256": "9f4f2121ed8083eb4746196b4f984cbda03372da9162938fe8d57fa22bbe68ee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:12:55.007Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Trailing 20-day Amihud illiquidity mean(|ret1|/amount) positively predicts 5d returns (illiquidity premium); final 20d variant after 60d comparis",
+    "ok": true,
+    "elapsed_ms": 74118,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:13:15.966Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"amihud20_final\" 2>&1",
+    "ok": true,
+    "elapsed_ms": 14435,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:14:01.274Z",
+    "cmd_head": "cd /workspace && cp factor.py factor.py.bak && sed -i 's/rolling(20, min_periods=10)/rolling(60, min_periods=30)/' factor.py && python3 /tools/backtest.py --direction 1 --label \"am",
+    "ok": true,
+    "elapsed_ms": 23670,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:14:33.859Z",
+    "cmd_head": "cd /workspace && cp factor.py factor.py.bak && sed -i 's/rolling(20, min_periods=10)/rolling(60, min_periods=30)/' factor.py && python3 /tools/backtest.py --direction 1 --label \"am",
+    "ok": true,
+    "elapsed_ms": 23588,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:14:41.416Z",
+    "cmd_head": "cd /workspace && ls -la .qe_archive/ 2>/dev/null; for f in .qe_archive/*.jsonl; do echo \"== $f\"; wc -l \"$f\"; done; tail -c 1500 .qe_archive/backtests.jsonl 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 60,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:14:47.768Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 94,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T21:15:44.195Z",
+    "cmd_head": "cd /workspace && python3 /checks/delivery_guard.py 2>&1; echo \"===== AUDIT =====\"; python3 /checks/research_quality_audit.py 2>&1",
+    "ok": true,
+    "elapsed_ms": 278,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:16:09.055Z",
+    "cmd_head": "cd /workspace && python3 /checks/delivery_guard.py 2>&1 && python3 /checks/research_quality_audit.py 2>&1 | tail -5; echo \"--- files ---\"; ls -la factor.py claims.json report.md no",
+    "ok": true,
+    "elapsed_ms": 371,
+    "factor_sha256": "80d5b270852ad12fe32da2de47eecd918f0707e8d4daea8ce64e89745bc8cb9c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

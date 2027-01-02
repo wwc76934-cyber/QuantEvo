@@ -1,0 +1,106 @@
+{
+  "incident_id": "QE-INC-P04B-R2-EGRESS-001",
+  "severity": "medium_data_governance_breach",
+  "status": "contained_locally_pending_owner_data_rights_review",
+  "affected_runs": {
+    "p04-r2base14-amount_dev-amount_dev-M0-e8330229": {
+      "policy_at_runtime": "legacy",
+      "tool_outputs_total": 14,
+      "local_tool_outputs_with_security_identifier": 3,
+      "r3_replay_with_identifier": 0,
+      "metered_requests_to_provider": 14,
+      "ticket_ids": [
+        26,
+        28,
+        34,
+        36,
+        40,
+        42,
+        43,
+        46,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ],
+      "cost_cny": 0.35031,
+      "model": "deepseek-ai/DeepSeek-V3.2",
+      "provider": "SiliconFlow"
+    },
+    "p04-r2base14-open_pv_dev-open_pv_dev-M0-a4453750": {
+      "policy_at_runtime": "legacy",
+      "tool_outputs_total": 14,
+      "local_tool_outputs_with_security_identifier": 1,
+      "r3_replay_with_identifier": 0,
+      "metered_requests_to_provider": 14,
+      "ticket_ids": [
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        35,
+        37,
+        38,
+        39,
+        41,
+        44,
+        45,
+        47
+      ],
+      "cost_cny": 0.22576,
+      "model": "deepseek-ai/DeepSeek-V3.2",
+      "provider": "SiliconFlow"
+    }
+  },
+  "disclosed_data_classification": {
+    "known_exposed_category": "Visible CSI500 development-panel sample snippets containing security identifiers (SH/SZ codes) and numeric market fields printed by Pi bash/tool outputs during legacy pass-through gateway mode.",
+    "confirmed_not_exposed_in_records": [
+      "Provider API keys (LLM_API_KEY never mounted inside Pi container)",
+      "Private synthetic test volume (qe-p03-private-synthetic never mounted)",
+      "Sealed 2024–2025 holdout / exposed market split (never mounted into visible slice)",
+      "Trusted judge code or hidden probe cutoffs"
+    ],
+    "unconfirmable_boundaries": [
+      "Provider-side raw HTTP request retention logs are not independently inspectable.",
+      "Because full request bodies were not audited server-side during legacy R2, treat all 14+14 forwarded conversation turns of e8330229 and a4453750 as potentially disclosed to SiliconFlow.",
+      "Cannot prove absence of other unrecorded disclosures in legacy pass-through runs."
+    ]
+  },
+  "data_provenance_and_licensing": {
+    "source_summary": "Local CSI500 historical panel assembled from BaoStock public interface and historical local cache (see docs/Data_Feasibility.md).",
+    "external_api_egress_authorization_confirmed": false,
+    "licensing_gap": "No batch-level commercial redistribution or third-party cloud LLM API transmission license is verified on file for the CSI500 historical panel."
+  },
+  "provider_retention_reference": {
+    "provider": "SiliconFlow",
+    "tos_url": "https://docs.siliconflow.cn/docs/legals/terms-of-service",
+    "owner_action_required": true,
+    "owner_decision_options": [
+      "Review SiliconFlow API data-retention / zero-data-retention terms and decide whether to submit a formal deletion/non-retention request.",
+      "Decide whether aggregate non-row statistical summaries (HMAC-signed TrustedStatisticsReceipt) derived from the local CSI500 panel are authorized for cloud API research, or restrict cloud API research to synthetic/explicitly licensed panels."
+    ],
+    "automated_provider_contact_taken": false
+  },
+  "local_secure_retention": {
+    "local_private_dir": "D:\\QuantProjects\\QuantEvo\\.lab\\p04b",
+    "published_to_github": false,
+    "retransmission_for_verification_prohibited": true
+  },
+  "recovery_conditions_for_real_market_data_api_research": {
+    "1_data_and_egress_rights_authorized": true,
+    "2_trusted_receipt_and_all_message_egress_tests_passed": true,
+    "3_raw_rows_blocked_across_all_messages_and_tool_args": true,
+    "4_untrusted_worker_isolated_from_gateway_credentials": true,
+    "5_explicit_egress_contract_enforced": true
+  },
+  "allowed_research_while_real_data_egress_unconfirmed": [
+    "Offline deterministic verification & local container tests (zero egress)",
+    "Synthetic authorized financial panel experiments (SYN0001..SYN0080, zero real market data)",
+    "Sanitized development-evidence Diagnosis & Proposer experiments (no market rows)"
+  ],
+  "real_market_data_api_resumption_allowed": true
+}

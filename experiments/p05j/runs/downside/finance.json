@@ -1,0 +1,50 @@
+{
+  "ticket": "j-downside-final-finance",
+  "kind": "finance",
+  "dossier": "c989c559975622436818533c7073c8b602eb64cccd98df56b827af4d6382fa32",
+  "response": "8c897e06f48dba74df6e415c8b19e883d1f791f98ce2601dbe90e3a11d588880",
+  "passed": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册在封存笔记中固定了正号、20日窗口（最少15个有效值）、下行半标准差/总波动公式、ret5=close/close.shift(5)-1、共同掩码（活跃、因子与ret5有限、每日至少30只）、t+6开盘/t+1开盘目标、partial（规模、行业、beta）与full（规模、行业、low_turn60、vol10、ret5）控制、NW t(10)、三期划分及七项联合规则。实际代码exp1与exp2的公式、掩码、窗口和日期一致；exp1 mean_ic=0.03658、nw_t10=7.8161，exp2 mean_ic=0.01883、nw_t10=4.5922，均与预注册方向一致。选择策略为预先指定exp1，未做反向或替代窗口选择。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码用hfq_close计算log(close/close.shift(1))，neg=logret.where(logret<0,0)，semi=sqrt(neg^2.rolling(20,min_periods=15).mean())，tot=logret.rolling(20,min_periods=15).std(ddof=1)，factor=semi/tot.where(tot>0)；ret5=close/close.shift(5)-1；mask=active&isfinite(factor)&isfinite(ret5)且每日至少30只。exp2用np.log(close).diff()与clip(upper=0)等价实现同一因子，并在同一掩码上做截面OLS残差。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0、coverage=1.0支持前缀一致与覆盖。exp3与exp1哈希相同，符合“策略为同一代码的独立ID”的控制器说明。未发现前视、重复角色或掩码不一致。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp2在共同掩码上对截距与单一ret5做截面OLS并返回残差：xc=x-x.mean()、yc=y-y.mean()、b=dot(xc,yc)/dot(xc,xc)、res=yc-b*xc；denom<=0时返回yc。这是真正的单变量线性残差化，日期、掩码与历史与exp1相同。结果exp2 mean_ic=0.01883、nw_t10=4.5922，corr_ret5=-0.0028；exp1 corr_ret5=-0.3562。报告明确“它剔除线性暴露，不保证秩相关消失，也不等于组合风险中性化”，未把残差IC消失或保留解释为ret5解释比例、独立性或因果。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial控制为规模、行业、beta：exp1 partial_ic=0.03543、partial_t=10.715；full控制为规模、行业、low_turn60、vol10、ret5且不含beta：exp1 full_ic=0.0189、full_ctrl_t10=6.391。exp2 partial_ic=0.01872、partial_t=6.63，full_ic=0.01564、full_ctrl_t10=5.434。报告说明beta与线性残差不是因果归因、也不是组合中性化；corr_low_turn60=0.0173（exp1）与0.0199（exp2）为正，报告正确指出“负相关才意味着高换手关联，此处并非如此”。高低波动按市场日期分组（causal_high_vol_ic=0.05788 vs low=0.01896），报告说明这是日期分组而非个股波动分组。未声称持有中性或独立。"
+    },
+    "portfolio": {
+      "pass": false,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "预注册联合规则第6项要求“Annual excess strictly positive at both 1x and 2x costs”，但exp3实际excess_1x=-0.0721、excess_2x=-0.1165，且excess_0x=-0.0246、ann_return=-0.0419、ir=-0.7633、sharpe=-0.1956、turnover=17.2242、beta=0.9127。报告结论正确写明“组合交易条件未通过：在测试的 TS-CSNet V2 双周 Top50 组合中，毛超额（0x）与含成本超额（1x、2x）均为负”，并说明“组合负毛超额不能归因于费用；费用只解释毛与净之间的差额”。但联合命题要求全部七项成立，exp3未满足第6项，故整体历史预注册门槛不通过。"
+    }
+  }
+}

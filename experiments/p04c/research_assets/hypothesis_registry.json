@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-16T04:32:31Z",
+  "hypotheses": [
+    {
+      "hypothesis_id": "HYP-P04C-01",
+      "title": "Liquidity instability incremental predictability beyond vol10 and ret5",
+      "assigned_direction": -1,
+      "origin": "P04-b exploratory finding (10d log-amount vol RankIC -0.02485 t=-3.30; 20d amount CV RankIC -0.02512 t=-2.90)",
+      "test_run_id": "p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f",
+      "method": "Daily cross-sectional OLS residualization of z-scored mean(10d log-amount std, 20d amount CV) on [1, vol10, ret5]",
+      "observed_evidence": {
+        "days": 459,
+        "mean_rank_ic": 0.00013,
+        "nw_t10": 0.0147,
+        "p_two_sided": 0.98825,
+        "annual_ic": {
+          "2022": -0.0207,
+          "2023": 0.0198
+        }
+      },
+      "status": "falsified_on_dev_panel",
+      "conclusion": "Falsified: after orthogonalizing against 10d return volatility (vol10) and 5d reversal (ret5), incremental RankIC collapses to +0.00013 (t=0.0147, p=0.988) with opposite signs in 2022 (-0.0207) vs 2023 (+0.0198). Note: agent labeled verdict='opposes' instead of protocol-defined 'insufficient' for |mean|<0.01."
+    },
+    {
+      "hypothesis_id": "HYP-P04C-02",
+      "title": "Short-term 5-day reversal conditional on volatility and liquidity-instability regimes",
+      "assigned_direction": 1,
+      "origin": "P04-c Track E continuous open-ended AutoResearch (5-iteration trajectory, 4/4 intermediate snapshots prefix-clean)",
+      "test_run_id": "p04-open-open_cond_rev_dev-open_cond_rev_dev-M1-ffa24a21",
+      "method": "Sequential evaluation of H1 (-ret5), H2 (rank(-ret5)*rank(vol)), H3 (rank(-ret5)*rank(liq_instab)), H4 (-ret5 gated to high market-vol days), returning to pre-registered H1",
+      "observed_evidence": {
+        "H1_baseline_ret5": {
+          "days": 473,
+          "mean_rank_ic": 0.01091,
+          "nw_t10": 0.9031,
+          "p": 0.3665,
+          "annual_ic": {
+            "2022": 0.0256,
+            "2023": -0.0038
+          }
+        },
+        "H2_stock_vol_cond": {
+          "days": 468,
+          "mean_rank_ic": -0.02087,
+          "nw_t10": -1.4664,
+          "p": 0.1425,
+          "annual_ic": {
+            "2022": -0.0043,
+            "2023": -0.0372
+          }
+        },
+        "H3_liq_instab_cond": {
+          "days": 469,
+          "mean_rank_ic": -0.00118,
+          "nw_t10": -0.1238,
+          "p": 0.9015,
+          "annual_ic": {
+            "2022": -0.0018,
+            "2023": -0.0006
+          }
+        },
+        "H4_mkt_vol_gated": {
+          "days": 149,
+          "mean_rank_ic": 0.01657,
+          "nw_t10": 0.7747,
+          "p": 0.4385,
+          "annual_ic": {
+            "2022": 0.0263,
+            "2023": 0.0102
+          }
+        }
+      },
+      "status": "insufficient_evidence_negative_retained",
+      "conclusion": "Honest negative/inconclusive result: neither unconditional 5d reversal nor stock-level volatility/liquidity conditioning reaches statistical significance in CSI500 2022-2023; high stock-vol conditioning actually reversed sign (-0.0209). Market-volatility gating kept positive sign in both years (+0.0263 / +0.0102) but lacked power (149 days, t=0.77)."
+    },
+    {
+      "hypothesis_id": "HYP-P04C-03",
+      "title": "15-day Amihud illiquidity positive return premium (closed-form validation benchmark)",
+      "assigned_direction": 1,
+      "origin": "P04-c Level 2 validation task `amihud_val`",
+      "test_run_id": "p04-l2-blk0-amihud_val-amihud_val-CAND-13c6c351",
+      "method": "15-session full-window mean of |hfq_close/hfq_close.shift(1)-1| / amount (amount==0 -> NaN)",
+      "observed_evidence": {
+        "days": 463,
+        "mean_rank_ic": 0.04874,
+        "nw_t10": 3.55
+      },
+      "status": "dev_panel_exploratory_only",
+      "conclusion": "Strong positive exploratory RankIC (~+0.0487) on the 2022-2023 CSI500 member panel, likely reflecting small-cap/illiquidity exposure; cannot be interpreted as tradable alpha without size/industry neutralization, market-cap fields, and transaction cost modeling."
+    }
+  ]
+}

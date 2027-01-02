@@ -1,0 +1,166 @@
+{
+  "task": "style_flip",
+  "arm": "C",
+  "seed": 51322,
+  "run": "sel-5-C",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "selection",
+  "actions": [
+    {
+      "hypothesis": "Conditioning on style reduces apparent interaction alpha, so interaction signal has positive IC only after style adjustment at t>=2",
+      "signal": "interaction",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Interaction alpha is a short-horizon reversal artifact, so a 5-day smoothed interaction signal shows positive conditional IC at t>=2",
+      "signal": "interaction",
+      "smooth": 5
+    },
+    {
+      "id": "23f224846905",
+      "metric": "full_ctrl_t10",
+      "value": -1.3462,
+      "direction": "negative",
+      "verdict": "insufficient",
+      "limitation": "The t-statistic magnitude is below the prespecified |t|>=2 threshold, so the negative sign cannot be distinguished from noise despite both partial-IC halves being negative.",
+      "finding": "Both interaction tests were negative: the 1-day smoothed signal gave t=-0.7093 with mixed partial ICs (0.00259, -0.01801), while the 5-day smoothed signal gave t=-1.3462 with consistently negative partial ICs (-0.01641, -0.00854); neither reached the |t|>=2 bar, so style-conditioned interaction alpha is not supported but also not decisively rejected."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text.",
+      "call_s": 1.6559999999990396,
+      "ttft": 1.3280000000013388,
+      "generation": 0.3129999999982829,
+      "tool_s": 0.01599999999962165,
+      "micro": 860,
+      "end": 2.125
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 2.125,
+        "wall": 90,
+        "waits": [
+          1.6559999999990396
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "Return only JSON: the next experiment hypothesis testing one allowed feature with a chosen window. No extra text.",
+      "call_s": 1.5780000000013388,
+      "ttft": 1.3440000000009604,
+      "generation": 0.23400000000037835,
+      "tool_s": 0.01599999999962165,
+      "micro": 1452,
+      "end": 4.21900000000096
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 4.219,
+        "wall": 90,
+        "waits": [
+          1.6559999999990396,
+          1.5780000000013388
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "Return only the final JSON object with id, metric, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+      "call_s": 1.9689999999973224,
+      "ttft": 1.375,
+      "generation": 0.5779999999977008,
+      "tool_s": 0.0,
+      "micro": 3092,
+      "end": 6.625
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "d893172771ac",
+      "factor_code_sha256": "1b50635b0d00b30846b80e27acebc89610869c3b5b6399a1d7bc86f00ce055be",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.7093
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.00259,
+        -0.01801
+      ],
+      "gross_daily": -8.4e-05,
+      "net_daily": -0.001558
+    },
+    {
+      "experiment_id": "23f224846905",
+      "factor_code_sha256": "2d65c80c7d57410cecc087b179422a1e7d681bb62059d1e27101c5a21defc067",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -1.3462
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        -0.01641,
+        -0.00854
+      ],
+      "gross_daily": -5.9e-05,
+      "net_daily": -0.000692
+    }
+  ],
+  "decision": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  },
+  "user": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 2
+  }
+}

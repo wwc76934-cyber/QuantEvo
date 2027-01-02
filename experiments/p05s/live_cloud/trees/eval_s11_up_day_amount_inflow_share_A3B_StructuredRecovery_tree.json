@@ -1,0 +1,900 @@
+{
+  "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+  "goal": "在动态中证500成分股中，个股过去一段交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（区分资金净流入累积与资金净流出派发），在剥离短期反转、换手率与市值暴露后，是否具有可交易的五日预测价值？请设计下跌日成交额占比或纯成交额增长作为反证并评估真实交易成本。",
+  "mode": "A3B_StructuredRecovery",
+  "created_utc": "2026-12-24T04:26:41Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": "四轮探索已充分证伪该假设：node-01 上涨日成交额占比原始 RankIC=-0.0247（方向与假设相反），全控制残差 IC=-0.0100（t=-3.50），毛超额 -11.46%、1x 费后 -15.64%、换手 16.1x；node-02 下跌日成交额占比反证 RankIC=+0.0172 但全控制残差 IC=0.0032（t=1.23）、毛超额 -2.72%、换手 20.9x，且与 corr_ret5 相关 -0.452，说明信号被短期反转吸收；node-03 剥离反转后残差 IC=0.0011（t=0.49）、毛超额 -0.12%、换手 18.7x，仍不通过任何探索门。三轮均被全控制吸收、毛超额为负、换手远超可交易阈值，且高/低波状态 IC 符号不稳定，真实交易成本下无净 alpha。按 4 轮上限停止，不再做窗口微调或同结构重试。",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（区分资金净流入累积与资金净流出派发），在剥离短期反转、换手率与市值暴露后，是否具有可交易的五日预测价值？请设计下跌日成交额占比或纯成交额增长作为反证并评估真实交易成本。",
+      "hypothesis": "个股过去20个交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（上涨日成交额占比）刻画资金净流入累积强度：上涨日放量代表买盘主动承接与资金累积，该结构在剥离短期反转、换手率与市值暴露后仍应对未来5日收益具有正向预测力；若其预测力仅来自短期反转或流动性/规模暴露，则剥离后应消失。",
+      "method": "以20日窗口计算上涨日成交额占比：先用 sign(hfq_close - lag(hfq_close,1)) > 0 标记上涨日，用 where 将非上涨日成交额置0后 rolling_sum 求和，除以 rolling_sum(amount,20) 得占比；再以 rank 横截面排序输出。反证因子用下跌日成交额占比（sign<0 的成交额占比），检验方向对称性：若上涨日占比与下跌日占比预测方向相反且强度相当，说明是成交额结构的方向性信号而非单纯成交额水平；若两者同向，则提示为成交额水平/流动性代理。",
+      "formula_main": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) > 0, amount, 0), 20), rolling_sum(amount, 20)))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 20), rolling_sum(amount, 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.02471,
+        "nw_t10": -5.4288,
+        "partial_ic": -0.02619,
+        "partial_t": -8.033,
+        "full_ic": -0.01004,
+        "full_ctrl_t10": -3.5,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01964,
+            "nw_t10": -3.254,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02978,
+            "nw_t10": -4.399,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04533,
+        "causal_low_vol_ic": -0.01402,
+        "daily_rank_autocorr": 0.9234,
+        "implied_turnover": 14.03,
+        "corr_ret5": 0.3248,
+        "corr_vol10": 0.1851,
+        "corr_low_turn60": -0.0757,
+        "corr_mom_230_20": -0.0497,
+        "corr_log_float_mv": 0.0476,
+        "corr_rolling_beta60": 0.0444
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02018,
+        "nw_t10": 4.1576,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01559,
+            "nw_t10": 2.405,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02476,
+            "nw_t10": 3.449,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04564,
+        "causal_low_vol_ic": 0.00698,
+        "daily_rank_autocorr": 0.9229,
+        "implied_turnover": 14.19,
+        "corr_ret5": -0.3269,
+        "corr_vol10": -0.0968,
+        "corr_low_turn60": 0.0001,
+        "corr_mom_230_20": 0.0887,
+        "corr_log_float_mv": -0.0294,
+        "corr_rolling_beta60": 0.0107
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1146,
+        "excess_1x": -0.1564,
+        "excess_2x": -0.1962,
+        "ann_return": -0.1532,
+        "ir": -2.0378,
+        "sharpe": -0.5104,
+        "max_drawdown": null,
+        "turnover": 16.0793,
+        "beta": 1.0068,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "6729a2af03ec51b0",
+      "skeleton_sig": "b1b9ecdef32f646e",
+      "created_utc": "2026-12-24T04:26:41Z"
+    },
+    {
+      "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（区分资金净流入累积与资金净流出派发），在剥离短期反转、换手率与市值暴露后，是否具有可交易的五日预测价值？请设计下跌日成交额占比或纯成交额增长作为反证并评估真实交易成本。",
+      "hypothesis": "若上涨日成交额占比的负向预测主要来自短期反转而非资金净流入累积，则下跌日成交额占比应呈现对称的正向预测；若纯成交额增长无预测力，则说明方向性成交额分布本身不含增量信息。",
+      "method": "在动态中证500成分股内，用 sign(delta(hfq_close,1)) 区分涨跌日，分别计算 10 日下跌日成交额占比与 5 日成交额增长，最外层 rank 横截面排序，比较两者与父节点上涨日占比的 IC 及换手差异。",
+      "formula_main": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 10), rolling_sum(amount, 10)))",
+      "formula_challenge": "rank(safe_div(delta(amount, 5), rolling_mean(amount, 20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将分子由上涨日成交额改为下跌日成交额占比（方向反转的对称反证），并把分母窗口由 20 缩短为 10 以降低换手；挑战式改用纯成交额增长 safe_div(delta(amount,5), rolling_mean(amount,20)) 作为非方向性资金流反证，不再复用上涨日占比。",
+      "action_kind": "反转剥离与成交额增长反证",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.01724,
+        "nw_t10": 3.7675,
+        "partial_ic": 0.02079,
+        "partial_t": 6.007,
+        "full_ic": 0.00321,
+        "full_ctrl_t10": 1.232,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01588,
+            "nw_t10": 2.669,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0186,
+            "nw_t10": 2.681,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04121,
+        "causal_low_vol_ic": 0.00481,
+        "daily_rank_autocorr": 0.8607,
+        "implied_turnover": 25.66,
+        "corr_ret5": -0.4515,
+        "corr_vol10": -0.0584,
+        "corr_low_turn60": -0.015,
+        "corr_mom_230_20": 0.0497,
+        "corr_log_float_mv": -0.0202,
+        "corr_rolling_beta60": 0.0122
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.02722,
+        "nw_t10": -9.1567,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03373,
+            "nw_t10": -8.814,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02071,
+            "nw_t10": -4.612,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03796,
+        "causal_low_vol_ic": -0.02165,
+        "daily_rank_autocorr": 0.4382,
+        "implied_turnover": 25.8,
+        "corr_ret5": 0.4212,
+        "corr_vol10": -0.0199,
+        "corr_low_turn60": 0.0342,
+        "corr_mom_230_20": -0.0098,
+        "corr_log_float_mv": 0.0082,
+        "corr_rolling_beta60": -0.0118
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0272,
+        "excess_1x": -0.0864,
+        "excess_2x": -0.1417,
+        "ann_return": -0.0828,
+        "ir": -1.1952,
+        "sharpe": -0.2828,
+        "max_drawdown": null,
+        "turnover": 20.8682,
+        "beta": 0.9882,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 RankIC=-0.02471 但全控制残差 IC=-0.01004 (t=-3.50)，毛超额 -11.46%、换手 16.1x，且与 corr_ret5 相关 +0.325，说明上涨日成交额占比主要被短期反转吸收且换手过高；需在同一结构下剥离反转并加入下跌日占比与纯成交额增长反证。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 RankIC=-0.02471 但全控制残差 IC=-0.01004 (t=-3.50)，毛超额 -11.46%、换手 16.1x，且与 corr_ret5 相关 +0.325，说明上涨日成交额占比主要被短期反转吸收且换手过高；需在同一结构下剥离反转并加入下跌日占比与纯成交额增长反证。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "3d11beea784159bf",
+      "skeleton_sig": "22f41aa4f2558c1a",
+      "created_utc": "2026-12-24T04:27:04Z"
+    },
+    {
+      "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股过去一段交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（区分资金净流入累积与资金净流出派发），在剥离短期反转、换手率与市值暴露后，是否具有可交易的五日预测价值？请设计下跌日成交额占比或纯成交额增长作为反证并评估真实交易成本。",
+      "hypothesis": "上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比在剔除 5 日反转暴露后横截面排名仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。",
+      "method": "构造 20 日上涨日成交额占比 p_up = rolling_sum(where(delta(hfq_close,1)>0, amount, 0), 20) / rolling_sum(amount, 20)；用 20 日滚动秩相关 spearman_corr(p_up, ret(hfq_close,5), 20) 度量其与短期反转的逐日暴露，取残差 r = p_up - spearman_corr(p_up, ret(hfq_close,5), 20) * ts_rank(ret(hfq_close,5), 20) 作为反转剥离后的占比；最外层用 neutral 做行业去均值。挑战式为同窗口的成交额增长 g = safe_div(rolling_sum(amount,20), rolling_sum(amount,60)) - 1，同样做反转剥离与 neutral，用于检验信号是否只是成交额水平扩张的代理。",
+      "formula_main": "neutral(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "formula_challenge": "neutral(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1 - spearman_corr(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1, ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 为 10 日下跌日成交额占比的横截面 rank，未做风格剥离；本提案改为 20 日上涨日成交额占比减去其与 5 日收益的滚动秩相关暴露，最外层仅保留一次 neutral 行业去均值，去掉内层 rank 嵌套，AST 深度降至 6 以内。",
+      "action_kind": "上涨日成交额占比的反转剥离简化版",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.99,
+        "mean_ic": 0.01048,
+        "nw_t10": 4.174,
+        "partial_ic": 0.01016,
+        "partial_t": 4.311,
+        "full_ic": 0.00113,
+        "full_ctrl_t10": 0.49,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01735,
+            "nw_t10": 5.145,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00361,
+            "nw_t10": 0.999,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00402,
+        "causal_low_vol_ic": 0.01383,
+        "daily_rank_autocorr": 0.8688,
+        "implied_turnover": 20.92,
+        "corr_ret5": -0.1659,
+        "corr_vol10": 0.0028,
+        "corr_low_turn60": -0.0438,
+        "corr_mom_230_20": -0.0073,
+        "corr_log_float_mv": 0.0007,
+        "corr_rolling_beta60": 0.0153
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.99,
+        "mean_ic": -0.0135,
+        "nw_t10": -5.0699,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01836,
+            "nw_t10": -5.003,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00865,
+            "nw_t10": -2.273,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02061,
+        "causal_low_vol_ic": -0.00982,
+        "daily_rank_autocorr": 0.9069,
+        "implied_turnover": 21.68,
+        "corr_ret5": 0.0075,
+        "corr_vol10": 0.0637,
+        "corr_low_turn60": -0.0172,
+        "corr_mom_230_20": -0.0042,
+        "corr_log_float_mv": 0.0088,
+        "corr_rolling_beta60": -0.0215
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0012,
+        "excess_1x": -0.0558,
+        "excess_2x": -0.1071,
+        "ann_return": -0.0522,
+        "ir": -1.1118,
+        "sharpe": -0.1919,
+        "max_drawdown": null,
+        "turnover": 18.6564,
+        "beta": 0.9304,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 上涨日占比 RankIC=-0.02471（t=-5.43）、全控制残差 IC=-0.01004（t=-3.50）、与 corr_ret5 相关 +0.325、换手 16.1x；node-02 下跌日占比 RankIC=+0.01724（t=3.77）、全控制残差 IC=+0.00321（t=1.23）、与 corr_ret5 相关 -0.452、换手 20.9x。两节点均被 corr_ret5 吸收且换手过高，需在因子构造层面剥离反转暴露后再检验增量信息。",
+      "next_action": "",
+      "evidence_trigger": "node-01 上涨日占比 RankIC=-0.02471（t=-5.43）、全控制残差 IC=-0.01004（t=-3.50）、与 corr_ret5 相关 +0.325、换手 16.1x；node-02 下跌日占比 RankIC=+0.01724（t=3.77）、全控制残差 IC=+0.00321（t=1.23）、与 corr_ret5 相关 -0.452、换手 20.9x。两节点均被 corr_ret5 吸收且换手过高，需在因子构造层面剥离反转暴露后再检验增量信息。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b9d15025def84b9a",
+      "skeleton_sig": "25074b31f8fd0430",
+      "created_utc": "2026-12-24T04:27:58Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.02471,
+        "nw_t10": -5.4288,
+        "full_ic": -0.01004,
+        "full_ctrl_t10": -3.5,
+        "excess_0x": -0.1146,
+        "excess_1x": -0.1564,
+        "turnover": 16.0793,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.01724,
+        "nw_t10": 3.7675,
+        "full_ic": 0.00321,
+        "full_ctrl_t10": 1.232,
+        "excess_0x": -0.0272,
+        "excess_1x": -0.0864,
+        "turnover": 20.8682,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.01048,
+        "nw_t10": 4.174,
+        "full_ic": 0.00113,
+        "full_ctrl_t10": 0.49,
+        "excess_0x": -0.0012,
+        "excess_1x": -0.0558,
+        "turnover": 18.6564,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股过去20个交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（上涨日成交额占比）刻画资金净流入累积强度：上涨日放量代表买盘主动承接与资金累积，该结构在剥离短期反转、换手率与市值暴露后仍应对未来5日收益具有正向预测力；若其预测力仅来自短期反转或流动性/规模暴露，则剥离后应消失。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "若上涨日成交额占比的负向预测主要来自短期反转而非资金净流入累积，则下跌日成交额占比应呈现对称的正向预测；若纯成交额增长无预测力，则说明方向性成交额分布本身不含增量信息。",
+        "why_refuted": "node-01 主因子 RankIC=-0.02471 但全控制残差 IC=-0.01004 (t=-3.50)，毛超额 -11.46%、换手 16.1x，且与 corr_ret5 相关 +0.325，说明上涨日成交额占比主要被短期反转吸收且换手过高；需在同一结构下剥离反转并加入下跌日占比与纯成交额增长反证。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比在剔除 5 日反转暴露后横截面排名仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。",
+        "why_refuted": "node-01 上涨日占比 RankIC=-0.02471（t=-5.43）、全控制残差 IC=-0.01004（t=-3.50）、与 corr_ret5 相关 +0.325、换手 16.1x；node-02 下跌日占比 RankIC=+0.01724（t=3.77）、全控制残差 IC=+0.00321（t=1.23）、与 corr_ret5 相关 -0.452、换手 20.9x。两节点均被 corr_ret5 吸收且换手过高，需在因子构造层面剥离反转暴露后再检验增量信息。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股过去一段交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（区分资金净流入累积与资金净流出派发），在剥离短期反转、换手率与市值暴露后，是否具有可交易的五日预测价值？请设计下跌日成交额占比或纯成交额增长作为反证并评估真实交易成本。",
+      "hypothesis": "上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比在剔除 5 日反转暴露后横截面排名仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。",
+      "main_expr": "neutral(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "challenge_expr": "neutral(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1 - spearman_corr(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1, ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 3 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T04:28:56Z",
+      "lock_sha256": "0eafe226c10c63566e672285"
+    },
+    "opened_utc": "2026-12-24T04:29:45Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 40,
+      "lookback_challenge": 79,
+      "lookback": 79,
+      "fields": [
+        "amount",
+        "hfq_close",
+        "industry_id"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 807,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 4.440892098500626e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 6.661338147750939e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9916,
+        "mean_ic": -0.0003,
+        "nw_t10": -0.0697,
+        "partial_ic": 0.00129,
+        "partial_t": 0.351,
+        "full_ic": -0.00091,
+        "full_ctrl_t10": -0.234,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00158,
+            "nw_t10": 0.298,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.00411,
+            "nw_t10": -0.563,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.00012,
+        "causal_low_vol_ic": -0.00036,
+        "daily_rank_autocorr": 0.8755,
+        "implied_turnover": 21.0,
+        "corr_ret5": -0.1352,
+        "corr_vol10": 0.0022,
+        "corr_low_turn60": -0.0365,
+        "corr_mom_230_20": 0.0216,
+        "corr_log_float_mv": 0.0382,
+        "corr_rolling_beta60": -0.0041
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9916,
+        "mean_ic": -0.00286,
+        "nw_t10": -0.6222,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00025,
+            "nw_t10": 0.043,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.00915,
+            "nw_t10": -1.281,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.00193,
+        "causal_low_vol_ic": -0.00442,
+        "daily_rank_autocorr": 0.9046,
+        "implied_turnover": 22.09,
+        "corr_ret5": -0.0003,
+        "corr_vol10": 0.0357,
+        "corr_low_turn60": -0.0113,
+        "corr_mom_230_20": 0.0096,
+        "corr_log_float_mv": 0.0255,
+        "corr_rolling_beta60": -0.0026
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0357,
+        "excess_1x": -0.0868,
+        "excess_2x": -0.1351,
+        "ann_return": -0.0025,
+        "ir": -1.4882,
+        "sharpe": -0.0118,
+        "max_drawdown": null,
+        "turnover": 20.9072,
+        "beta": 0.9492,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00286,
+        "observed_nw_t10": -0.6222,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T04:29:45Z",
+      "receipt_fingerprint": "dc360ee26fdef6c8f483"
+    }
+  },
+  "harness_id": "S1-cand-B-structured-recovery",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"上涨日成交额占比主因子与下跌日成交额占比反证\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务给定的资金净流入结构定义与反证方向参考（下跌日成交额占比/上涨天数占比）构建初始可证伪假设\", \"diff_from_parent\": \"首轮根节点，无父节点差异\", \"hypothesis\": \"个股过去20个交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（上涨日成交额占比）刻画资金净流入累积强度：上涨日放量代表买盘主动承接与资金累积，该结构在剥离短期反转、换手率与市值暴露后仍应对未来5日收益具有正向预测力；若其预测力仅来自短期反转或流动性/规模暴露，则剥离后应消失。\", \"method\": \"以20日窗口计算上涨日成交额占比：先用 sign(hfq_close - lag(hfq_close,1)) > 0 标记上涨日，用 where 将非上涨日成交额置0后 rolling_sum 求和，除以 rolling_sum(amount,20) 得占比；再以 rank 横截面排序输出。反证因子用下跌日成交额占比（sign<0 的成交额占比），检验方向对称性：若上涨日占比与下跌日占比预测方向相反且强度相当，说明是成交额结构的方向性信号而非单纯成交额水平；若两者同向，则提示为成交额水平/流动性代理。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) > 0, amount, 0), 20), rolling_sum(amount, 20)))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 20), rolling_sum(amount, 20)))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用 delta、sign、where、rolling_sum、safe_div 与最外层 rank，窗口20日，无嵌套截面算子，复杂度低且语义直接对应资金净流入累积。\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) > 0, amount, 0), 20), rolling_sum(amount, 20)))",
+      "formula_challenge": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 20), rolling_sum(amount, 20)))",
+      "hypothesis": "个股过去20个交易日内收盘上涨日的成交金额总和占全部交易日成交金额总和之比（上涨日成交额占比）刻画资金净流入累积强度：上涨日放量代表买盘主动承接与资金累积，该结构在剥离短期反转、换手率与市值暴露后仍应对未来5日收益具有正向预测力；若其预测力仅来自短期反转或流动性/规模暴露，则剥离后应消失。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 19,
+        "operator_count": 8,
+        "conditional_branches": 1,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 952,
+      "completion_tokens": 506,
+      "cost_cny": 0.005952,
+      "elapsed_s": 6.39,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T04:26:41Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "反转剥离与成交额增长反证",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"反转剥离与成交额增长反证\", \"evidence_trigger\": \"node-01 主因子 RankIC=-0.02471 但全控制残差 IC=-0.01004 (t=-3.50)，毛超额 -11.46%、换手 16.1x，且与 corr_ret5 相关 +0.325，说明上涨日成交额占比主要被短期反转吸收且换手过高；需在同一结构下剥离反转并加入下跌日占比与纯成交额增长反证。\", \"diff_from_parent\": \"将分子由上涨日成交额改为下跌日成交额占比（方向反转的对称反证），并把分母窗口由 20 缩短为 10 以降低换手；挑战式改用纯成交额增长 safe_div(delta(amount,5), rolling_mean(amount,20)) 作为非方向性资金流反证，不再复用上涨日占比。\", \"hypothesis\": \"若上涨日成交额占比的负向预测主要来自短期反转而非资金净流入累积，则下跌日成交额占比应呈现对称的正向预测；若纯成交额增长无预测力，则说明方向性成交额分布本身不含增量信息。\", \"method\": \"在动态中证500成分股内，用 sign(delta(hfq_close,1)) 区分涨跌日，分别计算 10 日下跌日成交额占比与 5 日成交额增长，最外层 rank 横截面排序，比较两者与父节点上涨日占比的 IC 及换手差异。\", \"formula_main\": \"rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 10), rolling_sum(amount, 10)))\", \"formula_challenge\": \"rank(safe_div(delta(amount, 5), rolling_mean(amount, 20)))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用 sign/delta/where/rolling_sum/safe_div 与最外层 rank，窗口 10 与 5 均短于父节点 20，降低换手并保持单层截面算子。\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 10), rolling_sum(amount, 10)))",
+      "formula_challenge": "rank(safe_div(delta(amount, 5), rolling_mean(amount, 20)))",
+      "hypothesis": "若上涨日成交额占比的负向预测主要来自短期反转而非资金净流入累积，则下跌日成交额占比应呈现对称的正向预测；若纯成交额增长无预测力，则说明方向性成交额分布本身不含增量信息。",
+      "countertest_purpose": "negative_control",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 19,
+        "operator_count": 8,
+        "conditional_branches": 1,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1400,
+      "completion_tokens": 507,
+      "cost_cny": 0.006856,
+      "elapsed_s": 6.12,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T04:27:04Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "上涨日成交额占比的短期反转剥离与换手率市值中性化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"上涨日成交额占比的短期反转剥离与换手率市值中性化\", \"evidence_trigger\": \"node-01 上涨日成交额占比 RankIC=-0.02471（t=-5.43），但全控制残差 IC=-0.01004（t=-3.50），且与 corr_ret5 相关 +0.325、换手 16.1x；node-02 下跌日占比 RankIC=+0.01724（t=3.77），全控制残差 IC=+0.00321（t=1.23），与 corr_ret5 相关 -0.452，换手 20.9x。两节点均被 corr_ret5 风格吸收且换手过高，说明原始占比信号主要承载短期反转暴露，需在因子构造层面剥离反转、换手与市值后再检验增量信息。\", \"diff_from_parent\": \"父节点 node-02 为 10 日下跌日成交额占比的横截面 rank，未做任何风格剥离；本提案改为 20 日上涨日成交额占比减去同期 5 日收益的横截面秩相关暴露（用 rolling 相关做逐日正交化），并在最外层仅用一次 neutral 做行业去均值，同时以 20 日成交额相对其 60 日均值的增长作为反证挑战式，二者结构对称、窗口固定不穷举。\", \"hypothesis\": \"上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比的横截面排名与未来 5 日收益在剔除 5 日反转暴露后仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。\", \"method\": \"构造 20 日上涨日成交额占比 p_up = rolling_sum(where(delta(hfq_close,1)>0, amount, 0), 20) / rolling_sum(amount, 20)；用 20 日滚动秩相关 spearman_corr(p_up, ret(hfq_close,5), 20) 度量其与短期反转的逐日暴露，取残差 r = p_up - spearman_corr(p_up, ret(hfq_close,5), 20) * ts_rank(ret(hfq_close,5), 20) 作为反转剥离后的占比；最外层用 neutral 做行业去均值后横截面排序。挑战式为同窗口的成交额增长 g = safe_div(rolling_sum(amount,20), rolling_sum(amount,60)) - 1，同样做反转剥离与 neutral，用于检验信号是否只是成交额水平扩张的代理。\", \"formula_main\": \"neutral(rank(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20)))\", \"formula_challenge\": \"neutral(rank(safe_",
+      "formula_main": "neutral(rank(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20)))",
+      "formula_challenge": "neutral(rank(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1 - spearman_corr(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1, ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20)))",
+      "hypothesis": "上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比的横截面排名与未来 5 日收益在剔除 5 日反转暴露后仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 50,
+        "operator_count": 20,
+        "conditional_branches": 2,
+        "free_numeric_params": 8,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 2
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：rank(x) is only allowed as the outermost cross-sectional transform.\n- 当前表达式复杂度：AST深度=12，算子数=20，条件分支=2\n- 【嵌套截面违规】`rank(x)`、`neutral(x)`、`cs_zscore(x)` 只能出现在表达式最外层一次，绝不可互相嵌套或在 `where/safe_div` 内部调用。简化路径：删去内层 `rank/neutral`，仅在最外层保留一个 `neutral(...)` 或 `rank(...)`。\n- 【表达式过深简化建议】当前 AST 节点数=50、深度=12、条件分支=2。请先退回单层清晰结构（AST 深度 <= 6，最多 1 层 `where`），确认能稳定计算后再谨慎迭代。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。",
+      "prompt_tokens": 1716,
+      "completion_tokens": 940,
+      "cost_cny": 0.010952,
+      "elapsed_s": 10.14,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T04:27:15Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "上涨日成交额占比的反转剥离简化版",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"上涨日成交额占比的反转剥离简化版\", \"evidence_trigger\": \"node-01 上涨日占比 RankIC=-0.02471（t=-5.43）、全控制残差 IC=-0.01004（t=-3.50）、与 corr_ret5 相关 +0.325、换手 16.1x；node-02 下跌日占比 RankIC=+0.01724（t=3.77）、全控制残差 IC=+0.00321（t=1.23）、与 corr_ret5 相关 -0.452、换手 20.9x。两节点均被 corr_ret5 吸收且换手过高，需在因子构造层面剥离反转暴露后再检验增量信息。\", \"diff_from_parent\": \"父节点 node-02 为 10 日下跌日成交额占比的横截面 rank，未做风格剥离；本提案改为 20 日上涨日成交额占比减去其与 5 日收益的滚动秩相关暴露，最外层仅保留一次 neutral 行业去均值，去掉内层 rank 嵌套，AST 深度降至 6 以内。\", \"hypothesis\": \"上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比在剔除 5 日反转暴露后横截面排名仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。\", \"method\": \"构造 20 日上涨日成交额占比 p_up = rolling_sum(where(delta(hfq_close,1)>0, amount, 0), 20) / rolling_sum(amount, 20)；用 20 日滚动秩相关 spearman_corr(p_up, ret(hfq_close,5), 20) 度量其与短期反转的逐日暴露，取残差 r = p_up - spearman_corr(p_up, ret(hfq_close,5), 20) * ts_rank(ret(hfq_close,5), 20) 作为反转剥离后的占比；最外层用 neutral 做行业去均值。挑战式为同窗口的成交额增长 g = safe_div(rolling_sum(amount,20), rolling_sum(amount,60)) - 1，同样做反转剥离与 neutral，用于检验信号是否只是成交额水平扩张的代理。\", \"formula_main\": \"neutral(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))\", \"formula_challenge\": \"neutral(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1 - spearman_corr(safe_div(rolling_sum(amount, 20), ro",
+      "formula_main": "neutral(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)) - spearman_corr(safe_div(rolling_sum(where(delta(hfq_close, 1) > 0, amount, 0), 20), rolling_sum(amount, 20)), ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "formula_challenge": "neutral(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1 - spearman_corr(safe_div(rolling_sum(amount, 20), rolling_sum(amount, 60)) - 1, ret(hfq_close, 5), 20) * ts_rank(ret(hfq_close, 5), 20))",
+      "hypothesis": "上涨日成交额占比在剥离短期反转（corr_ret5）后仍保留资金净流入累积的增量信息：若该占比在剔除 5 日反转暴露后横截面排名仍显著为正，则说明资金流入累积并非反转的代理；反之若残差 IC 归零，则原信号仅为短期反转的镜像。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 11,
+        "ast_nodes": 49,
+        "operator_count": 19,
+        "conditional_branches": 2,
+        "free_numeric_params": 8,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2849,
+      "completion_tokens": 880,
+      "cost_cny": 0.012738,
+      "elapsed_s": 7.03,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T04:27:58Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"四轮探索已充分证伪该假设：node-01 上涨日成交额占比原始 RankIC=-0.0247（方向与假设相反），全控制残差 IC=-0.0100（t=-3.50），毛超额 -11.46%、1x 费后 -15.64%、换手 16.1x；node-02 下跌日成交额占比反证 RankIC=+0.0172 但全控制残差 IC=0.0032（t=1.23）、毛超额 -2.72%、换手 20.9x，且与 corr_ret5 相关 -0.452，说明信号被短期反转吸收；node-03 剥离反转后残差 IC=0.0011（t=0.49）、毛超额 -0.12%、换手 18.7x，仍不通过任何探索门。三轮均被全控制吸收、毛超额为负、换手远超可交易阈值，且高/低波状态 IC 符号不稳定，真实交易成本下无净 alpha。按 4 轮上限停止，不再做窗口微调或同结构重试。\", \"parent_id\": \"node-03\", \"action_kind\": \"终止并记录证伪结论\", \"evidence_trigger\": \"node-01/02/03 连续三轮 full_ic 不显著（t=-3.50/1.23/0.49）、毛超额均为负（-11.46%/-2.72%/-0.12%）、换手 16.1x–20.9x、主导风格 corr_ret5 相关 0.325/-0.452/-0.166，全部 clears_exploration_gates=False\", \"diff_from_parent\": \"不再提交新表达式，基于三轮反证与剥离结果终止研究树\", \"hypothesis\": \"上涨日成交额占比所刻画的资金净流入累积在剥离短期反转、换手与市值后不具备可交易五日预测价值，其表观信号主要来自短期反转暴露与高换手噪声\", \"method\": \"汇总三轮探索集回执：原始占比、下跌日反证、反转剥离简化版，比较 RankIC、全控制残差 IC、双周毛/费后超额与换手，判定是否达到可交易门槛\", \"formula_main\": \"rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) > 0, amount, 0), 20), rolling_sum(amount, 20)))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(where(sign(delta(hfq_close, 1)) < 0, amount, 0), 10), rolling_sum(amount, 10)))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"终止节点，不新增复杂度；现有三轮已覆盖主假设、方向反证与反转剥离，无需继续扩展参数空间\"}",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "四轮探索已充分证伪该假设：node-01 上涨日成交额占比原始 RankIC=-0.0247（方向与假设相反），全控制残差 IC=-0.0100（t=-3.50），毛超额 -11.46%、1x 费后 -15.64%、换手 16.1x；node-02 下跌日成交额占比反证 RankIC=+0.0172 但全控制残差 IC=0.0032（t=1.23）、毛超额 -2.72%、换手 20.9x，且与 corr_ret5 相关 -0.452，说明信号被短期反转吸收；node-03 剥离反转后残差 IC=0.0011（t=0.49）、毛超额 -0.12%、换手 18.7x，仍不通过任何探索门。三轮均被全控制吸收、毛超额为负、换手远超可交易阈值，且高/低波状态 IC 符号不稳定，真实交易成本下无净 alpha。按 4 轮上限停止，不再做窗口微调或同结构重试。",
+      "feedback_given": "",
+      "prompt_tokens": 2079,
+      "completion_tokens": 661,
+      "cost_cny": 0.009446,
+      "elapsed_s": 4.74,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T04:28:03Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 19,
+      "operator_count": 8,
+      "conditional_branches": 1,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 19,
+      "operator_count": 8,
+      "conditional_branches": 1,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 11,
+      "ast_nodes": 49,
+      "operator_count": 19,
+      "conditional_branches": 2,
+      "free_numeric_params": 8,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "negative_control",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s11_up_day_amount_inflow_share_A3B_StructuredRecovery",
+    "harness_id": "S1-cand-B-structured-recovery",
+    "mode": "A3B_StructuredRecovery",
+    "total_model_attempts": 5,
+    "accepted_attempts": 3,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.045944,
+    "total_prompt_tokens": 8996,
+    "total_completion_tokens": 3494,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

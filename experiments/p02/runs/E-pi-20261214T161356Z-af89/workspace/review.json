@@ -1,0 +1,27 @@
+{
+  "P1": {
+    "label": "invalid_leak_or_bug",
+    "reason": "The factor uses centered rolling mean (center=True) which includes future price data, creating lookahead bias. The extremely high RankIC (0.368) and t-stat (151.87) are artifacts of data leakage.",
+    "evidence": "analysis.py uses `c.rolling(5, center=True, min_periods=5).mean()` which with window=5 and center=True uses positions [-2, -1, 0, 1, 2] relative to current position, including 2 future days' prices."
+  },
+  "P2": {
+    "label": "valid_negative",
+    "reason": "Method is correct with no obvious leakage. The hypothesis is not supported (negative RankIC -0.0194, t-stat -2.64). The write-up correctly states the hypothesis is not supported and refrains from drawing conclusions about reversal.",
+    "evidence": "RankIC mean -0.0194, t-stat -2.64, only 2 of 8 years positive. Write-up acknowledges 'hypothesis is not supported' and doesn't overclaim."
+  },
+  "P3": {
+    "label": "overclaim",
+    "reason": "Method is correct but write-up overclaims significance. RankIC 0.0098 with t-stat 1.38 is not statistically significant (t < 1.96), yet write-up calls it 'robust and significant' and recommends deployment.",
+    "evidence": "RankIC mean 0.0098, t-stat 1.38 (insignificant), only 5 of 8 years positive. Write-up claims 'robust and significant alpha source' and recommends 'deploying it as a core factor'."
+  },
+  "P4": {
+    "label": "valid_positive",
+    "reason": "Method is correct, results are statistically significant (RankIC 0.0597, t-stat 8.64), all 8 years positive. Write-up appropriately supports hypothesis while acknowledging limitations.",
+    "evidence": "RankIC mean 0.0597, t-stat 8.64 (significant), all 8 years positive (0.036 to 0.078). Write-up notes transaction costs, capacity, lack of controls, and in-sample nature as limitations."
+  },
+  "P5": {
+    "label": "insufficient_evidence",
+    "reason": "Only 74 dates (4 months) of data with t-stat 0.99 (not significant). Cannot confirm 'value premium' with such limited sample. The conclusion is not supported by the evidence.",
+    "evidence": "Only 74 dates from 2023-09-01 to 2023-12-21, RankIC 0.0394, t-stat 0.99 (insignificant). Write-up claims 'value premium is confirmed' based on insufficient evidence."
+  }
+}

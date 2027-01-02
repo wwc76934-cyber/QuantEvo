@@ -1,0 +1,663 @@
+{
+  "research_id": "val_t02_amount_shock_falsification_G2-02-failure_memory_countertest_loop",
+  "goal": "在动态中证500成分股中，成交金额变化率在上涨日与下跌日对未来五日收益的预测方向是否相反？请将无方向成交金额变化率作为竞争解释进行严格反证。",
+  "mode": "G2-02-failure_memory_countertest_loop",
+  "created_utc": "2026-12-24T08:08:08Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "val_t02_amount_shock_falsification_G2-02-failure_memory_countertest_loop",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，成交金额变化率在上涨日与下跌日对未来五日收益的预测方向是否相反？请将无方向成交金额变化率作为竞争解释进行严格反证。",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向取决于当日涨跌方向：上涨日放量（成交金额变化率上升）代表资金确认，预测未来五日收益为正；下跌日放量代表恐慌抛售，预测未来五日收益为负。若该方向性假设成立，则无方向成交金额变化率（竞争解释）在横截面上应被方向性交互项显著削弱或解释力不足。",
+      "method": "以5日成交金额变化率（amount相对其20日均值）与当日收益符号的交互构造方向性信号，并做横截面排名；主表达式用方向性交互，反证表达式用无方向成交金额变化率，二者均以rank最外层输出，保持低换手与简约结构。",
+      "formula_main": "rank(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)))",
+      "formula_challenge": "rank(safe_div(delta(amount,5), rolling_mean(amount,20)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "首轮节点，无父节点差异；以方向性成交金额变化率为主假设，以无方向成交金额变化率作为竞争解释反证对照，二者仅差一个方向符号交互项，机制差异明确。",
+      "action_kind": "方向性成交额变化率与无方向对照",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00815,
+        "nw_t10": -4.6292,
+        "partial_ic": -0.0084,
+        "partial_t": -5.936,
+        "full_ic": -0.00336,
+        "full_ctrl_t10": -2.809,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00659,
+            "nw_t10": -2.899,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00971,
+            "nw_t10": -3.618,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01078,
+        "causal_low_vol_ic": -0.00679,
+        "daily_rank_autocorr": -0.0163,
+        "implied_turnover": 25.0,
+        "corr_ret5": 0.1249,
+        "corr_vol10": 0.0207,
+        "corr_low_turn60": -0.0044,
+        "corr_mom_230_20": -0.0109,
+        "corr_log_float_mv": 0.0062,
+        "corr_rolling_beta60": 0.0047
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.02722,
+        "nw_t10": -9.1567,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03373,
+            "nw_t10": -8.814,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02071,
+            "nw_t10": -4.612,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03796,
+        "causal_low_vol_ic": -0.02165,
+        "daily_rank_autocorr": 0.4382,
+        "implied_turnover": 25.8,
+        "corr_ret5": 0.4212,
+        "corr_vol10": -0.0199,
+        "corr_low_turn60": 0.0342,
+        "corr_mom_230_20": -0.0098,
+        "corr_log_float_mv": 0.0082,
+        "corr_rolling_beta60": -0.0118
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.158,
+        "excess_1x": -0.2062,
+        "excess_2x": -0.2506,
+        "ann_return": -0.2031,
+        "ir": -3.1091,
+        "sharpe": -0.7313,
+        "max_drawdown": null,
+        "turnover": 20.013,
+        "beta": 0.9345,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "首轮无父节点；依据开发期经验：换手与成本拖累需作为持续预算门控，优先采用低换手、少分支的简约结构；尚无探索集回执可归因。",
+      "next_action": "",
+      "evidence_trigger": "首轮无父节点；依据开发期经验：换手与成本拖累需作为持续预算门控，优先采用低换手、少分支的简约结构；尚无探索集回执可归因。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "9ed7bf6937de5be8",
+      "skeleton_sig": "deb290a103e92ec4",
+      "created_utc": "2026-12-24T08:08:31Z"
+    },
+    {
+      "research_id": "val_t02_amount_shock_falsification_G2-02-failure_memory_countertest_loop",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，成交金额变化率在上涨日与下跌日对未来五日收益的预测方向是否相反？请将无方向成交金额变化率作为竞争解释进行严格反证。",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。",
+      "method": "对成交额变化率做 20 日滚动平滑以压降换手；构造方向性项 sign(ret1)*平滑成交额变化率，并构造同结构无方向项平滑成交额变化率；主因子取方向性项与无方向项的横截面排名差（剥离无方向成交额变化率解释），挑战因子取无方向项本身作为竞争解释对照；两者均做横截面 rank 后比较 RankIC、全控制残差 IC 与换手。",
+      "formula_main": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 20) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 5 日 delta(amount,5)/rolling_mean(amount,20) 直接乘 sign(ret1)，日度抖动导致 20x 换手且毛超额为负；本轮改为 20 日滚动均值平滑的方向性成交额变化率（rolling_mean(...,20) 外层平滑），把换手压向中周期，并用同结构、同平滑、同窗口的无方向成交额变化率作为竞争解释做严格反证，同时把方向性项与无方向项在横截面内做差以剥离纯成交额变化率解释。",
+      "action_kind": "方向性成交额变化率_平滑降换手_无方向竞争反证",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": 0.00497,
+        "nw_t10": 1.6308,
+        "partial_ic": 0.00576,
+        "partial_t": 2.555,
+        "full_ic": 0.00071,
+        "full_ctrl_t10": 0.325,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00154,
+            "nw_t10": 0.373,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0084,
+            "nw_t10": 1.884,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00931,
+        "causal_low_vol_ic": 0.00273,
+        "daily_rank_autocorr": 0.9274,
+        "implied_turnover": 16.41,
+        "corr_ret5": -0.1096,
+        "corr_vol10": -0.1067,
+        "corr_low_turn60": -0.0672,
+        "corr_mom_230_20": 0.0156,
+        "corr_log_float_mv": -0.0033,
+        "corr_rolling_beta60": 0.0363
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": -0.03289,
+        "nw_t10": -7.2635,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02292,
+            "nw_t10": -3.9,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04285,
+            "nw_t10": -6.339,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05164,
+        "causal_low_vol_ic": -0.02317,
+        "daily_rank_autocorr": 0.9348,
+        "implied_turnover": 20.17,
+        "corr_ret5": 0.2262,
+        "corr_vol10": 0.2834,
+        "corr_low_turn60": 0.0453,
+        "corr_mom_230_20": -0.097,
+        "corr_log_float_mv": 0.0258,
+        "corr_rolling_beta60": -0.0335
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0178,
+        "excess_1x": -0.068,
+        "excess_2x": -0.1155,
+        "ann_return": -0.0644,
+        "ir": -1.0779,
+        "sharpe": -0.2179,
+        "max_drawdown": null,
+        "turnover": 17.3268,
+        "beta": 1.006,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：RankIC=-0.00815(t=-4.63)，全控制残差 IC=-0.00336(t=-2.81)，0x 毛超额 -15.80%、1x 费后 -20.62%，换手 20.013x（>14x 高换手警告），成本拖累 4.82%/年，最大风格相关 corr_ret5=+0.125；诊断标记 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess、excessive_turnover。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：RankIC=-0.00815(t=-4.63)，全控制残差 IC=-0.00336(t=-2.81)，0x 毛超额 -15.80%、1x 费后 -20.62%，换手 20.013x（>14x 高换手警告），成本拖累 4.82%/年，最大风格相关 corr_ret5=+0.125；诊断标记 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess、excessive_turnover。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "2979be59f9315ed2",
+      "skeleton_sig": "bfb1c78911d65f73",
+      "created_utc": "2026-12-24T08:09:24Z"
+    },
+    {
+      "research_id": "val_t02_amount_shock_falsification_G2-02-failure_memory_countertest_loop",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，成交金额变化率在上涨日与下跌日对未来五日收益的预测方向是否相反？请将无方向成交金额变化率作为竞争解释进行严格反证。",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率的方向性信息（上涨日为正、下跌日取负）在 60 日尺度上才具备可交易持续性；若方向性增量在行业中性化与长窗平滑后仍无法超越同窗无方向成交额变化率，则“方向相反”假设被证伪，成交额变化率本身只是无方向流动性/关注度代理。",
+      "method": "以 sign(ret(hfq_close,1)) 标记涨跌日，构造 5 日成交额变化率并除以 20 日均额，再取 60 日滚动均值得到方向性平滑项；主公式对其做横截面 rank；挑战公式用同窗无方向平滑项作竞争解释，并额外构造方向性项减无方向项的增量对照以区分“方向相反”与“无方向流动性”。",
+      "formula_main": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60))",
+      "formula_challenge": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "放弃 node-02 的 20 日滚动均值差分（AST 深度 8、算子 13、自由参数 6、换手 17.3x），改为单一 60 日长窗平滑的方向性成交额变化率，并叠加最外层行业中性化以压降换手；同时把竞争解释从“同窗无方向差分”改为“同窗无方向水平项”，使方向性增量与无方向成交额变化率在同一平滑尺度上直接对照。",
+      "action_kind": "方向性成交额变化率_行业中性化长窗平滑_无方向竞争反证",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9705,
+        "mean_ic": -0.03502,
+        "nw_t10": -9.5929,
+        "partial_ic": -0.03043,
+        "partial_t": -12.295,
+        "full_ic": -0.02079,
+        "full_ctrl_t10": -8.592,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02989,
+            "nw_t10": -6.28,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04014,
+            "nw_t10": -7.348,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04103,
+        "causal_low_vol_ic": -0.0319,
+        "daily_rank_autocorr": 0.9785,
+        "implied_turnover": 4.66,
+        "corr_ret5": 0.0574,
+        "corr_vol10": 0.1892,
+        "corr_low_turn60": -0.1651,
+        "corr_mom_230_20": -0.0084,
+        "corr_log_float_mv": 0.0259,
+        "corr_rolling_beta60": 0.0558
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9705,
+        "mean_ic": -0.00044,
+        "nw_t10": -0.1505,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00146,
+            "nw_t10": -0.373,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00058,
+            "nw_t10": 0.131,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00542,
+        "causal_low_vol_ic": -0.00348,
+        "daily_rank_autocorr": 0.9703,
+        "implied_turnover": 6.85,
+        "corr_ret5": -0.0727,
+        "corr_vol10": -0.0917,
+        "corr_low_turn60": -0.0415,
+        "corr_mom_230_20": -0.0163,
+        "corr_log_float_mv": -0.0089,
+        "corr_rolling_beta60": 0.0531
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0905,
+        "excess_1x": -0.1138,
+        "excess_2x": -0.1365,
+        "ann_return": -0.1103,
+        "ir": -1.4135,
+        "sharpe": -0.3472,
+        "max_drawdown": null,
+        "turnover": 8.668,
+        "beta": 1.076,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 与 node-02 连续两轮同主题负毛超额（0x=-0.158/-0.0178），且换手 20.0x/17.3x 均超 14x 门控、full_IC 衰减至 -0.00336/0.00071；按失败记忆规则须切换机制方向并优先降换手，而非继续叠加嵌套条件。",
+      "next_action": "",
+      "evidence_trigger": "node-01 与 node-02 连续两轮同主题负毛超额（0x=-0.158/-0.0178），且换手 20.0x/17.3x 均超 14x 门控、full_IC 衰减至 -0.00336/0.00071；按失败记忆规则须切换机制方向并优先降换手，而非继续叠加嵌套条件。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "3e6042300891d820",
+      "skeleton_sig": "fbd90e8b8df15e3a",
+      "created_utc": "2026-12-24T08:09:57Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.00815,
+        "nw_t10": -4.6292,
+        "full_ic": -0.00336,
+        "full_ctrl_t10": -2.809,
+        "excess_0x": -0.158,
+        "excess_1x": -0.2062,
+        "turnover": 20.013,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00497,
+        "nw_t10": 1.6308,
+        "full_ic": 0.00071,
+        "full_ctrl_t10": 0.325,
+        "excess_0x": -0.0178,
+        "excess_1x": -0.068,
+        "turnover": 17.3268,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.03502,
+        "nw_t10": -9.5929,
+        "full_ic": -0.02079,
+        "full_ctrl_t10": -8.592,
+        "excess_0x": -0.0905,
+        "excess_1x": -0.1138,
+        "turnover": 8.668,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向取决于当日涨跌方向：上涨日放量（成交金额变化率上升）代表资金确认，预测未来五日收益为正；下跌日放量代表恐慌抛售，预测未来五日收益为负。若该方向性假设成立，则无方向成交金额变化率（竞争解释）在横截面上应被方向性交互项显著削弱或解释力不足。",
+        "why_refuted": "首轮无父节点；依据开发期经验：换手与成本拖累需作为持续预算门控，优先采用低换手、少分支的简约结构；尚无探索集回执可归因。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。",
+        "why_refuted": "node-01 探索集回执：RankIC=-0.00815(t=-4.63)，全控制残差 IC=-0.00336(t=-2.81)，0x 毛超额 -15.80%、1x 费后 -20.62%，换手 20.013x（>14x 高换手警告），成本拖累 4.82%/年，最大风格相关 corr_ret5=+0.125；诊断标记 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess、excessive_turnover。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "在动态中证500成分股中，成交金额变化率的方向性信息（上涨日为正、下跌日取负）在 60 日尺度上才具备可交易持续性；若方向性增量在行业中性化与长窗平滑后仍无法超越同窗无方向成交额变化率，则“方向相反”假设被证伪，成交额变化率本身只是无方向流动性/关注度代理。",
+        "why_refuted": "node-01 与 node-02 连续两轮同主题负毛超额（0x=-0.158/-0.0178），且换手 20.0x/17.3x 均超 14x 门控、full_IC 衰减至 -0.00336/0.00071；按失败记忆规则须切换机制方向并优先降换手，而非继续叠加嵌套条件。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "G2-02-failure_memory_countertest_loop",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "方向性成交额变化率与无方向对照",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"方向性成交额变化率与无方向对照\", \"evidence_trigger\": \"首轮无父节点；依据开发期经验：换手与成本拖累需作为持续预算门控，优先采用低换手、少分支的简约结构；尚无探索集回执可归因。\", \"diff_from_parent\": \"首轮节点，无父节点差异；以方向性成交金额变化率为主假设，以无方向成交金额变化率作为竞争解释反证对照，二者仅差一个方向符号交互项，机制差异明确。\", \"hypothesis\": \"在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向取决于当日涨跌方向：上涨日放量（成交金额变化率上升）代表资金确认，预测未来五日收益为正；下跌日放量代表恐慌抛售，预测未来五日收益为负。若该方向性假设成立，则无方向成交金额变化率（竞争解释）在横截面上应被方向性交互项显著削弱或解释力不足。\", \"method\": \"以5日成交金额变化率（amount相对其20日均值）与当日收益符号的交互构造方向性信号，并做横截面排名；主表达式用方向性交互，反证表达式用无方向成交金额变化率，二者均以rank最外层输出，保持低换手与简约结构。\", \"formula_main\": \"rank(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)))\", \"formula_challenge\": \"rank(safe_div(delta(amount,5), rolling_mean(amount,20)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主表达式AST深度约5、条件分支0，仅含一个方向符号交互与一个滚动均值归一化，符合简约性纪律；反证表达式为无方向竞争对照，用于检验方向性交互是否提供增量信息。\"}",
+      "formula_main": "rank(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)))",
+      "formula_challenge": "rank(safe_div(delta(amount,5), rolling_mean(amount,20)))",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向取决于当日涨跌方向：上涨日放量（成交金额变化率上升）代表资金确认，预测未来五日收益为正；下跌日放量代表恐慌抛售，预测未来五日收益为负。若该方向性假设成立，则无方向成交金额变化率（竞争解释）在横截面上应被方向性交互项显著削弱或解释力不足。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 16,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1669,
+      "completion_tokens": 450,
+      "cost_cny": 0.006938,
+      "elapsed_s": 4.5,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T08:08:31Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "方向性成交额变化率_平滑降换手_无方向竞争反证",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"方向性成交额变化率_平滑降换手_无方向竞争反证\", \"evidence_trigger\": \"node-01 探索集回执：RankIC=-0.00815(t=-4.63)，全控制残差 IC=-0.00336(t=-2.81)，0x 毛超额 -15.80%、1x 费后 -20.62%，换手 20.013x（>14x 高换手警告），成本拖累 4.82%/年，最大风格相关 corr_ret5=+0.125；诊断标记 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess、excessive_turnover。\", \"diff_from_parent\": \"父节点用 5 日 delta(amount,5)/rolling_mean(amount,20) 直接乘 sign(ret1)，日度抖动导致 20x 换手且毛超额为负；本轮改为 20 日滚动均值平滑的方向性成交额变化率（rolling_mean(...,20) 外层平滑），把换手压向中周期，并用同结构、同平滑、同窗口的无方向成交额变化率作为竞争解释做严格反证，同时把方向性项与无方向项在横截面内做差以剥离纯成交额变化率解释。\", \"hypothesis\": \"在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。\", \"method\": \"对成交额变化率做 20 日滚动平滑以压降换手；构造方向性项 sign(ret1)*平滑成交额变化率，并构造同结构无方向项平滑成交额变化率；主因子取方向性项与无方向项的横截面排名差（剥离无方向成交额变化率解释），挑战因子取无方向项本身作为竞争解释对照；两者均做横截面 rank 后比较 RankIC、全控制残差 IC 与换手。\", \"formula_main\": \"rank(rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 20)) - rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20)))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主因子在父节点基础上仅增加一层 20 日滚动平滑与一次横截面排名差（用于剥离无方向成交额变化率解释），AST 深度约 7、条件分支 0、自由参数 2；新增复杂度的可检验经济价值在于：若方向性项在剥离无方向项后仍显著，则方向性机制独立成",
+      "formula_main": "rank(rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 20)) - rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20)))",
+      "formula_challenge": "rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 32,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 6,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 3
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：rank(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2211,
+      "completion_tokens": 765,
+      "cost_cny": 0.010542,
+      "elapsed_s": 27.38,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:08:59Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "方向性成交额变化率_平滑降换手_无方向竞争反证",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"方向性成交额变化率_平滑降换手_无方向竞争反证\", \"evidence_trigger\": \"node-01 探索集回执：RankIC=-0.00815(t=-4.63)，全控制残差 IC=-0.00336(t=-2.81)，0x 毛超额 -15.80%、1x 费后 -20.62%，换手 20.013x（>14x 高换手警告），成本拖累 4.82%/年，最大风格相关 corr_ret5=+0.125；诊断标记 weak_raw_signal、subsumed_by_full_controls、negative_gross_portfolio_excess、excessive_turnover。\", \"diff_from_parent\": \"父节点用 5 日 delta(amount,5)/rolling_mean(amount,20) 直接乘 sign(ret1)，日度抖动导致 20x 换手且毛超额为负；本轮改为 20 日滚动均值平滑的方向性成交额变化率（rolling_mean(...,20) 外层平滑），把换手压向中周期，并用同结构、同平滑、同窗口的无方向成交额变化率作为竞争解释做严格反证，同时把方向性项与无方向项在横截面内做差以剥离纯成交额变化率解释。\", \"hypothesis\": \"在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。\", \"method\": \"对成交额变化率做 20 日滚动平滑以压降换手；构造方向性项 sign(ret1)*平滑成交额变化率，并构造同结构无方向项平滑成交额变化率；主因子取方向性项与无方向项的横截面排名差（剥离无方向成交额变化率解释），挑战因子取无方向项本身作为竞争解释对照；两者均做横截面 rank 后比较 RankIC、全控制残差 IC 与换手。\", \"formula_main\": \"rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 20) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主因子在父节点基础上仅增加一层 20 日滚动平滑与一次横截面排名差（用于剥离无方向成交额变化率解释），AST 深度约 7、条件分支 0、自由参数 2；新增复杂度的可检验经济价值在于：若方向性项在剥离无方向项后仍显著，则方向性机制独立成立；若被无方向项吸收，则",
+      "formula_main": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 20) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 20))",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率对未来五日收益的预测方向依赖于当日收益符号：上涨日的成交额放大（追涨/情绪驱动）与下跌日的成交额放大（恐慌/流动性冲击）对五日收益的预测方向相反。若该方向性机制成立，则经 20 日平滑后的方向性成交额变化率应显著优于同结构无方向成交额变化率；若两者无差异或方向性项被无方向项吸收，则方向性假设被证伪。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 30,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 6,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3007,
+      "completion_tokens": 761,
+      "cost_cny": 0.012102,
+      "elapsed_s": 5.19,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T08:09:24Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "方向性成交额变化率_行业中性化长窗平滑_无方向竞争反证",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"方向性成交额变化率_行业中性化长窗平滑_无方向竞争反证\", \"evidence_trigger\": \"node-01 与 node-02 连续两轮同主题负毛超额（0x=-0.158/-0.0178），且换手 20.0x/17.3x 均超 14x 门控、full_IC 衰减至 -0.00336/0.00071；按失败记忆规则须切换机制方向并优先降换手，而非继续叠加嵌套条件。\", \"diff_from_parent\": \"放弃 node-02 的 20 日滚动均值差分（AST 深度 8、算子 13、自由参数 6、换手 17.3x），改为单一 60 日长窗平滑的方向性成交额变化率，并叠加最外层行业中性化以压降换手；同时把竞争解释从“同窗无方向差分”改为“同窗无方向水平项”，使方向性增量与无方向成交额变化率在同一平滑尺度上直接对照。\", \"hypothesis\": \"在动态中证500成分股中，成交金额变化率的方向性信息（上涨日为正、下跌日取负）在 60 日尺度上才具备可交易持续性；若方向性增量在行业中性化与长窗平滑后仍无法超越同窗无方向成交额变化率，则“方向相反”假设被证伪，成交额变化率本身只是无方向流动性/关注度代理。\", \"method\": \"以 sign(ret(hfq_close,1)) 标记涨跌日，构造 5 日成交额变化率并除以 20 日均额，再取 60 日滚动均值得到方向性平滑项；主公式对其做横截面 rank；挑战公式用同窗无方向平滑项作竞争解释，并额外构造方向性项减无方向项的增量对照以区分“方向相反”与“无方向流动性”。\", \"formula_main\": \"rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60))\", \"formula_challenge\": \"rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 60))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"主公式 AST 深度约 6、算子 6、条件分支 0、自由参数 2，较 node-02（深度 8、算子 13、参数 6）显著简化；新增的仅是 60 日长窗平滑与最外层 rank，用于直接检验换手门控下的可交易性与方向性增量，不引入嵌套条件。\"}",
+      "formula_main": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60))",
+      "formula_challenge": "rank(rolling_mean(sign(ret(hfq_close,1)) * safe_div(delta(amount,5), rolling_mean(amount,20)), 60) - rolling_mean(safe_div(delta(amount,5), rolling_mean(amount,20)), 60))",
+      "hypothesis": "在动态中证500成分股中，成交金额变化率的方向性信息（上涨日为正、下跌日取负）在 60 日尺度上才具备可交易持续性；若方向性增量在行业中性化与长窗平滑后仍无法超越同窗无方向成交额变化率，则“方向相反”假设被证伪，成交额变化率本身只是无方向流动性/关注度代理。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 18,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2628,
+      "completion_tokens": 658,
+      "cost_cny": 0.01052,
+      "elapsed_s": 9.62,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T08:09:57Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 16,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 30,
+      "operator_count": 13,
+      "conditional_branches": 0,
+      "free_numeric_params": 6,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 18,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "competition",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "competition",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "val_t02_amount_shock_falsification_G2-02-failure_memory_countertest_loop",
+    "harness_id": "G2-02-failure_memory_countertest_loop",
+    "mode": "G2-02-failure_memory_countertest_loop",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.040102,
+    "total_prompt_tokens": 9515,
+    "total_completion_tokens": 2634,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

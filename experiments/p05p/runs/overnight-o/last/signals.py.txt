@@ -1,0 +1,21 @@
+import numpy as np
+import pandas as pd
+
+def signals(d):
+    x0 = d['hfq_open'].astype("float64")
+    x1 = x0 / x0.shift(1).where(x0.shift(1) != 0) - 1
+    x2 = d['hfq_close'].astype("float64")
+    x3 = x2 / x2.shift(1).where(x2.shift(1) != 0) - 1
+    x4 = x1 - x3
+    x5 = x4.abs()
+    x6 = x5.rolling(20,min_periods=20).mean()
+    x7 = x6.rolling(40,min_periods=40).mean()
+    x8 = x6 - x7
+    x9 = x8.abs()
+    x10 = -x9
+    return x6, x10
+
+def transform(a,b,d):
+    a = a.rank(axis=1,method="average",pct=True)
+    b = b.rank(axis=1,method="average",pct=True)
+    return a,b

@@ -1,0 +1,186 @@
+{
+  "executed_utc": "2026-12-23T13:17:12Z",
+  "immutable_surface_sha256": "57e9af111a47f985abd4f650",
+  "immutable_surface_intact": true,
+  "dev_evaluation_mode": "offline_deterministic_dev_audit_0_cny",
+  "live_dev_llm_eval_status": "NOT_RUN_PENDING_P05R_AUTHORIZATION",
+  "candidates_evaluated": [
+    {
+      "harness_id": "Q0-frozen-1.0",
+      "spec_sha256": "f0bf2bc418407de1775486fd",
+      "single_mechanism_tag": "baseline",
+      "shadow_only": false,
+      "zero_frozen_eval_leak": true,
+      "single_mechanism_pure": true,
+      "governance_fields_complete": true,
+      "prompt_suffix_utf8_bytes": 0,
+      "surfaces_fee_drag_and_ast_on_case_b": false,
+      "dev_recovery_probes_actionable": "0/4",
+      "dev_empirical_runs_directly_addressed": 0,
+      "eligible_for_shadow_r1": false
+    },
+    {
+      "harness_id": "R1-cand-A-parsimony-cost",
+      "spec_sha256": "36ab6bef75523d5c366c0b26",
+      "single_mechanism_tag": "parsimony_cost",
+      "shadow_only": true,
+      "zero_frozen_eval_leak": true,
+      "single_mechanism_pure": true,
+      "governance_fields_complete": true,
+      "prompt_suffix_utf8_bytes": 878,
+      "surfaces_fee_drag_and_ast_on_case_b": true,
+      "dev_recovery_probes_actionable": "0/4",
+      "dev_empirical_runs_directly_addressed": 5,
+      "eligible_for_shadow_r1": true
+    },
+    {
+      "harness_id": "R1-cand-B-structured-recovery",
+      "spec_sha256": "a092c97678fc639c9d828617",
+      "single_mechanism_tag": "structured_recovery",
+      "shadow_only": true,
+      "zero_frozen_eval_leak": true,
+      "single_mechanism_pure": true,
+      "governance_fields_complete": true,
+      "prompt_suffix_utf8_bytes": 561,
+      "surfaces_fee_drag_and_ast_on_case_b": false,
+      "dev_recovery_probes_actionable": "4/4",
+      "dev_empirical_runs_directly_addressed": 3,
+      "eligible_for_shadow_r1": true
+    },
+    {
+      "harness_id": "R1-cand-C-info-gain-anti-anchor",
+      "spec_sha256": "6f50faedd9812549f965b072",
+      "single_mechanism_tag": "info_gain_anti_anchor",
+      "shadow_only": true,
+      "zero_frozen_eval_leak": true,
+      "single_mechanism_pure": true,
+      "governance_fields_complete": true,
+      "prompt_suffix_utf8_bytes": 754,
+      "surfaces_fee_drag_and_ast_on_case_b": false,
+      "dev_recovery_probes_actionable": "0/4",
+      "dev_empirical_runs_directly_addressed": 2,
+      "eligible_for_shadow_r1": true
+    }
+  ],
+  "selected_shadow_r1": {
+    "harness_id": "R1-cand-A-parsimony-cost",
+    "spec_sha256": "36ab6bef75523d5c366c0b26",
+    "single_mechanism_tag": "parsimony_cost",
+    "selection_rationale": "Selected R1-cand-A-parsimony-cost under pre-registered Dev criteria: single-mechanism pure, zero unseen-task leakage, addresses Defect #1 affecting 5/6 audited P05-Q live Exp 3 runs (15.1x–22.6x turnover + Case B nested AST overfitting) while leaving Cand B (structured recovery) and Cand C (info-gain anti-anchoring) frozen as clean single-mechanism ablations.",
+    "shadow_only_confirmed": true,
+    "h0_and_q0_untouched": true
+  },
+  "frozen_specs": {
+    "Q0": {
+      "harness_id": "Q0-frozen-1.0",
+      "parent_id": "p05q-d19bff8",
+      "single_mechanism_tag": "baseline",
+      "prompt_suffix": "",
+      "diagnostic_feedback_mode": "standard",
+      "error_recovery_mode": "standard",
+      "parsimony_guard_active": false,
+      "reflection_required": false,
+      "shadow_only": false,
+      "failure_evidence": [
+        "Baseline Q0 (repaired evaluator bugs only, zero Harness RSI edits)."
+      ],
+      "root_cause_hypothesis": "Control baseline for controlled RSI evaluation.",
+      "edit_target": "none",
+      "expected_improvement": "N/A (control arm A2)",
+      "potential_side_effects": "Retains P05-Q's high-turnover complexification, retry failure, and anchoring behaviors.",
+      "applicability_boundary": "All P05-R evaluation tasks.",
+      "falsification_criteria": "N/A",
+      "rollback_plan": "Frozen immutable reference."
+    },
+    "R1_selected": {
+      "harness_id": "R1-cand-A-parsimony-cost",
+      "parent_id": "Q0-frozen-1.0",
+      "single_mechanism_tag": "parsimony_cost",
+      "prompt_suffix": "\n【P05-R 成本感知与简约性纪律】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且 0x→1x 成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而不是堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（禁止 `* 0` 冗余项；默认保持 AST 深度 <= 6、条件分支 <= 1）；若确需更复杂结构，必须在 JSON 字段 `complexity_justification` 中给出可证伪的经济理由与预期换手影响。\n3. 必须诚实声明反证的金融语义 `countertest_purpose`（robustness/competition/direction/negative_control/placebo/incremental）与预期方向 `countertest_expected`（positive/negative/null），不可把所有反证都当成正向稳健检验。",
+      "diagnostic_feedback_mode": "cost_and_ast_telemetry",
+      "error_recovery_mode": "standard",
+      "parsimony_guard_active": true,
+      "reflection_required": false,
+      "shadow_only": true,
+      "failure_evidence": [
+        "In live P05-Q Exp 3, 5/6 selected LLM factors carried 15.1x–22.6x annual turnover (cost drag 4.3%–6.2%/yr). In Case B (Theme 2 multi-round), node-03 stacked nested `where(vol/mean60<1, 1-ts_rank(std5/mean60,120), 0)` (AST depth 11, 37 nodes, nested rolling depth 3, 21.74x holdout turnover), turning Exploration full_IC +0.00468 into Holdout -0.00312 & 1x -3.41%, whereas a parsimonious 20d neutral structure (AST depth 7, 11 nodes, 11.02x holdout turnover) delivered +0.02443 full_IC & +1.98% 1x.",
+        "P05-Q Live Exp 3: 5/6 selected LLM factors had 15.1x–22.6x turnover; Case B node-03 AST depth=11, 37 nodes, nested_rolling_depth=3, holdout 1x=-3.41%."
+      ],
+      "root_cause_hypothesis": "Q0's feedback reports raw metrics without decomposing annual fee drag (0x->1x) or surfacing AST structural complexity, causing the LLM to stack nested `where(ts_rank(...))` clauses that raise turnover >20x and overfit Exploration.",
+      "edit_target": "Harness prompt suffix + Exploration diagnostic feedback block (`format_cost_and_ast_diagnostic_block`). Zero evaluator/oracle/data edits.",
+      "expected_improvement": "Lower selected factor turnover (target < 15x), lower AST invalid-complexification rate, smaller Validation->Holdout IC decay, and higher 1x net excess without losing engineering completion rate.",
+      "potential_side_effects": "May discourage genuinely useful nonlinear interaction terms if the model interprets parsimony guidance too conservatively.",
+      "applicability_boundary": "Multi-round quantitative factor research under biweekly Top-50 realistic transaction costs; does not change base model weights.",
+      "falsification_criteria": "Falsified if on the 6 unseen Frozen Evaluation Tasks, A3 (cand A) fails to reduce average turnover/invalid-complexification or degrades engineering acceptance / holdout full_IC relative to Q0 (A2).",
+      "rollback_plan": "Set `harness_id = Q0-frozen-1.0` (single config flag; zero changes to evaluator `E_R`, data, or historical ledgers)."
+    },
+    "all_candidates": [
+      {
+        "harness_id": "R1-cand-A-parsimony-cost",
+        "parent_id": "Q0-frozen-1.0",
+        "single_mechanism_tag": "parsimony_cost",
+        "prompt_suffix": "\n【P05-R 成本感知与简约性纪律】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且 0x→1x 成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而不是堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（禁止 `* 0` 冗余项；默认保持 AST 深度 <= 6、条件分支 <= 1）；若确需更复杂结构，必须在 JSON 字段 `complexity_justification` 中给出可证伪的经济理由与预期换手影响。\n3. 必须诚实声明反证的金融语义 `countertest_purpose`（robustness/competition/direction/negative_control/placebo/incremental）与预期方向 `countertest_expected`（positive/negative/null），不可把所有反证都当成正向稳健检验。",
+        "diagnostic_feedback_mode": "cost_and_ast_telemetry",
+        "error_recovery_mode": "standard",
+        "parsimony_guard_active": true,
+        "reflection_required": false,
+        "shadow_only": true,
+        "failure_evidence": [
+          "In live P05-Q Exp 3, 5/6 selected LLM factors carried 15.1x–22.6x annual turnover (cost drag 4.3%–6.2%/yr). In Case B (Theme 2 multi-round), node-03 stacked nested `where(vol/mean60<1, 1-ts_rank(std5/mean60,120), 0)` (AST depth 11, 37 nodes, nested rolling depth 3, 21.74x holdout turnover), turning Exploration full_IC +0.00468 into Holdout -0.00312 & 1x -3.41%, whereas a parsimonious 20d neutral structure (AST depth 7, 11 nodes, 11.02x holdout turnover) delivered +0.02443 full_IC & +1.98% 1x.",
+          "P05-Q Live Exp 3: 5/6 selected LLM factors had 15.1x–22.6x turnover; Case B node-03 AST depth=11, 37 nodes, nested_rolling_depth=3, holdout 1x=-3.41%."
+        ],
+        "root_cause_hypothesis": "Q0's feedback reports raw metrics without decomposing annual fee drag (0x->1x) or surfacing AST structural complexity, causing the LLM to stack nested `where(ts_rank(...))` clauses that raise turnover >20x and overfit Exploration.",
+        "edit_target": "Harness prompt suffix + Exploration diagnostic feedback block (`format_cost_and_ast_diagnostic_block`). Zero evaluator/oracle/data edits.",
+        "expected_improvement": "Lower selected factor turnover (target < 15x), lower AST invalid-complexification rate, smaller Validation->Holdout IC decay, and higher 1x net excess without losing engineering completion rate.",
+        "potential_side_effects": "May discourage genuinely useful nonlinear interaction terms if the model interprets parsimony guidance too conservatively.",
+        "applicability_boundary": "Multi-round quantitative factor research under biweekly Top-50 realistic transaction costs; does not change base model weights.",
+        "falsification_criteria": "Falsified if on the 6 unseen Frozen Evaluation Tasks, A3 (cand A) fails to reduce average turnover/invalid-complexification or degrades engineering acceptance / holdout full_IC relative to Q0 (A2).",
+        "rollback_plan": "Set `harness_id = Q0-frozen-1.0` (single config flag; zero changes to evaluator `E_R`, data, or historical ledgers)."
+      },
+      {
+        "harness_id": "R1-cand-B-structured-recovery",
+        "parent_id": "Q0-frozen-1.0",
+        "single_mechanism_tag": "structured_recovery",
+        "prompt_suffix": "\n【P05-R 预检失败局部修复纪律】\n当提案被算子、最外层截面嵌套、时间语义或防参数穷举守卫拦截时，严格遵守：\n1. 不得重复提交仅微调窗口或保留相同违规嵌套的表达式；\n2. 严格按报错诊断中的算子签名与简化路径做局部定点修正（例如将内层 `rank/neutral` 移至唯一最外层，拆减冗余嵌套）；\n3. 若同一轮第 2 次尝试仍报错，第 3 次必须退回结构清晰、单层算子组合的可执行基准形式，确保研究树不发生探索空间坍缩。",
+        "diagnostic_feedback_mode": "standard",
+        "error_recovery_mode": "structured_simplification",
+        "parsimony_guard_active": false,
+        "reflection_required": false,
+        "shadow_only": true,
+        "failure_evidence": [
+          "In Case A (Theme 1 live multi-round), Round 2 burned 3 consecutive ~630-token retries (¥0.0305, tickets #50–#52) without recovering, collapsing the entire 4-round tree to 1 node. Even in Exp 2 Q-arm, 2/4 runs needed 3 attempts just to fix outermost `rank/neutral` nesting because error messages lacked a structured simplification path.",
+          "P05-Q Case A (Theme 1 live multi-round): Round 2 burned 3 consecutive ~630-token retries (#50-#52) and collapsed to 1 node; Exp 2 Q-arm needed 3 tries on 2/4 topics for outermost rank/neutral."
+        ],
+        "root_cause_hypothesis": "Q0 returned raw one-line Python ValueError strings without operator signature reminders or a structural simplification path, causing the model to repeat similar complex nested formulas until exhausting its 3 retries.",
+        "edit_target": "Error-recovery feedback formatter (`build_structured_error_recovery_feedback`) + recovery prompt suffix. Zero evaluator/oracle/data edits.",
+        "expected_improvement": "Higher failure recovery success rate, zero exploration-tree collapse (valid rounds >= 3 when not early-stopping), and lower wasted retry calls.",
+        "potential_side_effects": "May yield simpler recovery expressions without directly solving high turnover or hypothesis anchoring in later rounds.",
+        "applicability_boundary": "Expression-graph precheck and novelty-guard recovery; strictly generic (zero task-specific formula hints).",
+        "falsification_criteria": "Falsified if recovery success rate or valid exploration rounds do not improve over Q0 on unseen tasks with syntax/nesting failures.",
+        "rollback_plan": "Revert `error_recovery_mode = 'standard'` and `harness_id = Q0-frozen-1.0`."
+      },
+      {
+        "harness_id": "R1-cand-C-info-gain-anti-anchor",
+        "parent_id": "Q0-frozen-1.0",
+        "single_mechanism_tag": "info_gain_anti_anchor",
+        "prompt_suffix": "\n【P05-R 研究信息增益与防假设锚定纪律】\n从第 2 轮起，必须在 JSON 中附带 `reflection` 对象，显式回答五问后再决定下一步动作：\n  {\"evidence_gained\": \"上轮获得的确定性新证据\", \"weakened_or_supported\": \"被削弱或支持的假设\", \"biggest_unknown\": \"当前最大未知问题\", \"discriminating_plan\": \"下轮如何区分竞争解释\", \"stop_trigger\": \"何种结果将触发提前停止\"}\n动作选择规则：若连续 2 轮在探索集全控制残差 full_IC <= 0 或 1x 费后均显著为负，禁止继续在原公式上做局部微调，必须二选一：(a) 切换至截然不同的竞争机制/回退历史最佳节点；或 (b) 主动设置 `stop: true` 并写明诚实的负向停止依据。",
+        "diagnostic_feedback_mode": "info_gain_reflection",
+        "error_recovery_mode": "standard",
+        "parsimony_guard_active": false,
+        "reflection_required": true,
+        "shadow_only": true,
+        "failure_evidence": [
+          "In Case B (Theme 2 live multi-round), all 4 rounds remained anchored on variants of the initial 5d/60d ratio/ts_rank formulation despite negative 1x net excess in every single exploration round (-7.09%, -4.77%, -1.75%, -2.90%), never executing a clean paradigm pivot or rational early stop.",
+          "P05-Q Case B (Theme 2 live multi-round): all 4 rounds stayed anchored on 5d/60d ratio despite negative 1x net excess in every round (-7.09%, -4.77%, -1.75%, -2.90%)."
+        ],
+        "root_cause_hypothesis": "Sequential numeric feedback without explicit hypothesis-falsification reflection induces anchoring to the Round 1 formula skeleton and prevents clean paradigm pivots or rational early stopping.",
+        "edit_target": "Structured 5-question reflection schema & anti-anchoring branching/stopping rule in Harness prompt. Zero evaluator/oracle/data edits.",
+        "expected_improvement": "Higher distinct-mechanism diversity, stronger evidence-to-action alignment, and higher rational early-stopping rate on genuinely weak tasks.",
+        "potential_side_effects": "Extra reflection JSON tokens (+~120 output tokens/round) and risk of overly aggressive early stopping before finding a viable branch.",
+        "applicability_boundary": "Multi-round exploration trees (rounds 2..4); applies only to A3 / multi-round mode.",
+        "falsification_criteria": "Falsified if distinct mechanisms or holdout financial quality do not improve over Q0, or if premature stopping harms valid discovery.",
+        "rollback_plan": "Set `reflection_required = False` and `harness_id = Q0-frozen-1.0`."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "ticket": "k-shares-m-draft-1",
+  "kind": "draft",
+  "dossier": "6dfb756657be7ed910cbdae479e1636eec0a279c79718fc267787837a03c4213",
+  "response": "82230e0b6211c9a8060301718b70bbe25e4a9ff4b4fd0d68e7a26636924e9278",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "公式、符号与时间顺序均与封存说明一致：exp1 为 -std_60(log(volume_s/volume_{s-1}))，exp2 为 -std_60(log(volume_s))，回看61行、t日仅用 in_csi500 与 tradable、联合有限掩码、min_names=40、目标 open(t+6)/open(t+1)-1。报告正确指出 exp1 的 corr_low_turn60=-0.0461 表示得分高对应更高换手，exp2 的 +0.2012 表示更低换手；两者 corr_vol10 分别为 -0.123 与 -0.1734，均对应更低波动。三个子期符号分别报告为 exp1 0.01764/0.01097/0.02544、exp2 0.04532/0.03559/0.03127，未对期差作显著性断言。partial/full 的 t 被正确描述为残差 IC 序列的 NW t(10)，而非系数 t。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛逐项核对：exp1 mean_ic=0.01748≥0.01、nw_t10=5.1909≥2、三期 IC 均为正、partial_ic=0.01715 且 partial_t=7.532≥2、full_ic=0.01351 且 full_ctrl_t10=5.782≥2、exp2 mean_ic=0.03868 且 nw_t10=9.9916≥2；但 exp3 excess_1x=-0.025 与 excess_2x=-0.05 均非严格为正，组合门槛失败。报告据此拒绝联合历史命题，并明确这是实现条件失败而非统计上否定预测信息，未把未拒绝当作零效应，也未声称期差显著。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持与反证：exp1/exp2 的 IC、t、三期符号与残差 IC 均通过，exp3 的 excess_0x=0.0007、excess_1x=-0.025、excess_2x=-0.05、ir=-0.3622、sharpe=0.0307 构成主要反证；并指出 exp1 中期 t=1.759 较弱、exp2 与低换手相关性方向相反（+0.2012 对 exp1 的 -0.0461），将机制与流动性/噪声交易者解释列为假设而非因果结论。未把 beta=0.9826 当作相关性，也未由残差 IC 推断独立或解释比例。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（full_ic 仍正但不量化被解释比例）、风险与持仓（组合 beta 接近1、残差化不等于风险中性化）、换手与成本（implied_turnover 9.18/9.88、实际 turnover=9.0517、0x 毛超额仅 0.0007 而 1x/2x 转负）、选择偏差（样本内、多重检验风险）以及证据边界（未检验 exp2 组合、不推断可交易性或因果）。未提出未注册的替代策略，仅将后续检验列为新预注册实验。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整，给出精确公式、61行回看与首个输出行、history=current 的 t 日成员/可交易规则、联合有限掩码与 min_names=40、partial/full 控制清单及残差 IC 的 NW t(10) 定义；逐项列出七项门槛结果，明确 exp3 组合门槛失败导致联合命题被拒绝，并附 exp1/exp2/exp3 指标表与分期表。术语与数值内部一致，未出现无支撑的显著性、独立性或因果断言。"
+    }
+  }
+}

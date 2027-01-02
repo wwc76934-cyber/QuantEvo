@@ -1,0 +1,20 @@
+import numpy as np
+import pandas as pd
+
+
+def _hhi(x, w=20):
+    # x: date by security DataFrame of positive quantities
+    pos = x.where(x > 0)
+    s = pos.rolling(w, min_periods=w).sum()
+    sq = (pos ** 2).rolling(w, min_periods=w).sum()
+    hhi = sq / (s ** 2)
+    hhi = hhi.where(s > 0)
+    return hhi
+
+
+def signals(d):
+    amount = d['amount'].astype('float64')
+    volume = d['volume'].astype('float64')
+    main = -_hhi(amount)
+    chal = -_hhi(volume)
+    return main.astype('float64'), chal.astype('float64')

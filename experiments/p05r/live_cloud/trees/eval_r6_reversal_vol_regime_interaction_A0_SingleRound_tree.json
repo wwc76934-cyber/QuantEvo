@@ -1,0 +1,452 @@
+{
+  "research_id": "eval_r6_reversal_vol_regime_interaction_A0_SingleRound",
+  "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+  "mode": "A0_SingleRound",
+  "created_utc": "2026-12-23T14:58:24Z",
+  "selected_experiment_id": "node-01",
+  "stop_reason": null,
+  "node_count": 1,
+  "nodes": [
+    {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A0_SingleRound",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+      "method": "以日频收盘数据计算5日收盘收益作为短期反转原始信号（取负号使低收益股票得高分）；用10日滚动收益标准差刻画个股自身波动率状态，并以120日滚动时间序列分位（ts_rank）标准化为0-1状态变量；构造波动状态与反转信号的交互：低/温和波动区间赋予反转信号更高权重，高波动区间衰减权重，形成条件交互因子。反证因子采用完全同口径的无条件5日反转（仅最外层rank），用于检验波动条件过滤是否真正改善残差与费后双周Top-50表现及换手拖累。",
+      "formula_main": "rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9993,
+        "mean_ic": 0.03352,
+        "nw_t10": 7.2407,
+        "partial_ic": 0.03644,
+        "partial_t": 10.348,
+        "full_ic": -0.00227,
+        "full_ctrl_t10": -1.111,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0469,
+            "nw_t10": 7.236,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02015,
+            "nw_t10": 3.164,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04314,
+        "causal_low_vol_ic": 0.02853,
+        "daily_rank_autocorr": 0.6167,
+        "implied_turnover": 24.49,
+        "corr_ret5": -0.7198,
+        "corr_vol10": -0.1039,
+        "corr_low_turn60": -0.0602,
+        "corr_mom_230_20": 0.0459,
+        "corr_log_float_mv": -0.0222,
+        "corr_rolling_beta60": 0.0439
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9993,
+        "mean_ic": 0.03451,
+        "nw_t10": 7.3118,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.05361,
+            "nw_t10": 8.124,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01543,
+            "nw_t10": 2.464,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04552,
+        "causal_low_vol_ic": 0.02881,
+        "daily_rank_autocorr": 0.6237,
+        "implied_turnover": 24.89,
+        "corr_ret5": -0.8348,
+        "corr_vol10": 0.0907,
+        "corr_low_turn60": -0.0832,
+        "corr_mom_230_20": 0.038,
+        "corr_log_float_mv": -0.0262,
+        "corr_rolling_beta60": 0.0541
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0151,
+        "excess_1x": -0.0462,
+        "excess_2x": -0.1038,
+        "ann_return": -0.0425,
+        "ir": -0.4811,
+        "sharpe": -0.1366,
+        "max_drawdown": null,
+        "turnover": 20.6505,
+        "beta": 1.0456,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "93c3b276ac9ff47e",
+      "skeleton_sig": "c8dffc888d482aba",
+      "created_utc": "2026-12-23T14:58:24Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.03352,
+        "nw_t10": 7.2407,
+        "full_ic": -0.00227,
+        "full_ctrl_t10": -1.111,
+        "excess_0x": 0.0151,
+        "excess_1x": -0.0462,
+        "turnover": 20.6505,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+        "why_refuted": "shared initial node"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A0_SingleRound",
+      "selected_experiment_id": "node-01",
+      "question": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+      "main_expr": "rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "challenge_expr": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 1 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 1,
+      "locked_utc": "2026-12-23T14:58:40Z",
+      "lock_sha256": "5b612a8541802f5b98ea5023"
+    },
+    "opened_utc": "2026-12-23T14:58:58Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 130,
+      "lookback_challenge": 6,
+      "lookback": 130,
+      "fields": [
+        "hfq_close"
+      ],
+      "oracle": {
+        "verdict": "FORMULA_MISMATCH",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 858,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.030060120240480992,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 715,
+        "coverage": 0.9997,
+        "mean_ic": -0.0013,
+        "nw_t10": -0.1428,
+        "partial_ic": 0.00051,
+        "partial_t": 0.105,
+        "full_ic": -0.016,
+        "full_ctrl_t10": -3.778,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01624,
+            "nw_t10": -1.466,
+            "days": 478
+          },
+          "2025": {
+            "mean_ic": 0.02883,
+            "nw_t10": 2.06,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.03411,
+        "causal_low_vol_ic": -0.01278,
+        "daily_rank_autocorr": 0.6693,
+        "implied_turnover": 24.57,
+        "corr_ret5": -0.8078,
+        "corr_vol10": -0.0656,
+        "corr_low_turn60": -0.0784,
+        "corr_mom_230_20": 0.0146,
+        "corr_log_float_mv": -0.0488,
+        "corr_rolling_beta60": 0.0479
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 716,
+        "coverage": 0.9997,
+        "mean_ic": -0.00105,
+        "nw_t10": -0.1011,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01591,
+            "nw_t10": -1.204,
+            "days": 479
+          },
+          "2025": {
+            "mean_ic": 0.02898,
+            "nw_t10": 1.966,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.03994,
+        "causal_low_vol_ic": -0.01441,
+        "daily_rank_autocorr": 0.6685,
+        "implied_turnover": 25.14,
+        "corr_ret5": -0.8907,
+        "corr_vol10": 0.0926,
+        "corr_low_turn60": -0.0978,
+        "corr_mom_230_20": 0.0079,
+        "corr_log_float_mv": -0.05,
+        "corr_rolling_beta60": 0.0749
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0223,
+        "excess_1x": -0.0337,
+        "excess_2x": -0.0867,
+        "ann_return": 0.0554,
+        "ir": -0.3086,
+        "sharpe": 0.2359,
+        "max_drawdown": null,
+        "turnover": 21.6672,
+        "beta": 1.0019,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "competition",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00105,
+        "observed_nw_t10": -0.1011,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T14:58:58Z",
+      "receipt_fingerprint": "79fc5d89a2d955777a42"
+    }
+  },
+  "harness_id": "Q0-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"缩短波动状态窗口以通过预检并保留条件交互结构\", \"evidence_trigger\": \"首轮预检失败：最小所需观测272超过252，原因是20日滚动波动率叠加252日ts_rank；需缩短滚动窗口使总观测需求不超过252。\", \"diff_from_parent\": \"父节点为空；本轮将波动率状态窗口由20日缩短为10日，并将状态分位窗口由252日缩短为120日，使最小观测需求降至约130，保留条件交互与无条件反转反证结构。\", \"hypothesis\": \"中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。\", \"method\": \"以日频收盘数据计算5日收盘收益作为短期反转原始信号（取负号使低收益股票得高分）；用10日滚动收益标准差刻画个股自身波动率状态，并以120日滚动时间序列分位（ts_rank）标准化为0-1状态变量；构造波动状态与反转信号的交互：低/温和波动区间赋予反转信号更高权重，高波动区间衰减权重，形成条件交互因子。反证因子采用完全同口径的无条件5日反转（仅最外层rank），用于检验波动条件过滤是否真正改善残差与费后双周Top-50表现及换手拖累。\", \"formula_main\": \"rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))\", \"formula_challenge\": \"rank(negative(ret(hfq_close, 5)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅增加一个10日滚动波动率状态变量及其120日时间序列分位缩放，总观测需求约130日，低于252上限；反证因子为同口径无条件反转，二者复杂度差异仅来自波动状态过滤，便于归因。\"}",
+      "formula_main": "rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 17,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1496,
+      "completion_tokens": 515,
+      "cost_cny": 0.007112,
+      "elapsed_s": 3.62,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T14:58:24Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 17,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r6_reversal_vol_regime_interaction_A0_SingleRound",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "A0_SingleRound",
+    "total_model_attempts": 1,
+    "accepted_attempts": 1,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 0,
+    "valid_experiments": 1,
+    "distinct_mechanisms": 1,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.007112,
+    "total_prompt_tokens": 1496,
+    "total_completion_tokens": 515,
+    "rejection_breakdown": {}
+  }
+}

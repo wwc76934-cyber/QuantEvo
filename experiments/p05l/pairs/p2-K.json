@@ -1,0 +1,53 @@
+{
+  "case": "p2",
+  "arm": "K",
+  "plan": "Only active. Demean amount by its same-date active mean, ignoring missing values.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['amount'].where(m)\n    return x.sub(x.mean(axis=1),axis=1)\n",
+  "initial": {
+    "executable": false,
+    "verified": false,
+    "error": "AxisMismatch: reindex result to input dates and securities"
+  },
+  "commitment": "f2b01dab754f525a22aa786489117043f2b5f8633823f67b5d8d253c85362caa",
+  "steps": [
+    {
+      "ticket": "pair-p2-K-1",
+      "answer": "e0aa8e9d6fe2e4e85d03be55c83bcc35ca90ecc52e96f379ecd12578c705cbab",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: x.mean(axis=1) collapses the security axis, so subtracting it from x misaligns columns; instead broadcast the per-date active mean across columns while keeping all dates/columns.\n    m = (d['tradable'] == 1) & (d['in_csi500'] == 1)\n    x = d['amount'].where(m)\n    mean = x.mean(axis=1)\n    out = x.sub(mean, axis=0)\n    return out.astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,6 +1,10 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['amount'].where(m)",
+        "-    return x.sub(x.mean(axis=1),axis=1)",
+        "+    # Root cause: x.mean(axis=1) collapses the security axis, so subtracting it from x misaligns columns; instead broadcast the per-date active mean across columns while keeping all dates/columns.",
+        "+    m = (d['tradable'] == 1) & (d['in_csi500'] == 1)",
+        "+    x = d['amount'].where(m)",
+        "+    mean = x.mean(axis=1)",
+        "+    out = x.sub(mean, axis=0)",
+        "+    return out.astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: x.mean(axis=1) collapses the security axis, so subtracting it from x misaligns columns; instead broadcast the per-date active mean across columns while keeping all dates/columns."
+      ],
+      "observed": "AxisMismatch: reindex result to input dates and securities",
+      "seconds": 7.641,
+      "usage": 377,
+      "micro": 1534,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1534
+}

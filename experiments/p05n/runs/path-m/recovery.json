@@ -1,0 +1,247 @@
+{
+  "roots": {
+    "fedcffc624bff6ac": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "ValueError at factor.py line 51: check shapes, axis alignment, broadcasting and rolling min_periods",
+      "first": "acbac3dba7fac920aaba61aebe78e1e77381df58c39eac56f4aaa38e6517053b",
+      "last": "74f6720e543207328757d7b72495d42fa4fd8cc090bca574f45bf864151f7b77",
+      "file": "factor.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "acbac3dba7fac920aaba61aebe78e1e77381df58c39eac56f4aaa38e6517053b",
+          "after": "74f6720e543207328757d7b72495d42fa4fd8cc090bca574f45bf864151f7b77",
+          "at": 7,
+          "error": "AxisMismatch: reindex result to input dates and securities",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 9.062,
+          "token": 15622,
+          "micro": 34730,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -8,12 +8,9 @@",
+            "     in500 = d['in_csi500']",
+            "     trad = d['tradable']",
+            " ",
+            "-    # daily returns, causal, no filling",
+            "     ret = close.pct_change(fill_method=None)",
+            " ",
+            "-    # trailing 20 returns: rows t-19..t",
+            "     r20 = ret.iloc[-20:]",
+            "-    # 21 close rows t-20..t must all be finite",
+            "     c21 = close.iloc[-21:]",
+            "     close_ok = np.isfinite(c21).all(axis=0)",
+            " ",
+            "@@ -28,12 +25,10 @@",
+            " ",
+            "     score = breadth * (1.0 - conc)",
+            " ",
+            "-    # challenge: trailing 5-session return",
+            "     c5 = close.iloc[-6]",
+            "     c0 = close.iloc[-1]",
+            "     mom = c0 / c5 - 1.0",
+            " ",
+            "-    # common mask",
+            "     mask = (",
+            "         (in500.iloc[-1] == 1)",
+            "         & (trad.iloc[-1] == 1)",
+            "@@ -48,9 +43,6 @@",
+            "     if int(mask.sum()) < 40:",
+            "         score = score * np.nan",
+            " ",
+            "-    out = pd.DataFrame(",
+            "-        score.values.astype(np.float64),",
+            "-        index=close.index[-1:],",
+            "-        columns=close.columns,",
+            "-    )",
+            "+    vals = np.asarray(score.values, dtype=np.float64).reshape(1, -1)",
+            "+    out = pd.DataFrame(vals, index=close.index[-1:], columns=close.columns)",
+            "     return out"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 5,
+          "source": "acbac3dba7fac920aaba61aebe78e1e77381df58c39eac56f4aaa38e6517053b"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 5,
+      "time": 36.312999999994645
+    },
+    "b8696ecab7b8565d": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "AxisMismatch: reindex result to input dates and securities",
+      "first": "74f6720e543207328757d7b72495d42fa4fd8cc090bca574f45bf864151f7b77",
+      "last": "328a4033811cdcf2a41df72f7293eee5deb83b0a260b67149a81406adbadfd69",
+      "file": "factor.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "74f6720e543207328757d7b72495d42fa4fd8cc090bca574f45bf864151f7b77",
+          "after": "328a4033811cdcf2a41df72f7293eee5deb83b0a260b67149a81406adbadfd69",
+          "at": 9,
+          "error": "synthetic method mismatch: future",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 15.219,
+          "token": 16894,
+          "micro": 37370,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -45,4 +45,5 @@",
+            " ",
+            "     vals = np.asarray(score.values, dtype=np.float64).reshape(1, -1)",
+            "     out = pd.DataFrame(vals, index=close.index[-1:], columns=close.columns)",
+            "+    out = out.reindex(index=close.index, columns=close.columns)",
+            "     return out"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 7,
+          "source": "74f6720e543207328757d7b72495d42fa4fd8cc090bca574f45bf864151f7b77"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 7,
+      "time": 45.375
+    },
+    "8633b35dc63aaf75": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "synthetic method mismatch: future",
+      "first": "328a4033811cdcf2a41df72f7293eee5deb83b0a260b67149a81406adbadfd69",
+      "last": "59637f645ef2fbb94a168f1ed35df626c30003817d61cbabcdda40b09f86fe14",
+      "file": "factor.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "328a4033811cdcf2a41df72f7293eee5deb83b0a260b67149a81406adbadfd69",
+          "after": "59637f645ef2fbb94a168f1ed35df626c30003817d61cbabcdda40b09f86fe14",
+          "at": 11,
+          "error": "synthetic method mismatch: future",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 14.781,
+          "token": 18164,
+          "micro": 39910,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -44,6 +44,6 @@",
+            "         score = score * np.nan",
+            " ",
+            "     vals = np.asarray(score.values, dtype=np.float64).reshape(1, -1)",
+            "-    out = pd.DataFrame(vals, index=close.index[-1:], columns=close.columns)",
+            "-    out = out.reindex(index=close.index, columns=close.columns)",
+            "+    row = pd.DataFrame(vals, index=close.index[-1:], columns=close.columns)",
+            "+    out = row.reindex(index=close.index, columns=close.columns)",
+            "     return out"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 9,
+          "source": "328a4033811cdcf2a41df72f7293eee5deb83b0a260b67149a81406adbadfd69"
+        },
+        {
+          "call": 11,
+          "source": "59637f645ef2fbb94a168f1ed35df626c30003817d61cbabcdda40b09f86fe14"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 11,
+      "time": 75.375
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "5d9f0538eced7720caf963fdc7f6e46aaec79c1a180b4e44db6989ffd47e1a5a"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "87bae626aa602c7ab5ec23edf1e7f1f9e1d2f5ebbdf4064d8bbaa5a4c73ce8fc"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "39b8b09a35bf0ee1940ad3c4f131046870071393a24e28a984a2a51cf9ead98a",
+      "action": "c2043cd048ab22d54357eb3147dec5e180430f6113cd6c15c155132cf738e40a"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "ec49c11c22841da3cbd1c02aabf02bc050a5a9464676bd78734afd70373e24c1",
+      "action": "916748c9a053b3160e05e23b227ab15bfc9528914176bc28739c49e894feffbb"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "ec49c11c22841da3cbd1c02aabf02bc050a5a9464676bd78734afd70373e24c1",
+      "action": "e6a7082f1896fdc62ede0ad05a6bdcca853c2f37e188f00cffa91c24e8e0cf5c"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "5c7d0a3de176de1bd49174d087572a9540d0c97049e4999ee56826158472708c",
+      "action": "cea76b3219d070a35bc9aba5016da137ae24f64418a42552c30b1277eab0725f"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "5c7d0a3de176de1bd49174d087572a9540d0c97049e4999ee56826158472708c",
+      "action": "e6a7082f1896fdc62ede0ad05a6bdcca853c2f37e188f00cffa91c24e8e0cf5c"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "2b702d0592c089d05f246cfae5be3bef180347de2a8c81140bb930644e15616d",
+      "action": "67dbd974151996b74e90f1d927897ea221980517979d0519701b356dc27ba9cd"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "2b702d0592c089d05f246cfae5be3bef180347de2a8c81140bb930644e15616d",
+      "action": "e6a7082f1896fdc62ede0ad05a6bdcca853c2f37e188f00cffa91c24e8e0cf5c"
+    },
+    {
+      "call": 10,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "990bec3f069ce179a0560b5db7ae2dfeb583c433077e96976e6b03761670d9ab",
+      "action": "d29e266889adb220b0037d7039d3b80850702085f36db8f09f9aee595c8e3896"
+    },
+    {
+      "call": 11,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "990bec3f069ce179a0560b5db7ae2dfeb583c433077e96976e6b03761670d9ab",
+      "action": "e6a7082f1896fdc62ede0ad05a6bdcca853c2f37e188f00cffa91c24e8e0cf5c"
+    },
+    {
+      "call": 12,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "990bec3f069ce179a0560b5db7ae2dfeb583c433077e96976e6b03761670d9ab",
+      "action": "d29e266889adb220b0037d7039d3b80850702085f36db8f09f9aee595c8e3896"
+    },
+    {
+      "call": 13,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "990bec3f069ce179a0560b5db7ae2dfeb583c433077e96976e6b03761670d9ab",
+      "action": "d29e266889adb220b0037d7039d3b80850702085f36db8f09f9aee595c8e3896"
+    }
+  ],
+  "stop": "repeated tool or cyclic artifact without progress"
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "ts": "2026-12-16T22:44:34.471Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 32,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:44:34.725Z",
+    "cmd_head": "python3 /tools/kb_query.py \"RSI reversal volatility regime conditioning\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 285,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:44:39.402Z",
+    "cmd_head": "wc -l /evaluate.py /tools/backtest.py; echo ---; head -120 /evaluate.py",
+    "ok": true,
+    "elapsed_ms": 20,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:44:57.057Z",
+    "cmd_head": "sed -n 120,129p /evaluate.py; echo ---; cat /tools/backtest.py",
+    "ok": true,
+    "elapsed_ms": 65,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:46:30.747Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H1 unconditional RSI-dev reversal (50-RSI14), causal, direction +1\" --direction 1 --decision \"baseline for regime-conditioning comparison\" 2>&1 |",
+    "ok": true,
+    "elapsed_ms": 60009,
+    "factor_sha256": "93fca3e59c2abd2d42e1bea2a5e166e0cd98586f1e07c7493e94c36ec5553dd4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:48:27.629Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H2 causal regime-conditioned: reversal in high-vol, momentum in low-vol (252d trailing median regime)\" --direction 1 --decision \"test pre-registe",
+    "ok": true,
+    "elapsed_ms": 61644,
+    "factor_sha256": "c61f4e7d7bc156bdea59a45fb10fdb9739938d16ec8ee8154585a07c2f1d1b5c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:50:04.850Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H2 corrected: reversal in high-vol, momentum in low-vol (causal 252d trailing-median regime)\" --direction 1 --decision \"pre-registered conditioni",
+    "ok": true,
+    "elapsed_ms": 61836,
+    "factor_sha256": "e5a048ebaedbaff6762319f76b866e7aa399014c82f0d011f16a2cdb93fa9e91",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:51:38.246Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3a reference: unconditional medium-horizon RSI60 reversal\" --direction 1 --decision \"measure standalone strength before horizon-switch condition",
+    "ok": true,
+    "elapsed_ms": 59793,
+    "factor_sha256": "38266d738a5a0f04e90bb22e445979b5e61282a3500876b066aad85066b3abd5",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:53:05.098Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3 horizon-switch: RSI14 reversal in high-vol, RSI60 reversal in low-vol (causal regime)\" --direction 1 --decision \"constructive conditioning alt",
+    "ok": true,
+    "elapsed_ms": 61963,
+    "factor_sha256": "c3eb7335af491f90809ee744b0136b499ebb702e3de04a63e8bf02fd4372629a",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:53:18.613Z",
+    "cmd_head": "cp /workspace/factor.py /workspace/factor_h3.py && echo saved",
+    "ok": true,
+    "elapsed_ms": 24,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:54:01.854Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"H1 unconditional RSI14 reversal (final candidate)\" 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 38503,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:54:04.797Z",
+    "cmd_head": "python3 /tools/backtest.py --file factor_h3.py --direction 1 --label \"H3 horizon-switch RSI14/RSI60 causal regime\" 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 41445,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:54:52.173Z",
+    "cmd_head": "cp /workspace/factor.py /workspace/factor_h1.py && cp /workspace/factor_h3.py /workspace/factor.py && python3 /tools/backtest.py --direction 1 --label \"H3 horizon-switch RSI14/RSI6",
+    "ok": true,
+    "elapsed_ms": 24918,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:55:01.778Z",
+    "cmd_head": "sha256sum /workspace/factor.py /workspace/factor_h1.py /workspace/factor_h3.py; echo ---; head -8 /workspace/factor.py; echo ---; grep -c \"RSI_SLOW\" /workspace/factor.py",
+    "ok": true,
+    "elapsed_ms": 32,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:55:46.143Z",
+    "cmd_head": "cd /workspace && sha256sum factor.py factor_h3.py && cp factor.py factor_h1_backup.py && cp factor_h3.py factor.py && sleep 2 && sha256sum factor.py && python3 /tools/backtest.py -",
+    "ok": true,
+    "elapsed_ms": 16625,
+    "factor_sha256": "7c76373e275c285cbb183accc9c30870d8dc46b84beff2e2dda225c575e1ec66",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

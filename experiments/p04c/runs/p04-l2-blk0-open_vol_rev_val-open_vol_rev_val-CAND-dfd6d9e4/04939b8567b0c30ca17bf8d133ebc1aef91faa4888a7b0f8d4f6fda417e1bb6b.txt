@@ -1,0 +1,17 @@
+import numpy as np
+import pandas as pd
+
+
+def _xzs(df: pd.DataFrame) -> pd.DataFrame:
+    x = df.sub(df.mean(axis=1), axis=0)
+    sd = df.std(axis=1, ddof=1)
+    z = x.div(sd.replace(0.0, np.nan), axis=0)
+    return z.clip(lower=-3.0, upper=3.0)
+
+
+def compute(data: dict) -> pd.DataFrame:
+    """DIAGNOSTIC BASELINE ONLY: plain unscaled 5-day reversal -z(ret5)."""
+    close = data["hfq_close"]
+    ret5 = close / close.shift(5) - 1.0
+    factor = -_xzs(ret5)
+    return factor.where(np.isfinite(factor))

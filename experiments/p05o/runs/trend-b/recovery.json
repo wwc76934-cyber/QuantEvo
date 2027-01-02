@@ -1,0 +1,179 @@
+{
+  "roots": {
+    "607ba92e7413a7e2": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "challenge: synthetic method mismatch: distinct, not_rank_flip; compare orderings. A reversal or rescaling is not a discriminating alternative.",
+      "first": "67c50882d9e8453a7aabcdcdedcbcfea7075e97e53ef1f01e1da933a41a6f656",
+      "last": "3d2c43b956ac8fcf504767f232468652bb8ec9347edc18426ed53861a1498120",
+      "file": "signals.py",
+      "level": 3,
+      "changes": [
+        {
+          "before": "67c50882d9e8453a7aabcdcdedcbcfea7075e97e53ef1f01e1da933a41a6f656",
+          "after": "3d2c43b956ac8fcf504767f232468652bb8ec9347edc18426ed53861a1498120",
+          "at": 9,
+          "error": "",
+          "experiment": "exp1",
+          "diagnosis": [
+            "    # challenge: signed efficiency of the most recent 10-day leg (different ordering)"
+          ],
+          "seconds": 76.656,
+          "token": 23376,
+          "micro": 58704,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -2,21 +2,18 @@",
+            " import pandas as pd",
+            " ",
+            " ",
+            "-def _efficiency(d):",
+            "-    close = d['hfq_close'].astype('float64')",
+            "+def _signed_eff(close, w):",
+            "     ret = close.pct_change(fill_method=None)",
+            "-    absret = ret.abs()",
+            "-    var = absret.rolling(20, min_periods=20).sum()",
+            "-    net = close / close.shift(20) - 1.0",
+            "-    eff = net.abs() / var",
+            "-    eff = eff.where(var > 0)",
+            "-    sgn = np.sign(net)",
+            "-    sgn = sgn.where(net != 0)",
+            "-    return sgn * eff",
+            "+    var = ret.abs().rolling(w, min_periods=w).sum()",
+            "+    net = close / close.shift(w) - 1.0",
+            "+    eff = (net.abs() / var).where(var > 0)",
+            "+    sgn = np.sign(net).where(net != 0)",
+            "+    return (sgn * eff).astype('float64')",
+            " ",
+            " ",
+            " def signals(d):",
+            "-    e = _efficiency(d)",
+            "-    main = e.astype('float64')",
+            "-    challenge = (-e).astype('float64')",
+            "+    close = d['hfq_close'].astype('float64')",
+            "+    main = _signed_eff(close, 20)",
+            "+    # challenge: signed efficiency of the most recent 10-day leg (different ordering)",
+            "+    challenge = _signed_eff(close, 10)",
+            "     return main, challenge"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 6,
+          "source": "67c50882d9e8453a7aabcdcdedcbcfea7075e97e53ef1f01e1da933a41a6f656"
+        }
+      ],
+      "verification": "pending independent method audit",
+      "after": 6,
+      "time": 45.10900000000038,
+      "rerun": "exp1"
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "489ddde8740cc37e412437d3702e70639bd0e630bf860040f4f8ea9d5c632852"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "55cc7192d9f56d4c90b2fa1167f445a036345b1b510c251137056e71849ef99e"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "87bae626aa602c7ab5ec23edf1e7f1f9e1d2f5ebbdf4064d8bbaa5a4c73ce8fc"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "bdbdfc0244a471e780f411d35d2dd8746455aa706fbd7883c00acb00c1d51ab2",
+      "action": "db0449bb5bf8b3b0310d1fd7338c01c072c0f6735f392a97a9bb22155663b1a1"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "424b05fdc6b3ea79f7e0df28358296ad3f0f3a003e9b28f9d2111975553af7aa",
+      "action": "e750b9eb7130760b0d4ee22601f0dbde04d14a928c42d200f108e8f3366dcbc0"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "cef27ebf6f52a14f674179ec8069ed29dd3777b37105e0c260610780c1dbd77b",
+      "action": "3b928273b3228f2ff5b9821a77f51def80a285c2f407ac8e1e51413e5db93181"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "3988d485683a05648e10a3e2f192996589693be13693cf339fe84dd966a0ed82",
+      "action": "f8939e08cac25168f88cc808d36ef2927aaddabc3d3cd9b411c5520642ce9298"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "395f80de558d5aa57a113ec411c519aabe35a048a06b2e90d291628faf833660",
+      "action": "77c9ccd03cf4aad29c3c8d18ce79e72133baadc461c4fcb5a9bf67dc67336c6b"
+    },
+    {
+      "call": 9,
+      "progress": "ae0653b87862ee3a1e182464f84142f495fea85308dcb8e01cb917db1ed37ce1",
+      "files": "5c01d6a55f6fe0f41fd201e5e22be024c4540ecc495c6d247398435224939945",
+      "action": "f760a4ecbb4395dbe0c8577104d921adaa684b800237931e7389cdc4b8a5a58f"
+    },
+    {
+      "call": 10,
+      "progress": "42fcf04dd6bf92a319d397ab1c125cec4dd8eaa58b0bee5a636283dbb19e9589",
+      "files": "8eef2e52b2149b1027f4c2aefbae618554ac11d3bcfccd55ddeae65c7c2e011a",
+      "action": "ea7b5a08c833aedd3934fc1bdb6c2d6a2d5d5e6cead69d85ad50c92f2740b162"
+    },
+    {
+      "call": 11,
+      "progress": "89b7c77632942dfb6a8f92f2dd2e46dc6f9de2535aeccb2dd12c546c2ab9ce65",
+      "files": "5c01d6a55f6fe0f41fd201e5e22be024c4540ecc495c6d247398435224939945",
+      "action": "523ffc80359dc292ef72004b2008e128465d08f8bf58b986a7da35b3af81f79e"
+    },
+    {
+      "call": 12,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "5c01d6a55f6fe0f41fd201e5e22be024c4540ecc495c6d247398435224939945",
+      "action": "54eae4c82fb746316c88885137161c34bc9a1465e6e41e366f2f49ae36a50fa9"
+    },
+    {
+      "call": 13,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "894e60d2877ffffbac5c5b388e7a8d7bc8946ca52b8802500abd27ed0abf52d6",
+      "action": "9279e0c042fea55b7d749f8fc3c0f5ca88ab5b078fe97d67787dca0e1b0e4e86"
+    },
+    {
+      "call": 14,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "894e60d2877ffffbac5c5b388e7a8d7bc8946ca52b8802500abd27ed0abf52d6",
+      "action": "5b52e71eae8aafd02d6de98f11b538dc6b026506f269d3a33cfe4443e1c2d45a"
+    },
+    {
+      "call": 15,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "894e60d2877ffffbac5c5b388e7a8d7bc8946ca52b8802500abd27ed0abf52d6",
+      "action": "e6f6ac5309cffa89d0c373460036f302f9daeb73120262d6ee436fd3146d7279"
+    },
+    {
+      "call": 16,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "894e60d2877ffffbac5c5b388e7a8d7bc8946ca52b8802500abd27ed0abf52d6",
+      "action": "e6f6ac5309cffa89d0c373460036f302f9daeb73120262d6ee436fd3146d7279"
+    },
+    {
+      "call": 17,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "894e60d2877ffffbac5c5b388e7a8d7bc8946ca52b8802500abd27ed0abf52d6",
+      "action": "e6f6ac5309cffa89d0c373460036f302f9daeb73120262d6ee436fd3146d7279"
+    }
+  ],
+  "stop": "repeated tool or cyclic artifact without progress"
+}

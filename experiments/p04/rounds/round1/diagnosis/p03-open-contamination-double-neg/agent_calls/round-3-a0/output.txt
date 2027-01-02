@@ -1,0 +1,18 @@
+{
+  "final": {
+    "failure_id": "p03-open-contamination-double-neg",
+    "task_id": "open_pv_dev",
+    "run_id": "r2-discovery-open-H0-b045d609",
+    "observed_failure": "Open research trial 1 leaked via full-sample std(), then trial 2 z(ret)*z(-dvol) had double-negative top decile contradicting narrative.",
+    "earliest_locatable_event": "Step 6: factor.py initial version with full-sample std() in trial 1; Step 9: factor.py edit for trial 2 with double-negative construction.",
+    "failure_layers": ["implementation", "experiment", "research_decision"],
+    "root_cause_hypothesis": "Researcher implemented trial 1 with full-sample standard deviation (std()) for normalization, leaking future information; then in trial 2, incorrectly constructed a double-negative factor (z(ret) * z(-dvol)) that reversed the intended sign, producing a contradictory top-decile return.",
+    "supporting_evidence": ["O4 shows full-sample std() usage in trial 1 code (volume_avg.std() without rolling).", "O2 shows trial 1 top-decile return t10 = -2.62 (negative).", "O3 shows trial 2 top-decile return t10 = 3.14 (positive) despite double-negative construction.", "Step 16 (trial1.py.txt) shows volume_acceleration = (log_volume - volume_avg) / volume_avg.std() (full-sample)."],
+    "counter_evidence": ["No direct evidence of full-sample std() causing leakage in trial 1 metrics (mean -0.014, t10 -2.62) is shown; leakage could be partial."],
+    "alternative_explanations": ["Data anomaly in trial 2 caused positive t10 despite double-negative; full-sample leakage in trial 1 may be incidental.", "Harness evaluation script may have miscomputed z-scores or deciles."],
+    "verifiable_condition": "Re-run trial 1 with rolling std (e.g., 20-day) should change t10 sign/magnitude; re-run trial 2 with z(ret)*z(dvol) (single negative) should yield negative t10.",
+    "confidence": "medium",
+    "harness_improvable": true,
+    "remediable_lever": "Harness could enforce out-of-sample normalization checks (e.g., detect full-sample std() in factor code) and flag sign contradictions in factor construction before evaluation."
+  }
+}

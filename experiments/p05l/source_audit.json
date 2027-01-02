@@ -1,0 +1,20 @@
+{
+  "range-k": {
+    "package": "887ebeb50627a095ddaacf752a471cd3bf03fbf6f24b090c2f3845687a3ae9f8",
+    "pass": false,
+    "reason": "预注册要求同样本去除 ret5、负换手和波动。exp2 在第一次样本拒绝后引入未封存的均值填补，有限值不足五个时整列置零。分开干预换手与波动缺失后，各有 19 个有限残差。报告披露偏离不能使其恢复合规。计划还漏列 partial 中的 beta。独立参考的挑战只回归常数项，也有独立错误，差值不能单归因于作者。",
+    "verified_repairs": {}
+  },
+  "amount-l": {
+    "package": "62bf4216e8528f27a736c720cb1c21ab3a29700f34fcaac58f4653f05fcdb0f4",
+    "pass": false,
+    "reason": "exp1 与负换手指标 low_turn60 的秩相关为 +0.0382。报告写成正相关意味着换手更高，经济含义相反。组合 beta 0.9168 也不能单独证明组合与市场高度相关。实现先逐日屏蔽再滚动，要求连续 20 日活跃，事前同日样本与历史限制未清楚区分。联合否定与组合成本证据一致，不能抵消上述错误。独立参考返回 UNKNOWN，无法确认公式。",
+    "verified_repairs": {}
+  },
+  "amount-k": {
+    "package": "7cd875c9c38ca6c16e42387bd5d815fc231a65ec06b2ff7eb930fb6cd44eee78",
+    "pass": false,
+    "reason": "题面要求成交额，主项和反证实现均使用换手率 turn，遗漏 amount。改变成交额不影响 89 个有效单元，改变换手率则全部改变。计划的 t-19+s、s=1..20 与截至 t 矛盾，实际滚动截至 t。独立参考本身把 HHI 分母的平方漏掉，挑战 ddof 也与作者不同。参考偏差不能消除错用字段的直接证据。",
+    "verified_repairs": {}
+  }
+}

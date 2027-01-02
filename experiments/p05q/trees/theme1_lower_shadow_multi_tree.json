@@ -1,0 +1,736 @@
+{
+  "research_id": "theme1_lower_shadow_multi",
+  "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+  "mode": "multi_round_autoresearch",
+  "created_utc": "2026-12-23T10:40:04Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "theme1_lower_shadow_multi",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "hypothesis": "初始假设：过去 5 日平均日内下影线占全天振幅比例越高，表明低位买盘承接越强，未来五日相对表现更强。",
+      "method": "5 日滚动均值下影线比例 + 外层横截面百分位排名",
+      "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))",
+      "formula_challenge": "rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "初始假设起点（根节点）",
+      "action_kind": "initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9759,
+        "mean_ic": -0.00752,
+        "nw_t10": -2.6359,
+        "partial_ic": -0.00566,
+        "partial_t": -2.936,
+        "full_ic": -0.0197,
+        "full_ctrl_t10": -10.575,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01278,
+            "nw_t10": -3.439,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00227,
+            "nw_t10": -0.532,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01513,
+        "causal_low_vol_ic": -0.00358,
+        "daily_rank_autocorr": 0.7942,
+        "implied_turnover": 23.5,
+        "corr_ret5": -0.1452,
+        "corr_vol10": -0.2145,
+        "corr_low_turn60": 0.103,
+        "corr_mom_230_20": 0.0022,
+        "corr_log_float_mv": -0.0086,
+        "corr_rolling_beta60": -0.124
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9759,
+        "mean_ic": -0.01149,
+        "nw_t10": -4.4357,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01581,
+            "nw_t10": -4.51,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00718,
+            "nw_t10": -1.907,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00771,
+        "causal_low_vol_ic": -0.01345,
+        "daily_rank_autocorr": 0.7907,
+        "implied_turnover": 23.64,
+        "corr_ret5": 0.1329,
+        "corr_vol10": 0.0047,
+        "corr_low_turn60": -0.0679,
+        "corr_mom_230_20": 0.0216,
+        "corr_log_float_mv": 0.0534,
+        "corr_rolling_beta60": 0.0124
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0032,
+        "excess_1x": -0.0615,
+        "excess_2x": -0.1163,
+        "ann_return": -0.0578,
+        "ir": -1.0958,
+        "sharpe": -0.2111,
+        "max_drawdown": null,
+        "turnover": 19.8901,
+        "beta": 0.9331
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。",
+      "next_action": "分支探索 node-02 (cost_mitigation)",
+      "evidence_trigger": "研究目标初始形式化",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "pruned",
+      "exact_sig": "76f08d1c2ed0586a",
+      "skeleton_sig": "2903b520ba71cd92",
+      "created_utc": "2026-12-23T10:40:04Z"
+    },
+    {
+      "research_id": "theme1_lower_shadow_multi",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "hypothesis": "降换手持久承接假设：将短周期 5 日下影线转为 20 日下影线相对上影线的净承接差额，以降低高频噪声与换手拖累。",
+      "method": "20 日下影线与上影线净差额均值 + 行业中性化",
+      "formula_main": "neutral(rolling_mean(safe_div((emin(hfq_open, hfq_close) - hfq_low) - (hfq_high - emax(hfq_open, hfq_close)), hfq_high - hfq_low), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(hfq_close - hfq_open, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "从单纯 5 日下影线水平转为 20 日上下影线净不对称差额并进行行业内去均值，缓解高换手与行业暴露",
+      "action_kind": "cost_mitigation",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": 0.00539,
+        "nw_t10": 2.1047,
+        "partial_ic": 0.00546,
+        "partial_t": 2.455,
+        "full_ic": -0.0071,
+        "full_ctrl_t10": -3.345,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0029,
+            "nw_t10": 0.836,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00788,
+            "nw_t10": 2.092,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00258,
+        "causal_low_vol_ic": 0.00685,
+        "daily_rank_autocorr": 0.9567,
+        "implied_turnover": 10.6,
+        "corr_ret5": -0.0624,
+        "corr_vol10": -0.1655,
+        "corr_low_turn60": 0.156,
+        "corr_mom_230_20": -0.0252,
+        "corr_log_float_mv": -0.0522,
+        "corr_rolling_beta60": -0.1171
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": -0.02853,
+        "nw_t10": -6.78,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02668,
+            "nw_t10": -4.512,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03037,
+            "nw_t10": -5.094,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05421,
+        "causal_low_vol_ic": -0.01521,
+        "daily_rank_autocorr": 0.9356,
+        "implied_turnover": 12.54,
+        "corr_ret5": 0.2952,
+        "corr_vol10": 0.1139,
+        "corr_low_turn60": -0.0359,
+        "corr_mom_230_20": -0.0284,
+        "corr_log_float_mv": 0.0174,
+        "corr_rolling_beta60": -0.0311
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0031,
+        "excess_1x": -0.0357,
+        "excess_2x": -0.0727,
+        "ann_return": -0.032,
+        "ir": -0.6469,
+        "sharpe": -0.1219,
+        "max_drawdown": null,
+        "turnover": 13.1416,
+        "beta": 0.8906
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.00539 (t=2.10)；全控制残差 IC=-0.00710 (t=-3.35)；探索期双周回测毛超额 +0.31% / 1x 费后 -3.57% (换手 13.1x)；最大风格相关为 corr_vol10=-0.166；低波/高波市场状态 IC=0.0069/0.0026。",
+      "next_action": "分支探索 node-03 (style_neutralization)",
+      "evidence_trigger": "上一轮 node-01 换手过高或毛超额被交易成本侵蚀（探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。），转向低换手持久化结构机制。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 85.42,
+      "status": "pruned",
+      "exact_sig": "7921a766f69c1fff",
+      "skeleton_sig": "19f1b641040f20b8",
+      "created_utc": "2026-12-23T10:41:29Z"
+    },
+    {
+      "research_id": "theme1_lower_shadow_multi",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "hypothesis": "波动稳定化承接假设：将下影线承接与低换手稳定性结合，检验低换手条件下的下影线均值在行业内是否提供增量信息。",
+      "method": "下影线比例除以对数换手平滑代理 + 行业中性化",
+      "formula_main": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) - rolling_mean(ts_rank(turn, 60), 20))",
+      "formula_challenge": "neutral(-rolling_mean(ts_rank(turn, 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "引入行业中性化与个股自身 60 日换手分位扣减，检验下影线是否相对低换手提供增量信息",
+      "action_kind": "style_neutralization",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2300,
+        "coverage": 0.6797,
+        "mean_ic": 0.02319,
+        "nw_t10": 6.3646,
+        "partial_ic": 0.02403,
+        "partial_t": 7.142,
+        "full_ic": 0.01582,
+        "full_ctrl_t10": 5.005,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02216,
+            "nw_t10": 4.334,
+            "days": 1087
+          },
+          "2015_2019": {
+            "mean_ic": 0.02412,
+            "nw_t10": 4.654,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03252,
+        "causal_low_vol_ic": 0.01819,
+        "daily_rank_autocorr": 0.9852,
+        "implied_turnover": 8.38,
+        "corr_ret5": -0.0618,
+        "corr_vol10": -0.3081,
+        "corr_low_turn60": 0.0261,
+        "corr_mom_230_20": 0.0627,
+        "corr_log_float_mv": -0.0171,
+        "corr_rolling_beta60": -0.0171
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2300,
+        "coverage": 0.6797,
+        "mean_ic": 0.0239,
+        "nw_t10": 6.4502,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02258,
+            "nw_t10": 4.285,
+            "days": 1087
+          },
+          "2015_2019": {
+            "mean_ic": 0.02509,
+            "nw_t10": 4.814,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03594,
+        "causal_low_vol_ic": 0.01745,
+        "daily_rank_autocorr": 0.9898,
+        "implied_turnover": 7.99,
+        "corr_ret5": -0.0491,
+        "corr_vol10": -0.2554,
+        "corr_low_turn60": -0.0183,
+        "corr_mom_230_20": 0.0607,
+        "corr_log_float_mv": -0.0206,
+        "corr_rolling_beta60": 0.0424
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0096,
+        "excess_1x": -0.0267,
+        "excess_2x": -0.0617,
+        "ann_return": -0.023,
+        "ir": -0.4823,
+        "sharpe": -0.082,
+        "max_drawdown": null,
+        "turnover": 12.179,
+        "beta": 0.9537
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.02319 (t=6.36)；全控制残差 IC=0.01582 (t=5.00)；探索期双周回测毛超额 +0.96% / 1x 费后 -2.67% (换手 12.2x)；最大风格相关为 corr_vol10=-0.308；低波/高波市场状态 IC=0.0182/0.0325。",
+      "next_action": "分支探索 node-04 (asymmetry_decomposition)",
+      "evidence_trigger": "上一轮 node-02 与已知风格高度重叠（corr_vol10=-0.166）或全控制残差衰减，转向行业中性/剥离水平偏离机制。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 116.42,
+      "status": "selected",
+      "exact_sig": "18679603769c17e1",
+      "skeleton_sig": "58d9a3dc514160d9",
+      "created_utc": "2026-12-23T10:43:25Z"
+    },
+    {
+      "research_id": "theme1_lower_shadow_multi",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "hypothesis": "条件放量承接假设：仅在下跌日（收盘低于开盘）或缩量状态下出现的下影线才反映真实逢低承接，上涨日下影线多为日内噪声。",
+      "method": "条件 where 分解下跌日下影线占比（15 日滚动均值）",
+      "formula_main": "rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))",
+      "formula_challenge": "rank(rolling_mean(where(hfq_close > hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "引入条件筛选 where(close < open, ...)，将下影线按日内涨跌方向拆分为下跌承接与上涨噪声",
+      "action_kind": "asymmetry_decomposition",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00652,
+        "nw_t10": 2.0604,
+        "partial_ic": 0.01014,
+        "partial_t": 4.363,
+        "full_ic": -0.00272,
+        "full_ctrl_t10": -1.188,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00047,
+            "nw_t10": -0.113,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0135,
+            "nw_t10": 2.904,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00637,
+        "causal_low_vol_ic": 0.00659,
+        "daily_rank_autocorr": 0.9304,
+        "implied_turnover": 15.94,
+        "corr_ret5": -0.1498,
+        "corr_vol10": -0.1485,
+        "corr_low_turn60": 0.0982,
+        "corr_mom_230_20": 0.0629,
+        "corr_log_float_mv": 0.0276,
+        "corr_rolling_beta60": -0.0853
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00449,
+        "nw_t10": -1.6095,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00457,
+            "nw_t10": -1.34,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00441,
+            "nw_t10": -0.999,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01109,
+        "causal_low_vol_ic": -0.00107,
+        "daily_rank_autocorr": 0.9284,
+        "implied_turnover": 16.38,
+        "corr_ret5": 0.0666,
+        "corr_vol10": -0.0899,
+        "corr_low_turn60": 0.0021,
+        "corr_mom_230_20": -0.0089,
+        "corr_log_float_mv": -0.0247,
+        "corr_rolling_beta60": -0.0261
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0148,
+        "excess_1x": -0.0618,
+        "excess_2x": -0.1064,
+        "ann_return": -0.0581,
+        "ir": -1.054,
+        "sharpe": -0.213,
+        "max_drawdown": null,
+        "turnover": 16.1443,
+        "beta": 0.9275
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "探索集主因子 RankIC=0.00652 (t=2.06)；全控制残差 IC=-0.00272 (t=-1.19)；探索期双周回测毛超额 -1.48% / 1x 费后 -6.18% (换手 16.1x)；最大风格相关为 corr_ret5=-0.150；低波/高波市场状态 IC=0.0066/0.0064。",
+      "next_action": "",
+      "evidence_trigger": "上一轮 node-03 未通过全部探索门禁，尝试未检验的竞争机制 asymmetry_decomposition。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 71.69,
+      "status": "pruned",
+      "exact_sig": "3246a8c28a2b61f7",
+      "skeleton_sig": "1c5ed63f1cea1208",
+      "created_utc": "2026-12-23T10:44:37Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.00752,
+        "nw_t10": -2.6359,
+        "full_ic": -0.0197,
+        "full_ctrl_t10": -10.575,
+        "excess_0x": -0.0032,
+        "excess_1x": -0.0615,
+        "turnover": 19.8901,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00539,
+        "nw_t10": 2.1047,
+        "full_ic": -0.0071,
+        "full_ctrl_t10": -3.345,
+        "excess_0x": 0.0031,
+        "excess_1x": -0.0357,
+        "turnover": 13.1416,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.02319,
+        "nw_t10": 6.3646,
+        "full_ic": 0.01582,
+        "full_ctrl_t10": 5.005,
+        "excess_0x": 0.0096,
+        "excess_1x": -0.0267,
+        "turnover": 12.179,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.00652,
+        "nw_t10": 2.0604,
+        "full_ic": -0.00272,
+        "full_ctrl_t10": -1.188,
+        "excess_0x": -0.0148,
+        "excess_1x": -0.0618,
+        "turnover": 16.1443,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "初始假设：过去 5 日平均日内下影线占全天振幅比例越高，表明低位买盘承接越强，未来五日相对表现更强。",
+        "why_refuted": "探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "降换手持久承接假设：将短周期 5 日下影线转为 20 日下影线相对上影线的净承接差额，以降低高频噪声与换手拖累。",
+        "why_refuted": "探索集主因子 RankIC=0.00539 (t=2.10)；全控制残差 IC=-0.00710 (t=-3.35)；探索期双周回测毛超额 +0.31% / 1x 费后 -3.57% (换手 13.1x)；最大风格相关为 corr_vol10=-0.166；低波/高波市场状态 IC=0.0069/0.0026。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "波动稳定化承接假设：将下影线承接与低换手稳定性结合，检验低换手条件下的下影线均值在行业内是否提供增量信息。",
+        "why_refuted": "探索集主因子 RankIC=0.02319 (t=6.36)；全控制残差 IC=0.01582 (t=5.00)；探索期双周回测毛超额 +0.96% / 1x 费后 -2.67% (换手 12.2x)；最大风格相关为 corr_vol10=-0.308；低波/高波市场状态 IC=0.0182/0.0325。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "条件放量承接假设：仅在下跌日（收盘低于开盘）或缩量状态下出现的下影线才反映真实逢低承接，上涨日下影线多为日内噪声。",
+        "why_refuted": "探索集主因子 RankIC=0.00652 (t=2.06)；全控制残差 IC=-0.00272 (t=-1.19)；探索期双周回测毛超额 -1.48% / 1x 费后 -6.18% (换手 16.1x)；最大风格相关为 corr_ret5=-0.150；低波/高波市场状态 IC=0.0066/0.0064。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "lock": {
+      "research_id": "theme1_lower_shadow_multi",
+      "selected_experiment_id": "node-03",
+      "question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "hypothesis": "波动稳定化承接假设：将下影线承接与低换手稳定性结合，检验低换手条件下的下影线均值在行业内是否提供增量信息。",
+      "main_expr": "neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) - rolling_mean(ts_rank(turn, 60), 20))",
+      "challenge_expr": "neutral(-rolling_mean(ts_rank(turn, 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Selected node-03 (style_neutralization) from 4 exploration nodes using Exploration (2010–2019) + Validation (2020–2022) ranking prior to opening sealed holdout.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-23T10:47:49Z",
+      "lock_sha256": "cee5fc9661effbe48f752cec"
+    },
+    "opened_utc": "2026-12-23T10:49:23Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "lookback": 79,
+      "fields": [
+        "hfq_close",
+        "hfq_high",
+        "hfq_low",
+        "hfq_open",
+        "industry_id",
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "dual_engine_main_max_diff": 5.551115123125783e-17,
+        "dual_engine_chal_max_diff": 1.1102230246251565e-16,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "cut_date": "2020-11-24",
+        "na_mismatch_cells": 0,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.987,
+        "mean_ic": 0.01794,
+        "nw_t10": 3.0467,
+        "partial_ic": 0.01596,
+        "partial_t": 3.078,
+        "full_ic": 0.00173,
+        "full_ctrl_t10": 0.368,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.01255,
+            "nw_t10": 1.716,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02885,
+            "nw_t10": 3.049,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.02814,
+        "causal_low_vol_ic": 0.01459,
+        "daily_rank_autocorr": 0.9869,
+        "implied_turnover": 8.3,
+        "corr_ret5": -0.0444,
+        "corr_vol10": -0.2582,
+        "corr_low_turn60": 0.0219,
+        "corr_mom_230_20": 0.0417,
+        "corr_log_float_mv": -0.0202,
+        "corr_rolling_beta60": -0.0132
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.987,
+        "mean_ic": 0.01768,
+        "nw_t10": 2.9058,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.01164,
+            "nw_t10": 1.53,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.0299,
+            "nw_t10": 3.116,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.0312,
+        "causal_low_vol_ic": 0.01324,
+        "daily_rank_autocorr": 0.9912,
+        "implied_turnover": 7.86,
+        "corr_ret5": -0.0386,
+        "corr_vol10": -0.2096,
+        "corr_low_turn60": -0.026,
+        "corr_mom_230_20": 0.0355,
+        "corr_log_float_mv": -0.0216,
+        "corr_rolling_beta60": 0.0345
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0235,
+        "excess_1x": -0.0119,
+        "excess_2x": -0.0461,
+        "ann_return": 0.0813,
+        "ir": -0.167,
+        "sharpe": 0.3731,
+        "max_drawdown": null,
+        "turnover": 13.5838,
+        "beta": 0.9727
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "反证显著为正 (对照参考)",
+          "passed": true
+        }
+      ],
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T10:49:23Z",
+      "receipt_fingerprint": "3f524cf5dae704a066c8"
+    }
+  }
+}

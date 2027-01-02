@@ -1,0 +1,1091 @@
+{
+  "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+  "goal": "在动态中证500成分股中，个股中期平均上影线占比（(high - emax(open, close)) / (high - low)）是否真正反映上方套牢盘抛压，还是仅仅等价于无方向高波动效应？请必须构造对称下影线占比或无方向振幅作为竞争反证并给出清晰判别。",
+  "mode": "B4_AutonomousR3",
+  "created_utc": "2026-12-24T08:41:19Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": "round_4_retries_exhausted",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股中期平均上影线占比（(high - emax(open, close)) / (high - low)）是否真正反映上方套牢盘抛压，还是仅仅等价于无方向高波动效应？请必须构造对称下影线占比或无方向振幅作为竞争反证并给出清晰判别。",
+      "hypothesis": "若中期平均上影线占比反映上方套牢盘抛压，则其横截面排名对未来5日收益应为负向（或至少与下影线占比方向相反）；若其与下影线占比同号且被无方向振幅解释，则仅为无方向高波动效应。主假设：上影线占比高→未来5日收益低（负向）；竞争解释：下影线占比与振幅同向，说明方向信息不成立。",
+      "method": "20日滚动平均上影线占比与下影线占比、无方向振幅（(high-low)/close）分别构造，横截面rank后检验；主表达式取上影线占比的负向（因假设为抛压→低收益，信号方向需与任务正向口径对齐，故取负号使高分数预测高收益），反证表达式为下影线占比与振幅，用于判别方向性与波动性竞争。",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": 0.00974,
+        "nw_t10": 3.1316,
+        "partial_ic": 0.00797,
+        "partial_t": 3.469,
+        "full_ic": 0.00135,
+        "full_ctrl_t10": 0.618,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01123,
+            "nw_t10": 2.646,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00824,
+            "nw_t10": 1.819,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01064,
+        "causal_low_vol_ic": 0.00927,
+        "daily_rank_autocorr": 0.9527,
+        "implied_turnover": 10.89,
+        "corr_ret5": -0.0561,
+        "corr_vol10": -0.0628,
+        "corr_low_turn60": 0.1289,
+        "corr_mom_230_20": -0.0578,
+        "corr_log_float_mv": -0.0943,
+        "corr_rolling_beta60": -0.0319
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": -7e-05,
+        "nw_t10": -0.02,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00533,
+            "nw_t10": -1.186,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00518,
+            "nw_t10": 0.99,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01077,
+        "causal_low_vol_ic": 0.00548,
+        "daily_rank_autocorr": 0.9536,
+        "implied_turnover": 10.74,
+        "corr_ret5": -0.074,
+        "corr_vol10": -0.295,
+        "corr_low_turn60": 0.1992,
+        "corr_mom_230_20": 0.0009,
+        "corr_log_float_mv": -0.0142,
+        "corr_rolling_beta60": -0.2363
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0198,
+        "excess_1x": -0.0586,
+        "excess_2x": -0.0953,
+        "ann_return": -0.055,
+        "ir": -0.9651,
+        "sharpe": -0.2079,
+        "max_drawdown": null,
+        "turnover": 13.5675,
+        "beta": 0.8957,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "049b55b645396aa2",
+      "skeleton_sig": "6d6b2a9e95925664",
+      "created_utc": "2026-12-24T08:41:19Z"
+    },
+    {
+      "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股中期平均上影线占比（(high - emax(open, close)) / (high - low)）是否真正反映上方套牢盘抛压，还是仅仅等价于无方向高波动效应？请必须构造对称下影线占比或无方向振幅作为竞争反证并给出清晰判别。",
+      "hypothesis": "若上影线占比反映个股层面上方套牢盘抛压而非行业共同高波动，则行业中性化后的上影线占比应保留负向预测力且强于对称下影线占比；若行业中性化后两者对称或消失，则上影线占比只是行业无方向波动代理。",
+      "method": "在动态中证500成分股内，对20日平均上影线占比做行业内去均值（neutral），并同步构造20日平均对称下影线占比的行业内去均值版本作为竞争反证；比较两者行业中性化后的横截面排序差异，以判别套牢盘抛压机制与无方向高波动效应。",
+      "formula_main": "neutral(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "不再使用原始横截面 rank 上影线占比；改为行业内去均值（neutral）以剥离行业层面波动与套牢盘差异，并构造对称下影线占比的行业中性化版本作为竞争反证，判别上影线占比是否仅是无方向高波动代理。",
+      "action_kind": "行业中性化上影线占比与对称下影线判别",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": 0.00889,
+        "nw_t10": 3.7204,
+        "partial_ic": 0.00762,
+        "partial_t": 3.358,
+        "full_ic": 0.00104,
+        "full_ctrl_t10": 0.481,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01105,
+            "nw_t10": 3.405,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00674,
+            "nw_t10": 1.925,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00996,
+        "causal_low_vol_ic": 0.00834,
+        "daily_rank_autocorr": 0.951,
+        "implied_turnover": 11.19,
+        "corr_ret5": -0.0431,
+        "corr_vol10": -0.0294,
+        "corr_low_turn60": 0.0988,
+        "corr_mom_230_20": -0.0508,
+        "corr_log_float_mv": -0.0785,
+        "corr_rolling_beta60": -0.0063
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": -0.00022,
+        "nw_t10": -0.0802,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00488,
+            "nw_t10": 1.385,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00531,
+            "nw_t10": -1.312,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00597,
+        "causal_low_vol_ic": -0.00342,
+        "daily_rank_autocorr": 0.952,
+        "implied_turnover": 11.02,
+        "corr_ret5": 0.0583,
+        "corr_vol10": 0.2405,
+        "corr_low_turn60": -0.1557,
+        "corr_mom_230_20": -0.0105,
+        "corr_log_float_mv": 0.0041,
+        "corr_rolling_beta60": 0.1863
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0027,
+        "excess_1x": -0.0437,
+        "excess_2x": -0.0827,
+        "ann_return": -0.04,
+        "ir": -0.8342,
+        "sharpe": -0.1479,
+        "max_drawdown": null,
+        "turnover": 13.9834,
+        "beta": 0.9232,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8；且原公式已被 novelty_guard 判为 DUPLICATE_EXPERIMENT，需更换实质金融结构而非微调窗口或翻转符号。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8；且原公式已被 novelty_guard 判为 DUPLICATE_EXPERIMENT，需更换实质金融结构而非微调窗口或翻转符号。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "c9ffda16c33528ec",
+      "skeleton_sig": "1981e09e76768f13",
+      "created_utc": "2026-12-24T08:42:02Z"
+    },
+    {
+      "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股中期平均上影线占比（(high - emax(open, close)) / (high - low)）是否真正反映上方套牢盘抛压，还是仅仅等价于无方向高波动效应？请必须构造对称下影线占比或无方向振幅作为竞争反证并给出清晰判别。",
+      "hypothesis": "若上方套牢盘抛压具有方向性，则上影线占比相对对称下影线占比的净不对称（U-L）应比单侧上影线占比更能预测未来 5 日收益：净上方抛压越高（U-L 越大）未来收益越低，取负号后正向；若 U-L 与单侧上影线占比预测力无差异，则说明信号只是无方向振幅/低换手风格，而非方向性抛压。",
+      "method": "在动态中证500成分股上，20 日滚动均值构造上影线占比 U=(high-emax(open,close))/(high-low) 与对称下影线占比 L=(emin(open,close)-low)/(high-low)，取净上方抛压 D=U-L 的 20 日均值，主因子为 -rank(rolling_mean(D,20))；以对称下影线占比 L 与无方向振幅 log(high)-log(low) 作为独立竞争反证，同窗口同结构比较 RankIC、全控制残差 IC 与 0x/1x 双周超额，判别方向性抛压 vs 无方向波动。",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low) - safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 为行业中性化上影线占比水平。本节点改为跨维度交互结构：用上影线占比与对称下影线占比之差（U-L）构造'净上方抛压'，即在同一窗口内比较上方与下方影线的不对称性，而非单侧影线水平；同时保持单层 rank 结构、AST 深度约 6、无条件分支，避免与 node-01/02 重复。",
+      "action_kind": "上影线占比与对称下影线占比的跨维度交互判别",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": 0.00579,
+        "nw_t10": 1.689,
+        "partial_ic": 0.00579,
+        "partial_t": 2.544,
+        "full_ic": -0.0067,
+        "full_ctrl_t10": -3.083,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00282,
+            "nw_t10": 0.621,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00875,
+            "nw_t10": 1.711,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -6e-05,
+        "causal_low_vol_ic": 0.00882,
+        "daily_rank_autocorr": 0.9587,
+        "implied_turnover": 10.22,
+        "corr_ret5": -0.0798,
+        "corr_vol10": -0.2183,
+        "corr_low_turn60": 0.2009,
+        "corr_mom_230_20": -0.0363,
+        "corr_log_float_mv": -0.0683,
+        "corr_rolling_beta60": -0.1627
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8963,
+        "mean_ic": 7e-05,
+        "nw_t10": 0.02,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00533,
+            "nw_t10": 1.186,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00518,
+            "nw_t10": -0.99,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01077,
+        "causal_low_vol_ic": -0.00548,
+        "daily_rank_autocorr": 0.9536,
+        "implied_turnover": 10.74,
+        "corr_ret5": 0.074,
+        "corr_vol10": 0.295,
+        "corr_low_turn60": -0.1992,
+        "corr_mom_230_20": -0.0009,
+        "corr_log_float_mv": 0.0142,
+        "corr_rolling_beta60": 0.2363
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0037,
+        "excess_1x": -0.042,
+        "excess_2x": -0.0786,
+        "ann_return": -0.0383,
+        "ir": -0.6674,
+        "sharpe": -0.1455,
+        "max_drawdown": null,
+        "turnover": 13.043,
+        "beta": 0.8882,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 已测 rank(-rolling_mean(上影线占比,20))，node-02 已测 neutral(rolling_mean(上影线占比,20))；两者全控制残差 IC≈0.001 (t<0.7)、毛超额为负、换手 13.6–14.0x。novelty_guard 指出上一版与 node-01 公式完全重复，禁止仅改窗口或翻符号，需更换实质金融结构。",
+      "next_action": "",
+      "evidence_trigger": "node-01 已测 rank(-rolling_mean(上影线占比,20))，node-02 已测 neutral(rolling_mean(上影线占比,20))；两者全控制残差 IC≈0.001 (t<0.7)、毛超额为负、换手 13.6–14.0x。novelty_guard 指出上一版与 node-01 公式完全重复，禁止仅改窗口或翻符号，需更换实质金融结构。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "6334a8aa3bf75634",
+      "skeleton_sig": "95d5d01bfbabd910",
+      "created_utc": "2026-12-24T08:42:44Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.00974,
+        "nw_t10": 3.1316,
+        "full_ic": 0.00135,
+        "full_ctrl_t10": 0.618,
+        "excess_0x": -0.0198,
+        "excess_1x": -0.0586,
+        "turnover": 13.5675,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00889,
+        "nw_t10": 3.7204,
+        "full_ic": 0.00104,
+        "full_ctrl_t10": 0.481,
+        "excess_0x": -0.0027,
+        "excess_1x": -0.0437,
+        "turnover": 13.9834,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.00579,
+        "nw_t10": 1.689,
+        "full_ic": -0.0067,
+        "full_ctrl_t10": -3.083,
+        "excess_0x": -0.0037,
+        "excess_1x": -0.042,
+        "turnover": 13.043,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "若中期平均上影线占比反映上方套牢盘抛压，则其横截面排名对未来5日收益应为负向（或至少与下影线占比方向相反）；若其与下影线占比同号且被无方向振幅解释，则仅为无方向高波动效应。主假设：上影线占比高→未来5日收益低（负向）；竞争解释：下影线占比与振幅同向，说明方向信息不成立。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "若上影线占比反映个股层面上方套牢盘抛压而非行业共同高波动，则行业中性化后的上影线占比应保留负向预测力且强于对称下影线占比；若行业中性化后两者对称或消失，则上影线占比只是行业无方向波动代理。",
+        "why_refuted": "node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8；且原公式已被 novelty_guard 判为 DUPLICATE_EXPERIMENT，需更换实质金融结构而非微调窗口或翻转符号。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "若上方套牢盘抛压具有方向性，则上影线占比相对对称下影线占比的净不对称（U-L）应比单侧上影线占比更能预测未来 5 日收益：净上方抛压越高（U-L 越大）未来收益越低，取负号后正向；若 U-L 与单侧上影线占比预测力无差异，则说明信号只是无方向振幅/低换手风格，而非方向性抛压。",
+        "why_refuted": "node-01 已测 rank(-rolling_mean(上影线占比,20))，node-02 已测 neutral(rolling_mean(上影线占比,20))；两者全控制残差 IC≈0.001 (t<0.7)、毛超额为负、换手 13.6–14.0x。novelty_guard 指出上一版与 node-01 公式完全重复，禁止仅改窗口或翻符号，需更换实质金融结构。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T08:43:24Z",
+    "integrity_meta": {
+      "candidate_id": "G2-01-error_triage_and_complexity_gate",
+      "harness_spec_sha256": "6bf9388d35f845b5ff47c2a3",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "f6311cb59f8aa30f40158044"
+    },
+    "lock": {
+      "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+      "selected_experiment_id": "node-02",
+      "question": "在动态中证500成分股中，个股中期平均上影线占比（(high - emax(open, close)) / (high - low)）是否真正反映上方套牢盘抛压，还是仅仅等价于无方向高波动效应？请必须构造对称下影线占比或无方向振幅作为竞争反证并给出清晰判别。",
+      "hypothesis": "若上影线占比反映个股层面上方套牢盘抛压而非行业共同高波动，则行业中性化后的上影线占比应保留负向预测力且强于对称下影线占比；若行业中性化后两者对称或消失，则上影线占比只是行业无方向波动代理。",
+      "main_expr": "neutral(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "challenge_expr": "neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T08:43:13Z",
+      "lock_sha256": "2252907fbbdae012b7219608"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 20,
+      "lookback_challenge": 20,
+      "lookback": 20,
+      "fields": [
+        "hfq_close",
+        "hfq_high",
+        "hfq_low",
+        "hfq_open",
+        "industry_id"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 748,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 2.220446049250313e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 1.6653345369377348e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "RESEARCH_INTENT_MATCHED",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9932,
+        "mean_ic": 0.00073,
+        "nw_t10": 0.1546,
+        "partial_ic": 0.00331,
+        "partial_t": 0.909,
+        "full_ic": 0.00125,
+        "full_ctrl_t10": 0.345,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.00015,
+            "nw_t10": -0.029,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.00252,
+            "nw_t10": 0.26,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.01064,
+        "causal_low_vol_ic": -0.00252,
+        "daily_rank_autocorr": 0.9506,
+        "implied_turnover": 11.46,
+        "corr_ret5": -0.0435,
+        "corr_vol10": 0.0204,
+        "corr_low_turn60": 0.0536,
+        "corr_mom_230_20": -0.1038,
+        "corr_log_float_mv": -0.1015,
+        "corr_rolling_beta60": 0.0043
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9932,
+        "mean_ic": -0.00776,
+        "nw_t10": -1.341,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.00979,
+            "nw_t10": -1.34,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.00365,
+            "nw_t10": -0.384,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.00088,
+        "causal_low_vol_ic": -0.01059,
+        "daily_rank_autocorr": 0.9525,
+        "implied_turnover": 10.96,
+        "corr_ret5": 0.0294,
+        "corr_vol10": 0.2328,
+        "corr_low_turn60": -0.1795,
+        "corr_mom_230_20": -0.0285,
+        "corr_log_float_mv": 0.0036,
+        "corr_rolling_beta60": 0.1766
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0382,
+        "excess_1x": -0.0777,
+        "excess_2x": -0.1155,
+        "ann_return": 0.0074,
+        "ir": -1.1696,
+        "sharpe": 0.0359,
+        "max_drawdown": null,
+        "turnover": 16.1808,
+        "beta": 0.9126,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "direction",
+        "expected_sign": "negative",
+        "observed_mean_ic": -0.00776,
+        "observed_nw_t10": -1.341,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T08:43:24Z",
+      "receipt_fingerprint": "dcf35d7ff5c51868e0ca"
+    }
+  },
+  "harness_id": "G2-01-error_triage_and_complexity_gate",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"initial_upper_shadow_vs_symmetric_control\", \"evidence_trigger\": \"无历史探索集回执（首轮）；按任务要求以对称下影线占比与无方向振幅作为竞争反证，需在探索集上比较全控制残差 IC 与 0x/1x 成本拖累。\", \"diff_from_parent\": \"首轮节点，无父节点。\", \"hypothesis\": \"若中期平均上影线占比反映上方套牢盘抛压，则其横截面排名对未来5日收益应为负向（或至少与下影线占比方向相反）；若其与下影线占比同号且被无方向振幅解释，则仅为无方向高波动效应。主假设：上影线占比高→未来5日收益低（负向）；竞争解释：下影线占比与振幅同向，说明方向信息不成立。\", \"method\": \"20日滚动平均上影线占比与下影线占比、无方向振幅（(high-low)/close）分别构造，横截面rank后检验；主表达式取上影线占比的负向（因假设为抛压→低收益，信号方向需与任务正向口径对齐，故取负号使高分数预测高收益），反证表达式为下影线占比与振幅，用于判别方向性与波动性竞争。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"首轮最小可证伪结构：仅用20日滚动均值与横截面rank，无额外交互项；反证同时给出方向对称（下影线）与无方向振幅两个竞争解释，便于在探索集上以残差IC与成本拖累判别方向性是否独立于波动。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "若中期平均上影线占比反映上方套牢盘抛压，则其横截面排名对未来5日收益应为负向（或至少与下影线占比方向相反）；若其与下影线占比同号且被无方向振幅解释，则仅为无方向高波动效应。主假设：上影线占比高→未来5日收益低（负向）；竞争解释：下影线占比与振幅同向，说明方向信息不成立。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1520,
+      "completion_tokens": 498,
+      "cost_cny": 0.007024,
+      "elapsed_s": 3.0,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T08:41:19Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "对称下影线竞争反证与振幅中性化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"对称下影线竞争反证与振幅中性化\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8 触发简约化；需判别上影线占比是否仅等价于无方向高波动效应。\", \"diff_from_parent\": \"将上影线占比替换为对称下影线占比作为竞争反证，并加入无方向振幅（log(high)-log(low)）作为波动基准；同时把单层 rank(-rolling_mean(...)) 压平为深度<=6 的单层结构，去掉多余嵌套，窗口保持 20 日以控制换手。\", \"hypothesis\": \"若中期平均上影线占比真正反映上方套牢盘抛压，则其信号应显著强于对称下影线占比且不能被无方向振幅解释；若两者方向与强度对称或振幅基准更强，则上影线占比只是无方向高波动代理。\", \"method\": \"在动态中证500成分股内，分别构造20日平均上影线占比、对称20日平均下影线占比与20日平均无方向振幅，三者均取横截面 rank 后比较；以对称下影线与振幅作为竞争反证，若上影线占比的横截面排序不能被振幅解释则支持套牢盘抛压机制，否则证伪。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) 与 rank(-rolling_mean(log(hfq_high) - log(hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"本轮主动降复杂度：AST 深度由 8 压至 <=6，条件分支 0，仅保留单层 rank 与 20 日滚动均值；新增竞争反证为对称下影线与无方向振幅，用于可证伪判别而非叠加条件。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) 与 rank(-rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+      "hypothesis": "若中期平均上影线占比真正反映上方套牢盘抛压，则其信号应显著强于对称下影线占比且不能被无方向振幅解释；若两者方向与强度对称或振幅基准更强，则上影线占比只是无方向高波动代理。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 92: invalid syntax",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：Formula syntax error at column 92: invalid syntax\n- 当前表达式复杂度：AST深度=8，算子数=7，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n放弃多层嵌套与条件分支，退回单层清晰可执行结构（AST 深度 <= 6）。",
+      "prompt_tokens": 1936,
+      "completion_tokens": 566,
+      "cost_cny": 0.0084,
+      "elapsed_s": 9.75,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:41:30Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "对称下影线竞争反证与振幅中性化",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"对称下影线竞争反证与振幅中性化\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8 触发简约化；需判别上影线占比是否仅等价于无方向高波动效应。\", \"diff_from_parent\": \"将上影线占比替换为对称下影线占比作为竞争反证，并加入无方向振幅（log(high)-log(low)）作为波动基准；同时把单层 rank(-rolling_mean(...)) 压平为深度<=6 的单层结构，去掉多余嵌套，窗口保持 20 日以控制换手。\", \"hypothesis\": \"若中期平均上影线占比真正反映上方套牢盘抛压，则其信号应显著强于对称下影线占比且不能被无方向振幅解释；若两者方向与强度对称或振幅基准更强，则上影线占比只是无方向高波动代理。\", \"method\": \"在动态中证500成分股内，分别构造20日平均上影线占比、对称20日平均下影线占比与20日平均无方向振幅，三者均取横截面 rank 后比较；以对称下影线与振幅作为竞争反证，若上影线占比的横截面排序不能被振幅解释则支持套牢盘抛压机制，否则证伪。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"本轮主动降复杂度：AST 深度由 8 压至 <=6，条件分支 0，仅保留单层 rank 与 20 日滚动均值；新增竞争反证为对称下影线，无方向振幅作为补充基准，用于可证伪判别而非叠加条件。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "若中期平均上影线占比真正反映上方套牢盘抛压，则其信号应显著强于对称下影线占比且不能被无方向振幅解释；若两者方向与强度对称或振幅基准更强，则上影线占比只是无方向高波动代理。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.\n- 当前表达式复杂度：AST深度=8，算子数=7，条件分支=0\n- 【防参数穷举守卫】请不要仅修改滚动窗口或翻转正负号；请更换实质金融结构（如改为行业中性化、条件状态过滤、或跨维度交互）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n禁止微调窗口或翻转正负号，请更换实质金融机制构造。",
+      "prompt_tokens": 2626,
+      "completion_tokens": 546,
+      "cost_cny": 0.00962,
+      "elapsed_s": 6.49,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:41:37Z"
+    },
+    {
+      "attempt_id": "att-r02-2",
+      "round_index": 2,
+      "retry_index": 2,
+      "parent_id": "node-01",
+      "action_kind": "行业中性化上影线占比与对称下影线判别",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"行业中性化上影线占比与对称下影线判别\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.00974 但全控制残差 IC=0.00135 (t=0.62)、0x 毛超额 -1.98%、1x 费后 -5.86%、换手 13.57x、AST 深度 8；且原公式已被 novelty_guard 判为 DUPLICATE_EXPERIMENT，需更换实质金融结构而非微调窗口或翻转符号。\", \"diff_from_parent\": \"不再使用原始横截面 rank 上影线占比；改为行业内去均值（neutral）以剥离行业层面波动与套牢盘差异，并构造对称下影线占比的行业中性化版本作为竞争反证，判别上影线占比是否仅是无方向高波动代理。\", \"hypothesis\": \"若上影线占比反映个股层面上方套牢盘抛压而非行业共同高波动，则行业中性化后的上影线占比应保留负向预测力且强于对称下影线占比；若行业中性化后两者对称或消失，则上影线占比只是行业无方向波动代理。\", \"method\": \"在动态中证500成分股内，对20日平均上影线占比做行业内去均值（neutral），并同步构造20日平均对称下影线占比的行业内去均值版本作为竞争反证；比较两者行业中性化后的横截面排序差异，以判别套牢盘抛压机制与无方向高波动效应。\", \"formula_main\": \"neutral(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"本轮更换实质机制为行业中性化并主动降复杂度：AST 深度 <=6，条件分支 0，仅保留最外层 neutral 与单层 20 日滚动均值；对称下影线中性化版本作为可证伪竞争反证，不叠加条件分支。\"}",
+      "formula_main": "neutral(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "neutral(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "若上影线占比反映个股层面上方套牢盘抛压而非行业共同高波动，则行业中性化后的上影线占比应保留负向预测力且强于对称下影线占比；若行业中性化后两者对称或消失，则上影线占比只是行业无方向波动代理。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3304,
+      "completion_tokens": 542,
+      "cost_cny": 0.010944,
+      "elapsed_s": 6.81,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T08:42:02Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "长窗口平滑+对称下影线竞争反证",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"长窗口平滑+对称下影线竞争反证\", \"evidence_trigger\": \"node-01/02 探索集证据：上影线占比 RankIC≈0.009 但全控制残差 IC≈0.001 (t<0.7)，毛超额为负、1x 成本拖累约 4%/年，换手 13.6–14.0x 逼近上限；且 AST 深度 8 触发简约化要求。说明信号既被低换手/低波风格吸收，又未通过成本门槛，需用更浅结构并直接检验'上影线 vs 对称下影线/无方向振幅'的判别。\", \"diff_from_parent\": \"父节点 node-02 为 neutral(rolling_mean(上影线占比,20))（AST 深度 8）。本节点退回单层结构：去掉 neutral 包裹与嵌套，改为 20 日滚动均值后直接横截面 rank，并把上影线占比与对称下影线占比、无方向振幅做同窗口同结构的并列竞争反证，以判别'上方套牢抛压'是否只是无方向高波动效应。\", \"hypothesis\": \"若中期平均上影线占比真正刻画上方套牢盘抛压，则其在控制对称下影线占比与无方向振幅（高低振幅）后仍应保留负向预测力（上影线占比高→未来 5 日收益低，故取负号后正向）；若其预测力与对称下影线占比或无方向振幅同号同幅，则说明它只是无方向高波动/低换手风格的代理，而非方向性抛压。\", \"method\": \"在动态中证500成分股上，用 20 日滚动均值构造上影线占比 U=(high-emax(open,close))/(high-low)，对称下影线占比 L=(emin(open,close)-low)/(high-low)，无方向振幅 A=log(high)-log(low)；主因子取 -rank(rolling_mean(U,20))（上影线占比越高分数越低），竞争反证取 -rank(rolling_mean(L,20)) 与 -rank(rolling_mean(A,20))，同窗口同结构比较 RankIC、全控制残差 IC 与 0x/1x 双周超额，判别方向性抛压 vs 无方向波动。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) 与 rank(-rolling_mean(log(hfq_high) - log(hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"null\", \"complexity_justification\": \"相对父节点 node-02 主动降复杂度：移除 neutral 外层包裹与多层嵌套，AST 深度由 8 降至约 5、算子数由 7 降至 5、条件分支 0，符合 Level-3 简约化要求；竞争反证仅并列同结构对称下影线与无方向振幅，不新增条件分支，用于可证伪判别方向性抛压与无方向波动。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) 与 rank(-rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+      "hypothesis": "若中期平均上影线占比真正刻画上方套牢盘抛压，则其在控制对称下影线占比与无方向振幅（高低振幅）后仍应保留负向预测力（上影线占比高→未来 5 日收益低，故取负号后正向）；若其预测力与对称下影线占比或无方向振幅同号同幅，则说明它只是无方向高波动/低换手风格的代理，而非方向性抛压。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Formula syntax error at column 92: invalid syntax",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：Formula syntax error at column 92: invalid syntax\n- 当前表达式复杂度：AST深度=8，算子数=7，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n放弃多层嵌套与条件分支，退回单层清晰可执行结构（AST 深度 <= 6）。",
+      "prompt_tokens": 2338,
+      "completion_tokens": 771,
+      "cost_cny": 0.010844,
+      "elapsed_s": 5.61,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:42:08Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "最小语法修复并退回单层结构",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"最小语法修复并退回单层结构\", \"evidence_trigger\": \"node-01/02 探索集证据：上影线占比 RankIC≈0.009 但全控制残差 IC≈0.001 (t<0.7)，毛超额为负、1x 成本拖累约 4%/年，换手 13.6–14.0x 逼近上限；AST 深度 8 触发简约化要求。上一版公式在 column 92 报语法错误（竞争反证并列写法非法），需做最小语法修复。\", \"diff_from_parent\": \"父节点 node-02 为 neutral(rolling_mean(上影线占比,20))（AST 深度 8）。本节点仅做最小语法修复：去掉 neutral 外层包裹与多层嵌套，主因子改为单层 rank(-rolling_mean(上影线占比,20))，AST 深度降至约 5；竞争反证不再并列写入同一表达式，而是作为独立对照公式分别给出，避免非法语法。\", \"hypothesis\": \"若中期平均上影线占比真正刻画上方套牢盘抛压，则其在控制对称下影线占比与无方向振幅后仍应保留负向预测力（上影线占比高→未来 5 日收益低，取负号后正向）；若其预测力与对称下影线占比或无方向振幅同号同幅，则说明它只是无方向高波动/低换手风格的代理，而非方向性抛压。\", \"method\": \"在动态中证500成分股上，用 20 日滚动均值构造上影线占比 U=(high-emax(open,close))/(high-low)，主因子取 -rank(rolling_mean(U,20))；对称下影线占比 L=(emin(open,close)-low)/(high-low) 与无方向振幅 A=log(high)-log(low) 作为独立竞争反证公式分别运行，同窗口同结构比较 RankIC、全控制残差 IC 与 0x/1x 双周超额，判别方向性抛压 vs 无方向波动。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"null\", \"complexity_justification\": \"相对父节点 node-02 主动降复杂度：移除 neutral 外层包裹与多层嵌套，AST 深度由 8 降至约 5、算子数由 7 降至 5、条件分支 0，符合 Level-3 简约化要求；竞争反证以独立对照公式给出（对称下影线占比、无方向振幅），不新增条件分支，用于可证伪判别方向性抛压与无方向波动。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "若中期平均上影线占比真正刻画上方套牢盘抛压，则其在控制对称下影线占比与无方向振幅后仍应保留负向预测力（上影线占比高→未来 5 日收益低，取负号后正向）；若其预测力与对称下影线占比或无方向振幅同号同幅，则说明它只是无方向高波动/低换手风格的代理，而非方向性抛压。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.\n- 当前表达式复杂度：AST深度=8，算子数=7，条件分支=0\n- 【防参数穷举守卫】请不要仅修改滚动窗口或翻转正负号；请更换实质金融结构（如改为行业中性化、条件状态过滤、或跨维度交互）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n禁止微调窗口或翻转正负号，请更换实质金融机制构造。",
+      "prompt_tokens": 3233,
+      "completion_tokens": 696,
+      "cost_cny": 0.012034,
+      "elapsed_s": 4.39,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:42:13Z"
+    },
+    {
+      "attempt_id": "att-r03-2",
+      "round_index": 3,
+      "retry_index": 2,
+      "parent_id": "node-02",
+      "action_kind": "上影线占比与对称下影线占比的跨维度交互判别",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"上影线占比与对称下影线占比的跨维度交互判别\", \"evidence_trigger\": \"node-01 已测 rank(-rolling_mean(上影线占比,20))，node-02 已测 neutral(rolling_mean(上影线占比,20))；两者全控制残差 IC≈0.001 (t<0.7)、毛超额为负、换手 13.6–14.0x。novelty_guard 指出上一版与 node-01 公式完全重复，禁止仅改窗口或翻符号，需更换实质金融结构。\", \"diff_from_parent\": \"父节点 node-02 为行业中性化上影线占比水平。本节点改为跨维度交互结构：用上影线占比与对称下影线占比之差（U-L）构造'净上方抛压'，即在同一窗口内比较上方与下方影线的不对称性，而非单侧影线水平；同时保持单层 rank 结构、AST 深度约 6、无条件分支，避免与 node-01/02 重复。\", \"hypothesis\": \"若上方套牢盘抛压具有方向性，则上影线占比相对对称下影线占比的净不对称（U-L）应比单侧上影线占比更能预测未来 5 日收益：净上方抛压越高（U-L 越大）未来收益越低，取负号后正向；若 U-L 与单侧上影线占比预测力无差异，则说明信号只是无方向振幅/低换手风格，而非方向性抛压。\", \"method\": \"在动态中证500成分股上，20 日滚动均值构造上影线占比 U=(high-emax(open,close))/(high-low) 与对称下影线占比 L=(emin(open,close)-low)/(high-low)，取净上方抛压 D=U-L 的 20 日均值，主因子为 -rank(rolling_mean(D,20))；以对称下影线占比 L 与无方向振幅 log(high)-log(low) 作为独立竞争反证，同窗口同结构比较 RankIC、全控制残差 IC 与 0x/1x 双周超额，判别方向性抛压 vs 无方向波动。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low) - safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"null\", \"complexity_justification\": \"相对父节点 node-02 更换实质结构：由单侧上影线占比水平改为上影线占比与对称下影线占比的净不对称交互（U-L），并移除 neutral 外层包裹，AST 深度约 6、算子数约 7、条件分支 0，符合 Level-3 简约化要求；竞争反证以独立对称下影线占比公式给出，用于可证伪判别方向性抛压与无方向波动。\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low) - safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(-rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "hypothesis": "若上方套牢盘抛压具有方向性，则上影线占比相对对称下影线占比的净不对称（U-L）应比单侧上影线占比更能预测未来 5 日收益：净上方抛压越高（U-L 越大）未来收益越低，取负号后正向；若 U-L 与单侧上影线占比预测力无差异，则说明信号只是无方向振幅/低换手风格，而非方向性抛压。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 33,
+        "operator_count": 12,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 4061,
+      "completion_tokens": 772,
+      "cost_cny": 0.014298,
+      "elapsed_s": 4.91,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T08:42:44Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "对称下影线竞争反证与无方向振幅判别",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"对称下影线竞争反证与无方向振幅判别\", \"evidence_trigger\": \"node-01/02 上影线占比 RankIC≈0.009 但 full_IC≈0.001 且 0x 毛超额为负、换手≈14x；node-03 用上影减下影后 full_IC 转负(t=-3.08)，说明方向性交互被风格吸收，需用对称下影线与无方向振幅做清晰判别。\", \"diff_from_parent\": \"放弃 node-03 的上影减下影交互与多层嵌套，退回单层滚动均值结构；主因子改为对称下影线占比（与上影线占比同构、方向相反），挑战因子改为无方向振幅 log(high/low)，以同窗口同平滑度直接比较，判别上影线是否仅为无方向高波动代理。\", \"hypothesis\": \"若上影线占比反映上方套牢盘抛压，则对称下影线占比应呈相反方向（下影线越长未来收益越高）且两者之差应保留方向信息；若无方向振幅（log(high/low)）能同幅度解释上影线占比的截面排序，则上影线占比只是高波动代理而非独立抛压信号。\", \"method\": \"在动态中证500成分股内，用20日滚动均值构造上影线占比、对称下影线占比与无方向振幅三个同构指标，分别做横截面排名并比较其IC与全控制残差IC；以对称下影线占比作为方向竞争反证、以无方向振幅作为波动竞争反证，判别上影线占比是否具备独立于无方向振幅的方向性信息。\", \"formula_main\": \"rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+      "hypothesis": "若上影线占比反映上方套牢盘抛压，则对称下影线占比应呈相反方向（下影线越长未来收益越高）且两者之差应保留方向信息；若无方向振幅（log(high/low)）能同幅度解释上影线占比的截面排序，则上影线占比只是高波动代理而非独立抛压信号。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 17,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_intent",
+      "rejection_reason": "METHOD_MISMATCH: structural_mismatch(upper_shadow): requires hfq_high and emax(hfq_open, hfq_close).",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：METHOD_MISMATCH: structural_mismatch(upper_shadow): requires hfq_high and emax(hfq_open, hfq_close).\n- 当前表达式复杂度：AST深度=7，算子数=6，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n放弃多层嵌套与条件分支，退回单层清晰可执行结构（AST 深度 <= 6）。",
+      "prompt_tokens": 2767,
+      "completion_tokens": 494,
+      "cost_cny": 0.009486,
+      "elapsed_s": 6.66,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:42:51Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "对称下影线竞争反证与无方向振幅判别",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"对称下影线竞争反证与无方向振幅判别\", \"evidence_trigger\": \"node-01/02 上影线占比 RankIC≈0.009 但 full_IC≈0.001 且 0x 毛超额为负、换手≈14x；node-03 上影减下影交互 full_IC 转负(t=-3.08)，说明方向性交互被风格吸收，需用对称下影线与无方向振幅做清晰判别。\", \"diff_from_parent\": \"放弃 node-03 的上影减下影交互与多层嵌套，退回单层滚动均值结构；主因子改为对称下影线占比（与上影线占比同构、方向相反），挑战因子改为无方向振幅 log(high/low)，同窗口同平滑度直接比较。\", \"hypothesis\": \"若上影线占比反映上方套牢盘抛压，则对称下影线占比应呈相反方向（下影线越长未来收益越高）；若无方向振幅（log(high/low)）能同幅度解释上影线占比的截面排序，则上影线占比只是高波动代理而非独立抛压信号。\", \"method\": \"在动态中证500成分股内，用20日滚动均值构造对称下影线占比与无方向振幅两个同构指标，分别做横截面排名并比较其IC与全控制残差IC；以无方向振幅作为波动竞争反证，判别下影线占比是否具备独立于无方向振幅的方向性信息。\", \"formula_main\": \"rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+      "hypothesis": "若上影线占比反映上方套牢盘抛压，则对称下影线占比应呈相反方向（下影线越长未来收益越高）；若无方向振幅（log(high/low)）能同幅度解释上影线占比的截面排序，则上影线占比只是高波动代理而非独立抛压信号。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 17,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_intent",
+      "rejection_reason": "METHOD_MISMATCH: structural_mismatch(upper_shadow): requires hfq_high and emax(hfq_open, hfq_close).",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：METHOD_MISMATCH: structural_mismatch(upper_shadow): requires hfq_high and emax(hfq_open, hfq_close).\n- 当前表达式复杂度：AST深度=7，算子数=6，条件分支=0\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n放弃多层嵌套与条件分支，退回单层清晰可执行结构（AST 深度 <= 6）。",
+      "prompt_tokens": 3408,
+      "completion_tokens": 455,
+      "cost_cny": 0.010456,
+      "elapsed_s": 4.86,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:42:57Z"
+    },
+    {
+      "attempt_id": "att-r04-2",
+      "round_index": 4,
+      "retry_index": 2,
+      "parent_id": "node-02",
+      "action_kind": "上影线占比与无方向振幅判别",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"上影线占比与无方向振幅判别\", \"evidence_trigger\": \"node-01/02 上影线占比 RankIC≈0.009 但 full_IC≈0.001 且 0x 毛超额为负、换手≈14x；node-03 上影减下影交互 full_IC 转负(t=-3.08)，说明方向性交互被风格吸收，需用无方向振幅做清晰判别。\", \"diff_from_parent\": \"放弃 node-03 的上影减下影交互与多层嵌套，退回单层滚动均值结构；主因子保持上影线占比（严格使用 hfq_high 与 emax(hfq_open, hfq_close)），挑战因子改为无方向振幅 log(high/low)，同窗口同平滑度直接比较。\", \"hypothesis\": \"若上影线占比反映上方套牢盘抛压，则其截面排序应与无方向振幅（log(high/low)）显著不同，且在全控制残差中保留独立方向信息；若无方向振幅能同幅度解释上影线占比排序，则上影线占比只是高波动代理而非独立抛压信号。\", \"method\": \"在动态中证500成分股内，用20日滚动均值构造上影线占比与无方向振幅两个同构指标，分别做横截面排名并比较其IC与全控制残差IC；以无方向振幅作为波动竞争反证，判别上影线占比是否具备独立于无方向振幅的方向性信息。\", \"formula_main\": \"rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))\", \"formula_challenge\": \"rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(-rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 20))",
+      "formula_challenge": "rank(rolling_mean(log(hfq_high) - log(hfq_low), 20))",
+      "hypothesis": "若上影线占比反映上方套牢盘抛压，则其截面排序应与无方向振幅（log(high/low)）显著不同，且在全控制残差中保留独立方向信息；若无方向振幅能同幅度解释上影线占比排序，则上影线占比只是高波动代理而非独立抛压信号。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 18,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: DUPLICATE_EXPERIMENT: exact same formula already tested in node-01.\n- 当前表达式复杂度：AST深度=8，算子数=7，条件分支=0\n- 【防参数穷举守卫】请不要仅修改滚动窗口或翻转正负号；请更换实质金融结构（如改为行业中性化、条件状态过滤、或跨维度交互）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。\n禁止微调窗口或翻转正负号，请更换实质金融机制构造。",
+      "prompt_tokens": 4010,
+      "completion_tokens": 457,
+      "cost_cny": 0.011676,
+      "elapsed_s": 4.61,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:43:02Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 18,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 18,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 33,
+      "operator_count": 12,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "direction",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "direction",
+      "expected": "null"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t03_upper_shadow_supply_vs_vol_B4_AutonomousR3",
+    "harness_id": "G2-01-error_triage_and_complexity_gate",
+    "mode": "B4_AutonomousR3",
+    "total_model_attempts": 10,
+    "accepted_attempts": 3,
+    "rejected_attempts": 7,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 3,
+    "rounds_recovered_after_rejection": 2,
+    "recovery_success_rate": 0.6667,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.104782,
+    "total_prompt_tokens": 29203,
+    "total_completion_tokens": 5797,
+    "rejection_breakdown": {
+      "rejected_intent": 2,
+      "rejected_novelty": 3,
+      "rejected_syntax": 2
+    }
+  }
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-16T19:10:43.586Z",
+    "cmd_head": "ls -la /workspace /tools 2>/dev/null; cat /data/schema.json 2>/dev/null | head -100",
+    "ok": true,
+    "elapsed_ms": 33,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:10:43.849Z",
+    "cmd_head": "python3 /tools/kb_query.py \"CSI500 composite signal turnover\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 294,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:10:51.123Z",
+    "cmd_head": "head -80 /evaluate.py 2>/dev/null; echo ===; cat /tools/backtest.py",
+    "ok": true,
+    "elapsed_ms": 19,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:10:51.407Z",
+    "cmd_head": "python3 /tools/kb_query.py \"momentum low turnover value quality CSI500 verified\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['epistemic_s",
+    "ok": true,
+    "elapsed_ms": 303,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:10:56.735Z",
+    "cmd_head": "python3 /tools/kb_query.py \"momentum reversal quality value verified finding\" 2>&1 | grep -v '^\\[harness' | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'",
+    "ok": true,
+    "elapsed_ms": 277,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:11:00.818Z",
+    "cmd_head": "python3 /tools/kb_query.py \"momentum reversal quality value verified finding\" > /tmp/kb1.txt 2>&1; head -c 400 /tmp/kb1.txt; echo; echo ---; tail -n +2 /tmp/kb1.txt | head -c 200",
+    "ok": true,
+    "elapsed_ms": 285,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:11:38.911Z",
+    "cmd_head": "for q in \"momentum reversal\" \"quality roe gross margin\" \"value pe pb low volatility\"; do echo \"=== $q\"; python3 /tools/kb_query.py \"$q\" 2>/dev/null | sed 's/^QE_KB_RESULT_JSON://' ",
+    "ok": true,
+    "elapsed_ms": 807,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:12:05.552Z",
+    "cmd_head": "sed -n 80,140p /evaluate.py",
+    "ok": true,
+    "elapsed_ms": 13,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:15:48.036Z",
+    "cmd_head": "for f in comp_a_lowturn comp_b_value comp_c_quality factor; do",
+    "ok": false,
+    "elapsed_ms": 150025,
+    "factor_sha256": "359adad29cabd0fc53c0ff850b63b1e6697f1172ea2c7e9435ac456d1f19f84e",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:17:04.065Z",
+    "cmd_head": "python3 /evaluate.py --file comp_a_lowturn.py --hypothesis \"H1 lowturn60\" --direction 1 > /tmp/ev_a.txt 2>&1; echo \"exit=$?\"; wc -l /tmp/ev_a.txt; cut -c1-200 /tmp/ev_a.txt",
+    "ok": true,
+    "elapsed_ms": 59061,
+    "factor_sha256": "359adad29cabd0fc53c0ff850b63b1e6697f1172ea2c7e9435ac456d1f19f84e",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

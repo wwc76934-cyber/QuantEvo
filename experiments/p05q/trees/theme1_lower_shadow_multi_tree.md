@@ -1,0 +1,40 @@
+### Research Tree: `theme1_lower_shadow_multi` (multi_round_autoresearch)
+- **研究目标**：动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？
+- **总实验节点**：4 · **最终选中**：`node-03`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`initial`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：初始假设：过去 5 日平均日内下影线占全天振幅比例越高，表明低位买盘承接越强，未来五日相对表现更强。
+  - 相对父节点差异：初始假设起点（根节点）
+  - 触发证据：研究目标初始形式化
+  - 主公式：`rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 5))`
+  - 反证公式：`rank(rolling_mean(safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 5))`
+  - 探索集结果 (`exploration`): RankIC=-0.00752 (t=-2.64) · 全控制残差=-0.01970 (t=-10.57) · 回测=0x=-0.32%, 1x=-6.15%, turn=19.9x
+  - 新增信息：探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。
+  - 下一步决策：分支探索 node-02 (cost_mitigation)
+  - **`node-02`** (parent=`node-01`, action=`cost_mitigation`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：降换手持久承接假设：将短周期 5 日下影线转为 20 日下影线相对上影线的净承接差额，以降低高频噪声与换手拖累。
+    - 相对父节点差异：从单纯 5 日下影线水平转为 20 日上下影线净不对称差额并进行行业内去均值，缓解高换手与行业暴露
+    - 触发证据：上一轮 node-01 换手过高或毛超额被交易成本侵蚀（探索集主因子 RankIC=-0.00752 (t=-2.64)；全控制残差 IC=-0.01970 (t=-10.57)；探索期双周回测毛超额 -0.32% / 1x 费后 -6.15% (换手 19.9x)；最大风格相关为 corr_vol10=-0.214；低波/高波市场状态 IC=-0.0036/-0.0151。），转向低换手持久化结构机制。
+    - 主公式：`neutral(rolling_mean(safe_div((emin(hfq_open, hfq_close) - hfq_low) - (hfq_high - emax(hfq_open, hfq_close)), hfq_high - hfq_low), 20))`
+    - 反证公式：`neutral(rolling_mean(safe_div(hfq_close - hfq_open, hfq_high - hfq_low), 20))`
+    - 探索集结果 (`exploration`): RankIC=0.00539 (t=2.10) · 全控制残差=-0.00710 (t=-3.35) · 回测=0x=+0.31%, 1x=-3.57%, turn=13.1x
+    - 新增信息：探索集主因子 RankIC=0.00539 (t=2.10)；全控制残差 IC=-0.00710 (t=-3.35)；探索期双周回测毛超额 +0.31% / 1x 费后 -3.57% (换手 13.1x)；最大风格相关为 corr_vol10=-0.166；低波/高波市场状态 IC=0.0069/0.0026。
+    - 下一步决策：分支探索 node-03 (style_neutralization)
+  - **`node-03`** (parent=`node-02`, action=`style_neutralization`, status=`selected`, oracle=`VERIFIED`)
+    - 假设：波动稳定化承接假设：将下影线承接与低换手稳定性结合，检验低换手条件下的下影线均值在行业内是否提供增量信息。
+    - 相对父节点差异：引入行业中性化与个股自身 60 日换手分位扣减，检验下影线是否相对低换手提供增量信息
+    - 触发证据：上一轮 node-02 与已知风格高度重叠（corr_vol10=-0.166）或全控制残差衰减，转向行业中性/剥离水平偏离机制。
+    - 主公式：`neutral(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20) - rolling_mean(ts_rank(turn, 60), 20))`
+    - 反证公式：`neutral(-rolling_mean(ts_rank(turn, 60), 20))`
+    - 探索集结果 (`exploration`): RankIC=0.02319 (t=6.36) · 全控制残差=0.01582 (t=5.00) · 回测=0x=+0.96%, 1x=-2.67%, turn=12.2x
+    - 新增信息：探索集主因子 RankIC=0.02319 (t=6.36)；全控制残差 IC=0.01582 (t=5.00)；探索期双周回测毛超额 +0.96% / 1x 费后 -2.67% (换手 12.2x)；最大风格相关为 corr_vol10=-0.308；低波/高波市场状态 IC=0.0182/0.0325。
+    - 下一步决策：分支探索 node-04 (asymmetry_decomposition)
+  - **`node-04`** (parent=`node-03`, action=`asymmetry_decomposition`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：条件放量承接假设：仅在下跌日（收盘低于开盘）或缩量状态下出现的下影线才反映真实逢低承接，上涨日下影线多为日内噪声。
+    - 相对父节点差异：引入条件筛选 where(close < open, ...)，将下影线按日内涨跌方向拆分为下跌承接与上涨噪声
+    - 触发证据：上一轮 node-03 未通过全部探索门禁，尝试未检验的竞争机制 asymmetry_decomposition。
+    - 主公式：`rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))`
+    - 反证公式：`rank(rolling_mean(where(hfq_close > hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 15))`
+    - 探索集结果 (`exploration`): RankIC=0.00652 (t=2.06) · 全控制残差=-0.00272 (t=-1.19) · 回测=0x=-1.48%, 1x=-6.18%, turn=16.1x
+    - 新增信息：探索集主因子 RankIC=0.00652 (t=2.06)；全控制残差 IC=-0.00272 (t=-1.19)；探索期双周回测毛超额 -1.48% / 1x 费后 -6.18% (换手 16.1x)；最大风格相关为 corr_ret5=-0.150；低波/高波市场状态 IC=0.0066/0.0064。

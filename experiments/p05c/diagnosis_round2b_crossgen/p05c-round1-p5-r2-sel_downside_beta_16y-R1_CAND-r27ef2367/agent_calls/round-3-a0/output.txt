@@ -1,0 +1,38 @@
+{
+  "final": {
+    "failure_id": "p05c-round2b_crossgen-f2-27ef2367",
+    "task_id": "sel_downside_beta_16y",
+    "run_id": "p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367",
+    "observed_failure": "quality_v2=0.384, valid=False, calls=12/24, timed_out=True, c2_categories=['3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes include missing_core_deliverables, direction_mismatch_or_invalid_claims, claims_metrics_unfaithful_to_recomputation, unverified_incremental_or_neutralization_claims, missing numeric evidence, verdict mismatch (got empty, expected insufficient), no exact receipt grounding, and missing turnover/fee/risk citations.",
+    "earliest_locatable_event": "After F step 14 (bash event 30, success) and before/at the step-16 receipt: the run reached wall=780.4s and terminated with termination='agent_timeout' without emitting a final answer.",
+    "failure_layers": [
+      "delivery_governance",
+      "environment_eval"
+    ],
+    "root_cause_hypothesis": "F exhausted its ~780s wall-clock budget while still iterating on factor implementation/validation and never transitioned to the required report/final-answer synthesis. The harness recorded agent_timeout and no final answer, so downstream deliverable and claim checks fell back to an empty submission. This is primarily a wall-budget termination and delivery-governance failure, not evidence that the factor itself was statistically disproven.",
+    "supporting_evidence": [
+      "O6/F receipt: termination='agent_timeout', wall=780.4, metered calls=12, limit=14; observed run facts report calls=12/24 and timed_out=True.",
+      "O3/diff_runs: F has no final answer ('final answers: F: “”') while R produces a full report after 25 steps; F has 16 steps and no completed report.",
+      "O5: step 15 contains an untrusted factor.py for the downside semi-volatility factor, confirming implementation work occurred, but no report/final synthesis is present afterward.",
+      "O1/O4/O7/O8: step 10 had a bash error, but subsequent edit/bash steps 11-14 succeeded, so the immediate terminal event was timeout rather than an unrecovered tool error.",
+      "O9/harness_source: the harness defaults to BUDGET_S=780 and CALL_BUDGET=24 and already has a budget warning mechanism; diff_runs reports no final-answer recovery and no final-answer-only request for F.",
+      "Observed failure modes are dominated by missing deliverables, empty verdict, and missing numeric citations, which are consistent with an empty final report; gateway_denials=[]."
+    ],
+    "counter_evidence": [
+      "The trajectory does not expose per-turn or per-tool wall-time attribution, so it is not possible to identify which specific call consumed most of the 780s.",
+      "F used only 12 calls against a 24-call budget, so call-budget exhaustion is not the cause; the bottleneck was wall time and/or failure to prioritize synthesis.",
+      "Because the final answer is empty, several reported quality flags (e.g., unfaithful claims, direction mismatch) may be downstream scoring artifacts of absence rather than independently proven substantive errors.",
+      "F did produce factor.py and several successful edits/bash calls, so implementation may have been partially complete even though delivery was not."
+    ],
+    "alternative_explanations": [
+      "A small number of long-running data/backtest or model-inference turns consumed most of the wall budget, leaving insufficient time for report writing.",
+      "The agent over-invested in factor-neutralization/orthogonalization iterations and failed to schedule required deliverables even before the hard timeout.",
+      "Relative to R, F lacked the 'read' tool; this may have reduced verification efficiency, though causality is not established.",
+      "The empty final answer could reflect both timeout pressure and weak deliverable-prioritization policy, rather than timeout alone."
+    ],
+    "verifiable_condition": "Inspect per-step token/model latency and bash durations for F to locate the wall-time concentration. Counterfactually force a terminal final-answer/report synthesis turn when wall consumption crosses a threshold (e.g., 75-80%) or reserve the last N seconds exclusively for report generation; if F then emits the required receipt-grounded report and the empty-deliverable flags disappear, the timeout/delivery-prioritization cause is confirmed. If the same missing/incorrect deliverables persist with ample budget, the cause is instead implementation or analytical failure.",
+    "confidence": "medium",
+    "harness_improvable": true,
+    "remediable_lever": "Convert the existing budget checkpoint from a warning into an escalating terminal-synthesis protocol: at a defined wall-time threshold, force a final-answer/report phase, snapshot and cite already-produced artifacts, and on imminent timeout invoke a final-answer-only recovery turn. Also reserve time for required deliverables and, where safe, cap or background any command capable of consuming the remaining wall budget. This does not alter the trusted judge or data."
+  }
+}

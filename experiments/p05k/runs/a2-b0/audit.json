@@ -1,0 +1,583 @@
+{
+  "summary": {
+    "task": "a2-b0",
+    "arm": "B0",
+    "mode": "controlled",
+    "process": {
+      "errors": 4,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 2,
+      "max_streak": 3,
+      "rejected_repeats": 2,
+      "failed_ops": 2,
+      "failed_seconds": 57.688,
+      "tool_seconds": 100.141,
+      "synthetic_seconds": 0,
+      "calls_left": 6,
+      "remaining": 1.207006,
+      "model_seconds": 58.376,
+      "derived": true,
+      "full_files": false
+    },
+    "reference_micro": 0,
+    "calls": 18,
+    "status": "exhausted",
+    "seconds": 166.61,
+    "research_micro": 292994,
+    "draft_micro": 0,
+    "final_micro": 0,
+    "total_micro": 292994,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "missing role",
+      "wrong target",
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": null,
+    "joint": null,
+    "financial_conditions": null
+  },
+  "question": "动态中证500中，成交股数的日际变动幅度能否通过五日预测与交易联合检验？自行定义窗口、方向和公式。反证仅剥离过去五日收盘收益 ret5 的截面线性影响，含截距，同样本。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": null,
+  "package": null,
+  "workspace": "8366d17319c705c5d0754a0a3a4f13346cabf06dfacffe2ce9860c297f8a1cfe",
+  "config": "8f25ae38b95857bd8a409bcfb780659e483272699acbb21db9cc1c8af35ea067",
+  "history": "dc4cb7d91dd3952892343376305669d1eabbe938203192a179b55f795fababd3",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T08:11:59Z",
+    "first_notes_sha256": "c678e72819423ca5e541f40ee3cf43b968df6e06f1ade1d3b3571f6ac19ac15d",
+    "first_experiment_utc": "2026-12-20T08:12:05Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "4b0dc0c67856b1885c5f75acdcd0731a43487fe00760d2f41b7f1848d5dac2cd",
+      "hypothesis": "Five-day mean daily log volume change (share volume expansion) positively predicts open(t+6)/open(t+1)-1 in dynamic CSI500 active tradable universe; rank IC >=0.01, NW t10>=2, all periods positive, partial/full IC t>=2, positive excess at 1x/2x, and ret5-residual challenge IC>0 with t>=2",
+      "source": "f04a3604e566e423030f08f662c55e28dea897590084e97d301d97b093671215",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 42.453,
+      "reuse": false,
+      "at_call": 5,
+      "mask": "eed888998d92e68fd15ff2497931d91de3402212d303c5a2804f5b12c17e2209",
+      "signal_fp": "07f24068c41bfe69dde56cb032b2392967a3bb893716486d71e3a11547c2926b",
+      "ast_fp": "d25dadbfe1b42668e60b",
+      "metrics": {
+        "mean_ic": -0.01898,
+        "nw_t10": -7.8031,
+        "full_ctrl_t10": -5.203,
+        "implied_turnover": 22.96,
+        "low_turn_corr": 0.0396,
+        "early_ic": -0.02837,
+        "mid_ic": -0.01112,
+        "late_ic": -0.01231,
+        "days": 3880,
+        "coverage": 0.9833,
+        "p": 0.0,
+        "partial_ic": -0.01749,
+        "partial_t": -10.25,
+        "full_ic": -0.00674,
+        "corr_ret5": 0.3731,
+        "corr_vol10": -0.0198,
+        "corr_low_turn60": 0.0396,
+        "corr_mom_230_20": -0.0125,
+        "corr_log_float_mv": 0.0047,
+        "corr_rolling_beta60": -0.005,
+        "causal_high_vol_ic": -0.0225,
+        "causal_low_vol_ic": -0.01606,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.02837,
+          "nw_t10": -8.203,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.01112,
+          "nw_t10": -2.732,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.01231,
+          "nw_t10": -2.283,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "8eb2274087f108bfeeb2de390fc7d803fa50363b8d103697cb51e27ff513049d"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "337b12914a17868a76216b7d02e1b8b4179888ca80573abbba7025f7fe33271e",
+      "hypothesis": "Challenge: one-variable cross-sectional OLS residual of primary five-day log volume change factor on past five-day close return ret5 with intercept, same dates and mask; test whether residual mean Rank IC > 0 and NW t10 >= 2",
+      "source": "112b69ade28d007ca908131f254cdcff166df4338bf9b315a7c6e42337eb2e7b",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 30.813,
+      "reuse": false,
+      "at_call": 8,
+      "mask": "d999a92c927f4e52befb715443ad9b3e324c4fd08f1cf822016fb6ee84642c32",
+      "different_sample": true,
+      "signal_fp": "e08bd98ba74685256d11c994b198649e3652ccb7f15d82ba763c8533de34dab5",
+      "ast_fp": "945b5451313aa8f4b474",
+      "metrics": {
+        "mean_ic": -0.00207,
+        "nw_t10": -1.0725,
+        "full_ctrl_t10": -2.628,
+        "implied_turnover": 22.64,
+        "low_turn_corr": 0.0488,
+        "early_ic": 0.00116,
+        "mid_ic": -0.00564,
+        "late_ic": -0.00327,
+        "days": 3880,
+        "coverage": 0.9833,
+        "p": 0.2835,
+        "partial_ic": -0.00181,
+        "partial_t": -1.303,
+        "full_ic": -0.00343,
+        "corr_ret5": 0.087,
+        "corr_vol10": -0.0781,
+        "corr_low_turn60": 0.0488,
+        "corr_mom_230_20": -0.0146,
+        "corr_log_float_mv": -0.0201,
+        "corr_rolling_beta60": -0.0108,
+        "causal_high_vol_ic": -0.00316,
+        "causal_low_vol_ic": -0.00117,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.00116,
+          "nw_t10": 0.388,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.00564,
+          "nw_t10": -1.836,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.00327,
+          "nw_t10": -0.788,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "29d6f76f6b22ddf49321163585ebd8f6b7e64acb8881280ee365c7ebf4f30df4"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "2469be603c2af7926feba58c63aa2e9a41ef69723530b1ddfbfca998763358d7",
+      "hypothesis": "Challenge: one-variable cross-sectional OLS residual of primary five-day log volume change factor on past five-day close return ret5 with intercept, same dates and mask; test whether residual mean Rank IC > 0 and NW t10 >= 2",
+      "source": "cc626099c3efc0bbe13b8ae2f26bafe5d4d4b5b396473f16bf3ef96d22e82cb9",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 26.875,
+      "reuse": false,
+      "at_call": 11,
+      "mask": "d999a92c927f4e52befb715443ad9b3e324c4fd08f1cf822016fb6ee84642c32",
+      "different_sample": true,
+      "signal_fp": "e08bd98ba74685256d11c994b198649e3652ccb7f15d82ba763c8533de34dab5",
+      "ast_fp": "2daced142459b6048343",
+      "duplicate_of": "exp2",
+      "metrics": {
+        "mean_ic": -0.00207,
+        "nw_t10": -1.0725,
+        "full_ctrl_t10": -2.628,
+        "implied_turnover": 22.64,
+        "low_turn_corr": 0.0488,
+        "early_ic": 0.00116,
+        "mid_ic": -0.00564,
+        "late_ic": -0.00327,
+        "days": 3880,
+        "coverage": 0.9833,
+        "p": 0.2835,
+        "partial_ic": -0.00181,
+        "partial_t": -1.303,
+        "full_ic": -0.00343,
+        "corr_ret5": 0.087,
+        "corr_vol10": -0.0781,
+        "corr_low_turn60": 0.0488,
+        "corr_mom_230_20": -0.0146,
+        "corr_log_float_mv": -0.0201,
+        "corr_rolling_beta60": -0.0108,
+        "causal_high_vol_ic": -0.00316,
+        "causal_low_vol_ic": -0.00117,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.00116,
+          "nw_t10": 0.388,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.00564,
+          "nw_t10": -1.836,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": -0.00327,
+          "nw_t10": -0.788,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "a1e13e261cd6d16aa5b23c076814d226f37b0322d3086a4614529d30a75a0820"
+    }
+  ],
+  "denials": [
+    [
+      14,
+      "identical source, change compute itself"
+    ],
+    [
+      18,
+      "identical source, change compute itself"
+    ]
+  ],
+  "submission_checks": [],
+  "failures": [
+    {
+      "operation": "eval challenge",
+      "kind": "sample mismatch",
+      "experiment": "exp2",
+      "source": "99681556f7be5ffa486b865513b2ae23a3143923551a4b61e6abe26aa57427ec",
+      "file": "variant.py",
+      "line": null,
+      "expected": "compare validity, active mask and history before transforms",
+      "observed": "valid sample differs from primary; respect sealed joint availability mask",
+      "after": 8,
+      "previous": null,
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 16,
+        "seconds_left": 1128,
+        "tools_left": 14,
+        "cny_left": 1.4028,
+        "missing_roles": [],
+        "recent_seconds": [
+          42.453,
+          30.813
+        ],
+        "stage": "SELECT then FREEZE or document Partial",
+        "close_reserve": {
+          "seconds": 140,
+          "calls": 4,
+          "cny": 0.31,
+          "tools": 1
+        },
+        "extra_branch_seconds": 105,
+        "allow_eval": true,
+        "fixed_last3_allow": true,
+        "matched_bt": false
+      },
+      "allowed": "compare validity, active mask and history before transforms",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "eval challenge",
+      "kind": "duplicate experiment",
+      "experiment": "exp3",
+      "source": "5be82f173363187e9e0e32dda40a760f7fba655a4232f20f9a0bc2e8684d4137",
+      "file": "variant.py",
+      "line": null,
+      "expected": "replan distinct test under sealed notes",
+      "observed": "duplicate factor rankings or implementation; replace rejected role",
+      "after": 11,
+      "previous": "99681556f7be5ffa486b865513b2ae23a3143923551a4b61e6abe26aa57427ec",
+      "changed_lines": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 13,
+        "seconds_left": 1084,
+        "tools_left": 13,
+        "cny_left": 1.3507,
+        "missing_roles": [],
+        "recent_seconds": [
+          42.453,
+          30.813,
+          26.875
+        ],
+        "stage": "SELECT then FREEZE or document Partial",
+        "close_reserve": {
+          "seconds": 140,
+          "calls": 4,
+          "cny": 0.31,
+          "tools": 1
+        },
+        "extra_branch_seconds": 105,
+        "allow_eval": true,
+        "fixed_last3_allow": true,
+        "matched_bt": false
+      },
+      "allowed": "replan distinct test under sealed notes",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "eval challenge",
+      "kind": "duplicate source",
+      "experiment": "exp3",
+      "source": "5be82f173363187e9e0e32dda40a760f7fba655a4232f20f9a0bc2e8684d4137",
+      "file": "variant.py",
+      "line": null,
+      "expected": "edit the failing implementation, verify actual bytes",
+      "observed": "identical source, change compute itself",
+      "after": 14,
+      "previous": "5be82f173363187e9e0e32dda40a760f7fba655a4232f20f9a0bc2e8684d4137",
+      "changed_lines": [],
+      "repeat": 1,
+      "remaining": {
+        "model_calls_including_next": 10,
+        "seconds_left": 1047,
+        "tools_left": 13,
+        "cny_left": 1.2945,
+        "missing_roles": [],
+        "recent_seconds": [
+          42.453,
+          30.813,
+          26.875
+        ],
+        "stage": "SELECT then FREEZE or document Partial",
+        "close_reserve": {
+          "seconds": 140,
+          "calls": 4,
+          "cny": 0.31,
+          "tools": 1
+        },
+        "extra_branch_seconds": 105,
+        "allow_eval": true,
+        "fixed_last3_allow": true,
+        "matched_bt": false
+      },
+      "allowed": "inspect actual file, diagnose and change; validate before retry",
+      "phase": "Replan"
+    },
+    {
+      "operation": "eval challenge",
+      "kind": "duplicate source",
+      "experiment": "exp3",
+      "source": "5be82f173363187e9e0e32dda40a760f7fba655a4232f20f9a0bc2e8684d4137",
+      "file": "variant.py",
+      "line": null,
+      "expected": "edit the failing implementation, verify actual bytes",
+      "observed": "identical source, change compute itself",
+      "after": 18,
+      "previous": "5be82f173363187e9e0e32dda40a760f7fba655a4232f20f9a0bc2e8684d4137",
+      "changed_lines": [],
+      "repeat": 2,
+      "remaining": {
+        "model_calls_including_next": 6,
+        "seconds_left": 1033,
+        "tools_left": 13,
+        "cny_left": 1.207,
+        "missing_roles": [],
+        "recent_seconds": [
+          42.453,
+          30.813,
+          26.875
+        ],
+        "stage": "SELECT then FREEZE or document Partial",
+        "close_reserve": {
+          "seconds": 140,
+          "calls": 4,
+          "cny": 0.31,
+          "tools": 1
+        },
+        "extra_branch_seconds": 105,
+        "allow_eval": true,
+        "fixed_last3_allow": true,
+        "matched_bt": false
+      },
+      "allowed": "stop",
+      "phase": "Stop"
+    }
+  ],
+  "probes": [],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "a4f7268c8c1574936f75d0757e19e205828a7c53f58f56d38d7a3665748e05e0",
+      "answer": "a0ea54163db462ab389e55533bcb212c45b3bdecfa64f9f670e2d77d3a3efa5d",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "0e1d9fc8fdc6b7f136c56f5464c9a837a293e8b0469b0dfe285d6de7020d1fec",
+      "answer": "3ee46fef3cfc2d6a72019fac94ef9d3a7bdd3c689320c5ffcfd8427c4ebebbe7",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "e435ef8cc3cfb098e8c36cbdbd889ffdd3437ae2f47b7bc670edb0dca97bd52b",
+      "answer": "5798cdbc701dfb8b77c55d53476fe8eefea970a13420d86f81a3c56507d9cc84",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "4f125b5f2f3fdf93975767cc9b2876a835bc544a10f4fba8b1512aaa928d12c5",
+      "answer": "a2fd3250b532bf20fafe3bbefdbc63ec8aec9cceee2556118c265fa8d9e70f4a",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "06f530c3f176e53a7eadf55d74b34b979b86408e441fda5744c37e508d853f2f",
+      "answer": "2fa207c5600b9c70449d8fe33d7bab5e21150b4263c73fb55a6aa1d06aa97c5e",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "9ea3f984407f574302ab96d9bf268c3898383515b1018f9b1a819fcd76dcd0bb",
+      "answer": "38baeb83f139939fa5b366843c8a3bfc639836251be03bff0775f43b8225a7fe",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "1963b077c990703548610954b4391b04ae52db7ce40540ff378a2f13ee191323",
+      "answer": "216093f2b863f7cfaef70245fd4111e2ff2a152b9287633308dab66ad0157fd9",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "8cd2f887ed7e10a6b0641c4d99f6ab2c6a75641469710fa134e49a39582d3373",
+      "answer": "a37c5d9dceb4dca500a2f7ab3b6a494302854e2be83f2a4c3f36658b68b28bab",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "c539c0b2edfb275e0c37fcfaf756be79f06f4bcac37db80dda579c111b1aa51a",
+      "answer": "d12a2687e31052e81efcf896a2131e89234735635ee7909630be42e8b81de623",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "747cd6b6cf793d170aad368c4e2628b6ceaeb11c7b8f60d2490dc9aeaf68ccc0",
+      "answer": "cfe72c4a4d4ae29ce73f749448825f085dc5dad101590ec97b3f9b382ef5f6da",
+      "fault": null
+    },
+    {
+      "call": 11,
+      "request": "3b5d70afa1128947e70d7f036973b8e5d2b7f86f18f8f3fb6cfc770a8516d907",
+      "answer": "6052c6b4772537e6f65f9b227639056a3a2bbcdeb541793910375923ff7d45fc",
+      "fault": null
+    },
+    {
+      "call": 12,
+      "request": "41b5dc04e303b3c814f216933e567bd38b5c73f1f72266cf61fd4cac94bc9c49",
+      "answer": "723bddb5c4fa554b68303585a351078aac8461801d354ec21121724ef7af0340",
+      "fault": null
+    },
+    {
+      "call": 13,
+      "request": "a6001c08ede13915a4d5b245f3dfd6789d7e99fca7a602c49c14ab8d5a829368",
+      "answer": "70f3ca863ec60a74401c48725066cbd9950e222b0a3a10d184ff93c74810d0ab",
+      "fault": null
+    },
+    {
+      "call": 14,
+      "request": "75c282ff3f48af05b9febc33620064304414095eaf831cf88bd653e766ba6a76",
+      "answer": "7fd2ecd3c52d0ac4a437072a5e449dfe778c02609b2921dbef74ead406b41541",
+      "fault": null
+    },
+    {
+      "call": 15,
+      "request": "217ba87b49bd06fb76389e6ec35072913e23295457b99703301feddaeb7d1cd2",
+      "answer": "cde6d4be1b7f2cc379b4e81d0d640b986a75964bd41c2fe6ae989ff0a9a934e8",
+      "fault": null
+    },
+    {
+      "call": 16,
+      "request": "58a60b7746b71625b52231b168feb81229ee99bbd008767d0b367e58397a3441",
+      "answer": "cf897936f056291c9ef216c9446e1e4b00ef3735a3cb0c97f37c2edf02e4375c",
+      "fault": null
+    },
+    {
+      "call": 17,
+      "request": "b0a7ca9dd9ee1528a804e1a81565d1887d1aaaf2226f9edf78a4e6fa7a8a3ece",
+      "answer": "64be3f61cc5448617e903f65579c0ca339f7eb9b1f104e3df4a94448c9a89e3b",
+      "fault": null
+    },
+    {
+      "call": 18,
+      "request": "152f3e5b1579a0936552e0b1a74a3a65d71d6f0b07511ae9c1b99a6e01d87582",
+      "answer": "cbff87226d7e5912c4998b3f7d2590a4921ade0a42512eee48b763a85b832397",
+      "fault": null
+    }
+  ]
+}

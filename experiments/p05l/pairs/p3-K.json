@@ -1,0 +1,132 @@
+{
+  "case": "p3",
+  "arm": "K",
+  "plan": "All names. Trailing median of turnover turn over exactly four sessions ending today, require all four finite.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['turn'].rolling(4,min_periods=4).median()\n",
+  "initial": {
+    "executable": true,
+    "verified": true,
+    "error": ""
+  },
+  "commitment": "a2ebd76b0ecda118207dba68dd21833a546a92416a31d51158167f4f55f12103",
+  "steps": [
+    {
+      "ticket": "pair-p3-K-1",
+      "answer": "921c490ce5fd72ffb434281dc639d4ead52b8bf906f46f76e4f1e2168c0a8dbf",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: original returned only 'turn' median instead of aligned float64 frame with all columns/dates, active masking, and NaN outside sample.\n    idx = d['turn'].index\n    out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')\n    active = (d['tradable'] == 1) & (d['in_csi500'] == 1)\n    turn = d['turn'].astype('float64')\n    med = turn.rolling(4, min_periods=4).median()\n    med = med.where(active, np.nan)\n    for k in d.keys():\n        if k == 'turn':\n            out[k] = med\n        else:\n            out[k] = d[k].astype('float64').where(active, np.nan)\n    return out\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,4 +1,17 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    return d['turn'].rolling(4,min_periods=4).median()",
+        "+    # Root cause: original returned only 'turn' median instead of aligned float64 frame with all columns/dates, active masking, and NaN outside sample.",
+        "+    idx = d['turn'].index",
+        "+    out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')",
+        "+    active = (d['tradable'] == 1) & (d['in_csi500'] == 1)",
+        "+    turn = d['turn'].astype('float64')",
+        "+    med = turn.rolling(4, min_periods=4).median()",
+        "+    med = med.where(active, np.nan)",
+        "+    for k in d.keys():",
+        "+        if k == 'turn':",
+        "+            out[k] = med",
+        "+        else:",
+        "+            out[k] = d[k].astype('float64').where(active, np.nan)",
+        "+    return out"
+      ],
+      "diagnosis": [
+        "    # Root cause: original returned only 'turn' median instead of aligned float64 frame with all columns/dates, active masking, and NaN outside sample."
+      ],
+      "observed": "No runtime error. Inspect conformance.",
+      "seconds": 4.688,
+      "usage": 408,
+      "micro": 2004,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 16: check shapes, axis alignment, broadcasting and rolling min_periods"
+    },
+    {
+      "ticket": "pair-p3-K-2",
+      "answer": "200e7bc853e3559e3627dfc32cac1dcbe4fe42162ee67824a6cd4e87ac604ec4",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask.\n    idx = d['turn'].index\n    out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')\n    active = (d['tradable'].reindex(idx) == 1) & (d['in_csi500'].reindex(idx) == 1)\n    turn = d['turn'].reindex(idx).astype('float64')\n    med = turn.rolling(4, min_periods=4).median()\n    med = med.where(active, np.nan)\n    for k in d.keys():\n        if k == 'turn':\n            out[k] = med\n        else:\n            out[k] = d[k].reindex(idx).astype('float64').where(active, np.nan)\n    return out\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -2,16 +2,16 @@",
+        " import pandas as pd",
+        " ",
+        " def compute(d):",
+        "-    # Root cause: original returned only 'turn' median instead of aligned float64 frame with all columns/dates, active masking, and NaN outside sample.",
+        "+    # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask.",
+        "     idx = d['turn'].index",
+        "     out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')",
+        "-    active = (d['tradable'] == 1) & (d['in_csi500'] == 1)",
+        "-    turn = d['turn'].astype('float64')",
+        "+    active = (d['tradable'].reindex(idx) == 1) & (d['in_csi500'].reindex(idx) == 1)",
+        "+    turn = d['turn'].reindex(idx).astype('float64')",
+        "     med = turn.rolling(4, min_periods=4).median()",
+        "     med = med.where(active, np.nan)",
+        "     for k in d.keys():",
+        "         if k == 'turn':",
+        "             out[k] = med",
+        "         else:",
+        "-            out[k] = d[k].astype('float64').where(active, np.nan)",
+        "+            out[k] = d[k].reindex(idx).astype('float64').where(active, np.nan)",
+        "     return out"
+      ],
+      "diagnosis": [
+        "    # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask."
+      ],
+      "observed": "ValueError at factor.py line 16: check shapes, axis alignment, broadcasting and rolling min_periods",
+      "seconds": 3.876,
+      "usage": 606,
+      "micro": 2508,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 16: check shapes, axis alignment, broadcasting and rolling min_periods"
+    },
+    {
+      "ticket": "pair-p3-K-3",
+      "answer": "3476f678da2d957c6302b9999e2453f2be8d1d88c256386d6597701fe4865cf0",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask.\n    idx = d['turn'].index.union(d['tradable'].index).union(d['in_csi500'].index)\n    for k in d.keys():\n        idx = idx.union(d[k].index)\n    out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')\n    active = (d['tradable'].reindex(idx) == 1) & (d['in_csi500'].reindex(idx) == 1)\n    turn = d['turn'].reindex(idx).astype('float64')\n    med = turn.rolling(4, min_periods=4).median()\n    med = med.where(active, np.nan)\n    for k in d.keys():\n        if k == 'turn':\n            out[k] = med\n        else:\n            out[k] = d[k].reindex(idx).astype('float64').where(active, np.nan)\n    return out\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -3,7 +3,9 @@",
+        " ",
+        " def compute(d):",
+        "     # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask.",
+        "-    idx = d['turn'].index",
+        "+    idx = d['turn'].index.union(d['tradable'].index).union(d['in_csi500'].index)",
+        "+    for k in d.keys():",
+        "+        idx = idx.union(d[k].index)",
+        "     out = pd.DataFrame(index=idx, columns=list(d.keys()), dtype='float64')",
+        "     active = (d['tradable'].reindex(idx) == 1) & (d['in_csi500'].reindex(idx) == 1)",
+        "     turn = d['turn'].reindex(idx).astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: d values are Series with potentially differing indexes; must reindex all to a common union index before building the aligned frame and applying the active mask."
+      ],
+      "observed": "ValueError at factor.py line 16: check shapes, axis alignment, broadcasting and rolling min_periods",
+      "seconds": 6.984,
+      "usage": 661,
+      "micro": 2840,
+      "fault": null,
+      "executable": false,
+      "verified": false,
+      "error": "ValueError at factor.py line 18: check shapes, axis alignment, broadcasting and rolling min_periods"
+    }
+  ],
+  "first": false,
+  "last": false,
+  "modified": true,
+  "micro": 7352
+}

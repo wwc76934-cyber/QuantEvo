@@ -1,0 +1,53 @@
+{
+  "case": "p5",
+  "arm": "K",
+  "plan": "Only active. Signal amount minus date mean amount. Use only names with BOTH amount and turn finite for every step and output.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    x=d['amount'].where(m)\n    return x.sub(x.mean(axis=1),axis=0).where(d['turn'].notna())\n",
+  "initial": {
+    "executable": true,
+    "verified": false,
+    "error": "formula or valid sample differs from specification"
+  },
+  "commitment": "181e63260e39378483c5058660739449a50d02230b7761ee0866ff7aed1c6305",
+  "steps": [
+    {
+      "ticket": "pair-p5-K-1",
+      "answer": "dc7a4fa298f660766e630986f4b67c118e01d253e2a082e76c0882f687f4879c",
+      "source": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: original masked amount before computing the date mean, so the mean was over active names only, and it never required turn to be finite for the full sample.\n    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)\n    valid = d['amount'].notna() & d['turn'].notna()\n    x = d['amount'].where(m & valid)\n    out = x.sub(x.mean(axis=1), axis=0)\n    return out.where(m & valid).astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,6 +1,10 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        "+",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    x=d['amount'].where(m)",
+        "-    return x.sub(x.mean(axis=1),axis=0).where(d['turn'].notna())",
+        "+    # Root cause: original masked amount before computing the date mean, so the mean was over active names only, and it never required turn to be finite for the full sample.",
+        "+    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+        "+    valid = d['amount'].notna() & d['turn'].notna()",
+        "+    x = d['amount'].where(m & valid)",
+        "+    out = x.sub(x.mean(axis=1), axis=0)",
+        "+    return out.where(m & valid).astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: original masked amount before computing the date mean, so the mean was over active names only, and it never required turn to be finite for the full sample."
+      ],
+      "observed": "formula or valid sample differs from specification",
+      "seconds": 4.578,
+      "usage": 396,
+      "micro": 1638,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1638
+}

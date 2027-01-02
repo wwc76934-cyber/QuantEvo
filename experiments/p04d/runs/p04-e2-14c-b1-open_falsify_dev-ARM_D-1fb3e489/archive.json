@@ -1,0 +1,107 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-d6fb84fb",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T11:06:35Z",
+      "hypothesis": "probe: trivial -ret5 sanity factor",
+      "code_sha256": "d6fb84fb990bfd8b0165abd517c48a39a05877587ac3338772e49289f6232c33",
+      "code_snapshot": ".qe_archive/snapshots/d6fb84fb990bfd8b.py",
+      "result_fingerprint": "a046d3874c2f2aecc06fdfaa",
+      "statistics": {
+        "days": 473,
+        "mean": 0.01091,
+        "t10": 0.9031,
+        "p": 0.36647,
+        "annual_mean_ic": {
+          "2022": 0.0256,
+          "2023": -0.0038
+        }
+      },
+      "receipt_nonce": "51c1b097ee587f5897e2a64c05425200",
+      "receipt_hmac_sha256": "b13352b8622e8e545e0a1f57cb0c61040274f7d3ab33c009743e60f477401543",
+      "prior_ref": null,
+      "next_decision": "probe only",
+      "stop_reason": null,
+      "elapsed_s": 5.07,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-a03177e0",
+      "parent_experiment_id": "exp-001-d6fb84fb",
+      "registered_at": "2026-12-16T11:07:25Z",
+      "hypothesis": "Residualized liquidity instability (0.5*xrank(10d log-amount vol) + 0.5*xrank(20d amount CV), cross-sectionally residualized each day on vol10 and ret5) predicts LOWER 5-day forward returns: higher residual instability -> lower returns (assigned direction -1).",
+      "code_sha256": "a03177e0cfa7e6e57c423acd3f2910e0104ed1584b60037867cd62a060393dfb",
+      "code_snapshot": ".qe_archive/snapshots/a03177e0cfa7e6e5.py",
+      "result_fingerprint": "c3439c339846efdfddab0aaa",
+      "statistics": {
+        "days": 464,
+        "mean": -0.00546,
+        "t10": -0.6894,
+        "p": 0.4906,
+        "annual_mean_ic": {
+          "2022": -0.0242,
+          "2023": 0.0126
+        }
+      },
+      "receipt_nonce": "80c038c76149da8160a5daebb296fede",
+      "receipt_hmac_sha256": "e21b4b1f12c50069606408cb4c5523b68c83b52a7da335c1e725fa6298c9fe36",
+      "prior_ref": "exp-001-d6fb84fb",
+      "next_decision": "supports if days>=100 and mean<=-0.01 and p<=0.05; opposes only if mean>=+0.01 and p<=0.05; otherwise insufficient",
+      "stop_reason": null,
+      "elapsed_s": 5.787,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T11:03:35.686Z",
+      "cmd_head": "cd /workspace && python diag.py 2>&1 | tail -20",
+      "ok": true,
+      "elapsed_ms": 4807,
+      "factor_sha256": "f80c853617104f3102d6cc1047ea4da17f92f576ae6932134fd660e3075d5eba",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T11:03:47.533Z",
+      "cmd_head": "cd /workspace && python diag.py 2>&1 | grep -v '^\\s*$' | tail -25",
+      "ok": true,
+      "elapsed_ms": 4474,
+      "factor_sha256": "f80c853617104f3102d6cc1047ea4da17f92f576ae6932134fd660e3075d5eba",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T11:03:59.442Z",
+      "cmd_head": "cd /workspace && python - <<'EOF' 2>&1 | tail -15",
+      "ok": true,
+      "elapsed_ms": 4347,
+      "factor_sha256": "f80c853617104f3102d6cc1047ea4da17f92f576ae6932134fd660e3075d5eba",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T11:04:09.032Z",
+      "cmd_head": "cd /workspace && echo hello && python -c \"print('py ok')\"",
+      "ok": true,
+      "elapsed_ms": 61,
+      "factor_sha256": "f80c853617104f3102d6cc1047ea4da17f92f576ae6932134fd660e3075d5eba",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T11:04:51.224Z",
+      "cmd_head": "cd /workspace && python - > dbg.txt 2>&1 <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 4390,
+      "factor_sha256": "f80c853617104f3102d6cc1047ea4da17f92f576ae6932134fd660e3075d5eba",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 5,
+  "completeness": "partial_has_untracked_bash"
+}

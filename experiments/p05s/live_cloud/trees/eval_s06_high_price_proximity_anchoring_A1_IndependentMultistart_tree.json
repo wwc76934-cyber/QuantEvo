@@ -1,0 +1,1070 @@
+{
+  "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+  "mode": "A1_IndependentMultistart",
+  "created_utc": "2026-12-24T03:23:54Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+      "hypothesis": "投资者以过去中期（约半年）最高收盘价为心理锚点，当前价越接近该高点，锚定效应下卖压越弱、上行阻力越小，未来五日超额收益越高；该效应在剥离中期动量与短期反转后仍具独立预测力。",
+      "method": "以60至120日滚动最高收盘价为锚，构造当前收盘价/锚点比值作为主因子；以距中期低点相对位置（收盘价减滚动最低价除以滚动最高减最低）作为方向/竞争反证，检验高低点锚定是否可区分；横截面rank标准化后按双周调仓评估，并预留双周换手成本扣减口径。",
+      "formula_main": "rank(safe_div(hfq_close, rolling_max(hfq_close, 120)))",
+      "formula_challenge": "rank(safe_div(delta(hfq_close, 120), rolling_max(hfq_close, 120) - rolling_min(hfq_close, 120)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": -0.02551,
+        "nw_t10": -3.2904,
+        "partial_ic": -0.02286,
+        "partial_t": -4.244,
+        "full_ic": -0.00562,
+        "full_ctrl_t10": -1.01,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03352,
+            "nw_t10": -3.227,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01751,
+            "nw_t10": -1.532,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0749,
+        "causal_low_vol_ic": 0.0001,
+        "daily_rank_autocorr": 0.9684,
+        "implied_turnover": 4.96,
+        "corr_ret5": 0.3085,
+        "corr_vol10": 0.0266,
+        "corr_low_turn60": 0.0768,
+        "corr_mom_230_20": 0.2482,
+        "corr_log_float_mv": 0.2161,
+        "corr_rolling_beta60": -0.2759
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": -0.01837,
+        "nw_t10": -2.8076,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01971,
+            "nw_t10": -2.173,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01704,
+            "nw_t10": -1.815,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04616,
+        "causal_low_vol_ic": -0.00397,
+        "daily_rank_autocorr": 0.9699,
+        "implied_turnover": 4.81,
+        "corr_ret5": 0.2086,
+        "corr_vol10": 0.2625,
+        "corr_low_turn60": -0.1811,
+        "corr_mom_230_20": 0.4841,
+        "corr_log_float_mv": 0.2951,
+        "corr_rolling_beta60": -0.0121
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0659,
+        "excess_1x": -0.0986,
+        "excess_2x": -0.1302,
+        "ann_return": -0.0951,
+        "ir": -1.0887,
+        "sharpe": -0.3615,
+        "max_drawdown": null,
+        "turnover": 11.8621,
+        "beta": 0.8581,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "e8c1728bfdef47a2",
+      "skeleton_sig": "9e78a8ad364c778f",
+      "created_utc": "2026-12-24T03:23:54Z"
+    },
+    {
+      "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+      "hypothesis": "若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。",
+      "method": "以 hfq_close 相对 60 日滚动最低收盘价的比值构造距低点接近度，先横截面中性化剥离 60 日动量与 5 日反转，再取横截面百分位排名；反证用 120 日最高收盘价锚定版本，检验方向与剥离后增量是否一致；按双周（10 交易日）调仓估算换手与交易成本对净收益的侵蚀。",
+      "formula_main": "neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5))",
+      "formula_challenge": "neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "与 node-01 实质不同：node-01 直接用 120 日最高收盘价做比值并横截面 rank；本节点改为以 60 日滚动最低收盘价为锚的镜像比值，先对 60 日动量与 5 日反转做横截面中性化剥离，再取横截面 rank，并配套 120 日高点版本作反证。",
+      "action_kind": "距低点接近度反证与双周成本评估",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": 0.02724,
+        "nw_t10": 5.4633,
+        "partial_ic": 0.02614,
+        "partial_t": 6.519,
+        "full_ic": 0.00889,
+        "full_ctrl_t10": 2.299,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.04189,
+            "nw_t10": 6.793,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01259,
+            "nw_t10": 1.662,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.05089,
+        "causal_low_vol_ic": 0.01497,
+        "daily_rank_autocorr": 0.8985,
+        "implied_turnover": 12.33,
+        "corr_ret5": -0.389,
+        "corr_vol10": 0.0742,
+        "corr_low_turn60": -0.0706,
+        "corr_mom_230_20": -0.1498,
+        "corr_log_float_mv": -0.1237,
+        "corr_rolling_beta60": 0.2319
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": 0.03311,
+        "nw_t10": 7.6882,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03752,
+            "nw_t10": 6.768,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0287,
+            "nw_t10": 4.379,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04586,
+        "causal_low_vol_ic": 0.0265,
+        "daily_rank_autocorr": 0.9475,
+        "implied_turnover": 7.02,
+        "corr_ret5": -0.2904,
+        "corr_vol10": -0.2355,
+        "corr_low_turn60": 0.1799,
+        "corr_mom_230_20": -0.3694,
+        "corr_log_float_mv": -0.2138,
+        "corr_rolling_beta60": -0.059
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.008,
+        "excess_1x": -0.0295,
+        "excess_2x": -0.0655,
+        "ann_return": -0.0257,
+        "ir": -0.1972,
+        "sharpe": -0.0782,
+        "max_drawdown": null,
+        "turnover": 12.6228,
+        "beta": 1.1113,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试清单仅有 node-01（收盘价/120日最高收盘价，横截面 rank），无任何绩效指标；本节点作为独立多起点，围绕同一锚定机制构造距低点接近度的镜像反证，并显式剥离中期动量与短期反转。",
+      "next_action": "",
+      "evidence_trigger": "已尝试清单仅有 node-01（收盘价/120日最高收盘价，横截面 rank），无任何绩效指标；本节点作为独立多起点，围绕同一锚定机制构造距低点接近度的镜像反证，并显式剥离中期动量与短期反转。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "1d66213b0a7f94d8",
+      "skeleton_sig": "2c7d5098cae91736",
+      "created_utc": "2026-12-24T03:24:19Z"
+    },
+    {
+      "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+      "hypothesis": "投资者对过去中期高点存在锚定：当个股从120日最高收盘价回撤后，若近期回撤被快速修复（回撤深度相对修复速度小），说明卖压已被吸收、锚定高点附近的抛压减弱，未来五日超额收益更高；反之回撤深且修复慢的股票锚定压制持续。该修复速度信息在剥离传统动量与短期反转后仍具独立预测力。",
+      "method": "以120日滚动最高收盘价为锚，构造回撤深度 dd = 1 - hfq_close/rolling_max(hfq_close,120)；用20日窗口内收盘价相对120日高点的改善幅度（当前比值减去20日前比值）作为修复速度；主表达式取修复速度与回撤深度的比值并做横截面排名。反证表达式改用距60日低点接近度并做行业中性化，检验是否只是低点锚定/反转的镜像。",
+      "formula_main": "rank(safe_div(delta(safe_div(hfq_close, rolling_max(hfq_close, 120)), 20), emax(1 - safe_div(hfq_close, rolling_max(hfq_close, 120)), 0.01)))",
+      "formula_challenge": "neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1)",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为空；与 node-01 的静态高点比值、node-02 的距低点接近度加动量/反转剥离均不同，本节点不直接用价格水平比值，而是用回撤深度与回撤修复速度的比值刻画锚定修复动能，并用距低点接近度做反证。",
+      "action_kind": "锚定回撤修复速度",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9989,
+        "mean_ic": -0.03244,
+        "nw_t10": -6.2876,
+        "partial_ic": -0.03234,
+        "partial_t": -8.428,
+        "full_ic": -0.01509,
+        "full_ctrl_t10": -4.296,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02977,
+            "nw_t10": -3.919,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0351,
+            "nw_t10": -5.032,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05887,
+        "causal_low_vol_ic": -0.01873,
+        "daily_rank_autocorr": 0.8794,
+        "implied_turnover": 16.56,
+        "corr_ret5": 0.3586,
+        "corr_vol10": 0.0709,
+        "corr_low_turn60": 0.0501,
+        "corr_mom_230_20": -0.1739,
+        "corr_log_float_mv": 0.0063,
+        "corr_rolling_beta60": -0.029
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9989,
+        "mean_ic": -0.04207,
+        "nw_t10": -9.055,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04581,
+            "nw_t10": -7.234,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.03834,
+            "nw_t10": -5.656,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05616,
+        "causal_low_vol_ic": -0.03477,
+        "daily_rank_autocorr": 0.9571,
+        "implied_turnover": 7.46,
+        "corr_ret5": 0.2988,
+        "corr_vol10": 0.3703,
+        "corr_low_turn60": -0.1965,
+        "corr_mom_230_20": 0.1481,
+        "corr_log_float_mv": 0.1473,
+        "corr_rolling_beta60": 0.1043
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1472,
+        "excess_1x": -0.1858,
+        "excess_2x": -0.2226,
+        "ann_return": -0.1827,
+        "ir": -2.2509,
+        "sharpe": -0.6582,
+        "max_drawdown": null,
+        "turnover": 15.4552,
+        "beta": 0.9162,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "仅提供已尝试公式清单（node-01 为收盘/120日最高收盘的横截面排名；node-02 为距60日低点接近度减去60日与5日收益的行业中性化），无任何前序绩效指标；本节点据此去重，转向“高点锚定回撤的修复速度”这一时间结构维度。",
+      "next_action": "",
+      "evidence_trigger": "仅提供已尝试公式清单（node-01 为收盘/120日最高收盘的横截面排名；node-02 为距60日低点接近度减去60日与5日收益的行业中性化），无任何前序绩效指标；本节点据此去重，转向“高点锚定回撤的修复速度”这一时间结构维度。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "722493560e01cb3f",
+      "skeleton_sig": "e7e1e5d0aa4aff50",
+      "created_utc": "2026-12-24T03:24:40Z"
+    },
+    {
+      "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+      "experiment_id": "node-04",
+      "parent_id": null,
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+      "hypothesis": "投资者对过去 60–120 日最高收盘价存在锚定；当个股接近该高点且伴随成交量相对中期均量放大时，说明锚定被新信息确认、套牢盘抛压被吸收，未来五日超额收益更高；若接近高点但缩量，则锚定效应被削弱甚至反向。",
+      "method": "以 90 日滚动最高收盘价为锚，计算收盘价/锚值的高点接近度；以当日成交量/20 日均量为量能确认因子；用 emin 截断量能确认上限以避免极端放量噪声，构造交互项；最外层横截面 rank 标准化。反证用低点接近度与量能交互，检验是否只是低点反弹（短期反转）的镜像；并声明双周（10 交易日）换手成本约 0.3% 量级，需信号强度覆盖。",
+      "formula_main": "rank(emin(safe_div(hfq_close, rolling_max(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))",
+      "formula_challenge": "rank(emin(safe_div(hfq_close, rolling_min(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为空；与 node-01/02/03 的实质差异在于：不把高点比值单独作为信号，而是用成交量相对中期均量的放大程度对高点比值做条件化，构造“放量下的高点锚定”交互项，并加入双周持有期成本调整。",
+      "action_kind": "高点锚定与量能确认的交互",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": -0.02768,
+        "nw_t10": -6.3117,
+        "partial_ic": -0.02659,
+        "partial_t": -8.178,
+        "full_ic": -0.00846,
+        "full_ctrl_t10": -3.227,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02982,
+            "nw_t10": -5.383,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02554,
+            "nw_t10": -3.757,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0547,
+        "causal_low_vol_ic": -0.01367,
+        "daily_rank_autocorr": 0.6117,
+        "implied_turnover": 23.65,
+        "corr_ret5": 0.4042,
+        "corr_vol10": 0.0779,
+        "corr_low_turn60": 0.0945,
+        "corr_mom_230_20": 0.0249,
+        "corr_log_float_mv": 0.0718,
+        "corr_rolling_beta60": -0.101
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": -0.02032,
+        "nw_t10": -5.7179,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02149,
+            "nw_t10": -4.586,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01914,
+            "nw_t10": -3.576,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03196,
+        "causal_low_vol_ic": -0.01428,
+        "daily_rank_autocorr": 0.5807,
+        "implied_turnover": 24.89,
+        "corr_ret5": 0.3571,
+        "corr_vol10": 0.0992,
+        "corr_low_turn60": 0.0621,
+        "corr_mom_230_20": -0.0235,
+        "corr_log_float_mv": 0.024,
+        "corr_rolling_beta60": -0.0301
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.183,
+        "excess_1x": -0.2276,
+        "excess_2x": -0.2684,
+        "ann_return": -0.2246,
+        "ir": -2.9272,
+        "sharpe": -0.8104,
+        "max_drawdown": null,
+        "turnover": 19.451,
+        "beta": 0.9186,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试清单仅含高点比值水平、低点接近度剥离动量反转、高点比值变化率三种构造，均未引入成交量确认维度；无前序绩效指标可用，故以机制去重为起点。",
+      "next_action": "",
+      "evidence_trigger": "已尝试清单仅含高点比值水平、低点接近度剥离动量反转、高点比值变化率三种构造，均未引入成交量确认维度；无前序绩效指标可用，故以机制去重为起点。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "c9eee1151df483a7",
+      "skeleton_sig": "421841b6f524778d",
+      "created_utc": "2026-12-24T03:25:07Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.02551,
+        "nw_t10": -3.2904,
+        "full_ic": -0.00562,
+        "full_ctrl_t10": -1.01,
+        "excess_0x": -0.0659,
+        "excess_1x": -0.0986,
+        "turnover": 11.8621,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.02724,
+        "nw_t10": 5.4633,
+        "full_ic": 0.00889,
+        "full_ctrl_t10": 2.299,
+        "excess_0x": 0.008,
+        "excess_1x": -0.0295,
+        "turnover": 12.6228,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.03244,
+        "nw_t10": -6.2876,
+        "full_ic": -0.01509,
+        "full_ctrl_t10": -4.296,
+        "excess_0x": -0.1472,
+        "excess_1x": -0.1858,
+        "turnover": 15.4552,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": -0.02768,
+        "nw_t10": -6.3117,
+        "full_ic": -0.00846,
+        "full_ctrl_t10": -3.227,
+        "excess_0x": -0.183,
+        "excess_1x": -0.2276,
+        "turnover": 19.451,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "投资者以过去中期（约半年）最高收盘价为心理锚点，当前价越接近该高点，锚定效应下卖压越弱、上行阻力越小，未来五日超额收益越高；该效应在剥离中期动量与短期反转后仍具独立预测力。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。",
+        "why_refuted": "已尝试清单仅有 node-01（收盘价/120日最高收盘价，横截面 rank），无任何绩效指标；本节点作为独立多起点，围绕同一锚定机制构造距低点接近度的镜像反证，并显式剥离中期动量与短期反转。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "投资者对过去中期高点存在锚定：当个股从120日最高收盘价回撤后，若近期回撤被快速修复（回撤深度相对修复速度小），说明卖压已被吸收、锚定高点附近的抛压减弱，未来五日超额收益更高；反之回撤深且修复慢的股票锚定压制持续。该修复速度信息在剥离传统动量与短期反转后仍具独立预测力。",
+        "why_refuted": "仅提供已尝试公式清单（node-01 为收盘/120日最高收盘的横截面排名；node-02 为距60日低点接近度减去60日与5日收益的行业中性化），无任何前序绩效指标；本节点据此去重，转向“高点锚定回撤的修复速度”这一时间结构维度。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "投资者对过去 60–120 日最高收盘价存在锚定；当个股接近该高点且伴随成交量相对中期均量放大时，说明锚定被新信息确认、套牢盘抛压被吸收，未来五日超额收益更高；若接近高点但缩量，则锚定效应被削弱甚至反向。",
+        "why_refuted": "已尝试清单仅含高点比值水平、低点接近度剥离动量反转、高点比值变化率三种构造，均未引入成交量确认维度；无前序绩效指标可用，故以机制去重为起点。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+      "selected_experiment_id": "node-02",
+      "question": "在动态中证500成分股中，个股当前收盘价与其过去中期（如 60 至 120 个交易日）最高收盘价的比值（投资者高点锚定效应代理），在剥离传统动量与短期反转风格后，是否仍对未来五日超额收益具有独立预测能力？请设计距低点接近度等反证并评估双周交易成本。",
+      "hypothesis": "若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。",
+      "main_expr": "neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5))",
+      "challenge_expr": "neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T03:25:26Z",
+      "lock_sha256": "68471ac150ac3ad7bfa5ac59"
+    },
+    "opened_utc": "2026-12-24T03:25:35Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 61,
+      "lookback_challenge": 121,
+      "lookback": 121,
+      "fields": [
+        "hfq_close",
+        "industry_id"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 849,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 2.220446049250313e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 4.440892098500626e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.01105,
+        "nw_t10": -1.0042,
+        "partial_ic": -0.00416,
+        "partial_t": -0.54,
+        "full_ic": -0.00751,
+        "full_ctrl_t10": -1.052,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.02279,
+            "nw_t10": -1.529,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.01271,
+            "nw_t10": 1.012,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.02037,
+        "causal_low_vol_ic": -0.02135,
+        "daily_rank_autocorr": 0.905,
+        "implied_turnover": 11.88,
+        "corr_ret5": -0.3544,
+        "corr_vol10": 0.098,
+        "corr_low_turn60": -0.1205,
+        "corr_mom_230_20": -0.1873,
+        "corr_log_float_mv": -0.1761,
+        "corr_rolling_beta60": 0.1942
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": 0.01237,
+        "nw_t10": 1.3654,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00608,
+            "nw_t10": 0.514,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02512,
+            "nw_t10": 1.907,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.03131,
+        "causal_low_vol_ic": 0.00617,
+        "daily_rank_autocorr": 0.9606,
+        "implied_turnover": 5.8,
+        "corr_ret5": -0.2281,
+        "corr_vol10": -0.1947,
+        "corr_low_turn60": 0.1427,
+        "corr_mom_230_20": -0.3693,
+        "corr_log_float_mv": -0.2736,
+        "corr_rolling_beta60": 0.0115
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0837,
+        "excess_1x": -0.1154,
+        "excess_2x": -0.146,
+        "ann_return": -0.0338,
+        "ir": -1.1291,
+        "sharpe": -0.1285,
+        "max_drawdown": null,
+        "turnover": 13.5574,
+        "beta": 1.1485,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "negative_control",
+        "expected_sign": "null",
+        "observed_mean_ic": 0.01237,
+        "observed_nw_t10": 1.3654,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T03:25:35Z",
+      "receipt_fingerprint": "fc00e3cc65bda1eaf9a9"
+    }
+  },
+  "harness_id": "Q0-S-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"高点锚定比值主因子与距低点位置反证\", \"evidence_trigger\": \"首轮无历史探索集回执，依据行为金融锚定效应与52周高点文献构建初始可证伪假设\", \"diff_from_parent\": \"首轮初始节点，无父节点差异\", \"hypothesis\": \"投资者以过去中期（约半年）最高收盘价为心理锚点，当前价越接近该高点，锚定效应下卖压越弱、上行阻力越小，未来五日超额收益越高；该效应在剥离中期动量与短期反转后仍具独立预测力。\", \"method\": \"以60至120日滚动最高收盘价为锚，构造当前收盘价/锚点比值作为主因子；以距中期低点相对位置（收盘价减滚动最低价除以滚动最高减最低）作为方向/竞争反证，检验高低点锚定是否可区分；横截面rank标准化后按双周调仓评估，并预留双周换手成本扣减口径。\", \"formula_main\": \"rank(safe_div(hfq_close, rolling_max(hfq_close, 120)))\", \"formula_challenge\": \"rank(safe_div(delta(hfq_close, 120), rolling_max(hfq_close, 120) - rolling_min(hfq_close, 120)))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅用单窗口滚动极值与比值，反证因子用同窗口高低点区间位置，复杂度对等且均仅最外层一次rank，便于首轮可证伪对照。\"}",
+      "formula_main": "rank(safe_div(hfq_close, rolling_max(hfq_close, 120)))",
+      "formula_challenge": "rank(safe_div(delta(hfq_close, 120), rolling_max(hfq_close, 120) - rolling_min(hfq_close, 120)))",
+      "hypothesis": "投资者以过去中期（约半年）最高收盘价为心理锚点，当前价越接近该高点，锚定效应下卖压越弱、上行阻力越小，未来五日超额收益越高；该效应在剥离中期动量与短期反转后仍具独立预测力。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 5,
+        "ast_nodes": 8,
+        "operator_count": 3,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 943,
+      "completion_tokens": 373,
+      "cost_cny": 0.00487,
+      "elapsed_s": 4.25,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T03:23:54Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "距低点接近度反证与双周成本评估",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"距低点接近度反证与双周成本评估\", \"evidence_trigger\": \"已尝试清单仅有 node-01（收盘价/120日最高收盘价，横截面 rank），无任何绩效指标；本节点作为独立多起点，围绕同一锚定机制构造距低点接近度的镜像反证，并显式剥离中期动量与短期反转。\", \"diff_from_parent\": \"与 node-01 实质不同：node-01 直接用 120 日最高收盘价做比值并横截面 rank；本节点改为以 60 日滚动最低收盘价为锚的镜像比值，先对 60 日动量与 5 日反转做横截面中性化剥离，再取横截面 rank，并配套 120 日高点版本作反证。\", \"hypothesis\": \"若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。\", \"method\": \"以 hfq_close 相对 60 日滚动最低收盘价的比值构造距低点接近度，先横截面中性化剥离 60 日动量与 5 日反转，再取横截面百分位排名；反证用 120 日最高收盘价锚定版本，检验方向与剥离后增量是否一致；按双周（10 交易日）调仓估算换手与交易成本对净收益的侵蚀。\", \"formula_main\": \"rank(neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5)))\", \"formula_challenge\": \"rank(neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5)))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用收盘价单字段与滚动极值、收益、中性化、排名四类基础算子，无额外参数搜索；主式与反证式仅锚定窗口与极值方向不同，用于检验锚定效应是否对低点/高点定义稳健，并显式控制动量与反转以评估独立增量。\"}",
+      "formula_main": "rank(neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5)))",
+      "formula_challenge": "rank(neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5)))",
+      "hypothesis": "若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。",
+      "countertest_purpose": "negative_control",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 21,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 2
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 975,
+      "completion_tokens": 573,
+      "cost_cny": 0.006534,
+      "elapsed_s": 4.53,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T03:23:59Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "距低点接近度反证与双周成本评估",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"距低点接近度反证与双周成本评估\", \"evidence_trigger\": \"已尝试清单仅有 node-01（收盘价/120日最高收盘价，横截面 rank），无任何绩效指标；本节点作为独立多起点，围绕同一锚定机制构造距低点接近度的镜像反证，并显式剥离中期动量与短期反转。\", \"diff_from_parent\": \"与 node-01 实质不同：node-01 直接用 120 日最高收盘价做比值并横截面 rank；本节点改为以 60 日滚动最低收盘价为锚的镜像比值，先对 60 日动量与 5 日反转做横截面中性化剥离，再取横截面 rank，并配套 120 日高点版本作反证。\", \"hypothesis\": \"若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。\", \"method\": \"以 hfq_close 相对 60 日滚动最低收盘价的比值构造距低点接近度，先横截面中性化剥离 60 日动量与 5 日反转，再取横截面百分位排名；反证用 120 日最高收盘价锚定版本，检验方向与剥离后增量是否一致；按双周（10 交易日）调仓估算换手与交易成本对净收益的侵蚀。\", \"formula_main\": \"neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5))\", \"formula_challenge\": \"neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用收盘价单字段与滚动极值、收益、中性化三类基础算子，无额外参数搜索；主式与反证式仅锚定窗口与极值方向不同，用于检验锚定效应是否对低点/高点定义稳健，并显式控制动量与反转以评估独立增量。\"}",
+      "formula_main": "neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1 - ret(hfq_close, 60) - ret(hfq_close, 5))",
+      "formula_challenge": "neutral(safe_div(hfq_close, rolling_max(hfq_close, 120)) - 1 - ret(hfq_close, 120) - ret(hfq_close, 5))",
+      "hypothesis": "若投资者锚定效应真实存在，则价格接近过去 60 日最低收盘价（距低点接近度低）的股票应因锚定低估而获得更高未来五日收益；该效应在剥离 60 日中期动量与 5 日短期反转后仍应独立存在，且与 120 日高点锚定版本方向一致。",
+      "countertest_purpose": "negative_control",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 20,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1579,
+      "completion_tokens": 566,
+      "cost_cny": 0.007686,
+      "elapsed_s": 3.95,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T03:24:19Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "锚定回撤修复速度",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"锚定回撤修复速度\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01 为收盘/120日最高收盘的横截面排名；node-02 为距60日低点接近度减去60日与5日收益的行业中性化），无任何前序绩效指标；本节点据此去重，转向“高点锚定回撤的修复速度”这一时间结构维度。\", \"diff_from_parent\": \"父节点为空；与 node-01 的静态高点比值、node-02 的距低点接近度加动量/反转剥离均不同，本节点不直接用价格水平比值，而是用回撤深度与回撤修复速度的比值刻画锚定修复动能，并用距低点接近度做反证。\", \"hypothesis\": \"投资者对过去中期高点存在锚定：当个股从120日最高收盘价回撤后，若近期回撤被快速修复（回撤深度相对修复速度小），说明卖压已被吸收、锚定高点附近的抛压减弱，未来五日超额收益更高；反之回撤深且修复慢的股票锚定压制持续。该修复速度信息在剥离传统动量与短期反转后仍具独立预测力。\", \"method\": \"以120日滚动最高收盘价为锚，构造回撤深度 dd = 1 - hfq_close/rolling_max(hfq_close,120)；用20日窗口内收盘价相对120日高点的改善幅度（当前比值减去20日前比值）作为修复速度；主表达式取修复速度与回撤深度的比值并做横截面排名。反证表达式改用距60日低点接近度并做行业中性化，检验是否只是低点锚定/反转的镜像。\", \"formula_main\": \"rank(safe_div(delta(safe_div(hfq_close, rolling_max(hfq_close, 120)), 20), emax(1 - safe_div(hfq_close, rolling_max(hfq_close, 120)), 0.01)))\", \"formula_challenge\": \"neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1)\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"null\", \"complexity_justification\": \"仅使用两个滚动窗口（120日锚定高点、20日修复窗口）与逐元素比值，无额外风格剥离项；反证用单一距低点接近度做行业中性化，用于检验主信号是否仅为低点反转的镜像，复杂度与主表达式相当。\"}",
+      "formula_main": "rank(safe_div(delta(safe_div(hfq_close, rolling_max(hfq_close, 120)), 20), emax(1 - safe_div(hfq_close, rolling_max(hfq_close, 120)), 0.01)))",
+      "formula_challenge": "neutral(safe_div(hfq_close, rolling_min(hfq_close, 60)) - 1)",
+      "hypothesis": "投资者对过去中期高点存在锚定：当个股从120日最高收盘价回撤后，若近期回撤被快速修复（回撤深度相对修复速度小），说明卖压已被吸收、锚定高点附近的抛压减弱，未来五日超额收益更高；反之回撤深且修复慢的股票锚定压制持续。该修复速度信息在剥离传统动量与短期反转后仍具独立预测力。",
+      "countertest_purpose": "negative_control",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 22,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1022,
+      "completion_tokens": 572,
+      "cost_cny": 0.00662,
+      "elapsed_s": 5.06,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T03:24:40Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "高点锚定与量能确认的交互",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"高点锚定与量能确认的交互\", \"evidence_trigger\": \"已尝试清单仅含高点比值水平、低点接近度剥离动量反转、高点比值变化率三种构造，均未引入成交量确认维度；无前序绩效指标可用，故以机制去重为起点。\", \"diff_from_parent\": \"父节点为空；与 node-01/02/03 的实质差异在于：不把高点比值单独作为信号，而是用成交量相对中期均量的放大程度对高点比值做条件化，构造“放量下的高点锚定”交互项，并加入双周持有期成本调整。\", \"hypothesis\": \"投资者对过去 60–120 日最高收盘价存在锚定；当个股接近该高点且伴随成交量相对中期均量放大时，说明锚定被新信息确认、套牢盘抛压被吸收，未来五日超额收益更高；若接近高点但缩量，则锚定效应被削弱甚至反向。\", \"method\": \"以 90 日滚动最高收盘价为锚，计算收盘价/锚值的高点接近度；以当日成交量/20 日均量为量能确认因子；用 emin 截断量能确认上限以避免极端放量噪声，构造交互项；最外层横截面 rank 标准化。反证用低点接近度与量能交互，检验是否只是低点反弹（短期反转）的镜像；并声明双周（10 交易日）换手成本约 0.3% 量级，需信号强度覆盖。\", \"formula_main\": \"rank(emin(safe_div(hfq_close, rolling_max(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))\", \"formula_challenge\": \"rank(emin(safe_div(hfq_close, rolling_min(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅用两个滚动窗口（90 日锚、20 日量能基准）与逐元素截断/乘法，无额外滞后或差分；交互项直接对应“锚定+量能确认”机制，复杂度与假设匹配。\"}",
+      "formula_main": "rank(emin(safe_div(hfq_close, rolling_max(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))",
+      "formula_challenge": "rank(emin(safe_div(hfq_close, rolling_min(hfq_close, 90)), 1) * emin(safe_div(volume, rolling_mean(volume, 20)), 3))",
+      "hypothesis": "投资者对过去 60–120 日最高收盘价存在锚定；当个股接近该高点且伴随成交量相对中期均量放大时，说明锚定被新信息确认、套牢盘抛压被吸收，未来五日超额收益更高；若接近高点但缩量，则锚定效应被削弱甚至反向。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 20,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1081,
+      "completion_tokens": 532,
+      "cost_cny": 0.006418,
+      "elapsed_s": 9.19,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T03:25:07Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 5,
+      "ast_nodes": 8,
+      "operator_count": 3,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 20,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 22,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 20,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "direction",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "negative_control",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "negative_control",
+      "expected": "null"
+    },
+    "node-04": {
+      "purpose": "direction",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s06_high_price_proximity_anchoring_A1_IndependentMultistart",
+    "harness_id": "Q0-S-frozen-1.0",
+    "mode": "A1_IndependentMultistart",
+    "total_model_attempts": 5,
+    "accepted_attempts": 4,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.032128,
+    "total_prompt_tokens": 5600,
+    "total_completion_tokens": 2616,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

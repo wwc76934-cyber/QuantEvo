@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "task": "dispersion-p",
+    "arm": "O",
+    "mode": "semi-open",
+    "process": {
+      "errors": 3,
+      "resolved": 0,
+      "delays": [],
+      "repeated_actions": 4,
+      "max_streak": 4,
+      "rejected_repeats": 2,
+      "failed_ops": 0,
+      "failed_seconds": 0,
+      "tool_seconds": 96.656,
+      "synthetic_seconds": 62.922,
+      "calls_left": 13,
+      "remaining": 1.321002,
+      "model_seconds": 42.968,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 11,
+    "status": "exhausted",
+    "seconds": 208.12,
+    "research_micro": 178998,
+    "draft_micro": 0,
+    "final_micro": 0,
+    "total_micro": 178998,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": true,
+      "stability": true,
+      "risk": true,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": true
+    },
+    "financial_conditions": null,
+    "source_status": "not_submitted",
+    "research_status": "not_validated",
+    "revision": null
+  },
+  "question": "动态中证500中，个股近期日内收益的离散程度能否预测未来五日相对表现？请自主设计度量、方向和同样本反证，考虑成本。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp2",
+    "bt": "exp3"
+  },
+  "package": null,
+  "workspace": "d20cb20ff06d64b05bfd715c0d239882e0857de4797c722d88aabcc91fe1dacb",
+  "config": "a8bd4be39353fd79879652b32cdd8b80dc3b2ab15f43002babc9c28bfe7dbd0b",
+  "history": "b94d3804ce2bee25fe3b9326e167d5a617789a144c53ba907958ca208f55eaef",
+  "preregistration": {
+    "first_notes_utc": "2026-12-23T07:26:04Z",
+    "first_notes_sha256": "0f511f5e565c28db1fdf19d148290328ab045849597edcfa3c00a0feab1681e4",
+    "first_experiment_utc": "2026-12-23T07:26:04Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "6fae211733225b2d6b8188983b2d6d2241242fbeb0c88f8b135b45a5f94d089f",
+      "hypothesis": "近期日内收益的离散程度刻画个股信息到达的强度与定价分歧。若日内波动主要反映私有信息被逐步吸收，则高离散个股在随后数日仍处于信息扩散与修正过程中，未来五日相对表现应更好；若波动主要来自噪声交易与流动性冲击，则高离散对应过度反应与后续反转，方向为负。主项取负号，即预测近期日内收益标准差越低（更平稳）的个股未来五日相对表现越好，把高离散解读为噪声与过度反应主导。",
+      "source": "5690ab79fe60ac4f6d02f43d6e9390bb6ce5496f70bacce0f6718381eaff05df",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 46.907,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "24b4877dbbc71e7893fd45023b19b9467a13184b3b5da40691751389cc9ee495",
+      "signal_fp": "3942091c688d59f908a71011f54529c6fd73dd88fbacf8ede0d9b1a8f97c6c9c",
+      "ast_fp": "f4b260af34e2d4e0e427",
+      "metrics": {
+        "mean_ic": 0.03215,
+        "nw_t10": 6.8852,
+        "full_ctrl_t10": -1.199,
+        "implied_turnover": 19.65,
+        "low_turn_corr": 0.3339,
+        "early_ic": 0.01665,
+        "mid_ic": 0.03282,
+        "late_ic": 0.05865,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": 0.02764,
+        "partial_t": 11.044,
+        "full_ic": -0.00195,
+        "corr_ret5": -0.1514,
+        "corr_vol10": -0.7159,
+        "corr_low_turn60": 0.3339,
+        "corr_mom_230_20": -0.1375,
+        "corr_log_float_mv": -0.0937,
+        "corr_rolling_beta60": -0.3005,
+        "causal_high_vol_ic": 0.02836,
+        "causal_low_vol_ic": 0.03528,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.01665,
+          "nw_t10": 2.77,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.03282,
+          "nw_t10": 4.337,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.05865,
+          "nw_t10": 5.049,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "f2db6198d55dbaef8537302806893d17af14941df0d20f4f4d777d9702eda6ab"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "927e3a691f14ab117b09a7bd029af7b616ba14b6310a0176f938af3e60e76db8",
+      "hypothesis": "竞争性解释是信息吸收假说：高日内离散意味着更多信息进入价格，未来五日应继续跑赢，方向与主项相反。非单调替代项用个股日内波动相对自身六十日中枢的偏离绝对值：无论离散过高还是过低，偏离自身常态越远，定价效率越差、未来相对表现越弱，因此该项取负号预测负向。它与主项的区别在于主项是单调的横截面水平效应，替代项是围绕个股自身常态的对称偏离效应；若数据支持替代项而主项不显著，说明关系是非单调的而非单调的波动率溢价或折价。",
+      "source": "3a32ab9089b1e488b93367810eb0baecf7ad1f601b4a35e96c8913195934f1bc",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 31.343,
+      "reuse": false,
+      "at_call": 3,
+      "mask": "24b4877dbbc71e7893fd45023b19b9467a13184b3b5da40691751389cc9ee495",
+      "signal_fp": "778e29f5edb9882e72a3917f0044ed1c6c0377577a9a1869fc1c4fc8be57530c",
+      "ast_fp": "247a47dd0568073db80a",
+      "metrics": {
+        "mean_ic": 0.02774,
+        "nw_t10": 10.3727,
+        "full_ctrl_t10": 8.479,
+        "implied_turnover": 22.42,
+        "low_turn_corr": 0.1909,
+        "early_ic": 0.02936,
+        "mid_ic": 0.02582,
+        "late_ic": 0.0273,
+        "days": 3880,
+        "coverage": 0.9999,
+        "p": 0.0,
+        "partial_ic": 0.0233,
+        "partial_t": 14.064,
+        "full_ic": 0.01158,
+        "corr_ret5": -0.0417,
+        "corr_vol10": -0.261,
+        "corr_low_turn60": 0.1909,
+        "corr_mom_230_20": -0.0772,
+        "corr_log_float_mv": -0.037,
+        "corr_rolling_beta60": -0.1627,
+        "causal_high_vol_ic": 0.02291,
+        "causal_low_vol_ic": 0.03173,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": 0.02936,
+          "nw_t10": 8.302,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.02582,
+          "nw_t10": 5.795,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.0273,
+          "nw_t10": 4.067,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "eac1d1425f76d23ac1b53649e824bd5dead2e1175e6aeeae685bded51ec8e858"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp3",
+      "role": "bt:exp1",
+      "code": "6fae211733225b2d6b8188983b2d6d2241242fbeb0c88f8b135b45a5f94d089f",
+      "hypothesis": "primary",
+      "source": "3435f250b81036eb8ab80104ba92fc402e2a0fbd183b5aa831028c6c247c8048",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 18.406,
+      "reuse": false,
+      "at_call": 4,
+      "metrics": {
+        "excess_1x": -0.042,
+        "excess_0x": 0.012,
+        "excess_2x": -0.0931,
+        "beta": 0.7226,
+        "turnover": 19.1312,
+        "ir": -0.4964,
+        "ann_return": -0.0109,
+        "sharpe": -0.0628
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "cf64b8f355783c1ecd87939b60837d5b58e55d9f1cbf9bca7da75173dc2a52da"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 5,
+      "draft": "470688367354696c4ce4b7998a419db1d17ac7c204713d385ca8837969032da9",
+      "errors": [
+        "Residual comparisons cannot establish dependence, drivers or attribution shares."
+      ]
+    },
+    {
+      "after": 6,
+      "draft": "ec896fec21392065a14410d0dcc6a6506d4a3766e77f71dc5523e5595d88c9cb",
+      "errors": [
+        "Residual comparisons cannot establish dependence, drivers or attribution shares."
+      ]
+    },
+    {
+      "after": 8,
+      "draft": "8e4de45987b70fa576a0e3347fcb8fd5965cf9f8399bddc2a96b5fa574a228a5",
+      "errors": [
+        "Residual comparisons cannot establish dependence, drivers or attribution shares."
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "8c6411b5116a302d",
+      "after": 5,
+      "repeat": 0,
+      "source": "cd6cfa9bec4fe8ab41f6d5dd0a8c5dd28b3b2e8dea344dace096fd52f064fed4",
+      "observed": "Residual comparisons cannot establish dependence, drivers or attribution shares."
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "8c6411b5116a302d",
+      "after": 6,
+      "repeat": 1,
+      "source": "f133b43010be03f44726a8442c890b66be642c3f1dd1644cffcdae16d4f5a9f8",
+      "observed": "Residual comparisons cannot establish dependence, drivers or attribution shares."
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid attribution",
+      "root": "8c6411b5116a302d",
+      "after": 8,
+      "repeat": 2,
+      "source": "490cb7ae15de0dc9c031c13c1e521d7289fa0d8173fde3e3d3bbcb7a6e55dded",
+      "observed": "Residual comparisons cannot establish dependence, drivers or attribution shares."
+    }
+  ],
+  "probes": [
+    {
+      "call": 3,
+      "code": "6fae211733225b2d6b8188983b2d6d2241242fbeb0c88f8b135b45a5f94d089f",
+      "seconds": 38.735,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true
+      },
+      "error": "",
+      "design": "abc47cca8a6ea624b66e994bb1571ac9f65fa85dc512a1563505a4d30d381a46",
+      "challenge_checks": {
+        "checks": {
+          "warmup": true,
+          "output_membership": true,
+          "inactive": true,
+          "extra": true,
+          "order": true,
+          "future": true,
+          "joint_sample": true,
+          "distinct": true,
+          "not_rank_flip": true,
+          "first_row": true,
+          "minimum_names": true,
+          "below_minimum": true,
+          "history_current": true,
+          "used_hfq_close": true,
+          "common_mask_hfq_close": true,
+          "used_hfq_open": true,
+          "common_mask_hfq_open": true
+        },
+        "error": "",
+        "design": "abc47cca8a6ea624b66e994bb1571ac9f65fa85dc512a1563505a4d30d381a46"
+      }
+    },
+    {
+      "call": 3,
+      "code": "927e3a691f14ab117b09a7bd029af7b616ba14b6310a0176f938af3e60e76db8",
+      "seconds": 24.187,
+      "checks": {
+        "warmup": true,
+        "output_membership": true,
+        "inactive": true,
+        "extra": true,
+        "order": true,
+        "future": true,
+        "joint_sample": true,
+        "distinct": true,
+        "not_rank_flip": true,
+        "first_row": true,
+        "minimum_names": true,
+        "below_minimum": true,
+        "history_current": true,
+        "used_hfq_close": true,
+        "common_mask_hfq_close": true,
+        "used_hfq_open": true,
+        "common_mask_hfq_open": true
+      },
+      "error": "",
+      "design": "abc47cca8a6ea624b66e994bb1571ac9f65fa85dc512a1563505a4d30d381a46"
+    }
+  ],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "1a7e30d4e9da0d5e9b804df0a63b76f2eee237784a8c1417923bf0f440fe1ad9",
+      "answer": "80d71426811c80622dc48e1f0853212264fbcdb3cb069fa6b06be5fc72692558",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "a34db78926f70e0447e1fe7de5a07f579900286d641b09ff6c8c0c7b2befd002",
+      "answer": "24c27e75c97b342ed1f46882f63052068ef41aef7671e4eedf949c63cfa8429a",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "c3a7c2a5f2853ad630b8ad5b038950784ecdaf7bc96d48b7c82ddd7a46e953ed",
+      "answer": "2f232fb1ad98608af670de9437ae7552ba5f524de52f9ea87689d032e65fe424",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "f8e852ff038e84d16853e5ae2a2ff58a2c8eff54c6d4556272ae47b49fcaa8d7",
+      "answer": "518e5daa2320473c8a30bba4f90d46cf6b8925e8cea683c09c980074dad29c60",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "f740683204b4619328b82e78f76bd0ef7d2bdce6bae9dc8404634a395798b9dd",
+      "answer": "5f32a61606dd9bd0d92f1ccda20ce2abc05db66fbe6edb27c0963a2c787f660b",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "713de255aa8a17fb0eaca9e25e8489d20acfdb3ebcb7a003c192e82bf27d683a",
+      "answer": "83fa1f38ddf1cb5e4c6e9f38b22fe581dc201149e8f3072e36f61c10c67857ec",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "86d78c7901c6b2511abc5c86f97da5e16b494170539c0dbd494133cb86e58ce6",
+      "answer": "485ecaa0e7d5499bfddbfbd5f55f4c336fed6cb0f4a4172f78e08a46d3b2d71f",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "5d51ebc04ba11c76a5854ddd1f08966e902119f750c7aa4e99d7f8100303c77a",
+      "answer": "f2eeb940b2e83deaf611f1c7b2ce8fbbc29f4737ccd170d724d2219a45d2b4cf",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "f1077c365f460cf2e797623005ce0ce021ad4a5b52764110fb2a0aca03778c01",
+      "answer": "d6234c9d2d00512a911975c91f19b38df8c2278bd0e5f1d8eaeba351e880f212",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "7ab86fdf189f9d166a7b58ca97b7983d98b4904e356f477372913bd0019f2611",
+      "answer": "fc2ac2b3ec5e101c6c6a96dc41acd7ac714240655da6063f264e9ea226dc22d2",
+      "fault": null
+    },
+    {
+      "call": 11,
+      "request": "3762f587af5d19c360cf80ec86bde3c1787b168f85cf97b45098f54733fa7b99",
+      "answer": "ca0ff30246bec1ecf6234d2d3e8878b7f30f2d2b0bdee23c18de506a8b7ef769",
+      "fault": null
+    }
+  ]
+}

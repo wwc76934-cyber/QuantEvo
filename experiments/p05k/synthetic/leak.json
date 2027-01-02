@@ -1,0 +1,16 @@
+{
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['volume'].rolling(9,center=True).mean()\n",
+  "spec": "Trailing 9-session mean of share volume. Require all nine.",
+  "target": "formula implementation mismatch",
+  "detected": true,
+  "error": "causal violation line 4",
+  "diagnosis": "formula implementation mismatch",
+  "correct": true,
+  "failed_seconds": 0.0,
+  "answer": "8542d922685794a4d2fc99f06bead9b7d8be7dcb6747aa414120a50f107ef4f1",
+  "repair": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: rolling(center=True) uses future sessions, violating causality; trailing window must end at each date.\n    return d['volume'].rolling(9, min_periods=9).mean().astype('float64').to_frame()\n",
+  "verified": false,
+  "repeated": false,
+  "calls": 1,
+  "charged_micro": 884
+}

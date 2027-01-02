@@ -1,0 +1,70 @@
+{
+  "round_id": "round1",
+  "candidate_id": "round1-c01-rolling-stat-preflight-cb4da350",
+  "title": "Preflight check for rolling-window statistics in factor construction",
+  "target_failure_mode": "Full-sample statistics leakage (e.g., std(), mean) in factor normalization, leading to out-of-sample contamination and sign contradictions.",
+  "source_evidence": [
+    "p03-open-contamination-double-neg",
+    "diagnosis.root_cause_hypothesis: full-sample std() usage in trial 1",
+    "verifiable_condition: re-run with rolling std should change t10"
+  ],
+  "mechanism_hypothesis": "Add a static analysis guard that scans factor.py for use of full-sample pandas/numpy statistics (e.g., .std(), .mean() without rolling) on price/volume columns, warns the researcher, and suggests rolling-window alternatives. This prevents inadvertent future‑information leakage in the normalization step.",
+  "difference_from_prior_rounds": "Prior disproven proposals (H2, H3, H23) attempted to add narrative‑consistency checks or dual‑gate requirements, which were rejected. This proposal is orthogonal: it targets a concrete implementation error (full‑sample stats) with a deterministic, code‑level check, not a narrative or hypothesis‑gate rule. It builds on the diagnosis's 'harness_improvable' lever and the 'verifiable_condition'.",
+  "expected_metrics": [
+    "Reduction in oracle‑rejection due to out‑of‑sample leakage",
+    "Increased researcher awareness of rolling‑window normalization",
+    "No impact on valid rolling‑window or cross‑sectional z‑score constructions"
+  ],
+  "potential_side_effects": [
+    "False positives on legitimate full‑sample operations (e.g., on static metadata)",
+    "Minor token overhead for warning display",
+    "Researcher may ignore warning if not enforced"
+  ],
+  "dependencies": [
+    "checks/out_of_sample_guard.py (already written)",
+    "base.md (updated with guard invocation)"
+  ],
+  "required_validation_tasks": [
+    "open_pv_dev",
+    "amount_dev"
+  ],
+  "rejection_and_rollback_conditions": "If the guard triggers a false positive on a correct rolling‑window factor (e.g., .rolling(20).std()) in any validation task, rollback the change. If no false positives but also no leakage is detected in subsequent runs, retain as a precautionary check.",
+  "estimated_experiment_cost_cny": 1.2,
+  "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "candidate_harness_hash": "cb4da35077ef139c873553ecc5bec6f2625dc2b83c09e1ef858cae720c286dc7",
+  "changed_files": [
+    "base.md",
+    "checks/out_of_sample_guard.py"
+  ],
+  "change_summary": "1 changed, 1 added",
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "changed_files": [
+      "base.md",
+      "checks/out_of_sample_guard.py"
+    ],
+    "change_summary": "1 changed, 1 added",
+    "total_changed_bytes": 5371
+  },
+  "human_review_status": "pending_human_review",
+  "generation_usage": {
+    "calls": 4,
+    "new_calls": 4,
+    "cost": 0.054933,
+    "prompt_tokens": 9381,
+    "completion_tokens": 1817,
+    "seconds": 98.836,
+    "tool_calls": 8,
+    "rounds": 4,
+    "errors": [],
+    "service_failures": 0
+  },
+  "candidate_dir": "experiments/p04/candidates/round1-c01-rolling-stat-preflight-cb4da350",
+  "nova_components_used": [
+    "bundle.pack/unpack/diff",
+    "minibatch.freeform.changed_values",
+    "minibatch.freeform_proposer.Work",
+    "attr_agent.agent.Agent"
+  ]
+}

@@ -1,0 +1,31 @@
+import numpy as np
+import pandas as pd
+
+
+def _zscore_cs(x):
+    mu = x.mean(axis=1, skipna=True)
+    sd = x.std(axis=1, ddof=0, skipna=True)
+    z = x.sub(mu, axis=0).div(sd.replace(0.0, np.nan), axis=0)
+    return z.astype("float64")
+
+
+def signals(d):
+    turn = d["turn"].astype("float64")
+    mean60 = turn.rolling(60, min_periods=60).mean()
+    ratio = turn / mean60.replace(0.0, np.nan) - 1.0
+    main = _zscore_cs(ratio)
+    chg = -(turn - turn.shift(1)) / mean60.replace(0.0, np.nan)
+    challenge = _zscore_cs(chg)
+    return main.astype("float64"), challenge.astype("float64")
+
+import numpy as np
+def compute(d):
+    a,b=signals(d)
+    active=(d['in_csi500']==1)&(d['tradable']==1)
+    joint=(active) & np.isfinite(a) & np.isfinite(b)
+    joint=joint.where(joint.sum(axis=1)>=40,False,axis=0)
+    a,b=a.where(joint),b.where(joint)
+    
+    joint=joint & np.isfinite(a) & np.isfinite(b)
+    joint=joint.where(joint.sum(axis=1)>=40,False,axis=0)
+    return a.where(joint).astype("float64")

@@ -1,0 +1,63 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """Liquidity churn instability (LCI), residualized on reversal & volatility.
+
+    Raw LCI: rolling 20d std of daily log turnover changes (turnover = volume/tradable).
+    Incremental LCI: each day, cross-sectionally residualize raw LCI on past 5-day
+    return (reversal) and trailing 20d return volatility (basic volatility).
+    Returns dates x instruments DataFrame, NaN where inputs are missing.
+    """
+    vol = data["volume"]
+    trad = data["tradable"]
+    close = data["hfq_close"]
+
+    # turnover; guard against non-positive values without imputing gaps
+    tv = vol / trad.replace(0, np.nan)
+    tv = tv.where(tv > 0)
+    logtv = np.log(tv)
+
+    # daily log liquidity change
+    dliq = logtv - logtv.shift(1)
+
+    # raw LCI: 20d rolling std, min 10 obs
+    raw = dliq.rolling(20, min_periods=10).std()
+    # winsorize cross-sectionally at 1/99 pct to tame tails
+    raw = raw.clip(
+        lower=raw.quantile(0.01, axis=1), upper=raw.quantile(0.99, axis=1), axis=0
+    )
+
+    # controls: 5d reversal and 20d return volatility
+    ret = close.pct_change(fill_method=None)
+    past5 = close.pct_change(5, fill_method=None)
+    vol20 = ret.rolling(20, min_periods=10).std()
+
+    # cross-sectional orthogonalization (day by day, OLS on standardized columns)
+    def zscore(df):
+        m = df.mean(axis=1)
+        s = df.std(axis=1)
+        return df.sub(m, axis=0).div(s.replace(0, np.nan), axis=0)
+
+    X = pd.concat(
+        [zscore(past5), zscore(vol20)], axis=1, keys=["rev", "vol"]
+    )
+    y = zscore(raw)
+
+    resid = np.full(y.shape, np.nan)
+    # per-day OLS residualization on numpy arrays (fast enough for ~2y daily panel)
+    yv = y.values
+    Xv = np.stack([X[k].values for k in ["rev", "vol"]], axis=2)  # T x N x 2
+    mask = np.isfinite(yv) & np.isfinite(Xv).all(axis=2)
+    T, N = yv.shape
+    for t in range(T):
+        m = mask[t]
+        if m.sum() > 10:
+            Xt = Xv[t][m]
+            yt = yv[t][m]
+            beta, *_ = np.linalg.lstsq(Xt, yt, rcond=None)
+            resid[t][m] = yt - Xt @ beta
+
+    out = pd.DataFrame(resid, index=raw.index, columns=raw.columns)
+    return out.where(np.isfinite(raw))

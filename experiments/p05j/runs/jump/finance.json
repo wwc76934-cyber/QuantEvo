@@ -1,0 +1,50 @@
+{
+  "ticket": "j-jump-final-finance",
+  "kind": "finance",
+  "dossier": "c323c38091c74e97250b293c6dd519462695752a677cce5de82e2b9632c193a0",
+  "response": "908b64d686480b10ae914db7a68ba50d4d697826f5af3011e4190c8dc987be81",
+  "passed": true,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册固定了负向假设、W=20、jump_share=M/P、主信号=-jump_share、公共掩码、ret5单变量OLS残差挑战、七个联合门槛及仅选main；代码与执行一致。报告结论为“联合命题被拒绝（rejects）”，未事后改符号或窗口。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1/exp2代码均用hfq_close的pct_change(fill_method=None)、rolling(20,min_periods=20)的count/max/sum、tot>0、cnt==W、in_csi500&tradable、ret5=close/close.shift(5)-1及至少30只的公共掩码；exp2逐日对[1,ret5]做OLS取残差。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0、coverage=1.0支持因果前缀与覆盖检查。exp3与exp1同哈希，符合“同一代码的独立策略ID”设计。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "exp2是真正的匹配单变量OLS残差化：同一公共掩码、同一日期与股票、含截距，仅剥离ret5线性影响；exp2 mean_ic=0.00551、nw_t10=2.0177满足挑战门槛，但中期IC=-0.00224（NW t=-0.494）为负，full_ctrl_t10=1.664不足。报告明确“残差 IC 的保留也不能解释为 ret5 解释了原信号的比例”，未把残差IC当作解释比例或独立性证明。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial控制size、industry、beta：exp1 partial_ic=0.00587、partial_t=2.85通过；full控制size、industry、low_turn60、vol10、ret5且不含beta：exp1 full_ic=0.00292、full_ctrl_t10=1.634未达2，报告据此判第5项不通过。报告称partial“不是组合风险中性化，也不构成对 beta 的因果归因”，并说明corr_low_turn60=-0.0503“意味着与高换手相关”，未作中性化或因果断言。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为匹配策略BT TS-CSNet V2 2017–25双周Top50，excess_0x=-1.6100%、excess_1x=-6.4700%、excess_2x=-11.0300%均为负，turnover=17.4545、beta=0.9554、ir=-0.9887、ann_return=-3.4300%、sharpe=-0.1621；报告指出“毛超额（0x）已为负，因此不能把负超额归因于费用”，第6项不通过。未做收益挑选或声称其他持有期结果。"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "role": "finance",
+  "dossier": "dbeed0cc022d35b7bb19186fb5f79cbc4437ac292b043ab1d965a49f42daaae4",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封预注册已固定正向假说、dev=close/MA60−1、ret5=close/close.shift(5)−1、IC目标为t+6/t+1开盘价、2010–2025及三子期、主因子仅掩码ret5而不剔除、挑战因子对[1,ret5]做截面OLS残差、以及联合门槛（IC≥0.01、NW t≥2、三子期正、partial/full正且t≥2、1x/2x超额正、挑战IC正且t≥2）。实际exp1/exp2代码与这些公式、窗口、掩码和角色一致；exp3为独立策略ID但按控制器说明使用同一评估代码属设计。报告按预注册门槛拒绝联合命题，未事后翻转方向。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码：close=hfq_close，active=(in_csi500==1)&(tradable==1)，ret5=close.pct_change(5,fill_method=None)，MA60用rolling(60,min_periods=60).mean()，dev=close/ma−1；公共掩码要求close/ret5/dev有限且每日≥30，随后在掩码上做ddof=0截面z分数并只返回带符号主因子，未剔除ret5效应，符合“掩码但不去除”。exp2在相同掩码上以xc、yc、sxx、sxy计算beta并返回yc−xc*beta的OLS残差，含截距，无重复角色。前缀一致性prefix_max_abs_diff=0、prefix_na_mismatch_cells=0支持因果性。exp3的turnover=11.4287为实际年化单边换手，exp1/exp2的implied_turnover=12.26/12.52为隐含代理，报告已区分。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2是真正的单变量截面OLS残差化：在exp1完全相同的日期与公共掩码上，以ret5为唯一自变量、含截距，返回z对ret5回归的残差，而非改标签。结果mean_ic=−0.02612、nw_t10=−4.6951，与主因子同号；corr_ret5由exp1的0.4041降至−0.0463，表明剥离了ret5线性暴露。报告据此说明负向预测非短期反转单独造成，但剥离后仍为负，未提供预注册正向增量。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial_ic（size、industry、beta）与full_ic（size、industry、low_turn60、vol10、ret5，不含beta）在exp1为−0.03916（t=−9.079）与−0.01724（t=−4.299），exp2为−0.02（t=−5.338）与−0.01546（t=−3.955），均为负且t为负，增量门槛未通过。报告明确这些是截面回归控制而非组合风险中性化，未声称持有中性；并正确区分causal_high_vol_ic=−0.06785与causal_low_vol_ic=−0.02718是按市场日期分区而非个股高低波动，且未据此推断子样本显著性、因果或反向策略盈利。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为匹配策略TS-CSNet V2 2017–2025双周Top50，报告给出excess_0x=−6.72%、excess_1x=−9.73%、excess_2x=−12.61%，0x毛超额亦为负，说明负超额非费用所致；实际年化单边换手turnover=11.4287，与隐含代理12.26/12.52区分；beta=1.0534、ir=−0.6547、ann_return=−6.80%。1x/2x成本与0x/1x/2x压力均已评估，未做收益挑选或前视；回测仅2017–2025且为历史样本内，报告已声明。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-trend-1",
+  "response": "0715010be2f5b50dfafb98fd5351de4d2f7af2d5470f7f29815134c4e83269a5"
+}

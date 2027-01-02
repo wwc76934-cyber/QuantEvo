@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-16T11:49:02Z",
+  "stage": "P04d",
+  "parent_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "p04c_commit": "ed7984bb71ff70eaa722c159919589b4fbd66e05",
+  "private_test_content_included": false,
+  "entries": [
+    {
+      "entry_id": "exp-p04d-t10-gated-proposer",
+      "timestamp": "2026-12-16T11:49:02Z",
+      "stage": "P04d",
+      "category": "proposer_completion_consistency_verified",
+      "evidence_tier": "verified_experience",
+      "outcome": {
+        "m2_glm53_hallucinated_edits": 0,
+        "m2_cost_cny": 2.224816,
+        "m1_nova_arm_c_id": "p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+        "m1_nova_cost_cny": 0.10782399999999998,
+        "m1_nova_hmac_cert_eligible": true
+      },
+      "lesson": "T10 completion-consistency gate completely eliminated GLM-5.3's P04-c hallucinated-edit final submissions (0 rejections, real writes to 3 files), though GLM-5.3 remained 13.9x more expensive than Flash. Reusing NovaHarness native `attr_agent.agent.Agent` (compact obs window) enabled GLM-5.3-Flash (`M1-nova`) to deliver HMAC-certified Arm C (`d15f842f`, 12/12 public + 6/6 hidden + G3) at 0.1078 CNY."
+    },
+    {
+      "entry_id": "exp-p04d-e1-e3-arm-c-two-level",
+      "timestamp": "2026-12-16T11:49:02Z",
+      "stage": "P04d",
+      "category": "confirmatory_two_level_rsi",
+      "evidence_tier": "verified_experience",
+      "candidate_id": "p04d-M1-nova-be959e32-p04c-budget-verdict-d15f842f",
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "outcome": {
+        "e1_l1_passed": true,
+        "e1_valid": "12/12 (100%) vs H0 10/12 (83.3%)",
+        "e1_cost_ratio": 0.6934,
+        "e1_factorial_fit_z": 1.46,
+        "e1_depth_tradeoff": "open_liquidity_dev mean unique signals 1.67 (ARM_C) vs 2.17 (H0)",
+        "e3_l2_valid": "4/6 (66.7%) vs H0 3/6 (50.0%)",
+        "e3_l2_mean_tokens": "33,672 (ARM_C) vs 37,608 (H0, -10.5%)",
+        "e3_l2_conservative_cost_ratio": 1.8473,
+        "strict_admission_status": "rejected_level2",
+        "strict_recommendation": "reject_retain_H0"
+      },
+      "lesson": "First autonomous candidate in QuantEvo history to pass ALL 9/9 preregistered Level 1 gates (6 AB/BA balanced blocks, 12/12 valid, 0.693x cost, -33.7% wall time, eliminating both H0's agent_limit and verdict error), with modest exploration depth trade-off (1.67 vs 2.17 unique signals). On Level 2 (12 runs), ARM_C beat H0 4/6 vs 3/6 with 10.5% fewer tokens and 35% less wall time, but 1 transient uncertain ticket (~0.23 CNY) in `ce6160d7` pushed conservative cost ratio to 1.847x, triggering strict `rejected_level2 -> retain_H0`."
+    },
+    {
+      "entry_id": "exp-p04d-e2-arm-d-auto-count-and-budget",
+      "timestamp": "2026-12-16T11:49:02Z",
+      "stage": "P04d",
+      "category": "mechanism_and_budget_interaction",
+      "evidence_tier": "verified_experience",
+      "outcome": {
+        "at_14c_trial_discrepancies": {
+          "H0": 1,
+          "BE959E32": 1,
+          "ARM_C": 1,
+          "ARM_D": 0
+        },
+        "at_14c_verdict_errors": {
+          "H0": 0,
+          "BE959E32": 0,
+          "ARM_C": 0,
+          "ARM_D": 0
+        },
+        "at_20c_summary": {
+          "H0": "2/2 (cost=0.1385)",
+          "BE959E32": "1/2 (cost=0.3145)",
+          "ARM_C": "2/2 (cost=0.0968)"
+        }
+      },
+      "lesson": "1) Trusted-runtime auto-sync of objective `evaluation_count` (ARM_D) achieved 0/4 trial discrepancies and 0/4 budget-limit failures with zero extra check calls — strictly superior engineering to forcing LLMs to manually transcribe objective archive counts. 2) Simply raising the budget from 14 to 20 calls did NOT prevent BE959E32 from hitting `agent_limit` (1/2 at 20c, 0.3145 CNY), whereas budget-aware ARM_C went 2/2 at 20c (0.0968 CNY total). 3) On `open_falsify_dev`, all 7 delivered runs across all arms achieved 100% verdict_ok=True (0 `opposes` errors), while exposing a task-contract omission (`notes.md` required by grader for all open tasks but omitted in task prompt)."
+    },
+    {
+      "entry_id": "exp-p04d-long-horizon-alpha-decay-and-discovery",
+      "timestamp": "2026-12-16T11:49:02Z",
+      "stage": "P04d",
+      "category": "quantitative_research_long_horizon",
+      "evidence_tier": "verified_experience",
+      "lesson": "16-year data (2010–2025) reversed the 2-year (2022–2023) interpretation of liquidity instability: genuine incremental RankIC (-0.01397, t=-6.22 after vol10+ret5+size+PIT SW industry) existed historically but decayed post-2021 (-0.00256), and 17–18x turnover destroys net strategy returns. Conversely, low-turnover signals (3.4–4.7x/yr) — both local EW-4F/LowTurn20 and LLM-discovered volatility-scaled 230d-skip-20d momentum (+6.52% excess, IR=+0.564, 3.64x turnover) — survived realistic A-share fees."
+    }
+  ]
+}

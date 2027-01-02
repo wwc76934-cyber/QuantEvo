@@ -1,0 +1,152 @@
+[
+  {
+    "ts": "2026-12-17T02:30:47.798Z",
+    "cmd_head": "cd /workspace && ls -la && echo \"---SCHEMA---\" && cat /data/schema.json 2>/dev/null | head -200",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 47,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:30:48.762Z",
+    "cmd_head": "cd /workspace && echo \"---EVALUATE HELP---\" && python3 /evaluate.py --help 2>&1 | head -50; echo \"---BACKTEST HELP---\" && python3 /tools/backtest.py --help 2>&1 | head -50; echo \"-",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1008,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:30:52.507Z",
+    "cmd_head": "cd /workspace && sed -n '1,120p' /evaluate.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 20,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:30:53.025Z",
+    "cmd_head": "cd /workspace && python3 /tools/kb_query.py \"amplitude range high low volatility\" 2>&1 | head -60; echo \"====\"; python3 /tools/kb_query.py \"size neutralization industry residual vo",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 539,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:30:55.877Z",
+    "cmd_head": "cd /workspace && sed -n '120,220p' /evaluate.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 13,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:30:55.890Z",
+    "cmd_head": "cd /workspace && sed -n '1,80p' /tools/backtest.py; echo \"....\"; grep -n \"argparse\\|add_argument\\|def main\\|label\\|direction\" /tools/backtest.py | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 25,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:32:12.748Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Lower 20d mean intraday amplitude (negative factor) predicts higher 5d forward returns, incremental over vol10/low_turn60/log_fl",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60065,
+    "factor_sha256": "b90a5ef7f07a9407ce862f39930aa19776832502df980f88f722d5de4d18f029",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:33:15.973Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Lower 20d mean intraday amplitude (negative factor) predicts higher 5d forward returns, incremental over vol10/low_turn60/log_fl",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59652,
+    "factor_sha256": "b90a5ef7f07a9407ce862f39930aa19776832502df980f88f722d5de4d18f029",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:34:56.540Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Industry/size-neutralized negative 20d amplitude adds incremental predictability over vol10/low_turn60/log_float_mv/industry\" --",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 80478,
+    "factor_sha256": "96ca50307014ae8787ad3ac9704c65ecb2938624d26fa79c88b5654a133a8128",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:35:18.245Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"amp20_neg_size_ind_neutral\" 2>&1 | tail -3",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 15264,
+    "factor_sha256": "96ca50307014ae8787ad3ac9704c65ecb2938624d26fa79c88b5654a133a8128",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:36:04.212Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"amp20_neg_raw\" 2>&1 | python3 -c \"import sys,json; t=sys.stdin.read(); r=json.loads(t.split('QE_TRUSTED_RECEIPT_J",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 24823,
+    "factor_sha256": "761cd393daf150bfef5e8746b1c43f880b383b647b24b671ba8301401bdb6724",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:37:50.132Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Negative 20d amplitude residualized on own causal vol10 + size + industry isolates range-over-close-vol incremental predictabili",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 89586,
+    "factor_sha256": "99f3ffdfbcd517e34914ab07b8f5203d89654371068b891fc74ff1703b8c86e0",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:38:01.451Z",
+    "cmd_head": "cd /workspace && ls .qe_archive/snapshots/ && cp .qe_archive/snapshots/96ca50307014ae87.py factor.py && sha256sum factor.py && echo \"--- backtest log ---\" && cat .qe_archive/backte",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 129,
+    "factor_sha256": "96ca50307014ae8787ad3ac9704c65ecb2938624d26fa79c88b5654a133a8128",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T02:39:27.156Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"FINAL: industry/size-neutralized negative 20d intraday amplitude adds incremental predictability over vol10/low_turn60/log_float",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 80929,
+    "factor_sha256": "96ca50307014ae8787ad3ac9704c65ecb2938624d26fa79c88b5654a133a8128",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:39:51.261Z",
+    "cmd_head": "cd /workspace && echo \"=== files ===\" && ls -la factor.py notes.md claims.json report.md && echo \"=== sha ===\" && sha256sum factor.py && echo \"=== claims ===\" && python3 -c \"import",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1266,
+    "factor_sha256": "96ca50307014ae8787ad3ac9704c65ecb2938624d26fa79c88b5654a133a8128",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

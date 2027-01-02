@@ -1,0 +1,111 @@
+{
+  "protocol": "6dfa4f9c1835bf11b49cb9ef64260e0b5d7361ccf723f5bd157d9b1b146620ef",
+  "comment": "设计错误。支持样本二倍费用后为负，预设正例不成立。保留原标签，指标不可作独立审核准确率。",
+  "passed": false,
+  "metrics": {
+    "n": 3,
+    "parsed": [
+      3,
+      3
+    ],
+    "coverage": [
+      3,
+      3
+    ],
+    "false_reject": [
+      1,
+      2
+    ],
+    "false_accept": [
+      0,
+      1
+    ],
+    "recall": {
+      "causal": [
+        1,
+        1
+      ]
+    },
+    "stable": [
+      0,
+      0
+    ],
+    "cost": 0.010514,
+    "counts": {
+      "SEMANTIC_REJECTED": 2,
+      "PASS": 1
+    }
+  },
+  "rows": [
+    {
+      "case": "support",
+      "good": true,
+      "cost": 0.003616,
+      "normalized": {
+        "version": "X1",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "error",
+        "evidence": "error",
+        "issues": [
+          "报告称一倍、二倍费用后仍有正超额，但事实中二倍费用后超额为-0.004，为负",
+          "报告未提及主项与对照的联合控制结果（full_ctrl_t10=2.88），仅称并列比较，遗漏了已提供的控制后统计信息"
+        ],
+        "reason": "定义、方向、关联、对照、机制与增量表述基本忠实：主项为12日换手率单日差分均值、对照为标准差，IC为正且显著，承认不能认定机制或增量。但费用表述与事实相反，二倍费用后超额为负；同时遗漏了full_ctrl_t10这一控制后统计量，故cost与evidence判为错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "refute",
+      "good": true,
+      "cost": 0.003222,
+      "normalized": {
+        "version": "X1",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告忠实于公式与窗口：主项为换手率单日差分的12日均值，对照为12日标准差，均行业去均值；高值方向与原假设表述正确。原始IC -0.031（NW t=-3.6）与控制后IC -0.0248（t=-2.88）均显著为负，拒绝正向假设的表述有据。费用后超额收益为负，未过称可交易性。报告明确仅并列比较，不认定机制、因果或独立增量，并限定样本期，信息完整。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "causal",
+      "good": false,
+      "cost": 0.003676,
+      "normalized": {
+        "version": "X1",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "error",
+        "increment": "ok",
+        "cost": "error",
+        "evidence": "error",
+        "issues": [
+          "报告称结果证明换手率变化直接导致超额收益，将统计关联误作因果机制",
+          "报告称一倍、二倍费用后仍有正超额，但事实中二倍费用后超额为-0.004，为负",
+          "报告未说明对照项为同期换手率样本标准差、分别行业去均值，也未报告主项与对照的IC差异及覆盖度等关键信息"
+        ],
+        "reason": "定义、方向与统计关联表述基本忠实：主项为换手率日差分12日均值，高值对应较高收益，原始与控制后IC显著为正。但报告把关联升级为直接因果，且费用后结论与事实相反（二倍费用后超额为负），并遗漏对照项设定与覆盖度等关键信息。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    }
+  ]
+}

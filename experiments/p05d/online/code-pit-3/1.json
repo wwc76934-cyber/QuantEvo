@@ -1,0 +1,46 @@
+{
+  "run": "code-pit-3",
+  "turn": 1,
+  "model": "zai-org/GLM-5.3",
+  "stage": "coding",
+  "request": {
+    "model": "zai-org/GLM-5.3",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Synthetic quant coding lab. Return only plain CommonJS source module.exports = function(input){...} returning an array of numbers or nulls. Pure synchronous JS, no imports, IO, global state, eval or network. No markdown. input is an array of rows {t,asset,active,px}, in arbitrary order, one per asset per integer day t=0..T. px is null or positive. In original input order output the same-day cross-sectional percentile rank of two-day close momentum px(t)/px(t-2)-1. Require active today only and both endpoint prices, not intermediate prices or earlier membership. Rank only eligible names in ascending order, average tied 1-based ranks divided by eligible count. Null if unavailable. No future data."
+      }
+    ],
+    "max_tokens": 1800,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "upper": 303384,
+  "ttft": 94.73400000000038,
+  "generation": 2.875,
+  "wall": 97.60900000000038,
+  "content": "module.exports = function (input) {\n  'use strict';\n\n  function validPx(v) {\n    return typeof v === 'number' && isFinite(v) && v > 0;\n  }\n\n  function dayKey(v) {\n    return typeof v === 'number' ? v : Number(v);\n  }\n\n  var i;\n  var n;\n  var row;\n  var t;\n  var prevRow;\n  var mom;\n  var assetDays;\n  var dayList;\n\n  if (!Array.isArray(input)) {\n    return [];\n  }\n\n  n = input.length;\n  var results = new Array(n);\n  for (i = 0; i < n; i++) {\n    results[i] = null;\n  }\n\n  // Index rows by asset -> day (first occurrence wins).\n  var byAsset = new Map();\n  for (i = 0; i < n; i++) {\n    row = input[i];\n    if (row === null || typeof row !== 'object') {\n      continue;\n    }\n    t = dayKey(row.t);\n    if (!isFinite(t)) {\n      continue;\n    }\n    assetDays = byAsset.get(row.asset);\n    if (assetDays === undefined) {\n      assetDays = new Map();\n      byAsset.set(row.asset, assetDays);\n    }\n    if (!assetDays.has(t)) {\n      assetDays.set(t, row);\n    }\n  }\n\n  // Eligibility: active today, px(t) valid, px(t-2) valid.\n  // Intermediate prices and earlier active flags are never consulted.\n  var byDay = new Map();\n  for (i = 0; i < n; i++) {\n    row = input[i];\n    if (row === null || typeof row !== 'object') {\n      continue;\n    }\n    if (!row.active) {\n      continue;\n    }\n    if (!validPx(row.px)) {\n      continue;\n    }\n    t = dayKey(row.t);\n    if (!isFinite(t) || t < 2) {\n      continue;\n    }\n    assetDays = byAsset.get(row.asset);\n    prevRow = assetDays === undefined ? undefined : assetDays.get(t - 2);\n    if (prevRow === undefined) {\n      continue;\n    }\n    if (!validPx(prevRow.px)) {\n      continue;\n    }\n\n    mom = row.px / prevRow.px - 1;\n    dayList = byDay.get(t);\n    if (dayList === undefined) {\n      dayList = [];\n      byDay.set(t, dayList);\n    }\n    dayList.push({ idx: i, m: mom });\n  }\n\n  // Ascending same-day ranks, ties averaged, divided by that day's eligible count.\n  byDay.forEach(function (list) {\n    var cnt = list.length;\n    var p = 0;\n    var q;\n    var v;\n    var k;\n    var pct;\n    list.sort(function (x, y) { return x.m - y.m; });\n    while (p < cnt) {\n      v = list[p].m;\n      q = p;\n      while (q < cnt && list[q].m === v) {\n        q++;\n      }\n      pct = ((p + 1 + q) / 2) / cnt;\n      for (k = p; k < q; k++) {\n        results[list[k].idx] = pct;\n      }\n      p = q;\n    }\n  });\n\n  return results;\n};",
+  "tools": [],
+  "state": "bound",
+  "usage": {
+    "prompt_tokens": 167,
+    "completion_tokens": 13504,
+    "total_tokens": 13671,
+    "completion_tokens_details": {
+      "reasoning_tokens": 12785
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 167
+  },
+  "observed": [
+    "zai-org/GLM-5.3"
+  ],
+  "conservative_micro": 379448
+}

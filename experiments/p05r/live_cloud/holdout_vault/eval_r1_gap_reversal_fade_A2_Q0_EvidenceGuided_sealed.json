@@ -1,0 +1,215 @@
+{
+  "evaluator_version": "E_R-1.0",
+  "lock": {
+    "research_id": "eval_r1_gap_reversal_fade_A2_Q0_EvidenceGuided",
+    "selected_experiment_id": "node-02",
+    "question": "在动态中证500成分股中，个股在发生隔夜跳空后当日日内收益朝相反方向回吐的耦合强度（即隔夜涨跌与同日日内修正的负向协同关系）是否具有独立于传统短期反转与换手率的五日预测价值？请自主设计可证伪假设、低换手表达、具有明确金融语义的反证实验，并检验真实双周交易成本。",
+    "hypothesis": "在动态中证500成分股中，个股隔夜跳空与同日日内收益之间的负向协同（隔夜涨跌被日内反向回吐的耦合强度）反映知情交易者隔夜定价与日内流动性提供者的修正行为；该耦合强度在剥离短期反转与换手率后，仍应对未来 5 日收益具有正向预测力（耦合越强，未来 5 日收益越高），且该效应在低换手表达下可覆盖双周交易成本。",
+    "main_expr": "cs_zscore(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 60), 60) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 60), 60), ret(hfq_close, 5), 20) - spearman_corr(rolling_mean(-corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 60), 60), turn, 20))",
+    "challenge_expr": "cs_zscore(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), ret(hfq_close, 5), 20) - spearman_corr(rolling_mean(corr(hfq_open / lag(hfq_close, 1) - 1, hfq_close / hfq_open - 1, 20), 5), turn, 20))",
+    "history": "current",
+    "min_names": 40,
+    "direction": 1,
+    "universe": "dynamic_csi500_active_tradable",
+    "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+    "selection_rationale": "Unified E_R validation selection across 2 nodes.",
+    "acceptance_criteria": {
+      "mean_ic_min": 0.01,
+      "nw_t10_min": 2.0,
+      "partial_ic_pos_t2": true,
+      "full_ic_pos_t2": true,
+      "excess_1x_and_2x_pos": true
+    },
+    "total_exploration_trials": 2,
+    "locked_utc": "2026-12-23T13:56:22Z",
+    "lock_sha256": "ecf9af863e91297da9ad54c7"
+  },
+  "opened_utc": "2026-12-23T13:59:23Z",
+  "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+  "result": {
+    "evaluator_version": "E_R-1.0",
+    "sample_split": "sealed_holdout",
+    "panel_sha256": "0d7ffdede60c5530",
+    "physical_slice_max_date": "2025-12-31",
+    "eval_window": [
+      "2023-01-09",
+      "2025-12-23"
+    ],
+    "purge_gap_trading_days": 10,
+    "lookback_main": 139,
+    "lookback_challenge": 44,
+    "lookback": 139,
+    "fields": [
+      "hfq_close",
+      "hfq_open",
+      "turn"
+    ],
+    "oracle": {
+      "verdict": "VERIFIED",
+      "oracle_scope": "full_universe_verified",
+      "verified_rows": 867,
+      "verified_cols": 855,
+      "dual_engine_main_max_diff": 8.992806499463768e-15,
+      "dual_engine_main_na_mismatch": 0,
+      "dual_engine_chal_max_diff": 1.6042722705833512e-13,
+      "dual_engine_chal_na_mismatch": 0,
+      "intent_checked": true
+    },
+    "prefix_causality": {
+      "main": {
+        "cut_date": "2020-11-24",
+        "na_mismatch_cells": 0,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "challenge": {
+        "cut_date": "2020-11-24",
+        "na_mismatch_cells": 0,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "passed": true
+    },
+    "main": {
+      "status": "ok",
+      "eval_start": "2023-01-09",
+      "eval_end": "2025-12-23",
+      "days": 717,
+      "coverage": 0.9976,
+      "mean_ic": 0.00149,
+      "nw_t10": 0.2611,
+      "partial_ic": -0.00136,
+      "partial_t": -0.426,
+      "full_ic": -0.00228,
+      "full_ctrl_t10": -0.743,
+      "subperiods": {
+        "2023_2024": {
+          "mean_ic": 0.00635,
+          "nw_t10": 0.878,
+          "days": 480
+        },
+        "2025": {
+          "mean_ic": -0.00836,
+          "nw_t10": -0.928,
+          "days": 237
+        }
+      },
+      "causal_high_vol_ic": -0.01454,
+      "causal_low_vol_ic": 0.00674,
+      "daily_rank_autocorr": 0.9617,
+      "implied_turnover": 23.9,
+      "corr_ret5": -0.0073,
+      "corr_vol10": -0.0297,
+      "corr_low_turn60": 0.0378,
+      "corr_mom_230_20": 0.0142,
+      "corr_log_float_mv": 0.0222,
+      "corr_rolling_beta60": -0.0434
+    },
+    "challenge": {
+      "status": "ok",
+      "eval_start": "2023-01-09",
+      "eval_end": "2025-12-23",
+      "days": 717,
+      "coverage": 0.9976,
+      "mean_ic": 0.00449,
+      "nw_t10": 0.841,
+      "partial_ic": null,
+      "partial_t": null,
+      "full_ic": null,
+      "full_ctrl_t10": null,
+      "subperiods": {
+        "2023_2024": {
+          "mean_ic": 0.00378,
+          "nw_t10": 0.555,
+          "days": 480
+        },
+        "2025": {
+          "mean_ic": 0.00593,
+          "nw_t10": 0.704,
+          "days": 237
+        }
+      },
+      "causal_high_vol_ic": 0.01821,
+      "causal_low_vol_ic": -1e-05,
+      "daily_rank_autocorr": 0.9705,
+      "implied_turnover": 18.38,
+      "corr_ret5": -0.0083,
+      "corr_vol10": 0.0421,
+      "corr_low_turn60": -0.0336,
+      "corr_mom_230_20": -0.0238,
+      "corr_log_float_mv": -0.0136,
+      "corr_rolling_beta60": 0.028
+    },
+    "backtest": {
+      "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+      "test_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "excess_0x": -0.0515,
+      "excess_1x": -0.104,
+      "excess_2x": -0.1537,
+      "ann_return": -0.0213,
+      "ir": -1.5646,
+      "sharpe": -0.1008,
+      "max_drawdown": null,
+      "turnover": 21.9146,
+      "beta": 0.9348,
+      "boundary_audit": {
+        "physically_truncated_v2_max_date": "2025-12-31",
+        "first_signal_date": "2023-01-13",
+        "first_exec_date": "2023-01-16",
+        "last_signal_date": "2025-12-19",
+        "last_exec_date": "2025-12-22",
+        "last_nav_date": "2025-12-31",
+        "rebalance_count": 76,
+        "purge_gap_respected": true,
+        "zero_future_v2_rows": true
+      }
+    },
+    "countertest_semantics": {
+      "purpose": "direction",
+      "expected_sign": "negative",
+      "observed_mean_ic": 0.00449,
+      "observed_nw_t10": 0.841,
+      "semantic_verdict": "unknown",
+      "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+    },
+    "gates": [
+      {
+        "label": "主项平均秩相关 >= 0.01",
+        "passed": false
+      },
+      {
+        "label": "主项 NW t(10) >= 2.0",
+        "passed": false
+      },
+      {
+        "label": "分期方向一致为正",
+        "passed": false
+      },
+      {
+        "label": "部分控制残差 IC > 0 且 t >= 2",
+        "passed": false
+      },
+      {
+        "label": "完整控制残差 IC > 0 且 t >= 2",
+        "passed": false
+      },
+      {
+        "label": "1x 与 2x 交易成本下超额均为正",
+        "passed": false
+      },
+      {
+        "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+        "passed": false,
+        "legacy_only": true
+      }
+    ],
+    "primary_6_gates_passed": false,
+    "verdict": "rejects",
+    "evaluated_utc": "2026-12-23T13:59:23Z",
+    "receipt_fingerprint": "1ce14e9d97ac720738e3"
+  }
+}

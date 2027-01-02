@@ -1,0 +1,38 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """Liquidity instability: trailing 20d std of daily log changes in dollar volume.
+
+    Higher values = more unstable trading liquidity. Hypothesis: predicts
+    LOWER 5-day forward returns (assigned direction -1).
+    Returns float DataFrame dates x instruments, NaN for gaps, no imputation.
+    """
+    amount = data["amount"]
+
+    # Daily log change in dollar volume; zeros/missing stay NaN (no imputation)
+    log_amt = np.log(amount.where(amount > 0))
+    dlog = log_amt.diff()
+
+    # Trailing 20-day instability of liquidity flow
+    instab = dlog.rolling(20, min_periods=12).std()
+
+    # TEMP incremental-value variant: residualize on vol10 + ret5 (daily ranks)
+    close = data["hfq_close"]
+    ret = close.pct_change(fill_method=None)
+    vol10 = ret.rolling(10, min_periods=6).std()
+    ret5 = close.pct_change(5, fill_method=None)
+    out = instab.copy()
+    for t in instab.index:
+        f, v, r = instab.loc[t], vol10.loc[t], ret5.loc[t]
+        m = f.notna() & v.notna() & r.notna()
+        if m.sum() > 30:
+            R = pd.concat([f[m], v[m], r[m]], axis=1, keys=["f", "v", "r"]).rank()
+            Rz = (R - R.mean()) / R.std()
+            fz = Rz["f"] - Rz["f"].corr(Rz["v"]) * Rz["v"] - Rz["f"].corr(Rz["r"]) * Rz["r"]
+            out.loc[t, m] = fz.values
+        else:
+            out.loc[t, m] = np.nan
+    out = out.where(m if False else out.notna())
+    return out.astype(float)

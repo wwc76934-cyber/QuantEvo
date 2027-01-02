@@ -1,0 +1,25 @@
+import numpy as np
+import pandas as pd
+
+
+def _ma(x, n):
+    return x.rolling(n, min_periods=n).mean()
+
+
+def compute(d):
+    amount = d["amount"].astype("float64")
+    active = (d["in_csi500"] == 1) & (d["tradable"] == 1)
+    # require 60 consecutive finite amount observations ending at t
+    finite = np.isfinite(amount)
+    cnt = finite.rolling(60, min_periods=60).sum()
+    ok = active & (cnt == 60)
+    a = amount.where(ok)
+    ma5 = _ma(a, 5)
+    ma20 = _ma(a, 20)
+    ma60 = _ma(a, 60)
+    sig = np.log(ma20 / ma60)
+    sig = sig.where(np.isfinite(sig) & (ma60 > 0))
+    # common cross-section size gate
+    nvalid = sig.notna().sum(axis=1)
+    sig = sig.where(nvalid >= 40, axis=0)
+    return sig.astype("float64")

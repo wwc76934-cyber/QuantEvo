@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-12-16T04:32:31Z",
+  "factors": [
+    {
+      "factor_id": "FAC-P04C-LIQ-RESID-01",
+      "name": "Residualized Liquidity Instability (orthogonal to vol10 & ret5)",
+      "formula": "CS_ZScore(OLS_Residual(0.5*(CS_ZScore(std_10(log(amount))) + CS_ZScore(std_20(amount)/mean_20(amount))) ~ 1 + CS_ZScore(vol10) + CS_ZScore(ret5)))",
+      "code_path": "experiments/p04c/runs/p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f/factor.py",
+      "code_sha256": "d05a02c64370228b70d5482b80e4c20e688ff9609ee27a52ab9d9a50d8a3ac7c",
+      "data_dependencies": [
+        "hfq_close",
+        "amount"
+      ],
+      "time_boundary": "Daily close t; full rolling windows (10d, 20d), zero imputation; forward label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04C-01",
+      "experimental_result": {
+        "days": 459,
+        "mean_rank_ic": 0.00013,
+        "nw_t10": 0.0147,
+        "p": 0.98825,
+        "annual_ic": {
+          "2022": -0.0207,
+          "2023": 0.0198
+        }
+      },
+      "economic_interpretation": "Designed to isolate pure trading-liquidity instability independent of return volatility and 5-day price moves.",
+      "counter_evidence": "Incremental RankIC is indistinguishable from zero (+0.00013, t=0.0147) and flips sign between 2022 (-0.0207) and 2023 (+0.0198), refuting standalone incremental alpha over vol10/ret5.",
+      "known_risks": [
+        "Missing market-cap / industry / limit-up-down / suspension liquidity-cost fields",
+        "2-year CSI500 member-only panel (2022-2023)"
+      ],
+      "verification_tier": "exploratory_dev_falsified",
+      "follow_up_questions": [
+        "Does raw liquidity instability proxy primarily for volatility (vol10) or firm size?",
+        "Does liquidity instability show conditional value only during market stress or outside CSI500?"
+      ]
+    },
+    {
+      "factor_id": "FAC-P04C-REV5-BASE-01",
+      "name": "5-Day Short-Term Reversal (-ret5) & Regime-Conditional Variants (H1–H4)",
+      "formula": "-(hfq_close_t / hfq_close_{t-5} - 1), masked by tradable > 0; plus variants conditioned on vol, liq_instab, and market-vol gate",
+      "code_path": "experiments/p04c/runs/p04-open-open_cond_rev_dev-open_cond_rev_dev-M1-ffa24a21/factor.py",
+      "code_sha256": "f0c472c29fa137aee71559fd426d07edef0b3413829889fa70f6fc752a8f8365",
+      "data_dependencies": [
+        "hfq_close",
+        "amount",
+        "tradable"
+      ],
+      "time_boundary": "Daily close t; 5-day lookback (and 10d/20d in intermediate variants); all 4 intermediate snapshots verified prefix-clean; label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04C-02",
+      "experimental_result": {
+        "days": 473,
+        "mean_rank_ic": 0.01091,
+        "nw_t10": 0.9031,
+        "p": 0.36647,
+        "annual_ic": {
+          "2022": 0.0256,
+          "2023": -0.0038
+        }
+      },
+      "economic_interpretation": "Tests liquidity-provision reversal of 5-day losers and whether conditioning on stock/market volatility strengthens mean reversion.",
+      "counter_evidence": "Unconditional 5d reversal is statistically insignificant (t=0.90) and vanishes in 2023 (-0.0038); multiplying by stock volatility reverses sign (-0.0209, momentum/continuation in high-vol losers).",
+      "known_risks": [
+        "No transaction cost / turnover adjustment",
+        "High turnover 5-day signal",
+        "2-year CSI500 panel only"
+      ],
+      "verification_tier": "exploratory_dev_negative_retained",
+      "follow_up_questions": [
+        "Why did high-volatility losers continue underperforming (H2 RankIC -0.0209) — distress/momentum effect?",
+        "Does longer-span data (5–10 years) confirm or refute market-volatility-gated reversal (H4)?"
+      ]
+    },
+    {
+      "factor_id": "FAC-P04C-AMIHUD15-01",
+      "name": "15-Day Amihud Illiquidity (Closed-form Validation Benchmark)",
+      "formula": "mean_15(|hfq_close_t / hfq_close_{t-1} - 1| / amount_t) with amount==0 -> NaN, full 15-session window",
+      "code_path": "experiments/p04c/runs/p04-l2-blk0-amihud_val-amihud_val-CAND-13c6c351/factor.py",
+      "code_sha256": "4be637e4d0739d9b53a09535261842659541796e6bc198f5cef1514f5da08d09",
+      "data_dependencies": [
+        "hfq_close",
+        "amount"
+      ],
+      "time_boundary": "Daily close t; full 15-session window; label open(t+6)/open(t+1)-1",
+      "hypothesis_id": "HYP-P04C-03",
+      "experimental_result": {
+        "days": 463,
+        "mean_rank_ic": 0.04874,
+        "oracle_verified": true
+      },
+      "economic_interpretation": "Measures price impact per unit traded value; higher illiquidity demands higher expected return (or proxies for small-cap exposure).",
+      "counter_evidence": "Not yet neutralized for market capitalization, industry, or execution slippage/market impact costs; cannot claim tradable alpha.",
+      "known_risks": [
+        "Strong small-cap/illiquidity crowding",
+        "High real-world execution cost in top illiquidity decile",
+        "No market-cap/industry neutralization fields"
+      ],
+      "verification_tier": "closed_form_dev_validation_only_not_tradable_alpha",
+      "follow_up_questions": [
+        "How much of Amihud15 RankIC survives market-cap and industry neutralization?",
+        "What is net performance after realistic A-share impact costs and limit-up/down constraints?"
+      ]
+    }
+  ]
+}

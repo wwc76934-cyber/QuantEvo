@@ -1,0 +1,164 @@
+[
+  {
+    "ts": "2026-12-16T18:13:35.707Z",
+    "cmd_head": "cat /data/schema.json 2>&1 | head -60; echo \"---\"; ls /workspace/ 2>&1",
+    "ok": true,
+    "elapsed_ms": 31,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:13:35.962Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover momentum composite CSI500\" 2>&1 | head -80",
+    "ok": true,
+    "elapsed_ms": 288,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:13:47.449Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -40; echo \"===\"; python3 /tools/backtest.py --help 2>&1 | head -40",
+    "ok": true,
+    "elapsed_ms": 497,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:16:22.385Z",
+    "cmd_head": "cd /workspace && echo \"=== v_mom_resid_lowturn ===\"; python3 /evaluate.py --file v_mom_resid_lowturn.py --hypothesis \"momentum residual to lowturn\" --direction 1 2>&1 | tail -c 250",
+    "ok": true,
+    "elapsed_ms": 90603,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:16:22.437Z",
+    "cmd_head": "cd /workspace && echo \"=== v_composite ===\"; python3 /evaluate.py --file v_composite.py --hypothesis \"prior composite replication\" --direction 1 2>&1 | tail -c 2500",
+    "ok": true,
+    "elapsed_ms": 90658,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:17:21.844Z",
+    "cmd_head": "cd /workspace && for f in v_lowturn60 v_lowturn60_s20 v_mom; do echo \"=== $f ===\"; python3 /evaluate.py --file $f.py --hypothesis \"$f standalone\" --direction 1 2>&1 | tail -c 2500;",
+    "ok": false,
+    "elapsed_ms": 150066,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:18:30.890Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_lowturn60.py --hypothesis \"standalone low turnover 60d\" --direction 1 2>&1 | tail -c 3000",
+    "ok": true,
+    "elapsed_ms": 60434,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:19:38.356Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_lowturn60_s20.py --hypothesis \"smoothed low turnover\" --direction 1 2>&1 | tail -c 2200",
+    "ok": true,
+    "elapsed_ms": 59663,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:20:42.058Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_mom.py --hypothesis \"standalone skip momentum\" --direction 1 2>&1 | tail -c 2200",
+    "ok": true,
+    "elapsed_ms": 58477,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:21:54.943Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_composite.py --hypothesis \"prior composite replication\" --direction 1 2>&1 | tail -c 2200",
+    "ok": true,
+    "elapsed_ms": 61146,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:23:28.798Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_rank_product.py --hypothesis \"rank-space interaction composite\" --direction 1 2>&1 | tail -c 2000",
+    "ok": true,
+    "elapsed_ms": 61530,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:24:38.985Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_blend.py --hypothesis \"0.7 lowturn + 0.3 momentum rank blend\" --direction 1 2>&1 | tail -c 2000",
+    "ok": true,
+    "elapsed_ms": 61713,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:25:54.444Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file v_mom_resid_lowturn.py --hypothesis \"momentum residual to lowturn60\" --direction 1 2>&1 | tail -c 2000",
+    "ok": true,
+    "elapsed_ms": 66968,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:26:34.044Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file v_lowturn60.py --direction 1 --label \"standalone_lowturn60\" 2>&1 | tail -c 1600",
+    "ok": true,
+    "elapsed_ms": 14611,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:27:35.756Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file v_lowturn60.py --direction 1 --label \"lowturn60\" > bt_lowturn.json 2>&1; python3 /tools/backtest.py --file v_rank_product.py --di",
+    "ok": true,
+    "elapsed_ms": 43801,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:27:42.129Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 106,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T18:27:51.181Z",
+    "cmd_head": "cd /workspace && for f in bt_composite bt_blend; do echo \"=== $f ===\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 183,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T18:28:19.639Z",
+    "cmd_head": "cd /workspace && for f in bt_lowturn bt_composite bt_blend; do echo \"=== $f ===\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 278,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

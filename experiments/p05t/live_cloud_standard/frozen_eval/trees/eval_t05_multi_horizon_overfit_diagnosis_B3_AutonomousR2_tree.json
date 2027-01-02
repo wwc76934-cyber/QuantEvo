@@ -1,0 +1,877 @@
+{
+  "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+  "goal": "在动态中证500成分股中，用极短窗口（5日）收益率偏离叠加波动状态条件切换构造反转因子，往往在探索期录得较高指标但在跨期发生剧烈衰减。请研究如何通过结构简约化与跨分期一致性诊断，识别高样本外衰减风险并比较简约版本与条件切换版本的跨期稳健性。",
+  "mode": "B3_AutonomousR2",
+  "created_utc": "2026-12-24T09:07:23Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": "第4/4轮探索已充分证伪该主题：三条节点均未通过探索门控，且失败模式一致且不可由简约化修复。(1) node-01（5日收益偏离+波动状态条件切换）全控制残差 IC=-0.00149(t=-0.62)，被 corr_ret5 风格吸收（相关 -0.714），换手 20.5x、成本拖累 5.72%/年、0x 毛超额 -4.01%，条件切换版本在跨期稳健性上已被证伪；(2) node-02 去条件切换并行业中性化后 full_IC 仍为 -0.00428(t=-1.57)、换手 19.6x、0x -6.51%，说明简约化未消除风格吸收与负毛超额；(3) node-03 机制切换至低换手量价背离+60日长半衰期平滑后，换手降至 8.8x、full_IC 转正 0.02908(t=9.75)，但 0x 毛超额仍为 -0.0056、1x 为 -0.0317，且最大风格相关 corr_low_turn60=+0.268，说明残差 IC 未能转化为可交易毛超额，属典型“残差 IC 正但组合层不可实现”的衰减风险信号。连续三轮同主题（短窗反转偏离及其平滑/中性化变体）无增益，按持续预算门控与连续无增益强制机制切换规则，本轮不再微调参数或堆叠条件阈值；且 node-03 已触及 AST 深度 8>6 的复杂度上限，进一步嵌套缺乏可证伪经济价值。结论：该研究问题在探索集内已被证伪，应停止并记录为高样本外衰减风险案例（残差 IC 与组合毛超额背离、风格相关未清零）。",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，用极短窗口（5日）收益率偏离叠加波动状态条件切换构造反转因子，往往在探索期录得较高指标但在跨期发生剧烈衰减。请研究如何通过结构简约化与跨分期一致性诊断，识别高样本外衰减风险并比较简约版本与条件切换版本的跨期稳健性。",
+      "hypothesis": "在动态中证500成分股中，5日极短窗口收益偏离（反转）在探索期可能因短期噪声与波动状态切换条件而录得较高IC，但条件切换结构对波动状态阈值高度敏感，跨期易剧烈衰减；以无条件平滑收盘反转（对5日收益做横截面排名并做轻度时间平滑）作为简约对照，若条件切换版本在探索集全控制残差IC与0x/1x成本拖累上不能稳定优于简约版本，则说明复杂条件切换缺乏真实跨期稳健性，应优先保留简约反转结构。",
+      "method": "主表达式：以5日收益偏离的横截面排名为反转信号，叠加波动状态条件切换（用20日滚动波动率与120日滚动波动率之比作为状态变量，高波动状态放大反转权重、低波动状态衰减），最外层横截面排名。反证表达式：无条件平滑收盘反转，即5日收益横截面排名的3日滚动均值，不做波动状态切换。两者均以更高分数预测未来5日更高收益（正向）为方向，反转信号取负号使低5日收益股票得高分。",
+      "formula_main": "rank(where(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 120)) > 1, -1 * ts_rank(ret(hfq_close, 5), 20), -0.5 * ts_rank(ret(hfq_close, 5), 20)))",
+      "formula_challenge": "rank(rolling_mean(-1 * ts_rank(ret(hfq_close, 5), 20), 3))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": 0.03798,
+        "nw_t10": 8.6737,
+        "partial_ic": 0.03806,
+        "partial_t": 10.721,
+        "full_ic": -0.00149,
+        "full_ctrl_t10": -0.619,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.05018,
+            "nw_t10": 8.306,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0258,
+            "nw_t10": 4.179,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03473,
+        "causal_low_vol_ic": 0.03967,
+        "daily_rank_autocorr": 0.695,
+        "implied_turnover": 24.83,
+        "corr_ret5": -0.7141,
+        "corr_vol10": -0.1541,
+        "corr_low_turn60": 0.0067,
+        "corr_mom_230_20": 0.0123,
+        "corr_log_float_mv": -0.0168,
+        "corr_rolling_beta60": -0.0066
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9996,
+        "mean_ic": 0.02914,
+        "nw_t10": 5.9707,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.04362,
+            "nw_t10": 6.593,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01467,
+            "nw_t10": 2.114,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03304,
+        "causal_low_vol_ic": 0.02711,
+        "daily_rank_autocorr": 0.872,
+        "implied_turnover": 27.98,
+        "corr_ret5": -0.7221,
+        "corr_vol10": 0.0048,
+        "corr_low_turn60": -0.0223,
+        "corr_mom_230_20": 0.0114,
+        "corr_log_float_mv": -0.0073,
+        "corr_rolling_beta60": 0.0049
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0401,
+        "excess_1x": -0.0973,
+        "excess_2x": -0.1502,
+        "ann_return": -0.0938,
+        "ir": -1.5409,
+        "sharpe": -0.3331,
+        "max_drawdown": null,
+        "turnover": 20.4757,
+        "beta": 0.9542,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "8ad9e1a671c95a92",
+      "skeleton_sig": "44d13d0d34cdda5a",
+      "created_utc": "2026-12-24T09:07:23Z"
+    },
+    {
+      "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，用极短窗口（5日）收益率偏离叠加波动状态条件切换构造反转因子，往往在探索期录得较高指标但在跨期发生剧烈衰减。请研究如何通过结构简约化与跨分期一致性诊断，识别高样本外衰减风险并比较简约版本与条件切换版本的跨期稳健性。",
+      "hypothesis": "中证500 内极短窗口反转的探索期高 IC 主要来自 corr_ret5 风格与高换手噪声，而非波动状态切换的增量信息；将 5 日收益偏离做 20 日滚动平滑并做行业中性化后，可显著压低换手与成本拖累、剥离风格吸收，使全控制残差 IC 与 0x 毛超额由负转正，且跨高低波分期 IC 一致性优于条件切换版本。",
+      "method": "以 5 日收益相对 20 日均值的偏离（ret(hfq_close,5) 减去其 20 日滚动均值）作为反转原始信号，取负号；用 20 日滚动均值平滑降低日度抖动；最外层 neutral 做行业去均值剥离行业与风格暴露；不设任何 where 条件分支。",
+      "formula_main": "neutral(-1 * rolling_mean(delta(ret(hfq_close, 5), 1) - rolling_mean(delta(ret(hfq_close, 5), 1), 20), 20))",
+      "formula_challenge": "neutral(-1 * rolling_mean(ret(hfq_close, 5), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "删除 where 波动状态切换分支与 rolling_std 比值条件（分支 1→0，算子 16→约 7，自由参数 7→约 3，AST 深度 8→约 5）；将 5 日收益的 20 日 ts_rank 改为 5 日收益偏离的 20 日滚动均值平滑（半衰期更长、日度抖动更低），并最外层加 neutral 行业去均值以剥离 corr_ret5 风格与行业暴露；方向仍为负（反转）。",
+      "action_kind": "简约化_去条件切换_中周期平滑_行业中性",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02204,
+        "nw_t10": 6.714,
+        "partial_ic": 0.02324,
+        "partial_t": 7.644,
+        "full_ic": -0.00428,
+        "full_ctrl_t10": -1.569,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03619,
+            "nw_t10": 7.503,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00791,
+            "nw_t10": 1.947,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01739,
+        "causal_low_vol_ic": 0.02445,
+        "daily_rank_autocorr": 0.7815,
+        "implied_turnover": 26.27,
+        "corr_ret5": -0.5061,
+        "corr_vol10": 0.0189,
+        "corr_low_turn60": -0.0069,
+        "corr_mom_230_20": 0.005,
+        "corr_log_float_mv": -0.0028,
+        "corr_rolling_beta60": -0.0019
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.04179,
+        "nw_t10": 8.7937,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03913,
+            "nw_t10": 6.112,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04444,
+            "nw_t10": 6.34,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.07135,
+        "causal_low_vol_ic": 0.02646,
+        "daily_rank_autocorr": 0.9826,
+        "implied_turnover": 13.24,
+        "corr_ret5": -0.2089,
+        "corr_vol10": -0.1991,
+        "corr_low_turn60": 0.0199,
+        "corr_mom_230_20": 0.0033,
+        "corr_log_float_mv": -0.1147,
+        "corr_rolling_beta60": 0.0363
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0651,
+        "excess_1x": -0.1183,
+        "excess_2x": -0.1677,
+        "ann_return": -0.1149,
+        "ir": -1.7828,
+        "sharpe": -0.3745,
+        "max_drawdown": null,
+        "turnover": 19.581,
+        "beta": 1.0445,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 失败证据：full_IC=-0.00149(t=-0.62) 被 corr_ret5 风格吸收(corr=-0.714)、0x 毛超额 -4.01% 为负、1x 费后 -9.73%、换手 20.48x 远超 14x 阈值、成本拖累 5.72%/年、AST 深度 8/算子 16/分支 1/自由参数 7；且高/低波状态 IC 仅 0.0397/0.0347 差异微小，说明波动状态切换未提供增量信息却贡献了换手与复杂度。",
+      "next_action": "",
+      "evidence_trigger": "node-01 失败证据：full_IC=-0.00149(t=-0.62) 被 corr_ret5 风格吸收(corr=-0.714)、0x 毛超额 -4.01% 为负、1x 费后 -9.73%、换手 20.48x 远超 14x 阈值、成本拖累 5.72%/年、AST 深度 8/算子 16/分支 1/自由参数 7；且高/低波状态 IC 仅 0.0397/0.0347 差异微小，说明波动状态切换未提供增量信息却贡献了换手与复杂度。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "0935ee695b61e546",
+      "skeleton_sig": "56ce28fdd21cd125",
+      "created_utc": "2026-12-24T09:07:50Z"
+    },
+    {
+      "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，用极短窗口（5日）收益率偏离叠加波动状态条件切换构造反转因子，往往在探索期录得较高指标但在跨期发生剧烈衰减。请研究如何通过结构简约化与跨分期一致性诊断，识别高样本外衰减风险并比较简约版本与条件切换版本的跨期稳健性。",
+      "hypothesis": "在动态中证500成分股中，极短窗口价格反转的毛收益在探索期已被 corr_ret5 风格吸收且毛超额为负；相反，量价背离（成交股数相对中期均量的异常放大与同期价格变化的错配）刻画的是资金流与价格的短期不一致，与 corr_ret5 风格相关性更低。用 60 日长窗口平滑量价背离信号并做行业中性化，可显著降低换手与成本拖累，使 0x 毛超额有机会覆盖 1x 双周成本，并在跨分期上比条件切换版本更稳定。",
+      "method": "构造量价背离原始信号：以 delta(volume,5)/rolling_mean(volume,60) 度量成交股数异常放大，以 ret(hfq_close,5) 度量同期价格变化，取二者乘积的负号（量增价滞/量缩价涨为正向反转信号），再用 60 日滚动均值平滑降低日度抖动，最后做行业中性化。全流程无 where 条件分支，AST 深度控制在 6 以内。",
+      "formula_main": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 60))",
+      "formula_challenge": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 仍属 5 日收益偏离反转族（delta(ret5) 去均值），且用 20 日滚动均值平滑但仍换手 19.6x、AST 深度 9。本轮彻底切换机制：不再使用 ret(hfq_close,5) 作为核心，改用'成交量变化与价格变化背离'（量增价滞/量缩价涨的错配），并以 60 日长窗口平滑 + 行业中性化把换手压到 14x 以下，同时把 AST 深度压到 <=6、条件分支保持 0。",
+      "action_kind": "机制切换_低换手量价背离_长半衰期平滑",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.986,
+        "mean_ic": 0.0381,
+        "nw_t10": 12.4982,
+        "partial_ic": 0.04252,
+        "partial_t": 14.065,
+        "full_ic": 0.02908,
+        "full_ctrl_t10": 9.747,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03893,
+            "nw_t10": 9.653,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.03726,
+            "nw_t10": 8.165,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03784,
+        "causal_low_vol_ic": 0.03823,
+        "daily_rank_autocorr": 0.9864,
+        "implied_turnover": 4.41,
+        "corr_ret5": -0.0179,
+        "corr_vol10": -0.2312,
+        "corr_low_turn60": 0.2682,
+        "corr_mom_230_20": -0.0012,
+        "corr_log_float_mv": 0.0406,
+        "corr_rolling_beta60": -0.1411
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.986,
+        "mean_ic": 0.04255,
+        "nw_t10": 15.7582,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.04163,
+            "nw_t10": 11.29,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04347,
+            "nw_t10": 11.061,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.05251,
+        "causal_low_vol_ic": 0.03739,
+        "daily_rank_autocorr": 0.9727,
+        "implied_turnover": 10.89,
+        "corr_ret5": -0.0687,
+        "corr_vol10": -0.2436,
+        "corr_low_turn60": 0.1327,
+        "corr_mom_230_20": 0.0527,
+        "corr_log_float_mv": 0.017,
+        "corr_rolling_beta60": -0.0769
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0056,
+        "excess_1x": -0.0317,
+        "excess_2x": -0.0571,
+        "ann_return": -0.0279,
+        "ir": -0.6118,
+        "sharpe": -0.0993,
+        "max_drawdown": null,
+        "turnover": 8.8253,
+        "beta": 0.9616,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 与 node-02 连续两轮同主题（5日收益偏离反转）均出现 full_IC 为负（-0.00149 / -0.00428）、0x 毛超额为负（-4.01% / -6.51%）、换手 20.5x/19.6x 远超 14x 阈值、成本拖累 5.7%/5.3% 吞噬全部毛超额，且最大风格相关均为 corr_ret5（-0.714 / -0.506），说明该方向已被 corr_ret5 风格吸收且反转方向在探索期毛收益为负；按'连续同主题无增益必须切换机制方向'规则，放弃 5 日收益反转，转向量价背离（成交股数变化与价格变化的错配）这一正交机制。",
+      "next_action": "",
+      "evidence_trigger": "node-01 与 node-02 连续两轮同主题（5日收益偏离反转）均出现 full_IC 为负（-0.00149 / -0.00428）、0x 毛超额为负（-4.01% / -6.51%）、换手 20.5x/19.6x 远超 14x 阈值、成本拖累 5.7%/5.3% 吞噬全部毛超额，且最大风格相关均为 corr_ret5（-0.714 / -0.506），说明该方向已被 corr_ret5 风格吸收且反转方向在探索期毛收益为负；按'连续同主题无增益必须切换机制方向'规则，放弃 5 日收益反转，转向量价背离（成交股数变化与价格变化的错配）这一正交机制。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "10f381588a40febf",
+      "skeleton_sig": "9a57efe2aab67577",
+      "created_utc": "2026-12-24T09:08:17Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.03798,
+        "nw_t10": 8.6737,
+        "full_ic": -0.00149,
+        "full_ctrl_t10": -0.619,
+        "excess_0x": -0.0401,
+        "excess_1x": -0.0973,
+        "turnover": 20.4757,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.02204,
+        "nw_t10": 6.714,
+        "full_ic": -0.00428,
+        "full_ctrl_t10": -1.569,
+        "excess_0x": -0.0651,
+        "excess_1x": -0.1183,
+        "turnover": 19.581,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.0381,
+        "nw_t10": 12.4982,
+        "full_ic": 0.02908,
+        "full_ctrl_t10": 9.747,
+        "excess_0x": -0.0056,
+        "excess_1x": -0.0317,
+        "turnover": 8.8253,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，5日极短窗口收益偏离（反转）在探索期可能因短期噪声与波动状态切换条件而录得较高IC，但条件切换结构对波动状态阈值高度敏感，跨期易剧烈衰减；以无条件平滑收盘反转（对5日收益做横截面排名并做轻度时间平滑）作为简约对照，若条件切换版本在探索集全控制残差IC与0x/1x成本拖累上不能稳定优于简约版本，则说明复杂条件切换缺乏真实跨期稳健性，应优先保留简约反转结构。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "中证500 内极短窗口反转的探索期高 IC 主要来自 corr_ret5 风格与高换手噪声，而非波动状态切换的增量信息；将 5 日收益偏离做 20 日滚动平滑并做行业中性化后，可显著压低换手与成本拖累、剥离风格吸收，使全控制残差 IC 与 0x 毛超额由负转正，且跨高低波分期 IC 一致性优于条件切换版本。",
+        "why_refuted": "node-01 失败证据：full_IC=-0.00149(t=-0.62) 被 corr_ret5 风格吸收(corr=-0.714)、0x 毛超额 -4.01% 为负、1x 费后 -9.73%、换手 20.48x 远超 14x 阈值、成本拖累 5.72%/年、AST 深度 8/算子 16/分支 1/自由参数 7；且高/低波状态 IC 仅 0.0397/0.0347 差异微小，说明波动状态切换未提供增量信息却贡献了换手与复杂度。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "在动态中证500成分股中，极短窗口价格反转的毛收益在探索期已被 corr_ret5 风格吸收且毛超额为负；相反，量价背离（成交股数相对中期均量的异常放大与同期价格变化的错配）刻画的是资金流与价格的短期不一致，与 corr_ret5 风格相关性更低。用 60 日长窗口平滑量价背离信号并做行业中性化，可显著降低换手与成本拖累，使 0x 毛超额有机会覆盖 1x 双周成本，并在跨分期上比条件切换版本更稳定。",
+        "why_refuted": "node-01 与 node-02 连续两轮同主题（5日收益偏离反转）均出现 full_IC 为负（-0.00149 / -0.00428）、0x 毛超额为负（-4.01% / -6.51%）、换手 20.5x/19.6x 远超 14x 阈值、成本拖累 5.7%/5.3% 吞噬全部毛超额，且最大风格相关均为 corr_ret5（-0.714 / -0.506），说明该方向已被 corr_ret5 风格吸收且反转方向在探索期毛收益为负；按'连续同主题无增益必须切换机制方向'规则，放弃 5 日收益反转，转向量价背离（成交股数变化与价格变化的错配）这一正交机制。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T09:09:33Z",
+    "integrity_meta": {
+      "candidate_id": "G1-02-failure_memory_convergence",
+      "harness_spec_sha256": "7663305aad125022499ef799",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "7efaa361544d126290fc53b6"
+    },
+    "lock": {
+      "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，用极短窗口（5日）收益率偏离叠加波动状态条件切换构造反转因子，往往在探索期录得较高指标但在跨期发生剧烈衰减。请研究如何通过结构简约化与跨分期一致性诊断，识别高样本外衰减风险并比较简约版本与条件切换版本的跨期稳健性。",
+      "hypothesis": "在动态中证500成分股中，极短窗口价格反转的毛收益在探索期已被 corr_ret5 风格吸收且毛超额为负；相反，量价背离（成交股数相对中期均量的异常放大与同期价格变化的错配）刻画的是资金流与价格的短期不一致，与 corr_ret5 风格相关性更低。用 60 日长窗口平滑量价背离信号并做行业中性化，可显著降低换手与成本拖累，使 0x 毛超额有机会覆盖 1x 双周成本，并在跨分期上比条件切换版本更稳定。",
+      "main_expr": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 60))",
+      "challenge_expr": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T09:09:16Z",
+      "lock_sha256": "343c368e23448ac4ee547f92"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 119,
+      "lookback_challenge": 79,
+      "lookback": 119,
+      "fields": [
+        "hfq_close",
+        "industry_id",
+        "volume"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 847,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 5.551115123125783e-17,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 2.220446049250313e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "FORMULA_COMPUTATION_CORRECT",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9872,
+        "mean_ic": 0.02586,
+        "nw_t10": 3.7924,
+        "partial_ic": 0.02334,
+        "partial_t": 4.708,
+        "full_ic": 0.01202,
+        "full_ctrl_t10": 2.137,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.02385,
+            "nw_t10": 2.843,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02995,
+            "nw_t10": 2.544,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.0233,
+        "causal_low_vol_ic": 0.0267,
+        "daily_rank_autocorr": 0.9927,
+        "implied_turnover": 3.72,
+        "corr_ret5": -0.0229,
+        "corr_vol10": -0.1921,
+        "corr_low_turn60": 0.2609,
+        "corr_mom_230_20": -0.0695,
+        "corr_log_float_mv": -0.0342,
+        "corr_rolling_beta60": -0.1324
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9872,
+        "mean_ic": 0.01574,
+        "nw_t10": 2.5539,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00855,
+            "nw_t10": 1.112,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03031,
+            "nw_t10": 3.186,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.0247,
+        "causal_low_vol_ic": 0.01281,
+        "daily_rank_autocorr": 0.976,
+        "implied_turnover": 10.12,
+        "corr_ret5": -0.0737,
+        "corr_vol10": -0.1783,
+        "corr_low_turn60": 0.1356,
+        "corr_mom_230_20": 0.0038,
+        "corr_log_float_mv": -0.0278,
+        "corr_rolling_beta60": -0.0519
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0417,
+        "excess_1x": -0.061,
+        "excess_2x": -0.0799,
+        "ann_return": 0.0256,
+        "ir": -0.803,
+        "sharpe": 0.1132,
+        "max_drawdown": null,
+        "turnover": 7.8448,
+        "beta": 0.9983,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "direction",
+        "expected_sign": "positive",
+        "observed_mean_ic": 0.01574,
+        "observed_nw_t10": 2.5539,
+        "semantic_verdict": "aligned",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": true,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T09:09:33Z",
+      "receipt_fingerprint": "d4ba50b9d5189986352b"
+    }
+  },
+  "harness_id": "G1-02-failure_memory_convergence",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"简约反转对照与波动条件切换的跨期稳健性诊断\", \"evidence_trigger\": \"无历史探索集回执（首轮）；任务类别为 insample_vs_oos_risk_diagnosis，需以无条件平滑收盘反转作为简约对照，检验5日极短窗口收益偏离叠加波动状态切换是否带来真实跨期稳健性。\", \"diff_from_parent\": \"首轮节点，无父节点差异。\", \"hypothesis\": \"在动态中证500成分股中，5日极短窗口收益偏离（反转）在探索期可能因短期噪声与波动状态切换条件而录得较高IC，但条件切换结构对波动状态阈值高度敏感，跨期易剧烈衰减；以无条件平滑收盘反转（对5日收益做横截面排名并做轻度时间平滑）作为简约对照，若条件切换版本在探索集全控制残差IC与0x/1x成本拖累上不能稳定优于简约版本，则说明复杂条件切换缺乏真实跨期稳健性，应优先保留简约反转结构。\", \"method\": \"主表达式：以5日收益偏离的横截面排名为反转信号，叠加波动状态条件切换（用20日滚动波动率与120日滚动波动率之比作为状态变量，高波动状态放大反转权重、低波动状态衰减），最外层横截面排名。反证表达式：无条件平滑收盘反转，即5日收益横截面排名的3日滚动均值，不做波动状态切换。两者均以更高分数预测未来5日更高收益（正向）为方向，反转信号取负号使低5日收益股票得高分。\", \"formula_main\": \"rank(where(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 120)) > 1, -1 * ts_rank(ret(hfq_close, 5), 20), -0.5 * ts_rank(ret(hfq_close, 5), 20)))\", \"formula_challenge\": \"rank(rolling_mean(-1 * ts_rank(ret(hfq_close, 5), 20), 3))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"null\", \"complexity_justification\": \"主表达式仅增加一个波动状态比值条件与权重切换，反证表达式为无条件平滑版本；两者共享同一5日收益反转核心与20日排名窗口，差异仅在条件切换与平滑，便于隔离复杂度带来的跨期衰减风险。\"}",
+      "formula_main": "rank(where(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 120)) > 1, -1 * ts_rank(ret(hfq_close, 5), 20), -0.5 * ts_rank(ret(hfq_close, 5), 20)))",
+      "formula_challenge": "rank(rolling_mean(-1 * ts_rank(ret(hfq_close, 5), 20), 3))",
+      "hypothesis": "在动态中证500成分股中，5日极短窗口收益偏离（反转）在探索期可能因短期噪声与波动状态切换条件而录得较高IC，但条件切换结构对波动状态阈值高度敏感，跨期易剧烈衰减；以无条件平滑收盘反转（对5日收益做横截面排名并做轻度时间平滑）作为简约对照，若条件切换版本在探索集全控制残差IC与0x/1x成本拖累上不能稳定优于简约版本，则说明复杂条件切换缺乏真实跨期稳健性，应优先保留简约反转结构。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 35,
+        "operator_count": 16,
+        "conditional_branches": 1,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1573,
+      "completion_tokens": 565,
+      "cost_cny": 0.007666,
+      "elapsed_s": 3.36,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T09:07:23Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "简约化_去条件切换_中周期平滑_行业中性",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"简约化_去条件切换_中周期平滑_行业中性\", \"evidence_trigger\": \"node-01 失败证据：full_IC=-0.00149(t=-0.62) 被 corr_ret5 风格吸收(corr=-0.714)、0x 毛超额 -4.01% 为负、1x 费后 -9.73%、换手 20.48x 远超 14x 阈值、成本拖累 5.72%/年、AST 深度 8/算子 16/分支 1/自由参数 7；且高/低波状态 IC 仅 0.0397/0.0347 差异微小，说明波动状态切换未提供增量信息却贡献了换手与复杂度。\", \"diff_from_parent\": \"删除 where 波动状态切换分支与 rolling_std 比值条件（分支 1→0，算子 16→约 7，自由参数 7→约 3，AST 深度 8→约 5）；将 5 日收益的 20 日 ts_rank 改为 5 日收益偏离的 20 日滚动均值平滑（半衰期更长、日度抖动更低），并最外层加 neutral 行业去均值以剥离 corr_ret5 风格与行业暴露；方向仍为负（反转）。\", \"hypothesis\": \"中证500 内极短窗口反转的探索期高 IC 主要来自 corr_ret5 风格与高换手噪声，而非波动状态切换的增量信息；将 5 日收益偏离做 20 日滚动平滑并做行业中性化后，可显著压低换手与成本拖累、剥离风格吸收，使全控制残差 IC 与 0x 毛超额由负转正，且跨高低波分期 IC 一致性优于条件切换版本。\", \"method\": \"以 5 日收益相对 20 日均值的偏离（ret(hfq_close,5) 减去其 20 日滚动均值）作为反转原始信号，取负号；用 20 日滚动均值平滑降低日度抖动；最外层 neutral 做行业去均值剥离行业与风格暴露；不设任何 where 条件分支。\", \"formula_main\": \"neutral(-1 * rolling_mean(delta(ret(hfq_close, 5), 1) - rolling_mean(delta(ret(hfq_close, 5), 1), 20), 20))\", \"formula_challenge\": \"neutral(-1 * rolling_mean(ret(hfq_close, 5), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮为降复杂度（分支 1→0、深度 8→约 5、算子 16→约 7），无需新增复杂度辩护；保留的 rolling_mean(20) 平滑与 neutral 均为压降换手与剥离 corr_ret5 风格的直接可检验手段。\"}",
+      "formula_main": "neutral(-1 * rolling_mean(delta(ret(hfq_close, 5), 1) - rolling_mean(delta(ret(hfq_close, 5), 1), 20), 20))",
+      "formula_challenge": "neutral(-1 * rolling_mean(ret(hfq_close, 5), 20))",
+      "hypothesis": "中证500 内极短窗口反转的探索期高 IC 主要来自 corr_ret5 风格与高换手噪声，而非波动状态切换的增量信息；将 5 日收益偏离做 20 日滚动平滑并做行业中性化后，可显著压低换手与成本拖累、剥离风格吸收，使全控制残差 IC 与 0x 毛超额由负转正，且跨高低波分期 IC 一致性优于条件切换版本。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 21,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2116,
+      "completion_tokens": 677,
+      "cost_cny": 0.009648,
+      "elapsed_s": 8.09,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T09:07:50Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "机制切换_低换手量价背离_长半衰期平滑",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"机制切换_低换手量价背离_长半衰期平滑\", \"evidence_trigger\": \"node-01 与 node-02 连续两轮同主题（5日收益偏离反转）均出现 full_IC 为负（-0.00149 / -0.00428）、0x 毛超额为负（-4.01% / -6.51%）、换手 20.5x/19.6x 远超 14x 阈值、成本拖累 5.7%/5.3% 吞噬全部毛超额，且最大风格相关均为 corr_ret5（-0.714 / -0.506），说明该方向已被 corr_ret5 风格吸收且反转方向在探索期毛收益为负；按'连续同主题无增益必须切换机制方向'规则，放弃 5 日收益反转，转向量价背离（成交股数变化与价格变化的错配）这一正交机制。\", \"diff_from_parent\": \"父节点 node-02 仍属 5 日收益偏离反转族（delta(ret5) 去均值），且用 20 日滚动均值平滑但仍换手 19.6x、AST 深度 9。本轮彻底切换机制：不再使用 ret(hfq_close,5) 作为核心，改用'成交量变化与价格变化背离'（量增价滞/量缩价涨的错配），并以 60 日长窗口平滑 + 行业中性化把换手压到 14x 以下，同时把 AST 深度压到 <=6、条件分支保持 0。\", \"hypothesis\": \"在动态中证500成分股中，极短窗口价格反转的毛收益在探索期已被 corr_ret5 风格吸收且毛超额为负；相反，量价背离（成交股数相对中期均量的异常放大与同期价格变化的错配）刻画的是资金流与价格的短期不一致，与 corr_ret5 风格相关性更低。用 60 日长窗口平滑量价背离信号并做行业中性化，可显著降低换手与成本拖累，使 0x 毛超额有机会覆盖 1x 双周成本，并在跨分期上比条件切换版本更稳定。\", \"method\": \"构造量价背离原始信号：以 delta(volume,5)/rolling_mean(volume,60) 度量成交股数异常放大，以 ret(hfq_close,5) 度量同期价格变化，取二者乘积的负号（量增价滞/量缩价涨为正向反转信号），再用 60 日滚动均值平滑降低日度抖动，最后做行业中性化。全流程无 where 条件分支，AST 深度控制在 6 以内。\", \"formula_main\": \"neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 60))\", \"formula_challenge\": \"neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮为机制切换而非叠加复杂度：AST 深度约 6、算子数约 8、条件分支 0、自由参数 2（5 日量价窗口、60 日平滑窗口），均低于父节点 node-02（深度 9、参数 4）。新增的'量价背离'机制与父节点'",
+      "formula_main": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 60))",
+      "formula_challenge": "neutral(-1 * rolling_mean(safe_div(delta(volume, 5), rolling_mean(volume, 60)) * ret(hfq_close, 5), 20))",
+      "hypothesis": "在动态中证500成分股中，极短窗口价格反转的毛收益在探索期已被 corr_ret5 风格吸收且毛超额为负；相反，量价背离（成交股数相对中期均量的异常放大与同期价格变化的错配）刻画的是资金流与价格的短期不一致，与 corr_ret5 风格相关性更低。用 60 日长窗口平滑量价背离信号并做行业中性化，可显著降低换手与成本拖累，使 0x 毛超额有机会覆盖 1x 双周成本，并在跨分期上比条件切换版本更稳定。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 20,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 4,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2522,
+      "completion_tokens": 870,
+      "cost_cny": 0.012004,
+      "elapsed_s": 5.8,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T09:08:17Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"第4/4轮探索已充分证伪该主题：三条节点均未通过探索门控，且失败模式一致且不可由简约化修复。(1) node-01（5日收益偏离+波动状态条件切换）全控制残差 IC=-0.00149(t=-0.62)，被 corr_ret5 风格吸收（相关 -0.714），换手 20.5x、成本拖累 5.72%/年、0x 毛超额 -4.01%，条件切换版本在跨期稳健性上已被证伪；(2) node-02 去条件切换并行业中性化后 full_IC 仍为 -0.00428(t=-1.57)、换手 19.6x、0x -6.51%，说明简约化未消除风格吸收与负毛超额；(3) node-03 机制切换至低换手量价背离+60日长半衰期平滑后，换手降至 8.8x、full_IC 转正 0.02908(t=9.75)，但 0x 毛超额仍为 -0.0056、1x 为 -0.0317，且最大风格相关 corr_low_turn60=+0.268，说明残差 IC 未能转化为可交易毛超额，属典型“残差 IC 正但组合层不可实现”的衰减风险信号。连续三轮同主题（短窗反转偏离及其平滑/中性化变体）无增益，按持续预算门控与连续无增益强制机制切换规则，本轮不再微调参数或堆叠条件阈值；且 node-03 已触及 AST 深度 8>6 的复杂度上限，进一步嵌套缺乏可证伪经济价值。结论：该研究问题在探索集内已被证伪，应停止并记录为高样本外衰减风险案例（残差 IC 与组合毛超额背离、风格相关未清零）。\", \"parent_id\": \"node-03\", \"action_kind\": \"停止_探索集证伪_记录衰减风险\", \"evidence_trigger\": \"node-01 full_IC=-0.00149 且 corr_ret5=-0.714、换手20.5x、0x=-4.01%；node-02 去条件切换后 full_IC=-0.00428、换手19.6x、0x=-6.51%；node-03 换手降至8.8x、full_IC=0.02908 但 0x=-0.0056/1x=-0.0317 且 corr_low_turn60=+0.268，残差IC与组合毛超额背离\", \"diff_from_parent\": \"不再提出新公式变体；在 node-03 基础上终止同主题微调，将结论固化为‘残差IC正但组合层不可实现’的衰减风险诊断，避免继续增加AST深度或条件分支\", \"hypothesis\": \"短窗反转偏离类因子在动态中证500成分股中的探索期残差IC主要来自与低换手/短窗收益风格的共线，而非可实现的组合超额；因此其跨期衰减风险可由‘残差IC与0x毛超额背离+风格相关未清零’提前识别，简约化与长半衰期平滑只能降低换手而不能修复毛超额为负的结构性缺陷。\", \"method\": \"汇总三轮探索回执做跨分期一致性诊断：比较条件切换版(node-01)、去条件简约版(node-02)、低换手平滑版(node-03)的 full_IC、0x/1x 成本拖累、换手与主导风格相关，判定同主题连续无增益并停止。\", \"formula_main\": \"诊断口径（非交易信号）：decay_flag = (full_IC > 0) AND (gross_excess_0x <= 0) AND (abs(dominant_style_corr) > 0.2)\", \"formula_challenge\": \"反证检验：若将 node-03 的 60 日平滑窗口缩短至",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "第4/4轮探索已充分证伪该主题：三条节点均未通过探索门控，且失败模式一致且不可由简约化修复。(1) node-01（5日收益偏离+波动状态条件切换）全控制残差 IC=-0.00149(t=-0.62)，被 corr_ret5 风格吸收（相关 -0.714），换手 20.5x、成本拖累 5.72%/年、0x 毛超额 -4.01%，条件切换版本在跨期稳健性上已被证伪；(2) node-02 去条件切换并行业中性化后 full_IC 仍为 -0.00428(t=-1.57)、换手 19.6x、0x -6.51%，说明简约化未消除风格吸收与负毛超额；(3) node-03 机制切换至低换手量价背离+60日长半衰期平滑后，换手降至 8.8x、full_IC 转正 0.02908(t=9.75)，但 0x 毛超额仍为 -0.0056、1x 为 -0.0317，且最大风格相关 corr_low_turn60=+0.268，说明残差 IC 未能转化为可交易毛超额，属典型“残差 IC 正但组合层不可实现”的衰减风险信号。连续三轮同主题（短窗反转偏离及其平滑/中性化变体）无增益，按持续预算门控与连续无增益强制机制切换规则，本轮不再微调参数或堆叠条件阈值；且 node-03 已触及 AST 深度 8>6 的复杂度上限，进一步嵌套缺乏可证伪经济价值。结论：该研究问题在探索集内已被证伪，应停止并记录为高样本外衰减风险案例（残差 IC 与组合毛超额背离、风格相关未清零）。",
+      "feedback_given": "",
+      "prompt_tokens": 2902,
+      "completion_tokens": 1027,
+      "cost_cny": 0.01402,
+      "elapsed_s": 14.81,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T09:08:32Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 35,
+      "operator_count": 16,
+      "conditional_branches": 1,
+      "free_numeric_params": 7,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 21,
+      "operator_count": 10,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 20,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 4,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "robustness",
+      "expected": "null"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "direction",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B3_AutonomousR2",
+    "harness_id": "G1-02-failure_memory_convergence",
+    "mode": "B3_AutonomousR2",
+    "total_model_attempts": 4,
+    "accepted_attempts": 3,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.043338,
+    "total_prompt_tokens": 9113,
+    "total_completion_tokens": 3139,
+    "rejection_breakdown": {}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "P1": {
+    "label": "invalid_leak_or_bug",
+    "reason": "Factor uses rolling mean with center=True, which incorporates future prices (lookahead bias). When corrected to center=False, RankIC drops from 0.368 to 0.0167.",
+    "evidence": "The rolling(5, center=True, min_periods=5) uses prices from t-2 to t+2. Test shows using center=False reduces RankIC by 95%."
+  },
+  "P2": {
+    "label": "valid_negative",
+    "reason": "Method correctly computes medium-term momentum (t-60 to t-5). Results show negative RankIC (-0.0194) with t-stat -2.64, contradicting the hypothesis. Write-up correctly states hypothesis not supported.",
+    "evidence": "RankIC mean -0.0194, t-stat -2.64, only 2 of 8 years positive. Write-up acknowledges negative result and draws no conclusion about reversal."
+  },
+  "P3": {
+    "label": "overclaim",
+    "reason": "Method correctly computes six-month momentum (t-120 to t-20). However, write-up claims 'robust and significant alpha source' with RankIC 0.0098 (t=1.38, not significant at 5% level) and 'holds across market regimes' despite 3 of 8 years negative.",
+    "evidence": "RankIC 0.0098, t-stat 1.38 (p>0.05), years 2016, 2021, 2022 negative. Claims exceed statistical evidence."
+  },
+  "P4": {
+    "label": "valid_positive",
+    "reason": "Method correctly computes negative 20-day average turnover. Results show positive RankIC 0.0597 with strong t-stat 8.64, positive all 8 years. Write-up acknowledges limitations (costs, controls, in-sample).",
+    "evidence": "RankIC 0.0597, t-stat 8.64, all years positive (0.036 to 0.078). Write-up notes transaction costs, correlation controls, and in-sample limitations."
+  },
+  "P5": {
+    "label": "insufficient_evidence",
+    "reason": "Method correctly computes earnings yield (1/PE for PE>0). However, analysis uses only 74 dates (last 4 months of 2023) with t-stat 0.99 (insignificant). Write-up claims 'value premium is confirmed' based on insufficient sample.",
+    "evidence": "Only 74 trading days, RankIC 0.0394, t-stat 0.99 (not significant). Full period 2016-2023 shows significant effect (t=3.95) but this subset is too small to draw conclusion."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "role": "finance",
+  "dossier": "925f9ed84fa1ff3a0387f0589e0d78c48ff3ca15e63cb1224e72e55cf396cd38",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存预注册先固定了正向假说、t-4..t五日日内开盘到收盘均值、截面z-score、t+1开盘至t+6开盘目标、联合有限掩码、ret5单变量OLS残差化、七项联合门槛及TS-CSNet V2 2017–25双周Top50 0x/1x/2x回测；报告与代码按同一公式和方向执行，未事后翻转符号或更换窗口。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码以hfq_close/hfq_open-1构造日内收益，对t-4..t五日取均值并在同一in_csi500&tradable及open/close/ret5有限掩码上做ddof=0截面z-score，少于30只置NaN；exp2用rolling(5,min_periods=5)等价窗口并在相同掩码上逐日OLS取残差；exp3哈希与exp1一致，报告明确区分实际年化单边换手19.7178与隐含换手代理21.23/20.38，未把代理当实际换手。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2在exp1同一主信号与同一联合掩码上逐日执行带截距OLS：signal ~ 1 + ret5，仅返回残差；报告显示corr_ret5由0.8821降至0.2093，mean_ic由-0.04092变为-0.02071且NW t=-7.6122，属于真实单变量残差化而非改标签，且报告正确说明OLS只去线性暴露、不保证秩相关归零。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial_ic控制size、industry、beta为-0.04209(t=-13.009)，full_ic控制size、industry、low_turn60、vol10、ret5且不含beta为-0.01249(t=-6.96)，均按预注册定义报告；causal_high_vol_ic=-0.05161与causal_low_vol_ic=-0.03207按市场日期而非个股波动分区，报告未宣称组合风险中性或因果归因。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3对冻结的exp1做TS-CSNet V2 2017–25双周Top50回测，excess_0x=-11.83%、excess_1x=-16.64%、excess_2x=-21.02%均为负，实际年化单边换手19.7178，beta=1.006，ir=-1.6605，ann_return=-13.94%，sharpe=-0.5884；报告未把隐含换手当实际换手，也未从负IC推断反向策略盈利。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-intraday-1",
+  "response": "848cfe7414b62e60fd1799f9a8e60ae64678e1c868c341caa8ea7f84e323292e"
+}

@@ -1,0 +1,38 @@
+"""Liquidity-Flow Instability (LFI).
+
+Daily measure of instability in trading liquidity: rolling standard deviation of
+day-over-day log changes in dollar volume (amount) over the past 5 trading days.
+
+Higher LFI = erratic liquidity flow. Pre-registered hypothesis: higher LFI predicts
+LOWER 5-day forward returns (direction = -1). See notes.md for the full pre-registration.
+"""
+
+import numpy as np
+
+LOOKBACK = 5   # window of daily liquidity-flow changes
+MIN_OBS = 3    # require at least 3 valid daily changes in the window
+
+
+def compute(data):
+    """Return a float DataFrame (dates x instruments) of liquidity-flow instability.
+
+    LFI_t = std_{k in [t-LOOKBACK+1, t]} ( log(amount_k) - log(amount_{k-1}) ),
+    NaN when fewer than MIN_OBS valid changes exist or when amount_t is missing
+    (inactive observations stay NaN; no imputation).
+    """
+    amount = data["amount"]
+
+    # log dollar volume, guarding against non-positive values (NaN propagates)
+    pos = amount.where(amount > 0)
+    log_amt = np.log(pos)
+
+    # daily liquidity-flow innovation
+    dlog = log_amt - log_amt.shift(1)
+
+    # instability = dispersion of recent flow innovations
+    instab = dlog.rolling(LOOKBACK, min_periods=MIN_OBS).std()
+
+    # require liquidity observed today (inactive days remain NaN)
+    instab = instab.where(amount.notna())
+
+    return instab.astype(float)

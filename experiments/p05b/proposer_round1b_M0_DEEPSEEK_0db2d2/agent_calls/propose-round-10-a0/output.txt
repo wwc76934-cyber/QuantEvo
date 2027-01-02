@@ -1,0 +1,17 @@
+{
+  "final": {
+    "candidate_id": "surgical-delivery-guard-p05b",
+    "title": "Surgical Runtime Delivery Guard (P05‑B)",
+    "target_failure_mode": "missing_core_deliverables & egress_blocked:malformed_receipt_json",
+    "source_evidence": ["p05b-round1-f1-cc2573e3", "p05b-s3-r0-diag-rsi_dev_strat_attrib-R0-r3fce9894", "real_lowturn_mom_16y (28133edd)"],
+    "mechanism_hypothesis": "Runtime interception of head/tail truncation on receipt JSON files + proactive warning when wall-clock ≥65% budget and core deliverables are missing prevents both malformed-receipt gateway denials and timeout-induced delivery loss.",
+    "trials_semantics_note": "Evaluation Count = valid archived experiments (statistics.days>0); Unique Signal Count = distinct factor implementations (sha256); Research Selection Count = agent’s iterative hypothesis choices. The harness syncs `trials` automatically; the guard does not alter these semantics.",
+    "difference_from_prior_rounds": "Round 1A added 20.6 KB of unused checklists/scripts causing regression. This candidate adds only 2 runtime lines in TypeScript (block truncation, warn on late missing deliverables) and zero prompt bloat, staying under strict size limits.",
+    "expected_metrics": ["quality_index (delivery completion)", "valid runs fraction", "wall‑clock efficiency", "gateway denials count"],
+    "potential_side_effects": ["Minimal overhead (<0.1% extra tokens). Blocking head/tail on receipt files may break legitimate inspection; error message suggests safe alternatives (cat, python -m json.tool). Warning could distract if triggered prematurely."],
+    "dependencies": ["extensions/qe-harness-p05b.ts"],
+    "required_validation_tasks": ["closed‑form: rsi_dev_regime_cond (malformed‑receipt regression)", "open‑ended: real_lowturn_mom_16y (timeout delivery loss)", "real_val_qual_cond_16y (single‑variant backtest)"],
+    "rejection_and_rollback_conditions": "If AB/BA test shows quality_index regression >0.05 vs R0 or token cost >1.05×, reject and revert to pure R0 harness.",
+    "estimated_experiment_cost_cny": 1.0
+  }
+}

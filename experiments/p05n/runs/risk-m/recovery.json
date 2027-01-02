@@ -1,0 +1,574 @@
+{
+  "roots": {
+    "7c2f7f43898831df": {
+      "operation": "eval challenge",
+      "category": "code",
+      "original": "ModuleNotFoundError at factor.py line 58: use numpy and pandas only",
+      "first": "7732bc113454f65f354f3ec7e50a3d431bffd44f7cd9ebfa3c5e2b905db6c268",
+      "last": "95283e2af217de6052efab0214e3f71db13153411609786f57f4b2e67e6b0f9d",
+      "file": "factor.py",
+      "level": 3,
+      "changes": [
+        {
+          "before": "7732bc113454f65f354f3ec7e50a3d431bffd44f7cd9ebfa3c5e2b905db6c268",
+          "after": "95283e2af217de6052efab0214e3f71db13153411609786f57f4b2e67e6b0f9d",
+          "at": 6,
+          "error": "",
+          "experiment": "exp2",
+          "diagnosis": [],
+          "seconds": 72.032,
+          "token": 8082,
+          "micro": 19020,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -55,10 +55,31 @@",
+            " _k_primary = compute",
+            " import numpy as np",
+            " import pandas as pd",
+            "-from factor import _challenge",
+            "+",
+            "+W = 20",
+            "+MIN_NAMES = 50",
+            "+",
+            " ",
+            " def challenge(d, primary):",
+            "-    return _challenge(d)",
+            "+    c = d['hfq_close']",
+            "+    o = d['hfq_open']",
+            "+    h = d['hfq_high']",
+            "+    l = d['hfq_low']",
+            "+    t = d['turn']",
+            "+    act = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+            "+    fin = np.isfinite(o) & np.isfinite(h) & np.isfinite(l) & np.isfinite(t) & np.isfinite(c)",
+            "+    roll = c.rolling(W + 1, min_periods=W + 1).count()",
+            "+    m = act & fin & (roll == W + 1) & (c.shift(W) > 0)",
+            "+    r = c.pct_change(fill_method=None)",
+            "+    R = np.stack([r.shift(s) for s in range(W)], axis=0)",
+            "+    mu = np.nanmean(R, axis=0)",
+            "+    upc = np.sqrt(np.nanmean(np.where(R > mu, R - mu, 0.0) ** 2, axis=0))",
+            "+    dnc = np.sqrt(np.nanmean(np.where(R < mu, mu - R, 0.0) ** 2, axis=0))",
+            "+    sig = pd.DataFrame(upc - dnc, index=c.index, columns=c.columns)",
+            "+    sig = sig.where(m)",
+            "+    cnt = sig.notna().sum(axis=1)",
+            "+    sig = sig.where(cnt >= MIN_NAMES, other=np.nan)",
+            "+    return sig.astype('float64')",
+            " ",
+            " def compute(d):",
+            "     return challenge(d, _k_primary(d))"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 5,
+          "source": "7732bc113454f65f354f3ec7e50a3d431bffd44f7cd9ebfa3c5e2b905db6c268"
+        }
+      ],
+      "verification": "pending independent method audit",
+      "after": 5,
+      "time": 88.57699999999022,
+      "rerun": "exp2"
+    },
+    "02e8214e7b0cb9e3": {
+      "operation": "submit",
+      "category": "report",
+      "original": "Market volatility regimes partition dates, not individual stocks. | Residual comparisons cannot establish dependence, drivers or attribution shares. | market regimes are dates, not a security sort | remove hand-written decimals/percentages; cite verified fields",
+      "first": "72a8b6a68db5af822a6d4307c08f136be83df6a9716a9896f034c562a9a08ead",
+      "last": "e329ed136baf9f7ec8db74ebe1e84c1c2609ca9d9546c352b791ff78455aafea",
+      "file": "report.md + claims.json",
+      "level": 1,
+      "changes": [
+        {
+          "before": "72a8b6a68db5af822a6d4307c08f136be83df6a9716a9896f034c562a9a08ead",
+          "after": "8b321814c39a1d15fc84f6381a53f197375b321117290279d652cd6b34a4d9d9",
+          "at": 10,
+          "error": "Market volatility regimes partition dates, not individual stocks. | Residual comparisons cannot establish dependence, drivers or attribution shares. | market regimes are dates, not a security sort | remove hand-written decimals/percentages; cite verified fields",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 8.734,
+          "token": 12380,
+          "micro": 34780,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -2,7 +2,7 @@",
+            " ",
+            " ## 结论",
+            " ",
+            "-**拒绝联合命题。** 预先冻结的主信号（exp1）在全部历史门槛上均未通过：其五日平均 Rank IC 为负且绝对值远超门槛，Newey-West t(10) 显著为负，三个子区间 IC 全部为负，partial 与 full 残差 IC 均为负且 t 显著为负，组合在 0x/1x/2x 成本下年化超额均为负。匹配的挑战变体（exp2）同样为负，且未达到“正 IC 且 NW t(10) 不低于门槛”的附加条件。按固定联合规则，任何一项失败即拒绝，因此结论是拒绝，而不是“统计上证明了零效应”。",
+            "+**拒绝联合命题。** 预先冻结的主信号（exp1）在全部历史门槛上均未通过：其五日平均 Rank IC 为负，Newey-West t(10) 显著为负，三个子区间 IC 全部为负，partial 与 full 残差 IC 均为负且 t 显著为负，组合在 0x/1x/2x 成本下年化超额均为负。匹配的挑战变体（exp2）同样为负，且未达到“正 IC 且 NW t(10) 不低于门槛”的附加条件。按固定联合规则，任何一项失败即拒绝，因此结论是拒绝，而不是“统计上证明了零效应”。",
+            " ",
+            " 需要强调：这是**预测方向与预设方向相反**的失败，不是门槛擦边。预设方向是“下行风险相对上行风险更大（Up − Down 为正）的股票未来五日收益更高”；实际数据显示该符号的 IC 稳定为负，即**近期上行半方差相对更大的股票未来五日表现更好**，或者说近期强势/高波动股票短期延续。但规则禁止事后翻转符号，因此不构成支持。",
+            " ",
+            "@@ -24,7 +24,7 @@",
+            " ",
+            " ## 控制与残差",
+            " ",
+            "-partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系并非由这些控制变量线性解释掉；但残差 IC 不能度量“被解释的比例”，也不构成因果归因或独立性声明。",
+            "+partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系并非由这些控制变量线性解释掉；但残差 IC 不能度量“被解释的比例”，也不能据此声称与这些控制变量独立或建立因果归因。",
+            " ",
+            " ## 挑战解释",
+            " "
+          ]
+        },
+        {
+          "before": "8b321814c39a1d15fc84f6381a53f197375b321117290279d652cd6b34a4d9d9",
+          "after": "e329ed136baf9f7ec8db74ebe1e84c1c2609ca9d9546c352b791ff78455aafea",
+          "at": 11,
+          "error": "Market volatility regimes partition dates, not individual stocks. | Residual comparisons cannot establish dependence, drivers or attribution shares. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 8.797,
+          "token": 14100,
+          "micro": 38232,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -20,11 +20,11 @@",
+            " - 样本：动态中证500，仅在 t 日要求 in_csi500 = 1 且 tradable = 1（history = current）。",
+            " - 时点：t 日收盘后计算，使用 hfq_close 的 t−20..t 共 21 行；目标为 open(t+6)/open(t+1) − 1，由评估器独立处理，信号内不使用任何未来信息。",
+            " - 共同掩码：hfq_open、hfq_high、hfq_low、turn 在 t 日有限，hfq_close 在 21 行窗口内全部有限且 t−20 日收盘为正；主信号与挑战共用同一掩码，缺失保留为 NaN，不填充；当日有效截面少于 50 只则整日置空。",
+            "-- 覆盖：两信号覆盖率为 1.0，前缀一致性检查无差异，说明实现是因果的且两变体在同一截面上比较。",
+            "+- 覆盖：两信号覆盖率均为满覆盖，前缀一致性检查无差异，说明实现是因果的且两变体在同一截面上比较。",
+            " ",
+            " ## 控制与残差",
+            " ",
+            "-partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系并非由这些控制变量线性解释掉；但残差 IC 不能度量“被解释的比例”，也不能据此声称与这些控制变量独立或建立因果归因。",
+            "+partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系并非由这些控制变量线性解释掉；但残差比较不能建立依赖关系、驱动因素或归因比例，也不能据此声称与这些控制变量独立或建立因果归因。",
+            " ",
+            " ## 挑战解释",
+            " ",
+            "@@ -36,14 +36,14 @@",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " ",
+            "-组合回测（TS-CSNet V2，2017–25，双周调仓 Top50）：0x 成本下年化超额已为负，1x 与 2x 成本下进一步恶化，说明负超额并非费用造成，不能把负毛超额归因于交易成本。换手率很高（年化单边倍数约十四倍量级，隐含换手代理同量级），高换手会放大成本拖累，但毛超额为负是更根本的问题。信息比率与夏普均为负。",
+            "+组合回测（TS-CSNet V2，2017–25，双周调仓 Top50）：0x 成本下年化超额已为负，1x 与 2x 成本下进一步恶化，说明负超额并非费用造成，不能把负毛超额归因于交易成本。换手率很高（年化单边倍数与隐含换手代理均为十余倍量级），高换手会放大成本拖累，但毛超额为负是更根本的问题。信息比率与夏普均为负。",
+            " ",
+            " ## 选择偏差与局限",
+            " ",
+            " - 所有数据均为历史样本内，结论不外推。",
+            " - 主信号与挑战均为预先登记，未做符号翻转或事后挑选；选择规则固定为主信号，避免数据窥探。",
+            " - 未通过门槛不等于统计上拒绝总体原假设；这里只是联合命题未满足。",
+            "-- 残差 IC 不能给出“解释比例”，也不能声称与 ret5/波动独立；beta 为事后估计，不构成因果归因。",
+            "+- 残差比较不能给出“解释比例”，也不能声称与 ret5/波动独立；beta 为事后估计，不构成因果归因。",
+            " - 机制（过度反应 vs 卖压持续）未被直接检验，仅作为假设；替代解释（短期反转、波动率、换手）仍是候选。",
+            " ",
+            " ## 反证与下一步"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 9,
+          "source": "72a8b6a68db5af822a6d4307c08f136be83df6a9716a9896f034c562a9a08ead"
+        },
+        {
+          "call": 10,
+          "source": "8b321814c39a1d15fc84f6381a53f197375b321117290279d652cd6b34a4d9d9"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 10,
+      "time": 202.18700000000536
+    },
+    "15fb872fc4cccb34": {
+      "operation": "submit",
+      "category": "report",
+      "original": "Market volatility regimes partition dates, not individual stocks. | Residual comparisons cannot establish dependence, drivers or attribution shares. | market regimes are dates, not a security sort",
+      "first": "e329ed136baf9f7ec8db74ebe1e84c1c2609ca9d9546c352b791ff78455aafea",
+      "last": "d086b1ebc2b009f947530c7255f3b32e6a464dc05fccc946272999bc7954dfd7",
+      "file": "report.md + claims.json",
+      "level": 1,
+      "changes": [
+        {
+          "before": "e329ed136baf9f7ec8db74ebe1e84c1c2609ca9d9546c352b791ff78455aafea",
+          "after": "d086b1ebc2b009f947530c7255f3b32e6a464dc05fccc946272999bc7954dfd7",
+          "at": 12,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 5.047,
+          "token": 14782,
+          "micro": 33452,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -24,7 +24,7 @@",
+            " ",
+            " ## 控制与残差",
+            " ",
+            "-partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系并非由这些控制变量线性解释掉；但残差比较不能建立依赖关系、驱动因素或归因比例，也不能据此声称与这些控制变量独立或建立因果归因。",
+            "+partial 控制为 size、industry、beta；full 控制为 size、industry、low_turn60、vol10、ret5（不含 beta）。两者都是先对信号做截面线性回归取残差，再计算残差与未来收益的日 Rank IC，t 为该 IC 序列的 NW t(10)，不是回归系数 t。partial 与 full 残差 IC 均为负且显著，说明负向关系在剔除这些控制变量的线性成分后仍然存在；但残差比较不能建立依赖关系、驱动因素或归因比例，也不能据此声称与这些控制变量独立或建立因果归因。",
+            " ",
+            " ## 挑战解释",
+            " ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号很大程度上是“近期上涨 + 高波动 + 高换手”的组合，与竞争解释一致；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）是日期区间划分（市场波动状态按日期划分，而非个股排序），主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " ",
+            "@@ -48,7 +48,7 @@",
+            " ",
+            " ## 反证与下一步",
+            " ",
+            "-同一样本反证：中心化半偏差（exp2）同样为负，排除了“仅零阈值伪影”的解释；full 控制后仍为负，排除了“仅 ret5/波动/换手线性重包装”的解释；组合毛超额为负，排除了“仅费用”的解释。下一步可检验：将符号反向（上行半方差相对更大者占优）作为新预注册假设，并检验其是否在 full 控制后仍显著、是否在成本后仍为正，以及是否由高波动/高换手暴露主导；同时用行业中性组合与换手约束检验可交易性。",
+            "+同一样本反证：中心化半偏差（exp2）同样为负，否定了“仅零阈值伪影”的解释；full 控制后仍为负，否定了“仅 ret5/波动/换手线性重包装”的解释；组合毛超额为负，否定了“仅费用”的解释。下一步可检验：将符号反向（上行半方差相对更大者占优）作为新预注册假设，并检验其是否在 full 控制后仍显著、是否在成本后仍为正，以及是否由高波动/高换手暴露主导；同时用行业中性组合与换手约束检验可交易性。",
+            " ",
+            " {{main.table}}",
+            " {{challenge.table}}"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 11,
+          "source": "e329ed136baf9f7ec8db74ebe1e84c1c2609ca9d9546c352b791ff78455aafea"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 11,
+      "time": 210.98399999999674
+    },
+    "0e9c066e19d3d794": {
+      "operation": "submit",
+      "category": "report",
+      "original": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+      "first": "d086b1ebc2b009f947530c7255f3b32e6a464dc05fccc946272999bc7954dfd7",
+      "last": "f88cae7e03ad31627e827cf4af73352d4d9522baddaec09e986ef6a0143d8a8a",
+      "file": "report.md + claims.json",
+      "level": 1,
+      "changes": [
+        {
+          "before": "d086b1ebc2b009f947530c7255f3b32e6a464dc05fccc946272999bc7954dfd7",
+          "after": "8e103445ded1a5764ab087fb6fe93027eec9b0f295086425b5ff34485acde25f",
+          "at": 14,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 6.266,
+          "token": 30495,
+          "micro": 63864,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）是日期区间划分（市场波动状态按日期划分，而非个股排序），主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）按日期划分，市场波动状态只按日期划分，不是对个股的排序；主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        },
+        {
+          "before": "8e103445ded1a5764ab087fb6fe93027eec9b0f295086425b5ff34485acde25f",
+          "after": "f56b35f7c6ca08e9fac91c492ed8f98696b7fed78139de1a530b301da24b7c55",
+          "at": 15,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 3.625,
+          "token": 15929,
+          "micro": 33334,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）按日期划分，市场波动状态只按日期划分，不是对个股的排序；主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）按日期划分；市场波动状态由日期区间定义，而不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        },
+        {
+          "before": "f56b35f7c6ca08e9fac91c492ed8f98696b7fed78139de1a530b301da24b7c55",
+          "after": "523f083d5090a9f3556b56efd39aee470459683f4550fb3c145b8b34343785bf",
+          "at": 17,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 6.796,
+          "token": 33287,
+          "micro": 69502,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）按日期划分；市场波动状态由日期区间定义，而不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）是日期区间划分：市场波动状态按日期划分，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        },
+        {
+          "before": "523f083d5090a9f3556b56efd39aee470459683f4550fb3c145b8b34343785bf",
+          "after": "00f4c026c1d9afcd2e4b57bf3f2051609a3ab1febc840ce3b46b4f2c13de8d1d",
+          "at": 18,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 3.594,
+          "token": 17362,
+          "micro": 36200,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）是日期区间划分：市场波动状态按日期划分，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）是日期区间划分，市场波动状态按日期划分，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        },
+        {
+          "before": "00f4c026c1d9afcd2e4b57bf3f2051609a3ab1febc840ce3b46b4f2c13de8d1d",
+          "after": "6c58b52626150f15eafdcef357b7ce1100888dd64583572d2df9f50c8ab7725a",
+          "at": 23,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 16.985,
+          "token": 94159,
+          "micro": 195692,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）是日期区间划分，市场波动状态按日期划分，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）按日期划分；市场波动状态是日期区间，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        },
+        {
+          "before": "6c58b52626150f15eafdcef357b7ce1100888dd64583572d2df9f50c8ab7725a",
+          "after": "f88cae7e03ad31627e827cf4af73352d4d9522baddaec09e986ef6a0143d8a8a",
+          "at": 24,
+          "error": "Market volatility regimes partition dates, not individual stocks. | market regimes are dates, not a security sort",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 3.093,
+          "token": 20294,
+          "micro": 42034,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -32,7 +32,7 @@",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子区间（2010–16、2017–21、2022–25）按日期划分；市场波动状态是日期区间，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            "+三个子区间（2010–16、2017–21、2022–25）按日期划分；市场波动状态由日期区间定义，不是对个股的排序。主信号 IC 均为负，NW t 均为负，方向一致，没有区间翻转。暴露方面：主信号与 ret5 正相关、与 vol10 正相关、与 low_turn60 负相关（即得分越高换手越高）、与规模正相关、与 beta 几乎无关；挑战与 ret5 的相关明显更弱，与 vol10 仍正相关、与 low_turn60 负相关。这说明主信号与“近期上涨 + 高波动 + 高换手”的暴露方向一致，与竞争解释相容；但残差 IC 仍为负，说明控制后负向关系仍在。组合层面 beta 为正，但组合 beta 本身不度量与换手/波动的相关性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " "
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 12,
+          "source": "d086b1ebc2b009f947530c7255f3b32e6a464dc05fccc946272999bc7954dfd7"
+        },
+        {
+          "call": 14,
+          "source": "8e103445ded1a5764ab087fb6fe93027eec9b0f295086425b5ff34485acde25f"
+        },
+        {
+          "call": 15,
+          "source": "f56b35f7c6ca08e9fac91c492ed8f98696b7fed78139de1a530b301da24b7c55"
+        },
+        {
+          "call": 17,
+          "source": "523f083d5090a9f3556b56efd39aee470459683f4550fb3c145b8b34343785bf"
+        },
+        {
+          "call": 18,
+          "source": "00f4c026c1d9afcd2e4b57bf3f2051609a3ab1febc840ce3b46b4f2c13de8d1d"
+        },
+        {
+          "call": 23,
+          "source": "6c58b52626150f15eafdcef357b7ce1100888dd64583572d2df9f50c8ab7725a"
+        },
+        {
+          "call": 24,
+          "source": "f88cae7e03ad31627e827cf4af73352d4d9522baddaec09e986ef6a0143d8a8a"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 24,
+      "time": 256.38999999998487
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "3534b3ff438de17b3b901d527e421b7a44681444af2420962b0798078973c5a6"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "9246ac8b539582f04f8d8654ff003344f826575044b050cdaa3dc079cd49182f",
+      "action": "b63224736854b8a73dc8d8778336a39017db0ec06b88d091d2c11431667fbdd2"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "5e29bffdef8b1005e2044a37427ab08f4a3c7e403c13dd0e272b50e16dbcfa03",
+      "action": "6c6a33deeb89eecdac1adcb96153a1793f3c43e9170c5e299f7fa39e1d166121"
+    },
+    {
+      "call": 4,
+      "progress": "ae0653b87862ee3a1e182464f84142f495fea85308dcb8e01cb917db1ed37ce1",
+      "files": "eb0302015902565dbf4496944b44b12b98a9d17d424dff91f10e11268a3fff06",
+      "action": "c61ee23776f8bf9ca21386411b1d3df5153ad6c51e6c1db3b28260c08a6b6789"
+    },
+    {
+      "call": 5,
+      "progress": "ae0653b87862ee3a1e182464f84142f495fea85308dcb8e01cb917db1ed37ce1",
+      "files": "adf3ea4176fa4a7affe2c9ded4dfbb4ed8da30e2d9b4e069bfb95a80b3c1493a",
+      "action": "84753e97cfbd6483f77aae1d69808db9afda321890435763f78f7ea1a7911a74"
+    },
+    {
+      "call": 6,
+      "progress": "42fcf04dd6bf92a319d397ab1c125cec4dd8eaa58b0bee5a636283dbb19e9589",
+      "files": "b966904cb85180bca032de6fc720b51d6e833132479df12fd7dbb4b7e54b6c19",
+      "action": "3f7183c1251f3b3423720c43e500753f61d6d60cfb158a18d764835e2650d0d4"
+    },
+    {
+      "call": 7,
+      "progress": "89b7c77632942dfb6a8f92f2dd2e46dc6f9de2535aeccb2dd12c546c2ab9ce65",
+      "files": "3ff2700259d8305a876b6ce181800adbd0f71f07c8a11fbff3c0827d6bebc855",
+      "action": "41696f1c5ceb61067113a436e799718bbe51821d3a7ce0fe46ae1e15c8728974"
+    },
+    {
+      "call": 8,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "3ff2700259d8305a876b6ce181800adbd0f71f07c8a11fbff3c0827d6bebc855",
+      "action": "fcfb195297b4b76467d7701336622c2c4f423a32ca230fab212d076771507c8f"
+    },
+    {
+      "call": 9,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "7555f872c5adc49dbf85f0a325e8bcf4d866b5b0ccb99801f722cc2900ea442c",
+      "action": "2209f480f49873ef4ad11e5ff5d5833ac307daec62906dbfea0a4b466fc9bbe0"
+    },
+    {
+      "call": 10,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "19830f8b873191b368e26f4a167e9eab17eda53808b215d8721c10719a31d716",
+      "action": "f75f8f446001a7536965495b36ecbf3c36f72cc4649bc8390222ec7e486229cc"
+    },
+    {
+      "call": 11,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "fca938a248a2d0861d6010f4d02ada40a080c03f4c66d2d835366261677a8a45",
+      "action": "15ba0fc18274dd317a2a6204750c6612880be7a291bd7d7801270b3dfceff7dc"
+    },
+    {
+      "call": 12,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "e6fe849a69a8c493e3d704209a9d367f0ef89853814b9b563afbec03220d21bb",
+      "action": "ef5771c1fb2ee39240724fb60c31052c68db872533e096c3357c236be5c20445"
+    },
+    {
+      "call": 13,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "e6fe849a69a8c493e3d704209a9d367f0ef89853814b9b563afbec03220d21bb",
+      "action": "6a8f6cc978711a3e6393bacf6ad0985ec2153031f00fb6f86c2b5de34865ca00"
+    },
+    {
+      "call": 14,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "a96a5a7c25808450b3418290def4cb4f07f6ac29f0c768e1a9584bb76c4e82b4",
+      "action": "16c5f729f4af98e325e2ce8c30f4484684ed72940e59fa55d8220c2f3ffa2f5a"
+    },
+    {
+      "call": 15,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2e8fce816606cfb66c29dbf38067d74f7135a6f8d57671901f67014e738494f3",
+      "action": "f3f3a9706fdfa24bb17d242626f9f2774ba1c19826754eb760d12a7cdf440c9b"
+    },
+    {
+      "call": 16,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2e8fce816606cfb66c29dbf38067d74f7135a6f8d57671901f67014e738494f3",
+      "action": "d0b8d350f068a74052ec8cc90a7116597f6722fa070adb12cb8f631b0364b6be"
+    },
+    {
+      "call": 17,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2da132bac755ea412cb4bfd33c7516aa7545acc5f1c49bde4e3b90780496c226",
+      "action": "997e46486af6e8a33c2081da58476dce4341c735defebf03fe7447ff905f9de9"
+    },
+    {
+      "call": 18,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "d8b4e7c40da96cba10c1563ced2bdaaa6bf4594662d27f5412e68939745fbfa6",
+      "action": "e384f1383deb2e09ee10c1fc96fb62381ce190941b81de63d5dc5bf83d136991"
+    },
+    {
+      "call": 19,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2da132bac755ea412cb4bfd33c7516aa7545acc5f1c49bde4e3b90780496c226",
+      "action": "928612163d09fc9a6527adecac0455a99df6bb42ef487aa0e2bc39da210fa2af"
+    },
+    {
+      "call": 20,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2da132bac755ea412cb4bfd33c7516aa7545acc5f1c49bde4e3b90780496c226",
+      "action": "5a1e7b55a04b14339dec219541047a0494fb33b436928df350a7988782cd924c"
+    },
+    {
+      "call": 21,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2e8fce816606cfb66c29dbf38067d74f7135a6f8d57671901f67014e738494f3",
+      "action": "ef906028ff49f89f819a264d6e75ef8c7e15f21dc2f8cfd2c066d2f1ef274f60"
+    },
+    {
+      "call": 22,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "2e8fce816606cfb66c29dbf38067d74f7135a6f8d57671901f67014e738494f3",
+      "action": "fe53f2bd35b8e6339c82f3b648cd8e60dcc86481e3d220d8f877b590c4f56eb8"
+    },
+    {
+      "call": 23,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "9cc3917d747cbaa8fecb791d2b2039b019d60d3bec2c32ac1b3cb0bb74be40ce",
+      "action": "457fb124c4d2f8dadaa9cbfd058c390c8b20fbe96949bb34492f92bb2f049449"
+    },
+    {
+      "call": 24,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "a69a9b36c4ffe0d5c19707bc8582467e76ca866bc3eacd1ee47a94202154aa1c",
+      "action": "dbad6bc3105208392c6258bbd88d0117802a523b2322794cf328c6a84aed4957"
+    }
+  ],
+  "stop": null
+}

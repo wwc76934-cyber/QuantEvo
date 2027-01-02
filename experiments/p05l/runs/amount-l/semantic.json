@@ -1,0 +1,106 @@
+{
+  "ticket": "k-amount-l-final-semantic",
+  "kind": "semantic",
+  "dossier": "5ab9999a310bba1a8a11cbc2624ac71183f3042f087b89632e4942441ea88836",
+  "response": "5b8e65501f64fdb03d36729c5d6e751b279a5a9cec584d3f1e94c6bd2673d03f",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码先施加 in_csi500==1 且 tradable==1 的当日掩码，再对 amount 做 20 日滚动和与平方和，denom=s1^2 有有限且严格为正的守卫，signal=-HHI20，窗口截至 t，无未来数据；exp2 在同一掩码、同一 20 日窗口上对 log(s1/win) 做带截距横截面回归取残差再取负号，与预注册挑战一致；exp3 复用 exp1 哈希 80870f64c71c6a8c，回测 ID 独立。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致性，coverage=0.9237、days=3880 表明样本覆盖与观测数充足。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计符合预注册：主信号 IC 用 t+1 至 t+6 开盘收益，partial 控制规模/行业/beta、full 控制规模/行业/low_turn60/vol10/ret5 且不含 beta，均先横截面回归信号再对残差算 Rank IC 并用 NW t(10)；exp2 为同日期同掩码的水平控制反证，检验集中度是否超出成交额水平；exp3 按 1x 与 2x 成本检验组合。无事后改符号或替代挑选，七项历史门槛齐全，无额外门槛。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项要求均有对应证据：exp1 mean_ic=0.04127、nw_t10=13.274、三期 IC 0.0513/0.0342/0.03251 均为正、partial_ic=0.03451(t=15.504)、full_ic=0.02428(t=11.102)；exp2 mean_ic=0.03343、nw_t10=10.5425；exp3 提供 excess_1x=-0.024 与 excess_2x=-0.0704。组合门槛失败已被明确记录，故联合命题的拒绝结论证据充分；未要求额外实验，也未把组合失败当作质量缺陷。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将结论限定为“联合命题被拒绝（rejects）”而非总体零假设，明确 IC 为预测性非因果、partial/full 残差 IC 不能度量解释比例、事后 beta 非因果归因、隐含换手仅为代理、未拒绝不等于零；分期只陈述各期符号与各自 NW t，未断言期间差异显著；exp2 晚期 t=1.98 被如实标注为弱化警示。组合失败被正确归因于 1x/2x 成本下超额为负，未声称费用单独解释负超额。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合历史门槛中组合项失败：exp3 excess_1x=-0.024、excess_2x=-0.0704，均非严格为正，按预注册“any failure rejects the joint proposition”拒绝联合命题；其余六项（exp1 IC/t/三期符号/partial/full、exp2 挑战）均通过，故为精确联合拒绝而非总体零假设证明。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合压力规则要求 1x 与 2x 成本下年化超额均严格为正；exp3 excess_1x=-0.024、excess_2x=-0.0704，两档均为负，故 fails_screen。excess_0x=0.0251 为正但不在该门槛内，turnover=16.9446 高换手与成本侵蚀一致。"
+    },
+    "grounding": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "符号与单位一致：signal=-HHI20 使高集中度对应正 Rank IC，exp1 mean_ic=0.04127 与三期 0.0513/0.0342/0.03251 均为正；excess 以小数记录（-0.024、-0.0704）并在表中格式化为 -2.40%、-7.04%；low_turn60 为负换手均值，exp1 corr_low_turn60=0.0382 被正确解读为换手更高，exp2 转为 -0.0838 被描述为暴露结构改变；高低波动按市场日期分组（causal_high_vol_ic=0.04586、causal_low_vol_ic=0.03748）；所有数值均精确对应 exp1/exp2/exp3，未把挑战结果归给主信号。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛全部被逐条评估：exp1 主 IC、NW t、三期符号、partial、full 通过，exp2 挑战通过，exp3 组合在 1x/2x 均失败，故联合历史命题被拒绝；报告未把该拒绝表述为总体零假设成立，也未以其他通过项抵消组合失败。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现支持与削弱证据：exp1 三期 IC 均为正且 t 均高于二，但点估计由 0.0513 降至 0.03251；exp2 晚期 IC=0.01267、NW t=1.98 低于二被明确标为稳健性警示；exp3 毛超额 excess_0x=0.0251 为正但 1x/2x 转负，turnover=16.9446 高；机制被表述为假设而非因果，未声称集中度是驱动因素或排除未控制变量。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确全部为历史样本内、IC 为预测非因果、partial/full 残差 IC 非组合风险中性化且不能给出解释份额、事后 beta 非因果归因、隐含换手仅为代理、未拒绝不等于零；并讨论动态成分与可交易掩码、coverage=0.9237、横截面不足三十只剔除带来的选择偏差，以及高换手（turnover=16.9446）与成本侵蚀、毛超额相对换手不足。"
+    },
+    "report": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出精确公式 HHI20=sum(amount/sum)^2、signal=-HHI20、目标 hfq_open_{t+6}/hfq_open_{t+1}-1、20 日窗口与 min_periods=20、掩码先于变换、partial/full 控制集差异（full 不含 beta）、挑战为对 log 20 日均额回归残差；观测表与分期表数值与 metrics/periods 一致，结论与 exp3 失败一致，无未支持断言。"
+    }
+  }
+}

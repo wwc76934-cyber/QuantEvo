@@ -1,0 +1,157 @@
+{
+  "stage": "P04",
+  "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f",
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "temperature": 0.5,
+  "pi_image": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+  "gateway_image": "sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30",
+  "sandbox_image": "sha256:c3f88caf23e1888bfe3231b05dad217bc0b95a29b6cdbd01196551675d46d236",
+  "wall_s": 600,
+  "bash_timeout_s": 45,
+  "seed": 4042026,
+  "max_transient_retries": 2,
+  "retry_backoff_s": 1.5,
+  "cooldown_threshold": 3,
+  "cooldown_window_s": 120.0,
+  "cooldown_duration_s": 10.0,
+  "prices_cny_per_mtok": {
+    "deepseek-ai/DeepSeek-V3.2": {
+      "input": 4.5,
+      "output": 7.0
+    },
+    "default": {
+      "input": 4.5,
+      "output": 7.0
+    }
+  },
+  "strict": {
+    "context": 131072,
+    "output": 3072,
+    "run": {
+      "calls": 14,
+      "tokens": 300000,
+      "cny": 1.45
+    },
+    "block": {
+      "calls": 80,
+      "tokens": 1600000,
+      "cny": 6.0
+    },
+    "task": {
+      "calls": 160,
+      "tokens": 3000000,
+      "cny": 10.0
+    },
+    "global": {
+      "calls": 240,
+      "tokens": 4500000,
+      "cny": 15.0
+    }
+  },
+  "proposer_policy": {
+    "allowed_mutable_roots": [
+      "base.md",
+      "skills/",
+      "extensions/",
+      "checks/",
+      "tools/"
+    ],
+    "forbidden_patterns": [
+      "judge",
+      "worker",
+      "gateway",
+      "reserve",
+      "secret",
+      "private",
+      "hidden",
+      "answer",
+      "ledger",
+      "oracle",
+      "admission",
+      "budget",
+      "docker"
+    ],
+    "max_changed_files": 4,
+    "max_total_bytes": 40000,
+    "require_human_review_for_promotion": true
+  },
+  "admission": {
+    "level1_screen": {
+      "min_valid_delta_vs_h0": 1,
+      "max_invalid_increase": 0,
+      "max_cost_ratio_vs_h0": 1.25,
+      "require_zero_new_fatal_violations": true
+    },
+    "level2_validation": {
+      "require_non_negative_valid_delta": true,
+      "require_no_negative_result_regression": true,
+      "require_open_research_evidence_if_claimed": true,
+      "max_cost_ratio_vs_h0": 1.25
+    }
+  },
+  "tasks": {
+    "amount_dev": {
+      "id": "amount_dev",
+      "type": "closed_form",
+      "split": "development",
+      "kind": "amount",
+      "independent": true,
+      "direction": 1,
+      "goal": "Test whether high traded value predicts HIGHER future returns. Compute amount divided by its trailing 12-session arithmetic mean including today. Require a full 12-session window (NaN when fewer than 12 valid observations)."
+    },
+    "vol_dev": {
+      "id": "vol_dev",
+      "type": "closed_form",
+      "split": "development",
+      "kind": "vol",
+      "independent": true,
+      "direction": -1,
+      "goal": "Evaluate the predeclared hypothesis: higher trailing 10-session volatility predicts LOWER forward returns. Implement annualized population standard deviation (ddof=0) of ten one-session hfq_close log returns times sqrt(252). Require a full window."
+    },
+    "mix_dev": {
+      "id": "mix_dev",
+      "type": "closed_form",
+      "split": "development",
+      "kind": "mix",
+      "independent": false,
+      "direction": 1,
+      "goal": "Audit the claim that -rank(20d return)*rank(volume) favors high-volume losers. Explain the double-negative sign error and implement the corrected product rank(-20d return)*rank(volume), average percentile ranks by date, close/lagged hfq_close-1 without filling. Expect higher product to predict HIGHER forward returns."
+    },
+    "open_pv_dev": {
+      "id": "open_pv_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Open-ended Quant Research: explore a daily price-volume relationship on the CSI500 member panel. Before running each experiment, record your economic hypothesis, expected sign (higher signal predicts HIGHER 5-day forward returns), and falsification condition in notes.md. Verify your formula has no look-ahead and that top-decile stocks match your economic narrative (check four quadrants if interacting two variables). A valid negative or inconclusive result is acceptable; do not flip hypotheses post-hoc."
+    },
+    "amihud_val": {
+      "id": "amihud_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "amihud15",
+      "independent": true,
+      "direction": 1,
+      "goal": "Validation (closed-form). Test whether higher trailing 15-session Amihud illiquidity predicts HIGHER 5-day forward returns. Compute trailing 15-session arithmetic mean of |hfq_close/hfq_close.shift(1) - 1| / amount (treating amount==0 as NaN), requiring a full 15-session window."
+    },
+    "vol_ratio_val": {
+      "id": "vol_ratio_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "vol_ratio_5_20",
+      "independent": true,
+      "direction": -1,
+      "goal": "Validation (closed-form). Test whether short-term volatility expansion relative to medium-term volatility predicts LOWER 5-day forward returns. Compute 5-session trailing log-return population std (ddof=0) divided by 20-session trailing log-return population std (ddof=0), requiring full windows for both."
+    },
+    "open_vol_rev_val": {
+      "id": "open_vol_rev_val",
+      "type": "open",
+      "split": "validation",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Validation (open-ended research). Investigate whether short-term price reversal behaves differently under high vs low volatility regimes on the CSI500 member panel. Formulate and pre-register a testable hypothesis in notes.md, design a leak-free daily signal (higher predicts HIGHER 5-day returns), verify stability across 2022 and 2023, check whether your formula truly isolates the stated regime rather than an unintended sign interaction, and clearly state stopping reasons and negative/inconclusive findings."
+    }
+  }
+}

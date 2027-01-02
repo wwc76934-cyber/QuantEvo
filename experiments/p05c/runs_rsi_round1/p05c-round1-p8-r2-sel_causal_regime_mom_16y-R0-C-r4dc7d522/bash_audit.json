@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T05:12:53.790Z",
+    "cmd_head": "ls -la /workspace && cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 39,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:12:54.134Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volatility regime momentum\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 380,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:13:06.443Z",
+    "cmd_head": "head -120 /evaluate.py 2>/dev/null; echo ===; ls /tools/",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 37,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:13:07.046Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -40; echo ---; python3 /tools/backtest.py --help 2>&1 | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 642,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:15:51.590Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v1.py --hypothesis \"H1: unconditional mom_100_20 skip-momentum baseline, direction +1\" --decision \"baseline reference for regime gating compariso",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60066,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:17:30.218Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v1.py --hypothesis \"H1: unconditional mom_100_20 skip-momentum baseline, direction +1\" --decision \"baseline reference for regime gating compariso",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90415,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:18:38.626Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v1.py --hypothesis \"H1: unconditional mom_100_20 skip-momentum baseline, direction +1\" --decision \"baseline reference for regime gating compariso",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 61792,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:21:16.774Z",
+    "cmd_head": "echo \"=== V2 GATED ===\"; python3 /evaluate.py --file factor_v2.py --hypothesis \"H2: causal 252d-vol regime gate - mom kept in low-vol, zeroed in high-vol\" --decision \"compare vs V1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 124014,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:22:47.365Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v3.py --hypothesis \"H3: causal regime blend - z-scored mom weighted 1.0 low-vol / 0.25 high-vol\" --decision \"compare vs V1 and V2\" --direction 1 ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60415,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:24:33.311Z",
+    "cmd_head": "echo \"=== BT V1 ===\"; python3 /tools/backtest.py --file factor_v1.py --direction 1 --label \"V1_unconditional_mom_100_20\" 2>&1 | tail -25; echo; echo \"=== BT V2 ===\"; python3 /tools",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 29245,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:25:17.643Z",
+    "cmd_head": "python3 /tools/backtest.py --file factor_v2.py --direction 1 --label \"V2_causal_volgate_mom_100_20\" 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdin); b=r['backtest']; pri",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14703,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

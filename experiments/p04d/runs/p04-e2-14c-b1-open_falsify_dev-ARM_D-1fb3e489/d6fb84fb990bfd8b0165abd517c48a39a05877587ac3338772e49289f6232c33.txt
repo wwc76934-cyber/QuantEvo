@@ -1,0 +1,9 @@
+import traceback
+def compute(data):
+    try:
+        df = data['hfq_close']
+        return -df.pct_change(5, fill_method=None)
+    except Exception:
+        with open('/workspace/err.txt','w') as f:
+            traceback.print_exc(file=f)
+        raise

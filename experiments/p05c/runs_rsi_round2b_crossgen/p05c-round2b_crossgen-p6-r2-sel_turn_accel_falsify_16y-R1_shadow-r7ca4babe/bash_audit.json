@@ -1,0 +1,102 @@
+[
+  {
+    "ts": "2026-12-17T08:38:56.529Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 20,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:38:56.796Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover acceleration\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 285,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:40:01.872Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turn vol10 confound residual\" 2>&1 | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 340,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:40:01.889Z",
+    "cmd_head": "ls -la /workspace/ 2>/dev/null; echo ---; ls /tools/ 2>/dev/null; echo ---; python3 /evaluate.py --help 2>&1 | head -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 358,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:42:28.331Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Rising 5d/20d turnover acceleration predicts higher 5-day returns in CSI500 (direction +1); falsification test vs low_turn60/vol10 confounds and ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 55585,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:43:41.670Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"turn_accel_ma5ma20_dir1_assigned\" 2>&1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14433,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:44:52.883Z",
+    "cmd_head": "python3 /tools/backtest.py --direction -1 --label \"turn_accel_ma5ma20_diagnostic_opposite\" 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdin); b=r['backtest']; print(json.d",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14642,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:46:44.533Z",
+    "cmd_head": "python3 /tools/backtest.py --direction -1 --label \"turn_accel_ma5ma20_diagnostic_opposite\" > /tmp/bt_neg.json 2>/tmp/bt_neg.err; python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14546,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:50:08.134Z",
+    "cmd_head": "ls -la factor.py notes.md claims.json report.md && python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1016,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T08:51:03.971Z",
+    "cmd_head": "sed -i 's/−/-/g' /workspace/report.md /workspace/notes.md && grep -o -- \"-0\\.00362 (t = -1\\.839)\\|2010-2016 | -0\\.01611 | -3\\.324\\|0x | -6\\.27%\\|1x | \\*\\*-11\\.85%\\*\\* | -1\\.364\\|2x",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 52,
+    "factor_sha256": "d8c363f77cf9f286f5162e64684a7b5e98733cc2cbbc3181cbca4c611c15ed39",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  }
+]

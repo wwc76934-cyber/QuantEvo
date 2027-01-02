@@ -1,0 +1,47 @@
+import numpy as np
+import pandas as pd
+
+
+def _corr(x, y, w):
+    # x, y: (T, N) float64 arrays of changes; correlation over trailing w rows
+    T, N = x.shape
+    out = np.full((T, N), np.nan)
+    for i in range(w - 1, T):
+        xs = x[i - w + 1:i + 1]
+        ys = y[i - w + 1:i + 1]
+        mx = xs.mean(axis=0)
+        my = ys.mean(axis=0)
+        dx = xs - mx
+        dy = ys - my
+        sxx = (dx * dx).sum(axis=0)
+        syy = (dy * dy).sum(axis=0)
+        sxy = (dx * dy).sum(axis=0)
+        ok = np.isfinite(sxx) & np.isfinite(syy) & (sxx > 0) & (syy > 0)
+        r = np.zeros(N)
+        r[ok] = sxy[ok] / np.sqrt(sxx[ok] * syy[ok])
+        out[i] = r
+    return out
+
+
+def _dlog(df):
+    a = np.log(df.to_numpy(dtype=np.float64))
+    out = np.full_like(a, np.nan)
+    out[1:] = a[1:] - a[:-1]
+    return out
+
+
+def signals(d):
+    vol = d['volume'].astype(np.float64)
+    amt = d['amount'].astype(np.float64)
+    close = d['hfq_close'].astype(np.float64)
+    dv = _dlog(vol)
+    da = _dlog(amt)
+    dc = _dlog(close)
+    w = 20
+    main = _corr(dv, dc, w)
+    chal = _corr(da, dc, w)
+    idx = close.index
+    cols = close.columns
+    main = pd.DataFrame(main, index=idx, columns=cols, dtype=np.float64)
+    chal = pd.DataFrame(chal, index=idx, columns=cols, dtype=np.float64)
+    return main, chal

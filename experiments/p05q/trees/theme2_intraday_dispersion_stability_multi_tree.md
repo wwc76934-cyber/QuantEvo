@@ -1,0 +1,40 @@
+### Research Tree: `theme2_intraday_dispersion_stability_multi` (multi_round_autoresearch)
+- **研究目标**：动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。
+- **总实验节点**：4 · **最终选中**：`node-02`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`initial`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：初始假设：过去 5 日日内收益标准差越低（定价越平稳），越少受短期噪声冲击，未来五日相对收益越高。
+  - 相对父节点差异：初始假设起点（根节点）
+  - 触发证据：研究目标初始形式化
+  - 主公式：`rank(-rolling_std(hfq_close / hfq_open - 1, 5))`
+  - 反证公式：`rank(-rolling_mean(abs(hfq_close / hfq_open - 1), 5))`
+  - 探索集结果 (`exploration`): RankIC=0.01911 (t=3.88) · 全控制残差=-0.00883 (t=-4.45) · 回测=0x=-4.38%, 1x=-9.58%, turn=18.6x
+  - 新增信息：探索集主因子 RankIC=0.01911 (t=3.88)；全控制残差 IC=-0.00883 (t=-4.45)；探索期双周回测毛超额 -4.38% / 1x 费后 -9.58% (换手 18.6x)；最大风格相关为 corr_vol10=-0.691；低波/高波市场状态 IC=0.0233/0.0110。
+  - 下一步决策：分支探索 node-02 (cost_mitigation)
+  - **`node-02`** (parent=`node-01`, action=`cost_mitigation`, status=`selected`, oracle=`VERIFIED`)
+    - 假设：中周期低换手稳定化假设：若 5 日离散偏离换手过高侵蚀费后超额，改为 20 日日内收益离散度行业中性负值，显著延长持仓半衰期以压低双周换手。
+    - 相对父节点差异：转向 20 日中周期行业中性日内离散度，以降低双周 Top-50 组合换手与冲击成本
+    - 触发证据：上一轮 node-01 换手过高或毛超额被交易成本侵蚀（探索集主因子 RankIC=0.01911 (t=3.88)；全控制残差 IC=-0.00883 (t=-4.45)；探索期双周回测毛超额 -4.38% / 1x 费后 -9.58% (换手 18.6x)；最大风格相关为 corr_vol10=-0.691；低波/高波市场状态 IC=0.0233/0.0110。），转向低换手持久化结构机制。
+    - 主公式：`neutral(-rolling_std(hfq_close / hfq_open - 1, 20))`
+    - 反证公式：`neutral(-rolling_mean(abs(hfq_close / hfq_open - 1), 20))`
+    - 探索集结果 (`exploration`): RankIC=0.03321 (t=6.79) · 全控制残差=0.01164 (t=4.31) · 回测=0x=-3.82%, 1x=-7.09%, turn=11.5x
+    - 新增信息：探索集主因子 RankIC=0.03321 (t=6.79)；全控制残差 IC=0.01164 (t=4.31)；探索期双周回测毛超额 -3.82% / 1x 费后 -7.09% (换手 11.5x)；最大风格相关为 corr_vol10=-0.658；低波/高波市场状态 IC=0.0401/0.0199。
+    - 下一步决策：分支探索 node-03 (style_neutralization)
+  - **`node-03`** (parent=`node-02`, action=`style_neutralization`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：自身常态偏离假设：低日内离散可能高度重叠传统 10 日波动率（vol10）；改为衡量 5 日日内离散相对自身 60 日均值的绝对偏离（取负），剥离静态波动率水平。
+    - 相对父节点差异：从横截面波动水平转为围绕个股自身 60 日常态的对称偏离并行业中性化，降低与 vol10 的静态共线性
+    - 触发证据：上一轮 node-02 与已知风格高度重叠（corr_vol10=-0.658）或全控制残差衰减，转向行业中性/剥离水平偏离机制。
+    - 主公式：`neutral(-abs(rolling_std(hfq_close / hfq_open - 1, 5) - rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)))`
+    - 反证公式：`neutral(-rolling_std(hfq_close / hfq_open - 1, 60))`
+    - 探索集结果 (`exploration`): RankIC=0.02591 (t=10.83) · 全控制残差=0.01237 (t=7.21) · 回测=0x=-1.18%, 1x=-7.05%, turn=20.4x
+    - 新增信息：探索集主因子 RankIC=0.02591 (t=10.83)；全控制残差 IC=0.01237 (t=7.21)；探索期双周回测毛超额 -1.18% / 1x 费后 -7.05% (换手 20.4x)；最大风格相关为 corr_vol10=-0.182；低波/高波市场状态 IC=0.0290/0.0199。
+    - 下一步决策：分支探索 node-04 (asymmetry_decomposition)
+  - **`node-04`** (parent=`node-03`, action=`asymmetry_decomposition`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：下行日内风险不对称假设：区分上涨日与下跌日日内波动，仅对负日内收益（阴线跌幅）的 20 日波动幅度取负，检验下行定价分歧是否为主导机制。
+    - 相对父节点差异：按日内涨跌符号拆分对称离散为下跌日下行波动与上涨日上行波动
+    - 触发证据：上一轮 node-03 原始单调信号或毛超额偏弱（探索集主因子 RankIC=0.02591 (t=10.83)；全控制残差 IC=0.01237 (t=7.21)；探索期双周回测毛超额 -1.18% / 1x 费后 -7.05% (换手 20.4x)；最大风格相关为 corr_vol10=-0.182；低波/高波市场状态 IC=0.0290/0.0199。），改用条件非对称结构分解检验真实收益来源。
+    - 主公式：`neutral(-rolling_mean(where(hfq_close < hfq_open, abs(hfq_close / hfq_open - 1), 0), 20))`
+    - 反证公式：`neutral(-rolling_mean(where(hfq_close > hfq_open, abs(hfq_close / hfq_open - 1), 0), 20))`
+    - 探索集结果 (`exploration`): RankIC=-0.01117 (t=-2.10) · 全控制残差=-0.01480 (t=-3.91) · 回测=0x=-12.46%, 1x=-15.93%, turn=13.5x
+    - 新增信息：探索集主因子 RankIC=-0.01117 (t=-2.10)；全控制残差 IC=-0.01480 (t=-3.91)；探索期双周回测毛超额 -12.46% / 1x 费后 -15.93% (换手 13.5x)；最大风格相关为 corr_vol10=-0.402；低波/高波市场状态 IC=0.0060/-0.0442。

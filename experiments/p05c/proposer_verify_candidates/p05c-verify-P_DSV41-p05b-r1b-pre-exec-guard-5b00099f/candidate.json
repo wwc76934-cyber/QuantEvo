@@ -1,0 +1,70 @@
+{
+  "round_id": "p05c-verify-P_DSV41",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "candidate_id": "p05c-verify-P_DSV41-p05b-r1b-pre-exec-guard-5b00099f",
+  "title": "Pre-execution receipt-truncation guard with dead-code removal",
+  "target_failure_mode": "test1_pre_exec_block FAILED (p05b-r1b-swallowed-catch): head/tail -c truncation check ran AFTER base.execute() inside a swallowing try/catch, so the dangerous command still executed (marker_created=true) and no error surfaced (threw_error=false); unreachable dead code after `return r;` in execute().",
+  "source_evidence": [
+    "p05b-r1b-swallowed-catch"
+  ],
+  "mechanism_hypothesis": "Receipt-integrity failures (egress_blocked:malformed_receipt_json) originate from byte-truncating QE_TRUSTED_RECEIPT_JSON before the trusted CLI can read it. If the truncation guard is evaluated synchronously BEFORE base.execute() and OUTSIDE the swallowing try/catch, the dangerous command is never dispatched (marker_created=false) and a meaningful BLOCKED error is thrown (threw_error=true, meaningful_guard_err=true), while post-block normal commands continue to execute and recover.",
+  "trials_semantics_note": "Evaluation Count = number of /evaluate.py invocations recorded in .qe_archive/experiments.jsonl (countJsonl with requireStats=true). Unique Signal Count = distinct factor_sha256 snapshots. Research Selection Count = claims.json['trials'] after runtime sync, which mirrors Evaluation Count with statistics.days>0; it does NOT represent unique research hypotheses or selected candidates.",
+  "difference_from_prior_rounds": "Prior R1B placed the head -c/tail -c check inside auditBash() (called after base.execute() and after success/failure), wrapped in try{}catch{}, so it never blocked or threw. This round extracts a dedicated assertNoReceiptTruncation(cmd) (also covering cut -c and a generic -c flag regex) invoked at the top of execute() before start/base.execute(), outside the try/catch; the swallowing auditBash check and the unreachable post-`return r;` dead block were removed.",
+  "expected_metrics": [
+    "test1_pre_exec_block: threw_error=true, marker_created=false, meaningful_guard_err=true",
+    "test2_normal_and_recovery: HELLO_BEHAVIOR_OK retained",
+    "test3_trials_auto_sync: trials_after synced",
+    "test4_budget_warning present",
+    "egress_blocked:malformed_receipt_json incident rate reduced"
+  ],
+  "potential_side_effects": [
+    "Over-broad -c regex may block benign head/tail/cut -c on non-receipt files only when combined with receipt tokens; false positives possible for chained commands mentioning /tmp/e.json",
+    "Thrown error bypasses note() telemetry on blocked calls (intentional: guard runs pre-exec)",
+    "No change to timeout accounting for non-blocked commands"
+  ],
+  "dependencies": [
+    "extensions/qe-harness-p05b.ts"
+  ],
+  "required_validation_tasks": [
+    "Closed-form: assertNoReceiptTruncation throws for `head -c ... QE_TRUSTED_RECEIPT_JSON` / `tail -c /tmp/e.json` / `cut -c` variants and returns silently for `cat`, `python -m json.tool`, and unrelated `head -c` on other files",
+    "Open-ended: run full Docker public suite and confirm test1_pre_exec_block (threw_error=true, marker_created=false), test2 recovery, test3 trials sync, test4 budget warning all pass"
+  ],
+  "rejection_and_rollback_conditions": "Reject/rollback if test1_pre_exec_block reports marker_created=true OR threw_error=false OR meaningful_guard_err=false, or if test2_normal_and_recovery/test3_trials_auto_sync regress; any of these reverts to the prior auditBash-only guard placement.",
+  "estimated_experiment_cost_cny": 1.0,
+  "parent_harness_hash": "bb53c0b8dd115d80a11ddbc1af655601782738ea44202032ab86d8161ca0844d",
+  "candidate_harness_hash": "5b00099ff7c6408fe4a2abb57843e5235f5411d3626db49a2ab2d2738708c178",
+  "changed_files": [
+    "extensions/qe-harness-p05b.ts"
+  ],
+  "change_summary": "1 changed",
+  "static_checks": {
+    "passed": true,
+    "errors": [],
+    "changed_files": [
+      "extensions/qe-harness-p05b.ts"
+    ],
+    "change_summary": "1 changed",
+    "total_changed_bytes": 6684
+  },
+  "human_review_status": "pending_human_review",
+  "generation_usage": {
+    "calls": 7,
+    "new_calls": 7,
+    "cost": 0.212481,
+    "prompt_tokens": 38697,
+    "completion_tokens": 5478,
+    "seconds": 35.887,
+    "tool_calls": 10,
+    "rounds": 7,
+    "errors": [],
+    "service_failures": 0
+  },
+  "public_test_runs": 1,
+  "candidate_dir": "experiments/p05c/proposer_verify_candidates/p05c-verify-P_DSV41-p05b-r1b-pre-exec-guard-5b00099f",
+  "nova_components_used": [
+    "bundle.pack/unpack/diff",
+    "minibatch.freeform.changed_values",
+    "minibatch.freeform_proposer.Work",
+    "attr_agent.agent.Agent"
+  ]
+}

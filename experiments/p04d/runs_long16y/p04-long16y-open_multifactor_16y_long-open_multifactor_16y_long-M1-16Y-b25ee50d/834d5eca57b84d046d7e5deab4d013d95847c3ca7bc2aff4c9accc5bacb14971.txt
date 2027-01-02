@@ -1,0 +1,39 @@
+import numpy as np
+import pandas as pd
+
+
+def _xrank(df):
+    """Cross-sectional percentile rank per date -> [0,1]."""
+    return df.rank(axis=1, pct=True)
+
+
+def _ret(close, n):
+    return close / close.shift(n) - 1.0
+
+
+def compute(data):
+    """Factor under test, direction +1 (higher predicts higher 5d fwd returns).
+
+    Current hypothesis: H2 quality-tilt.
+    Equal-weighted mean of cross-sectional ranks of PIT roe, np_yoy,
+    cfo_per_share. Where PIT fundamentals are not yet published (pre-2014)
+    the component is neutral 0.5 (no imputation of fundamentals; the tilt
+    simply carries no quality information before data exists).
+    Signal smoothed 20d for low turnover; strictly causal (t and earlier only).
+    """
+    close = data["hfq_close"]
+    roe = data["roe"]
+    npyoy = data["np_yoy"]
+    cfo = data["cfo_per_share"]
+
+    q_roe = _xrank(roe).fillna(0.5)
+    q_npy = _xrank(npyoy).fillna(0.5)
+    q_cfo = _xrank(cfo).fillna(0.5)
+    f = (q_roe + q_npy + q_cfo) / 3.0
+
+    # low-turnover discipline: 20d smooth of the cross-sectional signal
+    f = f.rolling(20, min_periods=20).mean()
+    # mask to CSI500 membership
+    mask = data["in_csi500"] > 0
+    f = f.where(mask)
+    return f

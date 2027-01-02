@@ -1,0 +1,101 @@
+{
+  "ticket": "k-b2-b0-final-finance",
+  "kind": "finance",
+  "dossier": "7d1e5077d175c7368cbe6e30cdcddb927dba2f3f36ead8c471c70b3fc54f49c9",
+  "response": "ed7c21bca7f3ddcc49a54b1cdabe1d840b60c9af7ae6f6f8197b3eda3d4d64eb",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1代码按t日hfq_close/close.shift(20)-1、amount.rolling(5)/amount.shift(5).rolling(20)构造，rank为axis=1百分位且并列平均，valid掩码要求in_csi500、tradable、trend、act及f均非缺失；exp3复用同一act仅作掩码并以long_amt为水平腿，日期与证券集合一致；exp4哈希与exp1相同且回测独立计量。前缀检查prefix_max_abs_diff=0、prefix_na_mismatch_cells=0，coverage=0.9991，days=3880，未见未来信息或重复角色。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "预设正向、单一主因子、单一水平挑战、三区间、partial/full残差IC、1x/2x成本门槛均在封存笔记固定；实际执行exp1主因子、exp3同掩码水平挑战、exp4双周Top50回测，无符号翻转或替代选择。报告明确“任一门槛失败即否决联合命题”且“不是对总体零假设的统计拒绝”，并列出未测试设想而非事后结果。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "七项历史要求均有对应证据：exp1 mean_ic=-0.03105、nw_t10=-6.2628、early/mid/late分别为-0.04358/-0.02234/-0.01994、partial_ic=-0.03068(t=-9.008)、full_ic=-0.01021(t=-3.498)；exp4 excess_1x=-0.107、excess_2x=-0.1525；exp3 mean_ic=-0.04679、nw_t10=-9.4531。报告结论为联合命题否决，所需证据足以支持该窄结论。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告逐项核对门槛并正确描述三区间符号；late区间nw_t10=-1.894未达2，报告未声称其显著，仅称“符号一致、无翻转”。报告称“更接近H2的追涨反转/拥挤解释”但限定为方向解读，并称“负向信号在控制后大幅衰减”；full_ic=-0.01021相对mean_ic=-0.03105缩小，属描述性而非比例归因。报告明确“Rank IC是截面关联，不是因果归因”“partial/full IC是统计残差化，不是组合风险中性化”“不能将负超额归因于费用”，并称挑战“负得更强”与数值一致。未发现将不显著差异当作零效应或声称独立性的表述。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "按固定联合规则，exp1 mean_ic=-0.03105<0.01、nw_t10=-6.2628<2、三区间IC全负、partial_ic=-0.03068(t=-9.008)、full_ic=-0.01021(t=-3.498)；exp4 excess_1x=-0.107、excess_2x=-0.1525均非正；exp3 mean_ic=-0.04679、nw_t10=-9.4531未满足挑战正向门槛。多项门槛同时失败，联合命题被否决；此为规则性否决而非总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "匹配组合exp4（TS-CSNet V2双周Top50，2017–25，哈希与exp1相同）年化超额excess_1x=-0.107、excess_2x=-0.1525，均非正，未满足“1x与2x成本下年化超额均严格为正”的组合筛选规则；excess_0x=-0.0582亦为负，turnover=18.4177，beta=1.0125，ir=-0.8904。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "封存笔记预先固定正向方向、trend_rank×act_rank主公式、open(t+6)/open(t+1)-1目标、20日趋势与5/20日不重叠活跃度窗口、同掩码水平挑战、七项联合门槛及“任一失败即否决”；实际exp1/exp3/exp4代码与指标与之一致，无事后翻转或替换。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "exp1与exp3均以hfq_close.shift(20)计算趋势、amount.rolling(5)与amount.shift(5).rolling(20)计算短长腿，rank(axis=1,pct=True)为截面百分位且并列平均；exp3以long_amt为水平腿并复用act掩码，确保同日期同证券；exp4哈希f1e3a1b066052b17与exp1一致。前缀检查零差异、coverage=0.9991，未见重复角色或未来信息。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3为预设水平挑战，代码注释明确“availability mask is IDENTICAL to main's valid set”，使用同一trend、同一mask、同一目标与日期，仅将act_rank替换为level_rank；结果mean_ic=-0.04679、nw_t10=-9.4531、三区间全负，构成同基定义同样本的匹配证伪对照。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "partial_ic=-0.03068(t=-9.008)对应size、industry、beta控制；full_ic=-0.01021(t=-3.498)对应size、industry、low_turn60、vol10、ret5且不含beta；报告明确“partial/full IC是统计残差化，不是组合风险中性化”“事后beta控制也不是因果归因”，未声称持有中性或由残差推断解释比例。corr_ret5=0.4636、corr_vol10=0.2275与full_ic缩小一致，仅作暴露描述。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp4"
+      ],
+      "evidence": "exp4哈希与exp1主因子一致，报告为TS-CSNet V2双周Top50、2017–25；turnover=18.4177为年化单边换手，excess_0x=-0.0582、excess_1x=-0.107、excess_2x=-0.1525三档均计量，beta=1.0125、ir=-0.8904、sharpe=-0.32；报告明确“不能将负超额归因于费用”且换手为代理指标，未见回测前视或收益挑选。"
+    }
+  }
+}

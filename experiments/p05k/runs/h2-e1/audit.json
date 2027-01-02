@@ -1,0 +1,594 @@
+{
+  "summary": {
+    "task": "h2-e1",
+    "arm": "E1",
+    "mode": "controlled",
+    "process": {
+      "errors": 5,
+      "resolved": 1,
+      "delays": [
+        1
+      ],
+      "repeated_actions": 0,
+      "max_streak": 1,
+      "rejected_repeats": 2,
+      "failed_ops": 1,
+      "failed_seconds": 7.047,
+      "tool_seconds": 91.718,
+      "synthetic_seconds": 0,
+      "calls_left": 13,
+      "remaining": 1.285112,
+      "model_seconds": 47.704,
+      "derived": false,
+      "full_files": true
+    },
+    "reference_micro": 0,
+    "calls": 11,
+    "status": "exhausted",
+    "seconds": 145.36,
+    "research_micro": 214888,
+    "draft_micro": 0,
+    "final_micro": 0,
+    "total_micro": 214888,
+    "checks": {
+      "engineering": false
+    },
+    "draft_approved": false,
+    "errors": [
+      "recheck primary early/mid/late signs against the signed table",
+      "remove hand-written decimals/percentages; cite verified fields",
+      "bound package not submitted or drifted",
+      "unclean exit or changed submission"
+    ],
+    "valid_complete": false,
+    "verdict": "rejects",
+    "joint": {
+      "positive_primary": false,
+      "stability": false,
+      "risk": false,
+      "incremental": false,
+      "portfolio": false,
+      "countertest": true
+    },
+    "financial_conditions": null
+  },
+  "question": "动态中证500中，近期收盘价相对日内高低价中点的偏移是否能通过五日预测与交易联合检验？自行构造聚合、方向和公式。同样本反证仅剥离过去五日收盘收益 ret5 的截面线性影响，含截距。",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "panel_sha256": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "roles": {
+    "main": "exp1",
+    "challenge": "exp3",
+    "bt": "exp4"
+  },
+  "package": null,
+  "workspace": "64365a7492c187c4b2bfd5de08ffc17682a5dc8bb4832f8c880cba2e91ea26e4",
+  "config": "a61a93f151e3e8fbe68178f1b2d2d78ff68e00c142b0e80a99ea8b231460331b",
+  "history": "f5fec7624670d32ca13082fd76ea033a5e425704041a022363f5bf3bb86c6b83",
+  "preregistration": {
+    "first_notes_utc": "2026-12-20T14:57:49Z",
+    "first_notes_sha256": "e39e44a7de078eb9f5204c917e722ce605c7626aa109e60cf90379036ead48c1",
+    "first_experiment_utc": "2026-12-20T14:57:53Z",
+    "preregistered_before_first_eval": true
+  },
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "main",
+      "code": "3e516ebdc7b3204731512e9719248a312858d753c3b1f6c3ce698ae36ec6e40c",
+      "hypothesis": "Five-day mean of daily close location within high-low range (close-low)/(high-low)-0.5 predicts positive 5-day forward return in dynamic CSI500; positive sign",
+      "source": "bc4af82d341998ed8f32897fefcd8058da420680a9c5cd9e18310e0c1badb694",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 44.062,
+      "reuse": false,
+      "at_call": 4,
+      "mask": "d16d26a64911970b13242b375b4f65998886c20a64dc4533fc76c80a5714f6f1",
+      "signal_fp": "7e55a55d92a73b4820e0737cb6fd8f8d3e9506001cdd98866c3d48d5176ba0ec",
+      "ast_fp": "335e0c364dc8f450d139",
+      "metrics": {
+        "mean_ic": -0.01761,
+        "nw_t10": -4.806,
+        "full_ctrl_t10": -4.22,
+        "implied_turnover": 21.91,
+        "low_turn_corr": 0.067,
+        "early_ic": -0.03934,
+        "mid_ic": -0.00366,
+        "late_ic": 0.00312,
+        "days": 3880,
+        "coverage": 0.98,
+        "p": 0.0,
+        "partial_ic": -0.02113,
+        "partial_t": -8.37,
+        "full_ic": -0.00695,
+        "corr_ret5": 0.559,
+        "corr_vol10": -0.046,
+        "corr_low_turn60": 0.067,
+        "corr_mom_230_20": 0.0039,
+        "corr_log_float_mv": 0.0142,
+        "corr_rolling_beta60": -0.0683,
+        "causal_high_vol_ic": -0.03115,
+        "causal_low_vol_ic": -0.0064,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.03934,
+          "nw_t10": -8.26,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": -0.00366,
+          "nw_t10": -0.606,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.00312,
+          "nw_t10": 0.368,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "032fbeca34214ca3faa19993630952fad3b526b5d740dcddd6f19ff169c6bbcc"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "challenge",
+      "code": "ab81131d5479bccf47741bbddee8449f778b94474a622828401b477e3bc05513",
+      "hypothesis": "Challenge: primary five-day close-location factor residualised cross-sectionally on ret5 with intercept (same mask/dates) retains positive 5-day predictive IC with NW t>=2",
+      "source": "0e59b3c3451f05357d9768db46314c58f04a89cc7d4066b279b51b73b1ce3bd7",
+      "status": "error",
+      "eligible": false,
+      "seconds": 7.047,
+      "reuse": false,
+      "at_call": 5,
+      "metrics": {
+        "days": 0,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {},
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "575f2540538d5e6ac65b46656b56f5919ed901e182440cf516ef2d7c0a18c349"
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "challenge",
+      "code": "dfab42bec65adc4711d847fe272eb03cbfc06ab8660cc1c7d82fd44b33d95e44",
+      "hypothesis": "Challenge: primary five-day close-location factor residualised cross-sectionally on ret5 with intercept (same mask/dates) retains positive 5-day predictive IC with NW t>=2",
+      "source": "ca93a642eda36c080880839c2176d92230d7602455bbc3718ffa7eb7e2261c74",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 25.438,
+      "reuse": false,
+      "at_call": 6,
+      "mask": "d16d26a64911970b13242b375b4f65998886c20a64dc4533fc76c80a5714f6f1",
+      "signal_fp": "9793461a1e9fe28821cdc3f5bcb1524ecdde482c2bf682b5de901aaddfe3461c",
+      "ast_fp": "d6d313df2cb30ec239bd",
+      "metrics": {
+        "mean_ic": 0.00765,
+        "nw_t10": 2.9251,
+        "full_ctrl_t10": -1.696,
+        "implied_turnover": 21.54,
+        "low_turn_corr": 0.0696,
+        "early_ic": -0.00016,
+        "mid_ic": 0.00786,
+        "late_ic": 0.02117,
+        "days": 3880,
+        "coverage": 0.98,
+        "p": 0.00344,
+        "partial_ic": 0.0018,
+        "partial_t": 1.064,
+        "full_ic": -0.00278,
+        "corr_ret5": 0.0777,
+        "corr_vol10": -0.1051,
+        "corr_low_turn60": 0.0696,
+        "corr_mom_230_20": 0.0015,
+        "corr_log_float_mv": -0.0313,
+        "corr_rolling_beta60": -0.0644,
+        "causal_high_vol_ic": 0.00049,
+        "causal_low_vol_ic": 0.01357,
+        "prefix_max_abs_diff": 0.0,
+        "prefix_na_mismatch_cells": 0
+      },
+      "periods": {
+        "early_2010_2016": {
+          "mean_ic": -0.00016,
+          "nw_t10": -0.049,
+          "days": 1700
+        },
+        "mid_2017_2021": {
+          "mean_ic": 0.00786,
+          "nw_t10": 1.835,
+          "days": 1217
+        },
+        "late_2022_2025": {
+          "mean_ic": 0.02117,
+          "nw_t10": 3.169,
+          "days": 963
+        }
+      },
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "evidence": "c2746a66e16a88985d5f9af53abc5908bb9bc77b6ba62a75743f5b5c63789a0c"
+    },
+    {
+      "name": "bt",
+      "experiment": "exp4",
+      "role": "bt:exp1",
+      "code": "3e516ebdc7b3204731512e9719248a312858d753c3b1f6c3ce698ae36ec6e40c",
+      "hypothesis": "primary",
+      "source": "c3c032dfef123df95767cf4372258cb5bb135290521264e70ac34e2d0d7071c6",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 15.171,
+      "reuse": false,
+      "at_call": 7,
+      "metrics": {
+        "excess_1x": -0.1073,
+        "excess_0x": -0.0501,
+        "excess_2x": -0.1611,
+        "beta": 0.8565,
+        "turnover": 21.5807,
+        "ir": -1.3101,
+        "ann_return": -0.0783,
+        "sharpe": -0.3943
+      },
+      "periods": {},
+      "prefix": null,
+      "evidence": "f29a96e96b30f070de17fa6af5ffd3e22209593f73e949d39f50ed8e9f1517cd"
+    }
+  ],
+  "denials": [],
+  "submission_checks": [
+    {
+      "after": 8,
+      "draft": "581acaa08cd06989aff3894d487373fa4a246938b524a7dc603a8634e65835db",
+      "errors": [
+        "recheck primary early/mid/late signs against the signed table",
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    },
+    {
+      "after": 9,
+      "draft": "7de33157a6a16e4d984fe37919c08980f168f8c3829a3104f011fe2dd5a8b233",
+      "errors": [
+        "recheck primary early/mid/late signs against the signed table",
+        "remove hand-written decimals/percentages; cite verified fields"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "operation": "eval challenge",
+      "kind": "data schema error",
+      "experiment": "exp2",
+      "source": "ab81131d5479bccf47741bbddee8449f778b94474a622828401b477e3bc05513",
+      "file": "factor.py",
+      "line": null,
+      "expected": "inspect field names and types in schema",
+      "observed": "Check finite coverage, rolling warmup, schema and resource limits.",
+      "after": 5,
+      "previous": null,
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 19,
+        "seconds_left": 1136,
+        "tools_left": 14,
+        "cny_left": 1.4384,
+        "missing_roles": [
+          "challenge"
+        ],
+        "recent_seconds": [
+          44.062,
+          7.047
+        ],
+        "stage": "CHALLENGE",
+        "close_reserve": {
+          "seconds": 140,
+          "calls": 4,
+          "cny": 0.31,
+          "tools": 1
+        },
+        "extra_branch_seconds": 105,
+        "allow_eval": true,
+        "fixed_last3_allow": true,
+        "matched_bt": false
+      },
+      "allowed": "inspect field names and types in schema",
+      "phase": "Resume",
+      "resolved": 6,
+      "by": "exp3"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "d25c7078af0fae0bbf213d3eb9f62f7f005b0888b8715510725731feaf9ac5af",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "recheck primary early/mid/late signs against the signed table | remove hand-written decimals/percentages; cite verified fields",
+      "after": 8,
+      "previous": "ab81131d5479bccf47741bbddee8449f778b94474a622828401b477e3bc05513",
+      "changed_lines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 16,
+        "seconds_left": 1072,
+        "tools_left": 12,
+        "cny_left": 1.3794,
+        "missing_roles": [],
+        "recent_seconds": [
+          7.047,
+          25.438,
+          15.171
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check action, arguments, IDs and order",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "92d707ea3de4eb579d80582124ba98b0737690c7f7664f13fc1643e14ed39107",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "recheck primary early/mid/late signs against the signed table | remove hand-written decimals/percentages; cite verified fields",
+      "after": 9,
+      "previous": "d25c7078af0fae0bbf213d3eb9f62f7f005b0888b8715510725731feaf9ac5af",
+      "changed_lines": [
+        23,
+        24,
+        26,
+        28,
+        40
+      ],
+      "repeat": 0,
+      "remaining": {
+        "model_calls_including_next": 15,
+        "seconds_left": 1066,
+        "tools_left": 12,
+        "cny_left": 1.3507,
+        "missing_roles": [],
+        "recent_seconds": [
+          7.047,
+          25.438,
+          15.171
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "check action, arguments, IDs and order",
+      "phase": "Diagnose"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "92d707ea3de4eb579d80582124ba98b0737690c7f7664f13fc1643e14ed39107",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "recheck primary early/mid/late signs against the signed table | remove hand-written decimals/percentages; cite verified fields",
+      "after": 10,
+      "previous": "92d707ea3de4eb579d80582124ba98b0737690c7f7664f13fc1643e14ed39107",
+      "changed_lines": [],
+      "repeat": 1,
+      "remaining": {
+        "model_calls_including_next": 14,
+        "seconds_left": 1060,
+        "tools_left": 12,
+        "cny_left": 1.3193,
+        "missing_roles": [],
+        "recent_seconds": [
+          7.047,
+          25.438,
+          15.171
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "inspect actual file, diagnose and change; validate before retry",
+      "phase": "Replan"
+    },
+    {
+      "operation": "submit",
+      "kind": "invalid tool arguments",
+      "experiment": "exp1",
+      "source": "92d707ea3de4eb579d80582124ba98b0737690c7f7664f13fc1643e14ed39107",
+      "file": "report.md",
+      "line": null,
+      "expected": "check action, arguments, IDs and order",
+      "observed": "recheck primary early/mid/late signs against the signed table | remove hand-written decimals/percentages; cite verified fields",
+      "after": 11,
+      "previous": "92d707ea3de4eb579d80582124ba98b0737690c7f7664f13fc1643e14ed39107",
+      "changed_lines": [],
+      "repeat": 2,
+      "remaining": {
+        "model_calls_including_next": 13,
+        "seconds_left": 1054,
+        "tools_left": 12,
+        "cny_left": 1.2851,
+        "missing_roles": [],
+        "recent_seconds": [
+          7.047,
+          25.438,
+          15.171
+        ],
+        "stage": "VERIFY & DELIVER",
+        "close_reserve": {
+          "seconds": 75,
+          "calls": 3,
+          "cny": 0.285,
+          "tools": 0
+        },
+        "extra_branch_seconds": 160,
+        "allow_eval": false,
+        "fixed_last3_allow": true,
+        "matched_bt": true
+      },
+      "allowed": "stop",
+      "phase": "Stop"
+    }
+  ],
+  "probes": [],
+  "attempts": [
+    {
+      "call": 1,
+      "request": "3ee72c7c9340363c4e82dc74317c0031b3607b9bc5663ee5ac3921b92438120b",
+      "answer": "6e0a7690981ffb1016c45a6474072aca7d198f9b3910b3daa97b3a22a8672702",
+      "fault": null
+    },
+    {
+      "call": 2,
+      "request": "47ab6425becb56ab17c63234535534fc2bbdb622c24844ef2c3f9af171a26481",
+      "answer": "34fb1eac2bde73a87e793db616be59b5db9d8c699f0bd9bc8ae8364b607e5e8f",
+      "fault": null
+    },
+    {
+      "call": 3,
+      "request": "8cd2f56e92572e1f2913de181ee90969d75b900e365af2ca9c76263ae8a32b5c",
+      "answer": "012be0eccf4f1c5620a6538594f23d4dc911b193d740141ed78be36564988b8a",
+      "fault": null
+    },
+    {
+      "call": 4,
+      "request": "ed95fbcea19d5c4e35e54bc0e1d703aae5c81806e11f4138e38730079b6b937c",
+      "answer": "abe11ddac449d3bd7324a8bb4cfe8ad946ff46528c2185dd676915ad9afa9757",
+      "fault": null
+    },
+    {
+      "call": 5,
+      "request": "cf7c34a0b936995f24ddc95c1e80f6a27ba6509b7452205d100002f43dc0a0cf",
+      "answer": "54ee5a63ddf8e9ba796eca453c765f33ec07ae110aaab8b500ed363e996e8d22",
+      "fault": null
+    },
+    {
+      "call": 6,
+      "request": "f76527defbb1338643a8506b199a34d6fcd24aada9f12be97010515940f2f462",
+      "answer": "add3464d1901740b7ca09bd00c61977754feef285b2b3388b1c77206a4dce135",
+      "fault": null
+    },
+    {
+      "call": 7,
+      "request": "2bd5f13cd2f97054ce04c5de593d50c277a5d54b634e8b84bc3c6fa052b89c3c",
+      "answer": "bc741ff36efc51bee1d45c287694dafe0e47d678d2b80ebd5e66423661a24ed9",
+      "fault": null
+    },
+    {
+      "call": 8,
+      "request": "dc7b70f823bb875c4c50913b2bc8945744e83dd19a38c442b5d9b3be87bd027e",
+      "answer": "f15e744d3a5556b68f1376e6e01419a11b71d9e3941d98f54e0ab2681b960ab6",
+      "fault": null
+    },
+    {
+      "call": 9,
+      "request": "56799364fb5b46052ee0e27b9b8444e53ddd07ae6781ab463c0689d1663fa591",
+      "answer": "66484cb3a7011f2ea23c3c75799137b84d97ddf7338acf43cb870eb6e8954321",
+      "fault": null
+    },
+    {
+      "call": 10,
+      "request": "2b1c34446a9347c52b712b4be5a5d3ab4d5055278f98be9461d589378f845373",
+      "answer": "eadff48e5a24673eacc8a32971d35ba0c134d847fda320061aa39fd2f00593ea",
+      "fault": null
+    },
+    {
+      "call": 11,
+      "request": "94ae4f6da342ff22030a68f4823d5a00351154048dc7e1376b6307e5468de264",
+      "answer": "4fda31f25df741734f6848f6f0f1dbcce0f2c33f0cd97e012537b344121511dc",
+      "fault": null
+    }
+  ]
+}

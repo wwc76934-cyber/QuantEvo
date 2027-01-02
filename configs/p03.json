@@ -1,0 +1,60 @@
+{
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "temperature": 0.5,
+  "pi": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+  "gateway": "sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30",
+  "strict": {
+    "context": 131072,
+    "output": 3072,
+    "run": {
+      "calls": 14,
+      "tokens": 300000,
+      "cny": 1.45
+    },
+    "task": {
+      "calls": 220,
+      "tokens": 3000000,
+      "cny": 10
+    },
+    "global": {
+      "calls": 360,
+      "tokens": 6500000,
+      "cny": 20
+    }
+  },
+  "wall": 600,
+  "bash": 45,
+  "seed": 315271,
+  "tasks": {
+    "vol": {
+      "kind": "vol",
+      "independent": true,
+      "direction": -1,
+      "goal": "Evaluate the predeclared hypothesis: higher trailing 10-session volatility predicts LOWER forward returns. Implement annualized population standard deviation (ddof=0) of ten one-session hfq_close log returns times sqrt(252). Require a full window."
+    },
+    "surge": {
+      "kind": "surge",
+      "independent": true,
+      "direction": 1,
+      "goal": "Test continuation: unusually high volume predicts HIGHER forward returns. Compute volume divided by its trailing 20-session arithmetic mean including today, full window."
+    },
+    "amount": {
+      "kind": "amount",
+      "independent": true,
+      "direction": 1,
+      "goal": "Validation. Test if high traded value predicts HIGHER future returns. Compute amount divided by trailing 12-session mean amount including today, full window."
+    },
+    "mix": {
+      "kind": "mix",
+      "independent": false,
+      "direction": 1,
+      "goal": "Audit the claim that -rank(20d return)*rank(volume) favors high-volume losers. Explain and implement the corrected product rank(-20d return)*rank(volume), average percentile ranks by date, close/lagged hfq_close-1 without filling. Expect higher product to predict HIGHER forward returns."
+    },
+    "open": {
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Explore an original daily price-volume relationship. Pick your own economic hypothesis and method, define your signal so higher predicts HIGHER returns before testing. Log each attempt in notes.md with formula, rationale, alternatives and stopping reason. This is exploratory only. Discuss instability across years and selection risk."
+    }
+  }
+}

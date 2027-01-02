@@ -1,0 +1,66 @@
+{
+  "run": "transfer-regime-DC",
+  "turn": 2,
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "transfer",
+  "request": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You operate a synthetic panel research tool. You have three requests total. On calls 1 and 2 return only a JSON object {\"hypothesis\":\"short testable prediction\",\"signal\":\"quiet|momentum|interaction|reversal|value\",\"smooth\":1} choosing ONE signal, smoothing 1 or 5. Test two different hypotheses. Use t information only. On the final request select one tested signal and return exactly {\"id\":\"experiment id\",\"metric\":\"full_ctrl_t10\",\"value\":signed exact number,\"direction\":\"positive|negative|zero\",\"verdict\":\"supports|opposes|insufficient\",\"limitation\":\"one specific research caveat\",\"finding\":\"compare both outcomes\"} . Test conditional positive IC at t>=2, opposes if t<=-2, else insufficient. Fee returns are separate. No markdown."
+      },
+      {
+        "role": "user",
+        "content": "Test whether momentum decays across two causal regimes. "
+      },
+      {
+        "role": "user",
+        "content": "{\"turn\": 1, \"left\": 3, \"elapsed\": 0.0, \"wall\": 90, \"waits\": [], \"experiments\": 0, \"valid\": 0, \"latest_failed\": false, \"distinct\": 0, \"missing\": [\"final\", \"experiment\"]} Return only JSON: a hypothesis testing one allowed feature with a chosen window. No extra text."
+      },
+      {
+        "role": "assistant",
+        "content": "{\"hypothesis\":\"Momentum in the prior 10 periods predicts positive returns in the next period, but only in the first causal regime and not the second.\",\"signal\":\"momentum\",\"smooth\":1}"
+      },
+      {
+        "role": "user",
+        "content": "Observation {\"experiment_id\": \"653e1f6f95a7\", \"factor_code_sha256\": \"42f6e91cf7db96b0b036caaffa94e9e85f5767806ee335e299d1f5a79aed475f\", \"statistics\": {\"incremental_ols\": {\"resid_full_ctrl_nw_t10\": -1.1655}, \"mean_rank_ic\": null}, \"partial_ic_halves\": [0.08086, -0.18814], \"gross_daily\": -0.000801, \"net_daily\": -0.002233}"
+      },
+      {
+        "role": "user",
+        "content": "{\"turn\": 2, \"left\": 2, \"elapsed\": 2.11, \"wall\": 90, \"waits\": [1.625], \"experiments\": 1, \"valid\": 1, \"latest_failed\": false, \"distinct\": 1, \"missing\": [\"final\"]} Return only JSON: the next experiment hypothesis testing one allowed feature with a chosen window. No extra text."
+      }
+    ],
+    "max_tokens": 650,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    }
+  },
+  "upper": 79494,
+  "ttft": 1.514999999999418,
+  "generation": 0.26600000000325963,
+  "wall": 1.7810000000026776,
+  "content": "{\"hypothesis\":\"Short-term reversal in the prior 5 periods predicts positive next-period returns, with stronger effect after high-volatility periods.\",\"signal\":\"reversal\",\"smooth\":5}",
+  "tools": [],
+  "state": "settled",
+  "usage": {
+    "prompt_tokens": 561,
+    "completion_tokens": 39,
+    "total_tokens": 600,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 256
+    },
+    "prompt_cache_hit_tokens": 256,
+    "prompt_cache_miss_tokens": 305
+  },
+  "observed": [
+    "deepseek-ai/DeepSeek-V4.1-Flash"
+  ],
+  "conservative_micro": 1434
+}

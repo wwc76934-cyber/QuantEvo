@@ -1,0 +1,101 @@
+{
+  "ticket": "k-shares-m-final-finance",
+  "kind": "finance",
+  "dossier": "6dfb756657be7ed910cbdae479e1636eec0a279c79718fc267787837a03c4213",
+  "response": "50f35c89b1fe5f6df700411ee7a95ad425dfec15d74179a9aac266c676e5a59f",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按封存公式用原始volume取自然对数、一阶差分、60期ddof=1标准差并取负，61行回看含t，仅t日active/tradable，联合有限掩码与min_names=40，无填充；exp2用60个对数volume水平同掩码同方向；exp3与exp1同hash f6efb2033f8598db。前缀一致性prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0，覆盖0.8354，3824天，支持因果可复现执行。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存规则固定七项联合门槛、目标open(t+6)/open(t+1)-1、三子期符号、partial/full残差IC及NW t(10)、1x/2x组合超额和challenge；exp1/exp2同日期同掩码，exp2为水平稳定性替代；报告逐项列示通过/失败，未因组合失败改选信号或方向。中期exp1 IC=0.01097、t=1.759仅要求符号，未对期差做显著性断言。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项门槛证据齐全：exp1 mean_ic=0.01748、nw_t10=5.1909；三子期IC 0.01764/0.01097/0.02544均正；partial_ic=0.01715、partial_t=7.532；full_ic=0.01351、full_ctrl_t10=5.782；exp2 mean_ic=0.03868、nw_t10=9.9916；exp3 excess_1x=-0.025、excess_2x=-0.05。组合门槛失败被明确报告，联合命题拒绝结论有充分证据。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告称联合命题被拒绝、预测信息成立但组合门槛失败，未把失败解释为统计零效应；明确残差IC不等于风险中性化、因果归因或解释比例；exp1 corr_low_turn60=-0.0461被正确解释为得分高对应更高换手，exp2 corr_low_turn60=0.2012对应更低换手；未对替代信号组合收益作声明，未对期差显著性作断言。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按封存七项联合规则，exp1与exp2的IC、NW t、三子期符号、partial/full及challenge均通过，但exp3在1x与2x成本下年化超额分别为-0.025与-0.05，组合门槛失败，故联合历史命题被拒绝；这是实现条件失败而非统计上否定预测信息。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3与主信号同hash，TS-CSNet V2双周Top50 2017–25，年化单边换手9.0517；excess_1x=-0.025、excess_2x=-0.05均非正，0x仅0.0007，未满足1x与2x成本下年化超额均严格为正的组合筛选规则。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存notes预先固定fields=[volume]、history=current、lookback=61、min_names=40、目标、主/替代公式、方向、七项拒绝规则及选择main exp1；实际exp1/exp2代码与公式一致，exp3同主hash，未见事后改方向或改目标。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1用log(volume_s/volume_{s-1})等价于对数差分，rolling(60,min_periods=60).std(ddof=1)取负；exp2用log(volume)水平60期std取负并与primary联合掩码；active仅t日，min_names=40；非正volume经where(v>0)变NaN，无填充；目标与复权开盘端点由评估器独立处理，无前视。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2为封存替代度量：同日期、同掩码、同方向，用60个对数volume水平标准差而非日变化标准差；mean_ic=0.03868、nw_t10=9.9916，三子期0.04532/0.03559/0.03127均正，partial_t=13.484、full_ctrl_t10=9.526，构成同base定义的匹配反证/稳健性检验。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial按size、industry、beta；full按size、industry、low_turn60、vol10、ret5且不含beta；先对信号截面残差化再算日Rank IC，t为IC序列NW t(10)。exp1 partial_ic=0.01715/t=7.532、full_ic=0.01351/t=5.782；exp2 partial_ic=0.03369/t=13.484、full_ic=0.02444/t=9.526。报告明确残差化不等于组合中性化，未声称解释比例或独立性。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3与主信号同hash f6efb2033f8598db，双周Top50 2017–25，turnover=9.0517，beta=0.9826，excess_0x=0.0007、excess_1x=-0.025、excess_2x=-0.05，ir=-0.3622、sharpe=0.0307；按规则评估0x/1x/2x成本且未因负结果改选，组合筛选失败被如实报告。"
+    }
+  }
+}

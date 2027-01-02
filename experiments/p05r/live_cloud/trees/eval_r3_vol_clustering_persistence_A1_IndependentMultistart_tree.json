@@ -1,0 +1,1070 @@
+{
+  "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+  "mode": "A1_IndependentMultistart",
+  "created_utc": "2026-12-23T14:02:46Z",
+  "selected_experiment_id": "node-04",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+      "hypothesis": "短期已实现波动率相对中长期已实现波动率的期限斜率刻画波动聚集与风险状态切换：短期波动相对长期抬升（斜率>0）意味着近期信息冲击集中释放、风险溢价补偿上升，未来五日收益更高；而静态长期波动水平仅反映持续性风险暴露，不含期限结构信息，故斜率在控制长期波动与换手后仍具增量预测力。",
+      "method": "以日频收盘对数收益的5日滚动标准差为短期波动、20日滚动标准差为中长期波动，取对数比构造波动期限斜率；横截面rank标准化后作为主因子。反证因子用20日波动率水平（静态波动水平）横截面rank，用于检验斜率是否独立于水平。",
+      "formula_main": "rank(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20))))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.00352,
+        "nw_t10": 1.2212,
+        "partial_ic": 0.0006,
+        "partial_t": 0.274,
+        "full_ic": 0.01447,
+        "full_ctrl_t10": 6.732,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00878,
+            "nw_t10": 2.237,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00173,
+            "nw_t10": -0.415,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00386,
+        "causal_low_vol_ic": 0.00335,
+        "daily_rank_autocorr": 0.7276,
+        "implied_turnover": 27.57,
+        "corr_ret5": 0.1846,
+        "corr_vol10": 0.2476,
+        "corr_low_turn60": 0.0192,
+        "corr_mom_230_20": -0.0075,
+        "corr_log_float_mv": 0.0125,
+        "corr_rolling_beta60": -0.0156
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.03799,
+        "nw_t10": -5.8342,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02952,
+            "nw_t10": -3.452,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04647,
+            "nw_t10": -4.769,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01724,
+        "causal_low_vol_ic": -0.04875,
+        "daily_rank_autocorr": 0.9742,
+        "implied_turnover": 6.62,
+        "corr_ret5": 0.0286,
+        "corr_vol10": 0.8194,
+        "corr_low_turn60": -0.4682,
+        "corr_mom_230_20": 0.1796,
+        "corr_log_float_mv": 0.0923,
+        "corr_rolling_beta60": 0.4232
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1071,
+        "excess_1x": -0.1636,
+        "excess_2x": -0.2162,
+        "ann_return": -0.1603,
+        "ir": -2.4918,
+        "sharpe": -0.5479,
+        "max_drawdown": null,
+        "turnover": 21.6345,
+        "beta": 0.9896,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "f7094d567ac5d518",
+      "skeleton_sig": "16c1b7ac58565f66",
+      "created_utc": "2026-12-23T14:02:46Z"
+    },
+    {
+      "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+      "hypothesis": "在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。",
+      "method": "以日内收益（hfq_close/hfq_open-1）构造5日负半方差与5日总方差之比作为下行风险聚集度，乘以5日隔夜跳空收益（hfq_open/lag(hfq_close,1)-1）的滚动标准差作为风险状态斜率；主表达式取横截面rank。挑战式在rank内部以逐元素方式扣除10日收盘波动率与10日换手率的横截面标准化代理（用滚动排名近似横截面分位），并叠加双周换手成本惩罚，检验增量与成本后稳健性。",
+      "formula_main": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5))",
+      "formula_challenge": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5) - ts_rank(rolling_std(ret(hfq_close, 1), 10), 20) - ts_rank(rolling_mean(turn, 10), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用收盘收益波动率的5/20日比值刻画波动聚集斜率；本节点改用日内下行波动（收盘/开盘-1的负半方差）与日内总波动的比值，并加入隔夜跳空波动作为独立分量，构造“日内下行风险占比×隔夜跳空波动”的斜率型信号，且以双周换手惩罚与10日波动率/换手残差化为挑战式，避免与父节点在收盘收益波动率比值上重复。",
+      "action_kind": "波动聚集斜率_日内下行风险分解",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8624,
+        "mean_ic": 0.01951,
+        "nw_t10": 4.0982,
+        "partial_ic": 0.01979,
+        "partial_t": 5.899,
+        "full_ic": 0.0122,
+        "full_ctrl_t10": 6.449,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03925,
+            "nw_t10": 6.479,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.00021,
+            "nw_t10": -0.031,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03501,
+        "causal_low_vol_ic": 0.01148,
+        "daily_rank_autocorr": 0.6979,
+        "implied_turnover": 21.77,
+        "corr_ret5": -0.463,
+        "corr_vol10": 0.4385,
+        "corr_low_turn60": -0.2417,
+        "corr_mom_230_20": 0.092,
+        "corr_log_float_mv": 0.0123,
+        "corr_rolling_beta60": 0.2334
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.8624,
+        "mean_ic": 0.01339,
+        "nw_t10": 3.3682,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00594,
+            "nw_t10": 1.061,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02084,
+            "nw_t10": 3.748,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02597,
+        "causal_low_vol_ic": 0.00687,
+        "daily_rank_autocorr": 0.8724,
+        "implied_turnover": 27.11,
+        "corr_ret5": -0.2204,
+        "corr_vol10": -0.4116,
+        "corr_low_turn60": -0.0765,
+        "corr_mom_230_20": 0.0698,
+        "corr_log_float_mv": -0.0066,
+        "corr_rolling_beta60": 0.0457
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0962,
+        "excess_1x": -0.1443,
+        "excess_2x": -0.1892,
+        "ann_return": -0.141,
+        "ir": -1.8367,
+        "sharpe": -0.4433,
+        "max_drawdown": null,
+        "turnover": 18.4161,
+        "beta": 1.0763,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "FORMULA_MISMATCH",
+      "failure_reason": null,
+      "new_information": "独立多起点模式A1：仅提供已尝试公式清单（node-01为5日/20日收盘收益波动率比的对数排名），无前序绩效指标，故以机制去重与增量检验为出发点。",
+      "next_action": "",
+      "evidence_trigger": "独立多起点模式A1：仅提供已尝试公式清单（node-01为5日/20日收盘收益波动率比的对数排名），无前序绩效指标，故以机制去重与增量检验为出发点。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "0243b97c6fa048b2",
+      "skeleton_sig": "a4021ddf080b3d9e",
+      "created_utc": "2026-12-23T14:03:36Z"
+    },
+    {
+      "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+      "hypothesis": "短期收盘收益波动率相对中长期波动率的抬升（波动聚集斜率）在剔除静态 10 日波动水平与双周换手后，仍包含对未来五日收益的独立正向预测信息；该增量在低市场波动环境中更稳健，且扣除双周换手成本后仍为正。",
+      "method": "构造 5 日与 60 日收盘收益波动率之比作为波动斜率主信号；挑战式用 5 日与 20 日波动率比并叠加双周换手变化做正交化对照；两者均在最外层做一次横截面 rank，且以 10 日波动率与双周换手作为需剥离的静态风险/成本代理。",
+      "formula_main": "rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20)) - safe_div(rolling_std(ret(hfq_close, 1), 10), rolling_std(ret(hfq_close, 1), 60)) - safe_div(delta(volume, 10), rolling_mean(volume, 10)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为空；与 node-01/02 的实质差异在于：以 5 日与 60 日波动率之比刻画中长期波动斜率，并在最外层用横截面回归残差化剥离 10 日波动率与双周换手水平，而非直接排名原始比值或负收益占比。",
+      "action_kind": "波动斜率增量残差检验",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.00205,
+        "nw_t10": -0.5963,
+        "partial_ic": -0.00496,
+        "partial_t": -1.915,
+        "full_ic": 0.0136,
+        "full_ctrl_t10": 5.896,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00673,
+            "nw_t10": 1.525,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01082,
+            "nw_t10": -2.105,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00517,
+        "causal_low_vol_ic": -0.00043,
+        "daily_rank_autocorr": 0.762,
+        "implied_turnover": 22.56,
+        "corr_ret5": 0.1794,
+        "corr_vol10": 0.4423,
+        "corr_low_turn60": 0.031,
+        "corr_mom_230_20": -0.0274,
+        "corr_log_float_mv": 0.0238,
+        "corr_rolling_beta60": -0.0515
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": 0.02798,
+        "nw_t10": 8.5432,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0256,
+            "nw_t10": 6.154,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.03035,
+            "nw_t10": 6.009,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04317,
+        "causal_low_vol_ic": 0.0201,
+        "daily_rank_autocorr": 0.5054,
+        "implied_turnover": 30.06,
+        "corr_ret5": -0.2241,
+        "corr_vol10": -0.2587,
+        "corr_low_turn60": -0.0526,
+        "corr_mom_230_20": 0.0286,
+        "corr_log_float_mv": -0.0156,
+        "corr_rolling_beta60": 0.0473
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1073,
+        "excess_1x": -0.1582,
+        "excess_2x": -0.2057,
+        "ann_return": -0.1549,
+        "ir": -2.1315,
+        "sharpe": -0.5164,
+        "max_drawdown": null,
+        "turnover": 19.5641,
+        "beta": 1.0088,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试 node-01 为 5/20 日收盘收益波动率比，node-02 为负收益波动占比乘开盘波动；两者均未剥离 10 日波动水平与换手的横截面共同成分，也未检验波动环境条件化表现，故需构造正交化残差型波动斜率。",
+      "next_action": "",
+      "evidence_trigger": "已尝试 node-01 为 5/20 日收盘收益波动率比，node-02 为负收益波动占比乘开盘波动；两者均未剥离 10 日波动水平与换手的横截面共同成分，也未检验波动环境条件化表现，故需构造正交化残差型波动斜率。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b0da480d02af8a38",
+      "skeleton_sig": "d3dad49dc50a4bb7",
+      "created_utc": "2026-12-23T14:04:17Z"
+    },
+    {
+      "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+      "experiment_id": "node-04",
+      "parent_id": null,
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+      "hypothesis": "在动态中证500成分股中，短期收盘收益波动率相对中长期波动率的上升斜率（波动聚集/风险状态切换）包含超越静态 10 日波动率与换手率的增量信息；当个股换手未处于极端高位（控制双周换手成本）且市场整体波动处于中低环境时，该斜率正向预测未来五日收益，而在高换手或高市场波动环境中该预测被成本与噪声侵蚀。",
+      "method": "1) 用 5 日与 40 日收盘收益波动率之比取对数构造波动斜率；2) 以 10 日波动率与 20 日换手均值做横截面线性正交化（用 rank 后残差近似增量）；3) 用换手分位门控剔除高换手成本样本；4) 以市场波动环境（中证500成分股横截面波动中位数）分层做稳健性对照。",
+      "formula_main": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20), 0))",
+      "formula_challenge": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20) - 0.5 * rolling_std(ret(hfq_close, 1), 10), 0))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为空；与 node-01/02/03 的实质差异在于：不直接使用 5/20、5/60 收盘波动比或下行波动比，而是构造“短窗波动相对中长窗的斜率”并用换手与 10 日波动率做横截面正交化残差，再以换手成本门控与市场波动环境分层检验。",
+      "action_kind": "波动斜率与换手增量残差",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.903,
+        "mean_ic": 0.0166,
+        "nw_t10": 6.3076,
+        "partial_ic": 0.01121,
+        "partial_t": 5.433,
+        "full_ic": 0.01517,
+        "full_ctrl_t10": 7.944,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01878,
+            "nw_t10": 4.919,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01443,
+            "nw_t10": 3.991,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01928,
+        "causal_low_vol_ic": 0.01521,
+        "daily_rank_autocorr": 0.5662,
+        "implied_turnover": 25.44,
+        "corr_ret5": 0.0938,
+        "corr_vol10": 0.0892,
+        "corr_low_turn60": 0.0151,
+        "corr_mom_230_20": -0.0121,
+        "corr_log_float_mv": -0.0039,
+        "corr_rolling_beta60": 0.0037
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.903,
+        "mean_ic": 0.01618,
+        "nw_t10": 6.1283,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01821,
+            "nw_t10": 4.743,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01414,
+            "nw_t10": 3.913,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0184,
+        "causal_low_vol_ic": 0.01502,
+        "daily_rank_autocorr": 0.5688,
+        "implied_turnover": 25.39,
+        "corr_ret5": 0.0992,
+        "corr_vol10": 0.082,
+        "corr_low_turn60": 0.0199,
+        "corr_mom_230_20": -0.0142,
+        "corr_log_float_mv": -0.0049,
+        "corr_rolling_beta60": -0.0001
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0124,
+        "excess_1x": -0.0491,
+        "excess_2x": -0.1067,
+        "ann_return": -0.0454,
+        "ir": -0.7117,
+        "sharpe": -0.1532,
+        "max_drawdown": null,
+        "turnover": 20.8004,
+        "beta": 1.007,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "已尝试清单仅含 node-01/02/03 三个波动比与下行波动比公式，均未控制换手、未做波动环境分层、未检验对 10 日波动率的增量残差；无绩效指标可用，故按去重与机制独立性提出新假设。",
+      "next_action": "",
+      "evidence_trigger": "已尝试清单仅含 node-01/02/03 三个波动比与下行波动比公式，均未控制换手、未做波动环境分层、未检验对 10 日波动率的增量残差；无绩效指标可用，故按去重与机制独立性提出新假设。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "535d8366696c1bad",
+      "skeleton_sig": "37813893e984d6df",
+      "created_utc": "2026-12-23T14:05:05Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.00352,
+        "nw_t10": 1.2212,
+        "full_ic": 0.01447,
+        "full_ctrl_t10": 6.732,
+        "excess_0x": -0.1071,
+        "excess_1x": -0.1636,
+        "turnover": 21.6345,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.01951,
+        "nw_t10": 4.0982,
+        "full_ic": 0.0122,
+        "full_ctrl_t10": 6.449,
+        "excess_0x": -0.0962,
+        "excess_1x": -0.1443,
+        "turnover": 18.4161,
+        "oracle_status": "FORMULA_MISMATCH"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.00205,
+        "nw_t10": -0.5963,
+        "full_ic": 0.0136,
+        "full_ctrl_t10": 5.896,
+        "excess_0x": -0.1073,
+        "excess_1x": -0.1582,
+        "turnover": 19.5641,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.0166,
+        "nw_t10": 6.3076,
+        "full_ic": 0.01517,
+        "full_ctrl_t10": 7.944,
+        "excess_0x": 0.0124,
+        "excess_1x": -0.0491,
+        "turnover": 20.8004,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "短期已实现波动率相对中长期已实现波动率的期限斜率刻画波动聚集与风险状态切换：短期波动相对长期抬升（斜率>0）意味着近期信息冲击集中释放、风险溢价补偿上升，未来五日收益更高；而静态长期波动水平仅反映持续性风险暴露，不含期限结构信息，故斜率在控制长期波动与换手后仍具增量预测力。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。",
+        "why_refuted": "独立多起点模式A1：仅提供已尝试公式清单（node-01为5日/20日收盘收益波动率比的对数排名），无前序绩效指标，故以机制去重与增量检验为出发点。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "短期收盘收益波动率相对中长期波动率的抬升（波动聚集斜率）在剔除静态 10 日波动水平与双周换手后，仍包含对未来五日收益的独立正向预测信息；该增量在低市场波动环境中更稳健，且扣除双周换手成本后仍为正。",
+        "why_refuted": "已尝试 node-01 为 5/20 日收盘收益波动率比，node-02 为负收益波动占比乘开盘波动；两者均未剥离 10 日波动水平与换手的横截面共同成分，也未检验波动环境条件化表现，故需构造正交化残差型波动斜率。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "在动态中证500成分股中，短期收盘收益波动率相对中长期波动率的上升斜率（波动聚集/风险状态切换）包含超越静态 10 日波动率与换手率的增量信息；当个股换手未处于极端高位（控制双周换手成本）且市场整体波动处于中低环境时，该斜率正向预测未来五日收益，而在高换手或高市场波动环境中该预测被成本与噪声侵蚀。",
+        "why_refuted": "已尝试清单仅含 node-01/02/03 三个波动比与下行波动比公式，均未控制换手、未做波动环境分层、未检验对 10 日波动率的增量残差；无绩效指标可用，故按去重与机制独立性提出新假设。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+      "selected_experiment_id": "node-04",
+      "question": "在动态中证500成分股中，个股短期收盘收益率波动率与中长期波动率之比所刻画的波动聚集/风险状态斜率，是否比静态波动水平更能稳健预测未来五日收益？请重点检验其相对传统 10 日波动率与换手的增量残差，并在控制双周换手成本的前提下分析不同市场波动环境下的表现。",
+      "hypothesis": "在动态中证500成分股中，短期收盘收益波动率相对中长期波动率的上升斜率（波动聚集/风险状态切换）包含超越静态 10 日波动率与换手率的增量信息；当个股换手未处于极端高位（控制双周换手成本）且市场整体波动处于中低环境时，该斜率正向预测未来五日收益，而在高换手或高市场波动环境中该预测被成本与噪声侵蚀。",
+      "main_expr": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20), 0))",
+      "challenge_expr": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20) - 0.5 * rolling_std(ret(hfq_close, 1), 10), 0))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-23T14:06:02Z",
+      "lock_sha256": "76d9eb1dc4357191e8b84295"
+    },
+    "opened_utc": "2026-12-23T14:06:35Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 60,
+      "lookback_challenge": 60,
+      "lookback": 60,
+      "fields": [
+        "hfq_close",
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 788,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9975,
+        "mean_ic": -0.00118,
+        "nw_t10": -0.1941,
+        "partial_ic": -0.00089,
+        "partial_t": -0.252,
+        "full_ic": 0.00215,
+        "full_ctrl_t10": 0.646,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.0041,
+            "nw_t10": -0.59,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.00472,
+            "nw_t10": 0.394,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.00937,
+        "causal_low_vol_ic": 0.0015,
+        "daily_rank_autocorr": 0.5978,
+        "implied_turnover": 25.83,
+        "corr_ret5": 0.1392,
+        "corr_vol10": 0.0825,
+        "corr_low_turn60": 0.0163,
+        "corr_mom_230_20": -0.0134,
+        "corr_log_float_mv": -0.0045,
+        "corr_rolling_beta60": -0.0092
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9975,
+        "mean_ic": -0.00078,
+        "nw_t10": -0.1274,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.00336,
+            "nw_t10": -0.484,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.00445,
+            "nw_t10": 0.37,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.00981,
+        "causal_low_vol_ic": 0.00218,
+        "daily_rank_autocorr": 0.6,
+        "implied_turnover": 25.8,
+        "corr_ret5": 0.1424,
+        "corr_vol10": 0.0751,
+        "corr_low_turn60": 0.0217,
+        "corr_mom_230_20": -0.0149,
+        "corr_log_float_mv": -0.0055,
+        "corr_rolling_beta60": -0.0138
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0689,
+        "excess_1x": -0.1235,
+        "excess_2x": -0.1749,
+        "ann_return": -0.0426,
+        "ir": -1.7483,
+        "sharpe": -0.2026,
+        "max_drawdown": null,
+        "turnover": 23.2291,
+        "beta": 0.9188,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00078,
+        "observed_nw_t10": -0.1274,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T14:06:35Z",
+      "receipt_fingerprint": "b450776cb11d83486d13"
+    }
+  },
+  "harness_id": "Q0-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"vol_term_slope_init\", \"evidence_trigger\": \"首轮无历史回执，依据任务设定的波动聚集/风险状态假设与反证方向（长期静态波动率水平作为竞争解释）构建初始主因子与反证因子。\", \"diff_from_parent\": \"首轮节点，无父节点。\", \"hypothesis\": \"短期已实现波动率相对中长期已实现波动率的期限斜率刻画波动聚集与风险状态切换：短期波动相对长期抬升（斜率>0）意味着近期信息冲击集中释放、风险溢价补偿上升，未来五日收益更高；而静态长期波动水平仅反映持续性风险暴露，不含期限结构信息，故斜率在控制长期波动与换手后仍具增量预测力。\", \"method\": \"以日频收盘对数收益的5日滚动标准差为短期波动、20日滚动标准差为中长期波动，取对数比构造波动期限斜率；横截面rank标准化后作为主因子。反证因子用20日波动率水平（静态波动水平）横截面rank，用于检验斜率是否独立于水平。\", \"formula_main\": \"rank(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20))))\", \"formula_challenge\": \"rank(rolling_std(ret(hfq_close, 1), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用两个滚动标准差与一个对数比，窗口5/20均在允许范围，最外层仅一次rank，复杂度最低且直接对应期限斜率语义。\"}",
+      "formula_main": "rank(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20))))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "hypothesis": "短期已实现波动率相对中长期已实现波动率的期限斜率刻画波动聚集与风险状态切换：短期波动相对长期抬升（斜率>0）意味着近期信息冲击集中释放、风险溢价补偿上升，未来五日收益更高；而静态长期波动水平仅反映持续性风险暴露，不含期限结构信息，故斜率在控制长期波动与换手后仍具增量预测力。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 15,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 938,
+      "completion_tokens": 379,
+      "cost_cny": 0.004908,
+      "elapsed_s": 4.17,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T14:02:46Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "波动聚集斜率_日内下行风险分解",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"波动聚集斜率_日内下行风险分解\", \"evidence_trigger\": \"独立多起点模式A1：仅提供已尝试公式清单（node-01为5日/20日收盘收益波动率比的对数排名），无前序绩效指标，故以机制去重与增量检验为出发点。\", \"diff_from_parent\": \"父节点用收盘收益波动率的5/20日比值刻画波动聚集斜率；本节点改用日内下行波动（收盘/开盘-1的负半方差）与日内总波动的比值，并加入隔夜跳空波动作为独立分量，构造“日内下行风险占比×隔夜跳空波动”的斜率型信号，且以双周换手惩罚与10日波动率/换手残差化为挑战式，避免与父节点在收盘收益波动率比值上重复。\", \"hypothesis\": \"在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。\", \"method\": \"以日内收益（hfq_close/hfq_open-1）构造5日负半方差与5日总方差之比作为下行风险聚集度，乘以5日隔夜跳空收益（hfq_open/lag(hfq_close,1)-1）的滚动标准差作为风险状态斜率；主表达式取横截面rank。挑战式用10日收盘波动率与双周换手做横截面标准化残差化（以rank后线性残差近似），并叠加双周换手成本惩罚，检验增量与成本后稳健性。\", \"formula_main\": \"rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5))\", \"formula_challenge\": \"rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5) - cs_zscore(rolling_std(ret(hfq_close, 1), 10)) - cs_zscore(rolling_mean(turn, 10)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用日内收益、隔夜跳空与滚动标准差/负半方差，窗口5与10日，无嵌套截面算子；挑战式仅在最外层使用一次rank，复杂度与父节点相当但机制维度不同（下行风险占比与跳空波动），用于检验相对10日波动率与换手的增量残差。\"}",
+      "formula_main": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5))",
+      "formula_challenge": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5) - cs_zscore(rolling_std(ret(hfq_close, 1), 10)) - cs_zscore(rolling_mean(turn, 10)))",
+      "hypothesis": "在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 22,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "cs_zscore(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：cs_zscore(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 981,
+      "completion_tokens": 660,
+      "cost_cny": 0.007242,
+      "elapsed_s": 5.91,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T14:02:52Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "波动聚集斜率_日内下行风险分解",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"波动聚集斜率_日内下行风险分解\", \"evidence_trigger\": \"独立多起点模式A1：仅提供已尝试公式清单（node-01为5日/20日收盘收益波动率比的对数排名），无前序绩效指标，故以机制去重与增量检验为出发点。\", \"diff_from_parent\": \"父节点用收盘收益波动率的5/20日比值刻画波动聚集斜率；本节点改用日内下行波动（收盘/开盘-1的负半方差）与日内总波动的比值，并加入隔夜跳空波动作为独立分量，构造“日内下行风险占比×隔夜跳空波动”的斜率型信号，且以双周换手惩罚与10日波动率/换手残差化为挑战式，避免与父节点在收盘收益波动率比值上重复。\", \"hypothesis\": \"在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。\", \"method\": \"以日内收益（hfq_close/hfq_open-1）构造5日负半方差与5日总方差之比作为下行风险聚集度，乘以5日隔夜跳空收益（hfq_open/lag(hfq_close,1)-1）的滚动标准差作为风险状态斜率；主表达式取横截面rank。挑战式在rank内部以逐元素方式扣除10日收盘波动率与10日换手率的横截面标准化代理（用滚动排名近似横截面分位），并叠加双周换手成本惩罚，检验增量与成本后稳健性。\", \"formula_main\": \"rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5))\", \"formula_challenge\": \"rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5) - ts_rank(rolling_std(ret(hfq_close, 1), 10), 20) - ts_rank(rolling_mean(turn, 10), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用日内收益、隔夜跳空与滚动标准差/负半方差，窗口5与10/20日，无嵌套截面算子；挑战式仅在最外层使用一次rank，复杂度与父节点相当但机制维度不同（下行风险占比与跳空波动），用于检验相对10日波动率与换手的增量残差。\"}",
+      "formula_main": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5))",
+      "formula_challenge": "rank(safe_div(rolling_std(negative(ret(hfq_close, 1)), 5), rolling_std(ret(hfq_close, 1), 5)) * rolling_std(ret(hfq_open, 1), 5) - ts_rank(rolling_std(ret(hfq_close, 1), 10), 20) - ts_rank(rolling_mean(turn, 10), 20))",
+      "hypothesis": "在动态中证500成分股中，短期日内下行波动占日内总波动的比例上升（下行风险聚集）且隔夜跳空波动同步抬升时，反映风险状态斜率向上、投资者对负面信息反应过度，未来五日收益更可能修复；该信号相对静态10日收盘波动率与双周换手具有增量信息，且在高市场波动环境下更显著。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 22,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1674,
+      "completion_tokens": 674,
+      "cost_cny": 0.00874,
+      "elapsed_s": 4.3,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-23T14:03:36Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "波动斜率增量残差检验",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"波动斜率增量残差检验\", \"evidence_trigger\": \"已尝试 node-01 为 5/20 日收盘收益波动率比，node-02 为负收益波动占比乘开盘波动；两者均未剥离 10 日波动水平与换手的横截面共同成分，也未检验波动环境条件化表现，故需构造正交化残差型波动斜率。\", \"diff_from_parent\": \"父节点为空；与 node-01/02 的实质差异在于：以 5 日与 60 日波动率之比刻画中长期波动斜率，并在最外层用横截面回归残差化剥离 10 日波动率与双周换手水平，而非直接排名原始比值或负收益占比。\", \"hypothesis\": \"短期收盘收益波动率相对中长期波动率的抬升（波动聚集斜率）在剔除静态 10 日波动水平与双周换手后，仍包含对未来五日收益的独立正向预测信息；该增量在低市场波动环境中更稳健，且扣除双周换手成本后仍为正。\", \"method\": \"构造 5 日与 60 日收盘收益波动率之比作为波动斜率主信号；挑战式用 5 日与 20 日波动率比并叠加双周换手变化做正交化对照；两者均在最外层做一次横截面 rank，且以 10 日波动率与双周换手作为需剥离的静态风险/成本代理。\", \"formula_main\": \"rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 60)))\", \"formula_challenge\": \"rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20)) - safe_div(rolling_std(ret(hfq_close, 1), 10), rolling_std(ret(hfq_close, 1), 60)) - safe_div(delta(volume, 10), rolling_mean(volume, 10)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主式仅用两个滚动波动率与一个比值，挑战式增加 10 日波动与双周成交量变化作为正交化对照，复杂度提升用于检验增量残差而非堆叠信号。\"}",
+      "formula_main": "rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 60)))",
+      "formula_challenge": "rank(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 20)) - safe_div(rolling_std(ret(hfq_close, 1), 10), rolling_std(ret(hfq_close, 1), 60)) - safe_div(delta(volume, 10), rolling_mean(volume, 10)))",
+      "hypothesis": "短期收盘收益波动率相对中长期波动率的抬升（波动聚集斜率）在剔除静态 10 日波动水平与双周换手后，仍包含对未来五日收益的独立正向预测信息；该增量在低市场波动环境中更稳健，且扣除双周换手成本后仍为正。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 14,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1039,
+      "completion_tokens": 546,
+      "cost_cny": 0.006446,
+      "elapsed_s": 4.61,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-23T14:04:17Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "波动斜率与换手增量残差",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"波动斜率与换手增量残差\", \"evidence_trigger\": \"已尝试清单仅含 node-01/02/03 三个波动比与下行波动比公式，均未控制换手、未做波动环境分层、未检验对 10 日波动率的增量残差；无绩效指标可用，故按去重与机制独立性提出新假设。\", \"diff_from_parent\": \"父节点为空；与 node-01/02/03 的实质差异在于：不直接使用 5/20、5/60 收盘波动比或下行波动比，而是构造“短窗波动相对中长窗的斜率”并用换手与 10 日波动率做横截面正交化残差，再以换手成本门控与市场波动环境分层检验。\", \"hypothesis\": \"在动态中证500成分股中，短期收盘收益波动率相对中长期波动率的上升斜率（波动聚集/风险状态切换）包含超越静态 10 日波动率与换手率的增量信息；当个股换手未处于极端高位（控制双周换手成本）且市场整体波动处于中低环境时，该斜率正向预测未来五日收益，而在高换手或高市场波动环境中该预测被成本与噪声侵蚀。\", \"method\": \"1) 用 5 日与 40 日收盘收益波动率之比取对数构造波动斜率；2) 以 10 日波动率与 20 日换手均值做横截面线性正交化（用 rank 后残差近似增量）；3) 用换手分位门控剔除高换手成本样本；4) 以市场波动环境（中证500成分股横截面波动中位数）分层做稳健性对照。\", \"formula_main\": \"rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20), 0))\", \"formula_challenge\": \"rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20) - 0.5 * rolling_std(ret(hfq_close, 1), 10), 0))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主式仅用 5/40 波动比的对数去趋势与换手门控，复杂度低于加入 10 日波动率惩罚项的反证式；反证式用于检验增量是否被静态 10 日波动率吸收。\"}",
+      "formula_main": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20), 0))",
+      "formula_challenge": "rank(where(ts_rank(turn, 20) < 0.8, log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))) - rolling_mean(log(safe_div(rolling_std(ret(hfq_close, 1), 5), rolling_std(ret(hfq_close, 1), 40))), 20) - 0.5 * rolling_std(ret(hfq_close, 1), 10), 0))",
+      "hypothesis": "在动态中证500成分股中，短期收盘收益波动率相对中长期波动率的上升斜率（波动聚集/风险状态切换）包含超越静态 10 日波动率与换手率的增量信息；当个股换手未处于极端高位（控制双周换手成本）且市场整体波动处于中低环境时，该斜率正向预测未来五日收益，而在高换手或高市场波动环境中该预测被成本与噪声侵蚀。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 40,
+        "operator_count": 18,
+        "conditional_branches": 1,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1079,
+      "completion_tokens": 714,
+      "cost_cny": 0.00787,
+      "elapsed_s": 9.45,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-23T14:05:05Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 15,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 22,
+      "operator_count": 10,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 14,
+      "operator_count": 6,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 40,
+      "operator_count": 18,
+      "conditional_branches": 1,
+      "free_numeric_params": 7,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r3_vol_clustering_persistence_A1_IndependentMultistart",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "A1_IndependentMultistart",
+    "total_model_attempts": 5,
+    "accepted_attempts": 4,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.035206,
+    "total_prompt_tokens": 5711,
+    "total_completion_tokens": 2973,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

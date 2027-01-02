@@ -1,0 +1,50 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """Liquidity Instability Score (LIS).
+
+    Per stock, measure how erratic trading liquidity has been over the last
+    5 days relative to its own 20-day norm, using two complementary views:
+      (a) Amihud price-impact instability: 5d std of deviations of
+          log(1 + 1e8 * |ret| / amount) from its 20d rolling median;
+      (b) traded-amount instability: 5d std of deviations of log(amount)
+          from its 20d rolling median.
+    LIS = daily cross-sectional mean of the two z-scored components.
+    Higher LIS = more unstable liquidity. Returns dates x instruments frame
+    with the same axes as the inputs; NaN where inputs are missing.
+    """
+    close = data["hfq_close"]
+    amount = data["amount"]
+    tradable = data["tradable"]
+    member = data["in_csi500"]
+
+    ret = close.pct_change(fill_method=None)
+
+    # (a) Amihud illiquidity in log space (scale to keep logs well-behaved)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        illiq = ret.abs() / amount
+    illiq = illiq.replace([np.inf, -np.inf], np.nan)
+    log_illiq = np.log1p(illiq * 1e8)
+
+    med_i = log_illiq.rolling(20, min_periods=10).median()
+    dev_i = log_illiq - med_i
+    inst_a = dev_i.rolling(5, min_periods=3).std()
+
+    # (b) traded amount instability in log space
+    log_amt = np.log(amount.where(amount > 0))
+    med_a = log_amt.rolling(20, min_periods=10).median()
+    dev_a = log_amt - med_a
+    inst_b = dev_a.rolling(5, min_periods=3).std()
+
+    def xz(df):
+        mu = df.mean(axis=1)
+        sd = df.std(axis=1)
+        return df.sub(mu, axis=0).div(sd.replace(0, np.nan), axis=0)
+
+    lis = 0.5 * (xz(inst_a) + xz(inst_b))
+
+    mask = (tradable == 1) & (member == 1)
+    lis = lis.where(mask & lis.notna())
+    return lis

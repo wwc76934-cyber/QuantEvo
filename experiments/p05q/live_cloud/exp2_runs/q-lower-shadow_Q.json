@@ -1,0 +1,40 @@
+{
+  "topic_id": "q-lower-shadow",
+  "arm": "Q_new",
+  "run_id": "exp2-q-lower-shadow-Q",
+  "calls": 3,
+  "cost_cny": 0.026668,
+  "elapsed_s": 84.59,
+  "define_attempts": 1,
+  "define_errors": [],
+  "main_expr": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high, hfq_low) - emin(hfq_high, hfq_low)), 20))",
+  "challenge_expr": "rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, emax(hfq_high, hfq_low) - emin(hfq_high, hfq_low)), 20) - rolling_mean(ret(hfq_close, 5), 20))",
+  "computed": true,
+  "oracle_verdict": "VERIFIED",
+  "semantics_q_passed": true,
+  "interpret_calls": 1,
+  "first_pass_claims": true,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": false,
+    "pass_semantics": true,
+    "passed": false,
+    "issues": [
+      "报告签名表混入 challenge.causal_high_vol_ic=0.02844、challenge.causal_low_vol_ic=0.01289、challenge.corr_log_float_mv=-0.06270、challenge.corr_mom_230_20=-0.00320、challenge.corr_ret5=-0.14950、challenge.corr_rolling_beta60=-0.20080、challenge.daily_rank_autocorr=0.96180、challenge.implied_turnover=11.0 等字段，但签名实测中 challenge 仅含 mean_ic、nw_t10、subperiods、corr_vol10、corr_low_turn60；这些数值与 main 对应字段（-0.01076/0.00548/-0.0142/0.0009/-0.074/-0.2363/0.9536/10.74）不一致，属签名外/疑似伪造指标。",
+      "报告称“反证项在剔除滚动收益成分后表现更强，提示原始下影线占比可能混入与近期收益相关成分”，但主项与 ret5 相关仅 -0.074，且反证表达式是减去 ret5 均值而非剔除，该解释缺乏签名支持，属过度推断。",
+      "报告未明确说明主项在 1x/2x 费后超额转负（0.60%→-3.24%→-6.92%）与换手 12.99 的成本负担关系，仅笼统提及换手较高。",
+      "报告未指出主项 full_ic 为负且 full_ctrl_t10=-5.671 显著为负（即完整控制后信号反向），仅表述为“未达正向显著门槛”，弱化了签名中的负向显著事实。",
+      "报告称回看窗口 25 日，但表达式为 rolling_mean(...,20)，窗口口径不一致。"
+    ],
+    "summary": "语义层面基本忠实（未越界因果、讨论了竞争解释与局限），但签名表混入大量与实测不符的 challenge.* 字段，且对完整控制残差显著为负、费后超额转负与换手负担的表述不够准确，窗口口径与表达式不一致，故金融核查不通过。",
+    "cost_cny": 0.01106,
+    "elapsed_s": 4.81
+  },
+  "valid_complete": false,
+  "failure_reason": "oracle=VERIFIED; review=['报告签名表混入 challenge.causal_high_vol_ic=0.02844、challenge.causal_low_vol_ic=0.01289、challenge.corr_log_float_mv=-0.06270、challenge.corr_mom_230_20=-0.00320、challenge.corr_ret5=-0.14950、challenge.corr_rolling_beta60=-0.20080、challenge.daily_rank_autocorr=0.96180、challenge.implied_turnover=11.0 等字段，但签名实测中 challenge 仅含 mean_ic、nw_t10、subperiods、corr_vol10、corr_low_turn60；这些数值与 main 对应字段（-0.01076/0.00548/-0.0142/0.0009/-0.074/-0.2363/0.9536/10.74）不一致，属签名外/疑似伪造指标。', '报告称“反证项在剔除滚动收益成分后表现更强，提示原始下影线占比可能混入与近期收益相关成分”，但主项与 ret5 相关仅 -0.074，且反证表达式是减去 ret5 均值而非剔除，该解释缺乏签名支持，属过度推断。']",
+  "exploration_main_ic": -6e-05,
+  "exploration_full_ic": -0.01208,
+  "exploration_excess_1x": -0.0324
+}

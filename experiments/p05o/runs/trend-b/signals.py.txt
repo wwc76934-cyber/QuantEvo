@@ -1,0 +1,19 @@
+import numpy as np
+import pandas as pd
+
+
+def _signed_eff(close, w):
+    ret = close.pct_change(fill_method=None)
+    var = ret.abs().rolling(w, min_periods=w).sum()
+    net = close / close.shift(w) - 1.0
+    eff = (net.abs() / var).where(var > 0)
+    sgn = np.sign(net).where(net != 0)
+    return (sgn * eff).astype('float64')
+
+
+def signals(d):
+    close = d['hfq_close'].astype('float64')
+    main = _signed_eff(close, 20)
+    # challenge: signed efficiency of the most recent 10-day leg (different ordering)
+    challenge = _signed_eff(close, 10)
+    return main, challenge

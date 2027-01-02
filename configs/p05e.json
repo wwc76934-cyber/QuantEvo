@@ -1,0 +1,81 @@
+{
+  "parent": "e0d1cd9d5ce531ccf1d8261642a089f86dedfee0",
+  "scope": "local only, historical panel with known prior exposure",
+  "paid_cny": 0,
+  "development": "P05-C visible development and P05-D failures, no custody",
+  "questions": {
+    "mechanism": "研究中证500成分股中低换手与动量组合的超额收益来源，判断控制行业、市值和 Beta 后是否仍有独立价值，并形成完整的研究报告。",
+    "open": "在已有中证500历史数据中自主提出一个可证伪、可实施且有经济意义的预测假设。用现有数据字典、Python、可信评估和组合回测工具独立研究。仅使用当时可得数据，动态股票池，计入成本和风险。保留代码、研究决策、支持与反对证据、局限和可复用报告。允许负结论。"
+  },
+  "finance": {
+    "panel": "2009-2025",
+    "cuts": [
+      "2016-12-31",
+      "2021-12-31"
+    ],
+    "signals": [
+      "quiet",
+      "momentum",
+      "additive",
+      "combo"
+    ],
+    "controls": [
+      "industry",
+      "log_float_mv",
+      "beta60",
+      "log_amount20"
+    ],
+    "label": "t+1 to t+11 open, same eligibility, per-period end censored",
+    "years": [
+      2017,
+      2025
+    ],
+    "k": 50,
+    "weeks": 2,
+    "fees": [
+      1,
+      2
+    ],
+    "primary": "combo minus additive after signal residualization. Also compare components. Top50 concurrent eligible mean relative to eligible EW, 21-session moving block bootstrap 2000, state prior member EW 60d sign. Historical only. TS-CSNet net separate, no alpha claim."
+  },
+  "pilot": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "temperature": 0.4,
+    "calls": 24,
+    "seconds": 1200,
+    "orders": [
+      [
+        "B0",
+        "B1",
+        "S"
+      ],
+      [
+        "S",
+        "B1",
+        "B0"
+      ]
+    ],
+    "B0": "Pi minimal",
+    "B1": "D0 + authenticated digest",
+    "S": "identical B1",
+    "B3": "D0 without digest",
+    "B2": "only after autonomous patch, independent behavioral test and freeze",
+    "tools": [
+      "read",
+      "bash",
+      "edit",
+      "write",
+      "schema",
+      "evaluate",
+      "backtest"
+    ],
+    "gate": "Exploration only. Same tools, service, data and ceilings per arm. Primary task-level valid paired delta, zero new fatal violations. Also time-censored at 900s. No promotion. Freeze new held-out protocol before confirmation.",
+    "required": [
+      "causal verified code",
+      "comparable matched controls",
+      "verified signed experiment and backtest",
+      "report and limitations",
+      "manually reviewed task fidelity"
+    ]
+  }
+}

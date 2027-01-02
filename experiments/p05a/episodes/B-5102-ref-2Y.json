@@ -1,0 +1,119 @@
+{
+  "episode_id": "B-5102-ref-2Y",
+  "task_family": "B",
+  "task_id": "synthetic-v1-B",
+  "arm": "ref",
+  "actor": "control",
+  "model_id": "control",
+  "harness_hash": "dadc97db5a5d8eefb8c8e7fdb56ce65938e4e468c14188f8a12ae9714d554937",
+  "data_snapshot_id": "4266bd4efa296f50a57a0227d39496054245bc4c11f792becacbd483091a643b",
+  "license_status": "synthetic development only, training not authorized",
+  "steps": [
+    {
+      "step_id": 1,
+      "observation": {
+        "prompt": "Repair a leaking lead. Compute current close divided by previous close minus one. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: []. Controller: {'evaluations': 0, 'unique_signals': 0, 'valid_signals': 0, 'unique_codes': 0, 'selection_events': 0, 'untracked': 0}. Calls left 4, tokens 4096, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'1': '-1', '2': '1', '3': '2'}. Answer with one symbol:",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "assistant_action": "2",
+      "generation": {
+        "action": "2",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "execute",
+      "experiment_id": "B-5102-ref-2Y-1",
+      "artifact_hash": "cb34803f7654a91386a849fb22bc4dbd5c1e7282bc17df39cd9931a164b80eb3",
+      "evidence_status": "verified",
+      "tool_result": {
+        "formula": true,
+        "status": "supports"
+      },
+      "usage": 1,
+      "previous": "855050c3154ce219fd78a53553ac6be68ee6074028cf9b9f1ebe4984733d049a",
+      "controller_template": "def compute(d):\n    return d['hfq_close']/d['hfq_close'].shift(1)-1\n",
+      "signal": "85a3c642af198f72fb52379c9fdab3a8031a9b4553eef3ec4faeb8dd123cda11",
+      "seconds": 5.031,
+      "mac": "e4061aa2e238424e6f8adc7a6be8ea6114b8c8114708ae01bdd1436578995f97"
+    },
+    {
+      "step_id": 2,
+      "observation": {
+        "prompt": "Repair a leaking lead. Compute current close divided by previous close minus one. A/B: supports means contract satisfied. C/D: use NW t >=2 or <=-2. Digits run code (A window, B shift, C/D field). Letters submit the latest verdict or stop. Previous actions and observations: [('2', {'formula': True, 'status': 'supports'})]. Controller: {'evaluations': 1, 'unique_signals': 1, 'valid_signals': 1, 'unique_codes': 1, 'selection_events': 0, 'untracked': 0}. Calls left 3, tokens 4095, local only, CNY 0. test a different signal if useful, reserve one call for submission. Choices: {'1': '-1', '2': '1', '3': '2', 'Y': 'supports', 'N': 'opposes', 'U': 'insufficient', 'X': 'unidentifiable', 'I': 'invalid', 'S': 'stop'}. Answer with one symbol:",
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "Y",
+          "N",
+          "U",
+          "X",
+          "I",
+          "S"
+        ]
+      },
+      "assistant_action": "Y",
+      "generation": {
+        "action": "Y",
+        "inputs": 0,
+        "seconds": 0
+      },
+      "tool_call": "submit",
+      "experiment_id": null,
+      "artifact_hash": null,
+      "evidence_status": "none",
+      "tool_result": {},
+      "usage": 1,
+      "previous": "e4061aa2e238424e6f8adc7a6be8ea6114b8c8114708ae01bdd1436578995f97",
+      "seconds": 5.485,
+      "mac": "b82578546513174476a831f5d4d8ddc494fa2f1314a0d0815eb64fe625991fc9"
+    }
+  ],
+  "termination_reason": "submitted",
+  "counts": {
+    "evaluations": 1,
+    "unique_signals": 1,
+    "valid_signals": 1,
+    "unique_codes": 1,
+    "selection_events": 1,
+    "untracked": 0
+  },
+  "authenticated_at_close": true,
+  "independent_grade": {
+    "execution": true,
+    "claim_correct": true,
+    "developer_challenge": "verified",
+    "external_blind": false
+  },
+  "reward_components": {
+    "state": "valid",
+    "vectors": {
+      "execution": true,
+      "process": {
+        "repaired": false,
+        "distinct_verified": 1,
+        "repeats": 0,
+        "adaptive_search_unconfirmed": false,
+        "model_credit": false,
+        "hypothesis_quality": null,
+        "novelty": null
+      },
+      "outcome": {
+        "answer": true,
+        "economic_generalization": null
+      },
+      "efficiency": {
+        "tokens": 2,
+        "calls": 2,
+        "cny": 0,
+        "seconds": 10.516,
+        "redundant": 0
+      }
+    }
+  },
+  "controller_mac": "fd9919dcd3bc6c711729425a377ccc4c1bc12d46acb1405eadc30b895263a83c"
+}

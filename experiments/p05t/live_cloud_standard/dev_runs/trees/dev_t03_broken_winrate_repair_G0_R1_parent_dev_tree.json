@@ -1,0 +1,492 @@
+{
+  "research_id": "dev_t03_broken_winrate_repair_G0_R1_parent_dev",
+  "goal": "在动态中证500成分股中，历史实验误用 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20` 衡量正收益天数占比（实际计算的是截断涨幅均值而非 I(ret>0) 胜率）。请修复为严格的正收益天数占比指标，并检验其在控制风格与交易成本后的独立价值。",
+  "mode": "G0_R1_parent_dev",
+  "created_utc": "2026-12-24T07:16:15Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": "第3/3轮已无基于探索集证据的可信改进空间：node-01 严格正收益天数占比口径修复后主因子 RankIC=-0.01183（t=-2.77）且全控制残差 IC=-0.00115（t=-0.43），毛超额 -5.06%、1x 费后 -9.35%、换手 15.4x，已被证明为负向/被风格吸收且高换手；node-02 长窗平滑+行业中性化虽将换手压至 7.0x、成本拖累降至 2.05%/年，但主因子 RankIC 仅 0.00073（t=0.24）、全控制残差 IC=0.00491（t=1.79，未达显著），0x 毛超额仍为 -1.42%、1x 费后 -3.47%，且最大风格相关 corr_low_turn60=-0.155、高低波状态 IC 均近零，说明该胜率类指标在控制风格与成本后无独立可交易价值。继续叠加条件阈值或更长窗口只会增加 AST 深度（已 8–9）与自由参数，缺乏可证伪的经济增量；按成本感知与简约性纪律，应终止该分支而非编造新代理公式。",
+  "node_count": 2,
+  "nodes": [
+    {
+      "research_id": "dev_t03_broken_winrate_repair_G0_R1_parent_dev",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，历史实验误用 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20` 衡量正收益天数占比（实际计算的是截断涨幅均值而非 I(ret>0) 胜率）。请修复为严格的正收益天数占比指标，并检验其在控制风格与交易成本后的独立价值。",
+      "hypothesis": "在动态中证500成分股中，过去20个交易日严格正收益天数占比（胜率）刻画收益路径的持续性而非涨幅幅度，与未来5日收益正相关；该信息独立于截断涨幅均值与累计涨幅，且因20日窗口计数平滑、换手较低，在1x成本后仍保留毛超额",
+      "method": "以 hfq_close 计算日收益 ret(hfq_close,1)，用 where(ret>0,1,0) 构造胜率指示，20日滚动求和除以20得胜率，横截面 rank 输出；反证以同窗口截断涨幅均值与累计涨幅作竞争对照，比较全控制残差 IC 与 0x/1x 成本拖累",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 positive(ret) 的幅度截断替换为 where(ret>0,1,0) 的 0/1 指示后滚动求和，得到真正的正收益天数占比；反证分支改用截断涨幅均值与 20 日累计涨幅作竞争对照",
+      "action_kind": "修复胜率口径为严格正收益天数占比",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.01183,
+        "nw_t10": -2.7664,
+        "partial_ic": -0.01489,
+        "partial_t": -4.825,
+        "full_ic": -0.00115,
+        "full_ctrl_t10": -0.434,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00856,
+            "nw_t10": -1.486,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0151,
+            "nw_t10": -2.393,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02907,
+        "causal_low_vol_ic": -0.00289,
+        "daily_rank_autocorr": 0.9385,
+        "implied_turnover": 12.75,
+        "corr_ret5": 0.2775,
+        "corr_vol10": 0.1291,
+        "corr_low_turn60": -0.0836,
+        "corr_mom_230_20": -0.0161,
+        "corr_log_float_mv": 0.0323,
+        "corr_rolling_beta60": 0.0925
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 1.0,
+        "mean_ic": -0.04733,
+        "nw_t10": -7.9002,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03816,
+            "nw_t10": -4.655,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0565,
+            "nw_t10": -6.548,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05522,
+        "causal_low_vol_ic": -0.04324,
+        "daily_rank_autocorr": 0.9633,
+        "implied_turnover": 8.78,
+        "corr_ret5": 0.2483,
+        "corr_vol10": 0.6968,
+        "corr_low_turn60": -0.3672,
+        "corr_mom_230_20": 0.1274,
+        "corr_log_float_mv": 0.1336,
+        "corr_rolling_beta60": 0.3228
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0506,
+        "excess_1x": -0.0935,
+        "excess_2x": -0.134,
+        "ann_return": -0.09,
+        "ir": -1.2914,
+        "sharpe": -0.3062,
+        "max_drawdown": null,
+        "turnover": 15.4184,
+        "beta": 0.9912,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "前序错误实验 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 实际计算截断涨幅均值（positive 保留涨幅幅度而非 0/1 指示），与宣称的胜率口径不符，需以严格 I(ret>0) 指示重建并对照截断涨幅均值与累计涨幅",
+      "next_action": "",
+      "evidence_trigger": "前序错误实验 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 实际计算截断涨幅均值（positive 保留涨幅幅度而非 0/1 指示），与宣称的胜率口径不符，需以严格 I(ret>0) 指示重建并对照截断涨幅均值与累计涨幅",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "a7faea771c0e2b5a",
+      "skeleton_sig": "185c02976e3abb17",
+      "created_utc": "2026-12-24T07:16:40Z"
+    },
+    {
+      "research_id": "dev_t03_broken_winrate_repair_G0_R1_parent_dev",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，历史实验误用 `rolling_sum(positive(ret(hfq_close, 1)), 20) / 20` 衡量正收益天数占比（实际计算的是截断涨幅均值而非 I(ret>0) 胜率）。请修复为严格的正收益天数占比指标，并检验其在控制风格与交易成本后的独立价值。",
+      "hypothesis": "严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。",
+      "method": "以 positive(sign(ret(hfq_close,1))) 构造严格 0/1 正收益指示（sign>0 输出 1、sign<=0 输出 0，等价于 I(ret>0)），在 60 日窗口内求均值得到胜率占比，再经 20 日滚动均值平滑降低日度抖动；最外层做行业中性化 neutral 剥离行业与风格均值，检验全控制残差 IC 与双周换手。",
+      "formula_main": "neutral(rolling_mean(safe_div(rolling_sum(positive(sign(ret(hfq_close, 1))), 60), 60), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 60), 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 20 日胜率窗口延长至 60 日并叠加 20 日滚动均值平滑（半衰期更长、日度抖动更低），最外层由 rank 改为 neutral 行业中性化以剥离行业与 corr_ret5 风格暴露；正收益指示改用 positive(sign(ret)) 构造严格 0/1 胜率（sign>0 为 1、<=0 为 0），AST 深度由 8 降至约 5，算子数减少，条件分支由 1 降至 0。",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": 0.00073,
+        "nw_t10": 0.2375,
+        "partial_ic": -0.00138,
+        "partial_t": -0.452,
+        "full_ic": 0.00491,
+        "full_ctrl_t10": 1.791,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00235,
+            "nw_t10": -0.604,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00381,
+            "nw_t10": 0.803,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00135,
+        "causal_low_vol_ic": 0.00181,
+        "daily_rank_autocorr": 0.9974,
+        "implied_turnover": 2.04,
+        "corr_ret5": 0.0184,
+        "corr_vol10": 0.0878,
+        "corr_low_turn60": -0.1554,
+        "corr_mom_230_20": 0.1292,
+        "corr_log_float_mv": 0.0214,
+        "corr_rolling_beta60": 0.1498
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": 0.00073,
+        "nw_t10": 0.2375,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00235,
+            "nw_t10": -0.604,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00381,
+            "nw_t10": 0.803,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00135,
+        "causal_low_vol_ic": 0.00181,
+        "daily_rank_autocorr": 0.9974,
+        "implied_turnover": 2.04,
+        "corr_ret5": 0.0184,
+        "corr_vol10": 0.0878,
+        "corr_low_turn60": -0.1554,
+        "corr_mom_230_20": 0.1292,
+        "corr_log_float_mv": 0.0214,
+        "corr_rolling_beta60": 0.1498
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0142,
+        "excess_1x": -0.0347,
+        "excess_2x": -0.0548,
+        "ann_return": -0.031,
+        "ir": -0.6671,
+        "sharpe": -0.1131,
+        "max_drawdown": null,
+        "turnover": 7.0203,
+        "beta": 0.9346,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 严格胜率口径 RankIC=-0.01183 (t=-2.77) 但全控制残差 IC=-0.00115 (t=-0.43)、0x 毛超额 -5.06%、1x 费后 -9.35%、换手 15.42x（>14x 高换手警告）、AST 深度 8、最大风格相关 corr_ret5=+0.278、低波/高波 IC=-0.0029/-0.0291；说明原始 20 日胜率信号被 corr_ret5 风格吸收且日度抖动导致成本吞噬毛超额，需先压降换手并做行业中性化再检验独立价值。",
+      "next_action": "",
+      "evidence_trigger": "node-01 严格胜率口径 RankIC=-0.01183 (t=-2.77) 但全控制残差 IC=-0.00115 (t=-0.43)、0x 毛超额 -5.06%、1x 费后 -9.35%、换手 15.42x（>14x 高换手警告）、AST 深度 8、最大风格相关 corr_ret5=+0.278、低波/高波 IC=-0.0029/-0.0291；说明原始 20 日胜率信号被 corr_ret5 风格吸收且日度抖动导致成本吞噬毛超额，需先压降换手并做行业中性化再检验独立价值。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "becfa57895d5f4d8",
+      "skeleton_sig": "b68c35681138d547",
+      "created_utc": "2026-12-24T07:17:19Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.01183,
+        "nw_t10": -2.7664,
+        "full_ic": -0.00115,
+        "full_ctrl_t10": -0.434,
+        "excess_0x": -0.0506,
+        "excess_1x": -0.0935,
+        "turnover": 15.4184,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00073,
+        "nw_t10": 0.2375,
+        "full_ic": 0.00491,
+        "full_ctrl_t10": 1.791,
+        "excess_0x": -0.0142,
+        "excess_1x": -0.0347,
+        "turnover": 7.0203,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，过去20个交易日严格正收益天数占比（胜率）刻画收益路径的持续性而非涨幅幅度，与未来5日收益正相关；该信息独立于截断涨幅均值与累计涨幅，且因20日窗口计数平滑、换手较低，在1x成本后仍保留毛超额",
+        "why_refuted": "前序错误实验 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 实际计算截断涨幅均值（positive 保留涨幅幅度而非 0/1 指示），与宣称的胜率口径不符，需以严格 I(ret>0) 指示重建并对照截断涨幅均值与累计涨幅"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。",
+        "why_refuted": "node-01 严格胜率口径 RankIC=-0.01183 (t=-2.77) 但全控制残差 IC=-0.00115 (t=-0.43)、0x 毛超额 -5.06%、1x 费后 -9.35%、换手 15.42x（>14x 高换手警告）、AST 深度 8、最大风格相关 corr_ret5=+0.278、低波/高波 IC=-0.0029/-0.0291；说明原始 20 日胜率信号被 corr_ret5 风格吸收且日度抖动导致成本吞噬毛超额，需先压降换手并做行业中性化再检验独立价值。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": null,
+  "harness_id": "R1_shadow_S",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-0",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "修复胜率口径为严格正收益天数占比",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"修复胜率口径为严格正收益天数占比\", \"evidence_trigger\": \"前序错误实验 rank(safe_div(rolling_sum(positive(ret(hfq_close,1)),20),20)) 实际计算截断涨幅均值（positive 保留涨幅幅度而非 0/1 指示），与宣称的胜率口径不符，需以严格 I(ret>0) 指示重建并对照截断涨幅均值与累计涨幅\", \"diff_from_parent\": \"将 positive(ret) 的幅度截断替换为 where(ret>0,1,0) 的 0/1 指示后滚动求和，得到真正的正收益天数占比；反证分支改用截断涨幅均值与 20 日累计涨幅作竞争对照\", \"hypothesis\": \"在动态中证500成分股中，过去20个交易日严格正收益天数占比（胜率）刻画收益路径的持续性而非涨幅幅度，与未来5日收益正相关；该信息独立于截断涨幅均值与累计涨幅，且因20日窗口计数平滑、换手较低，在1x成本后仍保留毛超额\", \"method\": \"以 hfq_close 计算日收益 ret(hfq_close,1)，用 where(ret>0,1,0) 构造胜率指示，20日滚动求和除以20得胜率，横截面 rank 输出；反证以同窗口截断涨幅均值与累计涨幅作竞争对照，比较全控制残差 IC 与 0x/1x 成本拖累\", \"formula_main\": \"rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20))\", \"formula_challenge\": \"rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "rank(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 20), 20))",
+      "formula_challenge": "rank(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 20), 20))",
+      "hypothesis": "在动态中证500成分股中，过去20个交易日严格正收益天数占比（胜率）刻画收益路径的持续性而非涨幅幅度，与未来5日收益正相关；该信息独立于截断涨幅均值与累计涨幅，且因20日窗口计数平滑、换手较低，在1x成本后仍保留毛超额",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 14,
+        "operator_count": 6,
+        "conditional_branches": 1,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1174,
+      "completion_tokens": 447,
+      "cost_cny": 0.005924,
+      "elapsed_s": 3.72,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T07:16:40Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"长窗平滑+行业中性化压降换手\", \"evidence_trigger\": \"node-01 严格胜率口径 RankIC=-0.01183 (t=-2.77) 但全控制残差 IC=-0.00115 (t=-0.43)、0x 毛超额 -5.06%、1x 费后 -9.35%、换手 15.42x（>14x 高换手警告）、AST 深度 8、最大风格相关 corr_ret5=+0.278、低波/高波 IC=-0.0029/-0.0291；说明原始 20 日胜率信号被 corr_ret5 风格吸收且日度抖动导致成本吞噬毛超额，需先压降换手并做行业中性化再检验独立价值。\", \"diff_from_parent\": \"将 20 日胜率窗口延长至 60 日并叠加 20 日滚动均值平滑（半衰期更长、日度抖动更低），最外层由 rank 改为 neutral 行业中性化以剥离行业与 corr_ret5 风格暴露；同时把 where 条件分支改为 positive(ret) 逐元素算子，AST 深度由 8 降至约 5，算子数减少，条件分支由 1 降至 0。\", \"hypothesis\": \"严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。\", \"method\": \"以 positive(ret(hfq_close,1)) 构造严格 0/1 正收益指示（positive 对 >0 输出原值、对 <=0 输出 0，等价于 I(ret>0)），在 60 日窗口内求均值得到胜率占比，再经 20 日滚动均值平滑降低日度抖动；最外层做行业中性化 neutral 剥离行业与风格均值，检验全控制残差 IC 与双周换手。\", \"formula_main\": \"neutral(rolling_mean(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 60), 60), 20))\", \"formula_challenge\": \"neutral(rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 60), 60), 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮为降复杂度而非增复杂度：AST 深度由 8 降至约 5、条件分支由 1 降至 0、算子数由 6 降至 5；新增的 60 日窗口与 20 日平滑仅为压降换手（目标 <14x）与剥离 corr_ret5 风格暴露，可检验经济价值为全控制残差 IC 由 -0.00115 转正且 1x 费后超额不再被成本吞噬。\"}",
+      "formula_main": "neutral(rolling_mean(safe_div(rolling_sum(positive(ret(hfq_close, 1)), 60), 60), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 60), 60), 20))",
+      "hypothesis": "严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 12,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_intent",
+      "rejection_reason": "METHOD_MISMATCH: indicator_vs_magnitude_mismatch: `positive(ret)` computes truncated return MAGNITUDE max(ret,0), NOT positive-day proportion I(ret > 0) (use `where(ret(hfq_close, 1) > 0, 1, 0)` or `positive(sign(ret(hfq_close, 1)))`).",
+      "feedback_given": "预检失败：METHOD_MISMATCH: indicator_vs_magnitude_mismatch: `positive(ret)` computes truncated return MAGNITUDE max(ret,0), NOT positive-day proportion I(ret > 0) (use `where(ret(hfq_close, 1) > 0, 1, 0)` or `positive(sign(ret(hfq_close, 1)))`).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1708,
+      "completion_tokens": 741,
+      "cost_cny": 0.009344,
+      "elapsed_s": 8.17,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T07:16:49Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "长窗平滑+行业中性化压降换手",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"长窗平滑+行业中性化压降换手\", \"evidence_trigger\": \"node-01 严格胜率口径 RankIC=-0.01183 (t=-2.77) 但全控制残差 IC=-0.00115 (t=-0.43)、0x 毛超额 -5.06%、1x 费后 -9.35%、换手 15.42x（>14x 高换手警告）、AST 深度 8、最大风格相关 corr_ret5=+0.278、低波/高波 IC=-0.0029/-0.0291；说明原始 20 日胜率信号被 corr_ret5 风格吸收且日度抖动导致成本吞噬毛超额，需先压降换手并做行业中性化再检验独立价值。\", \"diff_from_parent\": \"将 20 日胜率窗口延长至 60 日并叠加 20 日滚动均值平滑（半衰期更长、日度抖动更低），最外层由 rank 改为 neutral 行业中性化以剥离行业与 corr_ret5 风格暴露；正收益指示改用 positive(sign(ret)) 构造严格 0/1 胜率（sign>0 为 1、<=0 为 0），AST 深度由 8 降至约 5，算子数减少，条件分支由 1 降至 0。\", \"hypothesis\": \"严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。\", \"method\": \"以 positive(sign(ret(hfq_close,1))) 构造严格 0/1 正收益指示（sign>0 输出 1、sign<=0 输出 0，等价于 I(ret>0)），在 60 日窗口内求均值得到胜率占比，再经 20 日滚动均值平滑降低日度抖动；最外层做行业中性化 neutral 剥离行业与风格均值，检验全控制残差 IC 与双周换手。\", \"formula_main\": \"neutral(rolling_mean(safe_div(rolling_sum(positive(sign(ret(hfq_close, 1))), 60), 60), 20))\", \"formula_challenge\": \"neutral(rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 60), 60), 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"本轮为降复杂度而非增复杂度：AST 深度由 8 降至约 5、条件分支由 1 降至 0、算子数由 6 降至 5；新增的 60 日窗口与 20 日平滑仅为压降换手（目标 <14x）与剥离 corr_ret5 风格暴露，可检验经济价值为全控制残差 IC 由 -0.00115 转正且 1x 费后超额不再被成本吞噬。\"}",
+      "formula_main": "neutral(rolling_mean(safe_div(rolling_sum(positive(sign(ret(hfq_close, 1))), 60), 60), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(rolling_sum(where(ret(hfq_close, 1) > 0, 1, 0), 60), 60), 20))",
+      "hypothesis": "严格正收益天数占比（I(ret>0) 胜率）在 60 日窗口上经 20 日平滑后，刻画的是中期上涨频率而非短期涨幅截断均值；行业中性化可剥离 corr_ret5 与行业动量暴露，使胜率频率的独立信息在低换手下显现，若其确有独立价值则全控制残差 IC 应转正且换手显著低于 14x。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 13,
+        "operator_count": 7,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2548,
+      "completion_tokens": 764,
+      "cost_cny": 0.011208,
+      "elapsed_s": 6.92,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T07:17:19Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"第3/3轮已无基于探索集证据的可信改进空间：node-01 严格正收益天数占比口径修复后主因子 RankIC=-0.01183（t=-2.77）且全控制残差 IC=-0.00115（t=-0.43），毛超额 -5.06%、1x 费后 -9.35%、换手 15.4x，已被证明为负向/被风格吸收且高换手；node-02 长窗平滑+行业中性化虽将换手压至 7.0x、成本拖累降至 2.05%/年，但主因子 RankIC 仅 0.00073（t=0.24）、全控制残差 IC=0.00491（t=1.79，未达显著），0x 毛超额仍为 -1.42%、1x 费后 -3.47%，且最大风格相关 corr_low_turn60=-0.155、高低波状态 IC 均近零，说明该胜率类指标在控制风格与成本后无独立可交易价值。继续叠加条件阈值或更长窗口只会增加 AST 深度（已 8–9）与自由参数，缺乏可证伪的经济增量；按成本感知与简约性纪律，应终止该分支而非编造新代理公式。\", \"parent_id\": \"node-02\", \"action_kind\": \"终止分支\", \"evidence_trigger\": \"node-01 与 node-02 探索集回执：严格胜率口径主因子 RankIC 由 -0.01183 改善至 0.00073 但均不显著；全控制残差 IC 由 -0.00115 升至 0.00491（t=1.79）仍未过门；0x 毛超额均为负（-5.06%/-1.42%），1x 费后更差（-9.35%/-3.47%）；换手由 15.4x 降至 7.0x 但收益未转正；最大风格相关 corr_ret5=+0.278 / corr_low_turn60=-0.155，高低波状态 IC 近零。\", \"diff_from_parent\": \"不再提出新公式；基于 node-02 已压降换手但仍无毛超额与独立残差 IC 的证据，判定该正收益天数占比指标在控制风格与成本后不具独立价值，终止探索分支。\", \"hypothesis\": \"严格正收益天数占比（I(ret>0) 胜率）在动态中证500成分股中可能仅反映短期动量/低换手风格暴露，经长窗平滑与行业中性化后其独立预测力趋近于零，无法覆盖双周交易成本。\", \"method\": \"汇总 node-01（严格胜率口径）与 node-02（60日胜率+20日平滑+行业中性）的探索集 RankIC、全控制残差 IC、0x/1x 成本拖累、换手与风格相关证据，执行成本感知与简约性终止判定。\", \"formula_main\": \"\", \"formula_challenge\": \"\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"终止提案不新增公式；现有 node-02 已 AST 深度 9、算子 7、自由参数 3，继续复杂化缺乏可证伪的经济增量，故按简约性纪律停止。\"}",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "第3/3轮已无基于探索集证据的可信改进空间：node-01 严格正收益天数占比口径修复后主因子 RankIC=-0.01183（t=-2.77）且全控制残差 IC=-0.00115（t=-0.43），毛超额 -5.06%、1x 费后 -9.35%、换手 15.4x，已被证明为负向/被风格吸收且高换手；node-02 长窗平滑+行业中性化虽将换手压至 7.0x、成本拖累降至 2.05%/年，但主因子 RankIC 仅 0.00073（t=0.24）、全控制残差 IC=0.00491（t=1.79，未达显著），0x 毛超额仍为 -1.42%、1x 费后 -3.47%，且最大风格相关 corr_low_turn60=-0.155、高低波状态 IC 均近零，说明该胜率类指标在控制风格与成本后无独立可交易价值。继续叠加条件阈值或更长窗口只会增加 AST 深度（已 8–9）与自由参数，缺乏可证伪的经济增量；按成本感知与简约性纪律，应终止该分支而非编造新代理公式。",
+      "feedback_given": "",
+      "prompt_tokens": 2075,
+      "completion_tokens": 771,
+      "cost_cny": 0.010318,
+      "elapsed_s": 5.8,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T07:17:26Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 14,
+      "operator_count": 6,
+      "conditional_branches": 1,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 13,
+      "operator_count": 7,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "dev_t03_broken_winrate_repair_G0_R1_parent_dev",
+    "harness_id": "R1_shadow_S",
+    "mode": "G0_R1_parent_dev",
+    "total_model_attempts": 4,
+    "accepted_attempts": 2,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 1,
+    "valid_experiments": 2,
+    "distinct_mechanisms": 2,
+    "evidence_based_followups": 1,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.036794,
+    "total_prompt_tokens": 7505,
+    "total_completion_tokens": 2723,
+    "rejection_breakdown": {
+      "rejected_intent": 1
+    }
+  }
+}

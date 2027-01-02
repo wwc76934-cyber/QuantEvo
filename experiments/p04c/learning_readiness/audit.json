@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-16T04:32:31Z",
+  "stage": "P04c",
+  "ready_for_formal_model_training": false,
+  "clean_trajectories_count": 22,
+  "excluded_infra_trajectories_count": 6,
+  "buckets": {
+    "valid_complete_with_negative_result": [
+      "p04-l1-blk0-amount_dev-amount_dev-CAND-0e27162e",
+      "p04-l1-blk0-amount_dev-amount_dev-H0-4302b0e1",
+      "p04-l1-blk0-open_liquidity_dev-open_liquidity_dev-CAND-6de19537",
+      "p04-l1-blk1-amount_dev-amount_dev-CAND-e02d9ef3",
+      "p04-l1-blk1-amount_dev-amount_dev-H0-2d3d98bf",
+      "p04-l2-blk0-open_vol_rev_val-open_vol_rev_val-CAND-dfd6d9e4",
+      "p04-l2-blk1-open_vol_rev_val-open_vol_rev_val-CAND-d0f4991e",
+      "p04-xm-M0-blk0-amount_dev-amount_dev-H0-08aeebfd"
+    ],
+    "valid_complete_with_positive_result": [
+      "p04-l1-blk0-open_liquidity_dev-open_liquidity_dev-H0-43f0536c",
+      "p04-l2-blk0-amihud_val-amihud_val-CAND-13c6c351",
+      "p04-l2-blk1-amihud_val-amihud_val-CAND-ff23b3d8",
+      "p04-l2-blk1-amihud_val-amihud_val-H0-a0ec3588",
+      "p04-l2-blk1-open_vol_rev_val-open_vol_rev_val-H0-71cd668c"
+    ],
+    "correct_factor_but_trial_discrepancy": [
+      "p04-l1-blk1-open_liquidity_dev-open_liquidity_dev-CAND-ddc254e1",
+      "p04-l1-blk1-open_liquidity_dev-open_liquidity_dev-H0-03ceb8b1",
+      "p04-l2-blk0-amihud_val-amihud_val-H0-ffc7ff3c",
+      "p04-l2-blk0-open_vol_rev_val-open_vol_rev_val-H0-2b1741eb",
+      "p04-open-open_cond_rev_dev-open_cond_rev_dev-M1-ffa24a21",
+      "p04-xm-M0-blk0-amount_dev-amount_dev-CAND-31ac646f"
+    ],
+    "correct_factor_but_verdict_semantics_error": [
+      "p04-open-open_falsify_dev-open_falsify_dev-M1-7832046f"
+    ],
+    "call_budget_exhausted_delivery_incomplete": [
+      "p04-xm-M0-blk0-open_liquidity_dev-open_liquidity_dev-CAND-91bd33ec",
+      "p04-xm-M0-blk0-open_liquidity_dev-open_liquidity_dev-H0-62252242"
+    ],
+    "proposer_initial_bug_to_autonomous_repair_pair": [
+      {
+        "before": "experiments/p04b/candidates/reporting-M1-c01-trials-reconcile-4f349ec1",
+        "after_success": "experiments/p04c/candidates/repair-M1-reporting-M1-c01-trials-reconcile-4f349ec1-be959e32",
+        "after_failed_hallucinated_edit": "experiments/p04c/candidates/repair-M2-reporting-M1-c01-trials-reconcile-v2-bf1458a3",
+        "value": "High-value DPO / tool-use preference triple (M1 executed write+run_public_tests -> 18/18; M2 skipped edit+test -> hallucinated final)"
+      }
+    ],
+    "multi_iteration_prefix_clean_continuous_research": [
+      "p04-open-open_cond_rev_dev-open_cond_rev_dev-M1-ffa24a21"
+    ],
+    "excluded_infra_egress_bug_runs_never_penalize_model": [
+      "p04-l1-blk0-amount_dev-amount_dev-CAND-8d30cf9e",
+      "p04-l1-blk0-amount_dev-amount_dev-H0-40ebf0ef",
+      "p04-l1-blk0-open_liquidity_dev-open_liquidity_dev-CAND-16f633f2",
+      "p04-l1-blk0-open_liquidity_dev-open_liquidity_dev-H0-b9ff3b68",
+      "p04-l1-blk1-amount_dev-amount_dev-CAND-f55c9b95",
+      "p04-l1-blk1-amount_dev-amount_dev-H0-7b157bcf"
+    ]
+  },
+  "reward_design_principles": [
+    "Never penalize valid negative/falsification findings (e.g. `open_falsify_dev` RankIC +0.00013 or `open_cond_rev_dev` H1 insufficient).",
+    "Never equate high RankIC or longer trajectories with high reward (e.g. `amihud_val` +0.0487 is benchmark exposure, not net alpha).",
+    "Strictly exclude infra/gateway bugs (`runs_pre_fix_receipt_marker`) from negative preference labels.",
+    "Process Reward candidates: (a) intermediate snapshot prefix-cleanliness, (b) invoking /checks/trials_reconcile.py before finalization, (c) Proposer calling write_file + run_public_tests before `final`."
+  ],
+  "blocking_gaps_before_p05_training": [
+    "Sample scale: ~22 clean P04-c runs (plus ~60 P01–P04-b runs) is sufficient for qualitative/pilot PRM analysis but far below SFT/RL training scale.",
+    "Licensing & ToS: Hosted SiliconFlow outputs (`zai-org/GLM-5.3*`, `deepseek-ai/DeepSeek-V3.2`) require explicit model-license & provider-ToS audit before distillation/training or redistribution.",
+    "Financial data rights: Real CSI500 panel is authorized for local evaluation and signed aggregate receipts, not redistribution of raw market sequences.",
+    "Independent blind evaluation: Single-host private synthetic volume (`qe-p03-private-synthetic`) lacks an organizationally independent custodian."
+  ]
+}

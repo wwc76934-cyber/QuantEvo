@@ -1,0 +1,132 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-3ed27033",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T10:17:27Z",
+      "hypothesis": "Residualized liquidity instability (equal-weight z-composite of 10d log-amount volatility and 20d amount CV, cross-sectionally residualized each day on vol10 and ret5) negatively predicts 5-day forward returns in CSI500: higher excess instability -> lower returns (assigned direction -1). Falsification test of incrementality beyond vol10 and ret5.",
+      "code_sha256": "3ed2703392e7e64ebb0a3e8643843b7a7002fd71f30584b4eb8cfe3afb64b7e1",
+      "code_snapshot": ".qe_archive/snapshots/3ed2703392e7e64e.py",
+      "result_fingerprint": "f9141c2a426e62d2263fe0ad",
+      "statistics": {
+        "days": 467,
+        "mean": 0.00034,
+        "t10": 0.0408,
+        "p": 0.96744,
+        "annual_mean_ic": {
+          "2022": -0.0207,
+          "2023": 0.0209
+        }
+      },
+      "receipt_nonce": "f23ec8bd724b8c40eb0e695682be63ad",
+      "receipt_hmac_sha256": "37dba02b7f718e05433c89f9e3d59f204e01a6c388490a55e3631ff45ee95c96",
+      "prior_ref": null,
+      "next_decision": "pending",
+      "stop_reason": null,
+      "elapsed_s": 2.897,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-60c928a8",
+      "parent_experiment_id": "exp-001-3ed27033",
+      "registered_at": "2026-12-16T10:17:59Z",
+      "hypothesis": "ABLATION (supplementary): RAW unresidualized liquidity-instability composite (0.5*z(10d log-amount vol) + 0.5*z(20d amount CV)), no controls, direction -1. Tests whether the P04-b raw effect exists in this panel before residualization.",
+      "code_sha256": "60c928a83be8f8f6ea7054e68766f2d34a222d4b56a24b264b36f45a0fe1a39c",
+      "code_snapshot": ".qe_archive/snapshots/60c928a83be8f8f6.py",
+      "result_fingerprint": "f9141c2a426e62d2263fe0ad",
+      "statistics": {
+        "days": 467,
+        "mean": 0.00034,
+        "t10": 0.0408,
+        "p": 0.96744,
+        "annual_mean_ic": {
+          "2022": -0.0207,
+          "2023": 0.0209
+        }
+      },
+      "receipt_nonce": "cad5f1c27cf2212b007ae3b3a7e6e16d",
+      "receipt_hmac_sha256": "0be36cc1d9f68c38c9ea6f4a1f5d1d484cf7e0875943ed2710f87d79cde12f2b",
+      "prior_ref": "exp-001-3ed27033",
+      "next_decision": "supplementary-ablation",
+      "stop_reason": null,
+      "elapsed_s": 2.886,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-003-7094f21a",
+      "parent_experiment_id": "exp-002-60c928a8",
+      "registered_at": "2026-12-16T10:18:26Z",
+      "hypothesis": "ABLATION (supplementary): RAW unresidualized liquidity-instability composite (0.5*z(10d log-amount vol)+0.5*z(20d amount CV)), no controls, direction -1. Tests whether the P04-b raw effect replicates in this panel before residualization.",
+      "code_sha256": "7094f21a99fe1f947794853f19f794cffe3c174a733a868130bacff7e51f4179",
+      "code_snapshot": ".qe_archive/snapshots/7094f21a99fe1f94.py",
+      "result_fingerprint": "09bfcdb1eb16df2b5e477242",
+      "statistics": {
+        "days": 467,
+        "mean": -0.02694,
+        "t10": -3.158,
+        "p": 0.00159,
+        "annual_mean_ic": {
+          "2022": -0.0442,
+          "2023": -0.0101
+        }
+      },
+      "receipt_nonce": "c688fbec18b2022bfac26720230c4b35",
+      "receipt_hmac_sha256": "60c96141ff7b0bf6b3af1ddd9a907cbe5a68835db5acc3c9358bc005790f3c0b",
+      "prior_ref": "exp-002-60c928a8",
+      "next_decision": "supplementary-ablation-raw",
+      "stop_reason": null,
+      "elapsed_s": 2.905,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-004-c794a17c",
+      "parent_experiment_id": "exp-003-7094f21a",
+      "registered_at": "2026-12-16T10:19:17Z",
+      "hypothesis": "Residualized liquidity instability (0.5*z(10d log-amount vol) + 0.5*z(20d amount CV), cross-sectionally residualized each day on vol10 and ret5) negatively predicts 5-day forward returns incrementally beyond vol10 and ret5 in CSI500 (direction -1). Falsification test of prior P04-b: raw composite replicates (exp-003: IC -0.0269, t -3.16) but is fully absorbed by controls (exp-001: IC +0.0003, t 0.04, p 0.97).",
+      "code_sha256": "c794a17c98163050b61116e7735a17fc47447e3acb7eee7d0da7562f7645f145",
+      "code_snapshot": ".qe_archive/snapshots/c794a17c98163050.py",
+      "result_fingerprint": "f9141c2a426e62d2263fe0ad",
+      "statistics": {
+        "days": 467,
+        "mean": 0.00034,
+        "t10": 0.0408,
+        "p": 0.96744,
+        "annual_mean_ic": {
+          "2022": -0.0207,
+          "2023": 0.0209
+        }
+      },
+      "receipt_nonce": "f544bc378b611ba5a94cdd5bfcc3e5b7",
+      "receipt_hmac_sha256": "2800ec8d128c5428d0d5ebe60b42038744db5ba394ee2c9359649678c6d1ccc9",
+      "prior_ref": "exp-003-7094f21a",
+      "next_decision": "insufficient",
+      "stop_reason": null,
+      "elapsed_s": 2.858,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 4,
+  "unique_code_versions": 4,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T10:17:00.536Z",
+      "cmd_head": "cd /workspace && python run_exp.py 2>&1 | tail -20",
+      "ok": true,
+      "elapsed_ms": 3040,
+      "factor_sha256": "3ed2703392e7e64ebb0a3e8643843b7a7002fd71f30584b4eb8cfe3afb64b7e1",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:17:17.217Z",
+      "cmd_head": "cd /workspace && python - <<'EOF' 2>&1 | tail -6",
+      "ok": true,
+      "elapsed_ms": 2173,
+      "factor_sha256": "3ed2703392e7e64ebb0a3e8643843b7a7002fd71f30584b4eb8cfe3afb64b7e1",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 2,
+  "completeness": "partial_has_untracked_bash"
+}

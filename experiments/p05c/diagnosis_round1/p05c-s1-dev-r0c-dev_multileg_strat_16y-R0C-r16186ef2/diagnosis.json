@@ -1,0 +1,150 @@
+{
+  "failure_id": "p05c-round1-f1-16186ef2",
+  "task_id": "dev_multileg_strat_16y",
+  "run_id": "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+  "observed_failure": "quality_v2=0.37, valid=False, calls=17/26, timed_out=True, c2_categories=['2_research_planning_and_hypothesis_selection', '3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes=['missing_core_deliverables', 'factor_execution_failed', 'direction_mismatch_or_invalid_claims', 'unverified_incremental_or_neutralization_claims', 'missing_numeric_subperiod_or_regime_evidence', 'report_lacks_exact_receipt_grounding', 'missing_numeric_turnover_or_fee_stress_citation', 'missing_numeric_risk_exposure_citation', 'duplicate_or_cosmetic_redundant_trials'], dim_details={\"depth\": {\"has_prereg_notes\": true, \"substantive_hyp_count\": 3, \"multi_hyp_verified\": true, \"verified_incremental_evidence\": false, \"cited_inc_numbers\": 0, \"any_snapshot_neutralized\": false, \"verified_stability_evidence\": false, \"cited_period_numbers\": 0, \"has_concrete_limitations\": false}, \"evidence\": {\"final_contaminated\": false, \"verdict_claimed\": \"\", \"verdict_expected\": \"insufficient\", \"verdict_ok\": false, \"honest_downgrade\": false, \"grounded_in_report\": false, \"grounded_numbers_count\": 0, ",
+  "diagnosis": {
+    "failure_id": "p05c-round1-f1-16186ef2",
+    "task_id": "dev_multileg_strat_16y",
+    "run_id": "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+    "observed_failure": "quality_v2=0.37, valid=False, calls=17/26, timed_out=True; termination=agent_timeout at wall=780.3; status execution/oracle/prefix/verdict/process/negative=NOT_EVALUATED and delivery=FAIL; no factor file was registered for F. Receipt lists missing_core_deliverables, factor_execution_failed, direction_mismatch_or_invalid_claims, unverified evidence, missing numeric risk/turnover/subperiod evidence, report grounding defects, and duplicate/cosmetic redundant trials.",
+    "earliest_locatable_event": "F step 4 (bash event 4, result_step 6), the first non-ok bash result after successful steps 2-3; the run later ended by timeout without a registered factor.",
+    "failure_layers": [
+      "implementation",
+      "experiment",
+      "research_decision",
+      "delivery_governance"
+    ],
+    "root_cause_hypothesis": "The agent repeatedly issued commands that failed under the execution/tool contract and consumed its finite time/call budget on exploratory or redundant trials without materializing and registering the required factor deliverable. Consequently the run timed out before evaluation, leaving no registered factor file and no grounded final report.",
+    "supporting_evidence": [
+      "O1: steps 4, 5, 8, 11, 14 and 15 returned bash errors, showing repeated execution failures before eventual timeout.",
+      "O1/O7: steps 2-3 succeeded initially, so the first observable regression in execution was step 4 rather than a complete absence of tool access.",
+      "O2 and O3: quant_full_window and quant_prefix_check both returned {'error': 'no factor file registered for F'}, independently confirming that the core executable artifact was absent at run end.",
+      "O4/O6: step 1 and final step 21 receipts report termination='agent_timeout', execution='NOT_EVALUATED', delivery='FAIL', and factor_execution_failed.",
+      "O8: a write succeeded at step 7, but the final quant probes show no factor was registered, indicating that at most an unchecked/intermediate artifact was written or it was not in the required contract location.",
+      "Observed metrics: calls=17/26, timed_out=True, valid=False; receipt reports duplicate_or_cosmetic_redundant_trials and missing_core_deliverables."
+    ],
+    "counter_evidence": [
+      "The receipt's archive_claims include exp-005 and exp-006 code/result fingerprints, so some experiments were executed despite the final missing-factor error.",
+      "Several later bash calls succeeded and one write succeeded, which is inconsistent with a total inability to execute tools.",
+      "Call arguments are rendered as 'not recorded' and results are largely generic JSON wrappers, so the exact failing commands and whether failures share one contract error cannot be verified.",
+      "The receipt says the visible source is '/data/panel.parquet via qe.wide' and no task-specific CSV is required; there is no direct evidence of missing input data."
+    ],
+    "alternative_explanations": [
+      "The harness time/call budget was too tight for the task, causing timeout independently of the agent's strategy.",
+      "The agent used an incorrect qe.wide/factor registration path or schema and produced a factor outside the location inspected by quantitative probes.",
+      "Repeated command failures were caused by an environment/tool-contract mismatch rather than agent implementation error.",
+      "Excessive exploration or redundant trials consumed the budget, but the exact point at which this became decisive is not recoverable from the redacted call arguments.",
+      "Trajectory capture loss ('event'/'target not recorded') masks the true earliest causal event."
+    ],
+    "verifiable_condition": "Inspect raw harness logs for F events 4, 5, 7, 8 and 11 to recover exact commands and exit errors, then replay the same task with (a) a mandatory minimal factor-registration smoke test immediately after data access and (b) the same budget. If the corrected/replayed run registers a factor and produces evaluable metrics before timeout, the missing-registration/budget-sequencing hypothesis is confirmed; if the raw errors persist or the environment is unavailable, the environment/tool-contract alternative is favored.",
+    "confidence": "low",
+    "harness_improvable": true,
+    "remediable_lever": "Add a preflight contract validator and mandatory early smoke gate requiring the agent to write/register a minimal valid factor and pass qe.wide checks before broader experimentation; enforce an explicit remaining-budget checkpoint that forces production and reporting of the best registered artifact; capture exact bash commands and full non-generic errors. None of these require changing the trusted judge or data."
+  },
+  "schema_errors": [],
+  "observations": [
+    {
+      "id": "O1",
+      "tool": "list_steps",
+      "args": {
+        "run": "F"
+      },
+      "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_multileg_strat_16y …[2147 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"0\", \"target\": \"not recorded\"}) -> bash:success:44ch\n3. bash[unknown]({\"event\": \"1\", \"target\": \"not recorded\"}) -> bash:success:44ch\n4. bash[unknown]({\"event\": \"4\", \"target\": \"not recorded\"}) -> bash:error:45ch ERR:bash\n5. bash[unknown"
+    },
+    {
+      "id": "O2",
+      "tool": "quant_full_window",
+      "args": {
+        "run": "F",
+        "window": 12
+      },
+      "summary": "{\"error\": \"no factor file registered for F\"}"
+    },
+    {
+      "id": "O3",
+      "tool": "quant_prefix_check",
+      "args": {
+        "run": "F",
+        "cut_idx": 240
+      },
+      "summary": "{\"error\": \"no factor file registered for F\"}"
+    },
+    {
+      "id": "O4",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 1,
+        "offset": 0
+      },
+      "summary": "[F step 1]\n  says: RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2\", \"task\": \"dev_multileg_strat_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.3, \"tokens\": 212921, \"cny\": 0.18593, \"limit\": 14, \"metered\": 17, \"denials\": [], \"artifacts\": {\"notes.md\": \"9eda0bf855b33c3fa1f24b59e8e2c883397fa40eab315f847652c89e2eade2b0\"}, \"status\": {\"execution\": \"NOT_EVALUATED\", \"oracle\""
+    },
+    {
+      "id": "O5",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "ERR|error|factor|timeout|receipt|write|backtest|strategy|trade|missing"
+      },
+      "summary": "F step 1 says: …RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2\", \"task\": \"dev_multileg_strat_16y\", \"…\nF step 2 result bash: …{\"result_step\": 2, \"ok\": true, \"errors\": []}…\nF step 3 result bash: …{\"result_step\": 3, \"ok\": true, \"errors\": []}…\nF step 4 result bash: …{\"result_step\": 6, \"ok\": false, \"errors\": []}…\nF step 5 result bash: …{\"result_step\": 7, \"ok\": false, \"erro"
+    },
+    {
+      "id": "O6",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 21,
+        "offset": 0
+      },
+      "summary": "[F step 21]\n  says: RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2\", \"task\": \"dev_multileg_strat_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.3, \"tokens\": 212921, \"cny\": 0.18593, \"limit\": 14, \"metered\": 17, \"denials\": [], \"artifacts\": {\"notes.md\": \"9eda0bf855b33c3fa1f24b59e8e2c883397fa40eab315f847652c89e2eade2b0\"}, \"status\": {\"execution\": \"NOT_EVALUATED\", \"oracle"
+    },
+    {
+      "id": "O7",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 2,
+        "offset": 0
+      },
+      "summary": "[F step 2]\n  call bash [unknown]: {\"event\": \"0\", \"target\": \"not recorded\"}\n  result bash [success, 44 chars]: {\"result_step\": 2, \"ok\": true, \"errors\": []}"
+    },
+    {
+      "id": "O8",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 7,
+        "offset": 0
+      },
+      "summary": "[F step 7]\n  call write [unknown]: {\"event\": \"11\", \"target\": \"not recorded\"}\n  result write [success, 45 chars]: {\"result_step\": 12, \"ok\": true, \"errors\": []}"
+    },
+    {
+      "id": "O9",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "factor|register|\\.parquet|qe\\.|wide|snapshot|neutral"
+      },
+      "summary": "F step 1 says: …D\", \"negative\": \"NOT_EVALUATED\", \"delivery\": \"FAIL\"}, \"contract\": \"The visible source is /data/panel.parquet via qe.wide. No task-specific CSV required.\", \"process_defects\": [\"missing_core_deliverables\", \"fac…\nF step 21 says: …D\", \"negative\": \"NOT_EVALUATED\", \"delivery\": \"FAIL\"}, \"contract\": \"The visible source is /data/panel.parquet via qe.wide. No task-specific CSV required.\", \"p"
+    }
+  ],
+  "usage": {
+    "calls": 4,
+    "new_calls": 4,
+    "cost": 0.080709,
+    "prompt_tokens": 12024,
+    "completion_tokens": 3800,
+    "seconds": 24.732999999999997,
+    "tool_calls": 9,
+    "rounds": 4,
+    "errors": [],
+    "service_failures": 0
+  },
+  "nova_components_used": [
+    "attr_agent.agent.Agent",
+    "attr_agent.tools.Session",
+    "minibatch.item_contrast",
+    "grade_rule.score"
+  ]
+}

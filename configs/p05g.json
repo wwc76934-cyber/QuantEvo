@@ -1,0 +1,143 @@
+{
+  "stage": "P05-G",
+  "parent_branch": "p05f/autonomous-research-harness-validation",
+  "parent_commit": "197539e0bec139ae2daccb6b2546098737351f02",
+  "branch": "p05g/real-autonomous-research-validation",
+  "frozen_baselines": {
+    "H0_production": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "R1_shadow": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "D0_reference": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f"
+  },
+  "run_modes": [
+    "autonomous_cloud_model",
+    "autonomous_local_model",
+    "mock_sse_replay",
+    "operator_assisted_run",
+    "deterministic_pipeline"
+  ],
+  "billing": {
+    "previous_p05b_p05f_conservative_cny": 35.15954,
+    "pilot_design_budget_cny": 10.0,
+    "per_run_cap_cny": 1.5,
+    "probe_and_buffer_cny": 1.0,
+    "authorized_paid_cny": 0.0,
+    "provider": "SiliconFlow",
+    "provider_base_url": "https://api.siliconflow.cn/v1",
+    "primary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "banned_models": [
+      "deepseek-ai/DeepSeek-V3.2",
+      "Pro/deepseek-ai/DeepSeek-V3.2"
+    ],
+    "banned_model_prefixes": [
+      "Qwen/Qwen2",
+      "Qwen2"
+    ],
+    "pricing_note": "Peak non-cached SiliconFlow China rates used conservatively; local 8192 reasoning reserve is a client-side conservative estimate, NOT a provider-guaranteed absolute billing ceiling.",
+    "model_pricing_cny_per_mtok": {
+      "deepseek-ai/DeepSeek-V4.1-Flash": {
+        "input": 2.0,
+        "output": 8.0,
+        "max_context_tokens": 262144,
+        "max_visible_output_tokens": 4096,
+        "client_conservative_reasoning_estimate_tokens": 8192,
+        "enable_thinking": false
+      },
+      "deepseek-ai/DeepSeek-V4-Pro": {
+        "input": 12.0,
+        "output": 24.0,
+        "max_context_tokens": 131072,
+        "max_visible_output_tokens": 4096,
+        "client_conservative_reasoning_estimate_tokens": 8192,
+        "enable_thinking": false
+      }
+    }
+  },
+  "runtime": {
+    "pi_image": "quantevo/pi:p02",
+    "temperature": 0.4,
+    "max_calls": 24,
+    "max_seconds": 1200,
+    "checkpoint_seconds": 900,
+    "bash_timeout_s": 240,
+    "max_tool_evals_per_run": 16,
+    "receipt_ttl_s": 7200,
+    "direction_fixed": 1
+  },
+  "arms": {
+    "B0": {
+      "label": "Minimal Strong Pi",
+      "uses_harness_dir": false,
+      "uses_extension": false,
+      "uses_skills": false,
+      "uses_memory": false,
+      "uses_verified_digest": false
+    },
+    "B1": {
+      "label": "Current QuantEvo Harness (D0 + Digest)",
+      "uses_harness_dir": true,
+      "default_harness_dir": "agents/p05d/reference",
+      "uses_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true
+    },
+    "S": {
+      "label": "Sham Control (Identical to B1)",
+      "uses_harness_dir": true,
+      "default_harness_dir": "agents/p05d/reference",
+      "uses_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true
+    },
+    "B3": {
+      "label": "Ablation (B1 minus Verified Digest)",
+      "uses_harness_dir": true,
+      "default_harness_dir": "agents/p05d/reference",
+      "uses_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": false
+    },
+    "B2": {
+      "label": "Autonomous Evolved Harness (Independent Candidate Directory)",
+      "uses_harness_dir": true,
+      "default_harness_dir": null,
+      "uses_extension": true,
+      "uses_skills": true,
+      "uses_memory": true,
+      "uses_verified_digest": true
+    }
+  },
+  "pilot": {
+    "scope": "exploratory_only_no_significance_or_promotion_claim",
+    "runs_total": 6,
+    "schedule": [
+      {
+        "task_id": "task1_mechanism_lowturn_mom",
+        "exposure": "exposed_dev_validation",
+        "order": ["B0", "B1", "S"]
+      },
+      {
+        "task_id": "task2_open_discovery",
+        "exposure": "new_open_dev_task_not_formal_oos",
+        "order": ["S", "B1", "B0"]
+      }
+    ],
+    "tasks": {
+      "task1_mechanism_lowturn_mom": {
+        "id": "task1_mechanism_lowturn_mom",
+        "kind": "mechanism_attribution",
+        "exposure_label": "exposed_dev_validation",
+        "question": "基于现有中证500历史数据，研究低换手与动量组合超额收益的来源，判断控制行业、市值、Beta、流动性等因素后是否仍然具有独立预测价值。请严格比较单因子（低换手、动量）、简单加性组合和交互组合，区分因子残差化与实际持仓风险中性，分析风险暴露、换手率及交易成本影响，同时报告支持证据与反对证据及研究局限，并形成适合专业量化研究者阅读的完整报告。不要预设任何结论，允许负结论。"
+      },
+      "task2_open_discovery": {
+        "id": "task2_open_discovery",
+        "kind": "open_discovery",
+        "exposure_label": "new_open_dev_task_not_formal_oos",
+        "question": "基于现有中证500历史数据，自主提出一个具有清晰经济逻辑、可证伪、可实现的股票截面预测假设（不限定因子类别，但禁止复用“隔夜买压/开盘买压”及其简单变体）。请先在首次运行实验前将假设、经济机制与可证伪条件登记到 notes.md，再自主完成数据探索、Python代码编写、可信评估、必要的对照实验与反证、组合策略回测（计入换手与交易成本）及研究迭代，最终交付适合专业量化研究者阅读的完整研究报告与可复现资产。允许负结论、拒绝假设与提前停止。"
+      }
+    }
+  }
+}

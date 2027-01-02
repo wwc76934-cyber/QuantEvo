@@ -1,0 +1,26 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """LIQ-STAB: instability of trading liquidity.
+
+    Daily liquidity-flow change d_t = log(amount_t) - log(amount_{t-1}), computed
+    only on observed (non-NaN, positive) amounts. Factor = rolling std of d over
+    the past 20 days (min 8 valid observations). No imputation; gaps stay NaN.
+
+    Interpretation: high value = erratic traded-dollar flow (sudden surges and
+    dry-ups) = speculative-attention crowding -> expected LOWER 5-day returns
+    (assigned direction -1).
+    """
+    amount = data["amount"]
+
+    # guard against non-positive/zero amounts; keep NaN gaps as-is
+    log_amt = np.log(amount.where(amount > 0))
+    dlog = log_amt - log_amt.shift(1)
+
+    instab = dlog.rolling(20, min_periods=8).std()
+
+    # numeric hygiene: enforce float, keep NaN for gaps, no inf
+    instab = instab.astype(float).replace([np.inf, -np.inf], np.nan)
+    return instab

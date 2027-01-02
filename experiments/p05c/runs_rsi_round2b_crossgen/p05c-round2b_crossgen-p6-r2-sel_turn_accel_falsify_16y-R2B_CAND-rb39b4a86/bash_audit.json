@@ -1,0 +1,92 @@
+[
+  {
+    "ts": "2026-12-17T08:53:52.835Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 23,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:53:53.102Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover acceleration\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 288,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:55:30.315Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover volume liquidity\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',json.dumps(h.get('key_res",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 322,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:55:30.573Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -30; echo ---; python3 /tools/backtest.py --help 2>&1 | head -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 580,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:56:15.777Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover ratio acceleration momentum\" 2>&1 | grep -E \"asset_id|title|key_results\" | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 451,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:57:54.306Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Turnover acceleration (5d/20d mean ratio) positively predicts 5-day returns in CSI500\" --decision \"test assigned direction +1; pre-registered opp",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60065,
+    "factor_sha256": "0205ee865da6753724aeca39bba8e97106331a6702ff12668ff54d963b08036c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:59:06.156Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Turnover acceleration (5d/20d mean ratio) positively predicts 5-day returns in CSI500\" --decision \"test assigned direction +1; pre-registered opp",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 64371,
+    "factor_sha256": "0205ee865da6753724aeca39bba8e97106331a6702ff12668ff54d963b08036c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:02:05.742Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"turn_acc_assigned_plus1\" 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 15658,
+    "factor_sha256": "0205ee865da6753724aeca39bba8e97106331a6702ff12668ff54d963b08036c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:02:33.267Z",
+    "cmd_head": "python3 /tools/backtest.py --direction -1 --label \"turn_acc_reverse_falsification_evidence_only\" 2>&1 | python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 16037,
+    "factor_sha256": "0205ee865da6753724aeca39bba8e97106331a6702ff12668ff54d963b08036c",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

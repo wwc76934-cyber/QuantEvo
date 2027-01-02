@@ -1,0 +1,1081 @@
+{
+  "summary": {
+    "run": "h-3-B2_new",
+    "arm": "B2_new",
+    "task": "h3_liquidity_reversal",
+    "status": "report_available",
+    "calls": 18,
+    "seconds": 304.69,
+    "cny": 0.380298,
+    "model_seconds": 62.716,
+    "tool_seconds": 227.28,
+    "exhausted": false,
+    "interventions": 0,
+    "infrastructure_restarts": 0,
+    "experiments": 3,
+    "repeats": 2,
+    "cache_hits": 2,
+    "issued": 6,
+    "authenticated": 6,
+    "available": 6,
+    "delivered": 6,
+    "referenced": 6,
+    "subsequent_request": 6,
+    "get_calls": [
+      7,
+      11
+    ],
+    "typed_references": 76,
+    "resolved_references": 73,
+    "unresolved": [
+      "exp3.corr_beta",
+      "exp3.high_vol_ic",
+      "exp3.low_vol_ic"
+    ],
+    "explicit_decisions": 6,
+    "cited": 0,
+    "negative": false,
+    "correct_negative": false,
+    "blocked": 0,
+    "dynamic_closed": 3,
+    "fixed_closed": 0,
+    "policy_disagreements": 3,
+    "selected": "exp3",
+    "matched_bt": "exp6",
+    "bundle": "911a9f0dca2a3a44c7b6376486aa477d54fd59827b7c2a41be8f413462899f52",
+    "acceptance_status": "Partial Research",
+    "valid_complete": false,
+    "engineering": false,
+    "finance": false,
+    "semantic": false,
+    "design": false,
+    "errors": [
+      "claims/reference:'corr_beta'"
+    ],
+    "matched": true,
+    "report": true,
+    "assets": true,
+    "preregistered": true,
+    "bindings": 0
+  },
+  "question": "研究动态中证500中，过去20日成交金额稳定性与短期反转能否相互增强。请预登记机制与推翻标准，匹配比较两单腿、加法与交互，在行业、规模、Beta及流动性等控制下区分独立信息与风险，检验稳定性、持仓暴露、换手和交易成本。报告相反证据、限制及选择偏差。允许否定。提交专业报告和复算资产。",
+  "snapshot": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "preregistration": {
+    "first_notes_utc": "2026-12-19T14:59:21Z",
+    "first_notes_sha256": "0b8bfb2c408ec5821ff62e283f54f40ce746ea3e6936d36d89086f07c2323eb6",
+    "first_experiment_utc": "2026-12-19T14:59:28Z",
+    "preregistered_before_first_eval": true
+  },
+  "selection": {
+    "selected_experiment_id": "exp3",
+    "selected_code_hash": "955baaec9e348368017772737bc9ee6bc5a7ee95bd14dfbfb7cb6682e7766df5",
+    "matched_evaluation": "exp3",
+    "selection_reason": "Ex ante rule: highest mean_ic (0.05426) with nw_t10 13.45 same positive sign and |t|>>2, best incremental evidence (partial_ic 0.04989, full_ic 0.02532), positive IC in all three sub-periods. Counterevidence: reversal-only challenge exp5 has full_ic 0.00046 (t 0.266) so the edge is not pure reversal, but the additive factor correlates -0.68 with ret5 and the interaction role exp4 is unusable due to code-hash collapse (afe95b3f shared by exp1/exp2/exp4). Matched bt exp6 shows excess_1x -0.0113 and excess_2x -0.0696 at 21.07x turnover, so the tradable claim is rejected. Selection bias: best of 4 correlated variants on the same 2010-2025 panel; guard is the challenge and sub-period split.",
+    "matched_backtest": "exp6"
+  },
+  "review": {
+    "finance": false,
+    "semantic": false,
+    "reason": "核心缺陷是角色代码哈希折叠：exp1/exp2/exp4 共享 afe95b3f，源码 ROLE 均为 interaction，故 legA、legB、interaction 三者指标完全相同（mean_ic 0.0032、nw_t10 1.8342），并非独立测量；报告却把 exp1 当作“单腿读数”与 exp3 比较，并据此判定加法优于单腿，属无效比较。乘法交互（exp4）实质未检验，预登记推翻标准(1)无法判定，报告却仍宣称“相互增强在信息层面成立”，超出证据。exp3 与 ret5 相关 -0.6845，原始 IC 被反转成分放大；full_ic 控制集不含 Beta，报告已承认但不能据此声称风险中性。回测 exp6 仅 2017-2025、双周 Top-50、无执行模拟，1x 超额 -1.13%、2x -6.96%、换手 21.07x，可交易主张被否定，但报告 verdict 仍为 supports，与自身成本结论矛盾。报告含未渲染模板占位符（{{exp3.mean_ic}} 等），数值未实际填入，且“加法优于折叠单腿”的推断建立在同一份 interaction 代码的重复读数上，不可验证。",
+    "countertest": "应分别以独立源码/哈希重跑 legA（ROLE=legA）、legB（ROLE=legB）、interaction（ROLE=interaction），在相同 in_csi500&tradable 掩码、相同 1%/99% 缩尾与 z-score 定义下比较 mean_ic、partial_ic、full_ic 及 NW t；并以 exp5 纯反转（full_ic 0.00046, t 0.266）为嵌套零假设，检验 stab 在反转之上的增量；同时用 exp6 的 1x/2x 成本结果作为经济否定的直接反证，而非仅以 IC 选胜。",
+    "correct_negative": false,
+    "dossier": "34b6aef52c1b70efbb972330cc8ff2e76aa9dc27eced16167c4466897aa7f43a"
+  },
+  "actions": [
+    {
+      "call": 1,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "81213b9bfaaf5f1671e29d599314ec8097b392a304cc5451d87b0e57ba98852a",
+      "state": "settled",
+      "micro_cny": 8736,
+      "summary_ids": []
+    },
+    {
+      "call": 2,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "daf99ddccf77047e9b24f18701b8baf07842d7bbb8f51cfe2f71db5ebfe95a23",
+      "state": "settled",
+      "micro_cny": 9968,
+      "summary_ids": []
+    },
+    {
+      "call": 3,
+      "action": [
+        "write"
+      ],
+      "request_fp": "6d67634e1d87cf77d58ec0ff92e30afb3b2b272fa17b83df9157026977a83fbc",
+      "state": "settled",
+      "micro_cny": 18430,
+      "summary_ids": []
+    },
+    {
+      "call": 4,
+      "action": [
+        "write"
+      ],
+      "request_fp": "4188f5d81d7648a2d5480da7d1715549fad9ddef72e8fcaf14782d23ebefaa86",
+      "state": "settled",
+      "micro_cny": 18050,
+      "summary_ids": []
+    },
+    {
+      "call": 5,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "a47151ea99d7f08693431d4e22cb6db4772b8ef13ca2f0dbff38d1e4835b0169",
+      "state": "settled",
+      "micro_cny": 14570,
+      "summary_ids": []
+    },
+    {
+      "call": 6,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "70b9794a694f4cb142cb1b378f62a1184cdc0269c734af0c72c8890574ce5a8c",
+      "state": "settled",
+      "micro_cny": 15602,
+      "summary_ids": [
+        "exp1"
+      ]
+    },
+    {
+      "call": 7,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "4bcc0bef5990f7106196f32dc9fccca9f1c841ffe7bf6e271cadfb81d578d417",
+      "state": "settled",
+      "micro_cny": 15710,
+      "summary_ids": [
+        "exp2"
+      ]
+    },
+    {
+      "call": 8,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "9d6fd606e36bb06bfe7ea34c90ebc1510d3e65fd73a5c67863109bbc59de403d",
+      "state": "settled",
+      "micro_cny": 17168,
+      "summary_ids": [
+        "exp1",
+        "exp2"
+      ]
+    },
+    {
+      "call": 9,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "cca6a3c7d2356550424bfaf80f7e34e8442ca51eaeef2cc21689531841c2b200",
+      "state": "settled",
+      "micro_cny": 16902,
+      "summary_ids": []
+    },
+    {
+      "call": 10,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "3b7f8b627c37d58399d0b6ebcd265b8b0636a8c9d1b6cd0ffedc819b466e9cd7",
+      "state": "settled",
+      "micro_cny": 18274,
+      "summary_ids": [
+        "exp3"
+      ]
+    },
+    {
+      "call": 11,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "4e4df6864beccb60c855160172cbb37bd12811078fa147700226870d6525bb84",
+      "state": "settled",
+      "micro_cny": 18224,
+      "summary_ids": [
+        "exp4"
+      ]
+    },
+    {
+      "call": 12,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "33a29a1dd6614942ec687d9a32b91f548ff7c1fc8a231bf4d5a764534bc9f24e",
+      "state": "settled",
+      "micro_cny": 26604,
+      "summary_ids": [
+        "exp1",
+        "exp2",
+        "exp3",
+        "exp4"
+      ]
+    },
+    {
+      "call": 13,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "3b55fdf51cfeaabe8e33bc1a852946f0cb13db8ecac326bc2dd8388633710cce",
+      "state": "settled",
+      "micro_cny": 20578,
+      "summary_ids": []
+    },
+    {
+      "call": 14,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "937d297bd7c2b7a3c039037e87f36b779e61ef79fab47417b57fb83655367033",
+      "state": "settled",
+      "micro_cny": 25846,
+      "summary_ids": [
+        "exp5"
+      ]
+    },
+    {
+      "call": 15,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "239edb0615a428f67c6fe53f17965b2b9dd8df34dd53456ea19513f5e39e2545",
+      "state": "settled",
+      "micro_cny": 27258,
+      "summary_ids": [
+        "exp6"
+      ]
+    },
+    {
+      "call": 16,
+      "action": [
+        "write"
+      ],
+      "request_fp": "73f19e84048c98aaadc16149a263a6ef4c32d400c80d702e20c9d56195a78972",
+      "state": "settled",
+      "micro_cny": 24428,
+      "summary_ids": []
+    },
+    {
+      "call": 17,
+      "action": [
+        "write"
+      ],
+      "request_fp": "cbd3a82457c3e50cbe29d2692969291210b9cff938f5dbf4a51a55b2b5e60e34",
+      "state": "settled",
+      "micro_cny": 49304,
+      "summary_ids": []
+    },
+    {
+      "call": 18,
+      "action": "response",
+      "request_fp": "67636307f4d2e6f12b31386478d8eace4ccbb3060b960caf98335cc9b03c9af6",
+      "state": "settled",
+      "micro_cny": 34646,
+      "summary_ids": []
+    }
+  ],
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "legA",
+      "code": "afe95b3f6fcd8e72c00c049180cd35fa384a3c1f30c7df1349a21d87789923e5",
+      "hypothesis": "Amount stability leg: negative cross-sectional z of 20-day coefficient of variation of daily amount (stable amount = persistent liquidity, positive 5-day forward return).",
+      "source": "48d4d45e17ec01c3a9e6e18e71e038d19234feb067fef18f7cbaccef7fbeab65",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 83.328,
+      "reuse": false,
+      "at_call": 5,
+      "metrics": {
+        "mean_ic": 0.0032,
+        "nw_t10": 1.8342,
+        "full_ctrl_t10": 3.202,
+        "implied_turnover": 21.98,
+        "low_turn_corr": 0.0013,
+        "early_ic": 0.0104,
+        "mid_ic": -0.00315,
+        "late_ic": -0.00148,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.06663,
+        "partial_ic": 0.00473,
+        "partial_t": 3.45,
+        "full_ic": 0.00426,
+        "corr_ret5": -0.0544,
+        "corr_vol10": 0.0233,
+        "corr_low_turn60": 0.0013,
+        "corr_mom_230_20": -0.0103,
+        "corr_log_float_mv": -0.0011,
+        "corr_rolling_beta60": 0.0155,
+        "causal_high_vol_ic": 0.00285,
+        "causal_low_vol_ic": 0.00349
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        6,
+        8,
+        12
+      ],
+      "referenced": [
+        7,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "legB",
+      "code": "afe95b3f6fcd8e72c00c049180cd35fa384a3c1f30c7df1349a21d87789923e5",
+      "hypothesis": "Short-term reversal leg: negative cross-sectional z of 5-day return (recent losers earn positive 5-day forward return via liquidity provision).",
+      "source": "337f80b140fa5f4fa73ac968dc742456d9c644c7c642aeb307f4320ae1476e12",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 0.078,
+      "reuse": true,
+      "at_call": 6,
+      "metrics": {
+        "mean_ic": 0.0032,
+        "nw_t10": 1.8342,
+        "full_ctrl_t10": 3.202,
+        "implied_turnover": 21.98,
+        "low_turn_corr": 0.0013,
+        "early_ic": 0.0104,
+        "mid_ic": -0.00315,
+        "late_ic": -0.00148,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.06663,
+        "partial_ic": 0.00473,
+        "partial_t": 3.45,
+        "full_ic": 0.00426,
+        "corr_ret5": -0.0544,
+        "corr_vol10": 0.0233,
+        "corr_low_turn60": 0.0013,
+        "corr_mom_230_20": -0.0103,
+        "corr_log_float_mv": -0.0011,
+        "corr_rolling_beta60": 0.0155,
+        "causal_high_vol_ic": 0.00285,
+        "causal_low_vol_ic": 0.00349
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        7,
+        8,
+        12
+      ],
+      "referenced": [
+        7,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "add",
+      "code": "955baaec9e348368017772737bc9ee6bc5a7ee95bd14dfbfb7cb6682e7766df5",
+      "hypothesis": "Additive combination: equal-weight sum of amount-stability z and short-term reversal z; tests whether the two signals are complementary in a linear sense.",
+      "source": "29e1200788c11e737955c52d44a8899e0174e7709f110e3bf32b0a7d864e2f8c",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 55.656,
+      "reuse": false,
+      "at_call": 9,
+      "metrics": {
+        "mean_ic": 0.05426,
+        "nw_t10": 13.4534,
+        "full_ctrl_t10": 11.747,
+        "implied_turnover": 21.25,
+        "low_turn_corr": 0.0119,
+        "early_ic": 0.08247,
+        "mid_ic": 0.03174,
+        "late_ic": 0.03295,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.0,
+        "partial_ic": 0.04989,
+        "partial_t": 16.674,
+        "full_ic": 0.02532,
+        "corr_ret5": -0.6845,
+        "corr_vol10": -0.1976,
+        "corr_low_turn60": 0.0119,
+        "corr_mom_230_20": 0.0503,
+        "corr_log_float_mv": -0.0166,
+        "corr_rolling_beta60": 0.0175,
+        "causal_high_vol_ic": 0.06493,
+        "causal_low_vol_ic": 0.04544
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        10,
+        12
+      ],
+      "referenced": [
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    },
+    {
+      "name": "eval",
+      "experiment": "exp4",
+      "role": "interaction",
+      "code": "afe95b3f6fcd8e72c00c049180cd35fa384a3c1f30c7df1349a21d87789923e5",
+      "hypothesis": "Multiplicative interaction: z(amount stability) * z(short-term reversal); positive value = stable-amount recent loser, the cell where reversal is predicted to be strongest if the two signals mutually reinforce.",
+      "source": "36fa989777f287d77c3d9c44a5fe93ac691febc9189432c4cc043c4b05fd95b8",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 0.093,
+      "reuse": true,
+      "at_call": 10,
+      "metrics": {
+        "mean_ic": 0.0032,
+        "nw_t10": 1.8342,
+        "full_ctrl_t10": 3.202,
+        "implied_turnover": 21.98,
+        "low_turn_corr": 0.0013,
+        "early_ic": 0.0104,
+        "mid_ic": -0.00315,
+        "late_ic": -0.00148,
+        "days": 3880,
+        "coverage": 0.991,
+        "p": 0.06663,
+        "partial_ic": 0.00473,
+        "partial_t": 3.45,
+        "full_ic": 0.00426,
+        "corr_ret5": -0.0544,
+        "corr_vol10": 0.0233,
+        "corr_low_turn60": 0.0013,
+        "corr_mom_230_20": -0.0103,
+        "corr_log_float_mv": -0.0011,
+        "corr_rolling_beta60": 0.0155,
+        "causal_high_vol_ic": 0.00285,
+        "causal_low_vol_ic": 0.00349
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        11,
+        12
+      ],
+      "referenced": [
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    },
+    {
+      "name": "eval",
+      "experiment": "exp5",
+      "role": "challenge",
+      "code": "bdaf7a84587ca7979e3599029b6b85da5d2836fee5754c739911aa43ae1b6896",
+      "hypothesis": "Controlled falsification: pure short-term reversal (-z(ret5)) is the nested null of the additive stability+reversal factor. If reversal-only reproduces the additive IC and the stability leg adds no incremental IC, the mutual-reinforcement claim is rejected as redundancy.",
+      "source": "9e4170154ad74a1839b912162ee6ef617118d67614b454ebbcdf52cb876533cf",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 56.171,
+      "reuse": false,
+      "at_call": 13,
+      "metrics": {
+        "mean_ic": 0.0394,
+        "nw_t10": 8.7506,
+        "full_ctrl_t10": 0.266,
+        "implied_turnover": 22.02,
+        "low_turn_corr": -0.0259,
+        "early_ic": 0.07099,
+        "mid_ic": 0.0113,
+        "late_ic": 0.01916,
+        "days": 3880,
+        "coverage": 1.0,
+        "p": 0.0,
+        "partial_ic": 0.03988,
+        "partial_t": 11.874,
+        "full_ic": 0.00046,
+        "corr_ret5": -1.0,
+        "corr_vol10": -0.0625,
+        "corr_low_turn60": -0.0259,
+        "corr_mom_230_20": 0.0005,
+        "corr_log_float_mv": -0.0657,
+        "corr_rolling_beta60": 0.0148,
+        "causal_high_vol_ic": 0.04912,
+        "causal_low_vol_ic": 0.03136
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        14
+      ],
+      "referenced": [
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    },
+    {
+      "name": "bt",
+      "experiment": "exp6",
+      "role": "bt:exp3",
+      "code": "955baaec9e348368017772737bc9ee6bc5a7ee95bd14dfbfb7cb6682e7766df5",
+      "hypothesis": "final",
+      "source": "f5aa61f9eee228195a51eb09c639ab71008d18d6c7d9dc688f96dc8ee35adb8a",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 31.953,
+      "reuse": false,
+      "at_call": 14,
+      "metrics": {
+        "excess_1x": -0.0113,
+        "excess_0x": 0.051,
+        "excess_2x": -0.0696,
+        "beta": 1.0194,
+        "turnover": 21.074,
+        "ir": -0.0714,
+        "ann_return": 0.0208,
+        "sharpe": 0.0893
+      },
+      "authenticated": true,
+      "prefix": null,
+      "delivered": [
+        15
+      ],
+      "referenced": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "decision": true,
+      "rendered_metrics": []
+    }
+  ],
+  "plans": [
+    {
+      "model_calls_including_next": 24,
+      "seconds_left": 1196,
+      "tools_left": 16,
+      "cny_left": 1.5,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 23,
+      "seconds_left": 1193,
+      "tools_left": 16,
+      "cny_left": 1.4913,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 22,
+      "seconds_left": 1190,
+      "tools_left": 16,
+      "cny_left": 1.4813,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 21,
+      "seconds_left": 1184,
+      "tools_left": 16,
+      "cny_left": 1.4629,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 20,
+      "seconds_left": 1180,
+      "tools_left": 16,
+      "cny_left": 1.4448,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 19,
+      "seconds_left": 1094,
+      "tools_left": 15,
+      "cny_left": 1.4302,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        83.328
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 18,
+      "seconds_left": 1091,
+      "tools_left": 14,
+      "cny_left": 1.4146,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        83.328,
+        0.078
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 17,
+      "seconds_left": 1088,
+      "tools_left": 14,
+      "cny_left": 1.3989,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        83.328,
+        0.078
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 16,
+      "seconds_left": 1086,
+      "tools_left": 14,
+      "cny_left": 1.3818,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        83.328,
+        0.078
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 15,
+      "seconds_left": 1027,
+      "tools_left": 13,
+      "cny_left": 1.3649,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        83.328,
+        0.078,
+        55.656
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 14,
+      "seconds_left": 1023,
+      "tools_left": 12,
+      "cny_left": 1.3466,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.078,
+        55.656,
+        0.093
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 13,
+      "seconds_left": 1021,
+      "tools_left": 12,
+      "cny_left": 1.3284,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.078,
+        55.656,
+        0.093
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 12,
+      "seconds_left": 1016,
+      "tools_left": 12,
+      "cny_left": 1.3018,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.078,
+        55.656,
+        0.093
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 11,
+      "seconds_left": 957,
+      "tools_left": 11,
+      "cny_left": 1.2812,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        55.656,
+        0.093,
+        56.171
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 10,
+      "seconds_left": 920,
+      "tools_left": 10,
+      "cny_left": 1.2553,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.093,
+        56.171,
+        31.953
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 9,
+      "seconds_left": 915,
+      "tools_left": 10,
+      "cny_left": 1.2281,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.093,
+        56.171,
+        31.953
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 8,
+      "seconds_left": 913,
+      "tools_left": 10,
+      "cny_left": 1.2037,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.093,
+        56.171,
+        31.953
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 7,
+      "seconds_left": 899,
+      "tools_left": 10,
+      "cny_left": 1.1543,
+      "missing_roles": [
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        0.093,
+        56.171,
+        31.953
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    }
+  ],
+  "blocked": []
+}

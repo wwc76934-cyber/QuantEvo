@@ -1,0 +1,120 @@
+{
+  "diagnostic_only": true,
+  "original": "b1818db0b01cb49e61fbea843339ceb31648de04b066e4bc4180a206ff49fa12",
+  "revised": "667c8ce2febeaf7ab7409dbe3ef8e06cb2aa7522cc6de57f897d5a5b349eb93c",
+  "original_flags": [
+    "A missed threshold or small t does not establish a zero effect.",
+    "Residual comparisons cannot establish dependence, drivers or attribution shares.",
+    "Universal period insignificance contradicts a signed within-period NW t."
+  ],
+  "remaining_flags": [],
+  "before": {
+    "ticket": "j-repair-before",
+    "kind": "draft",
+    "dossier": "ec12b9917a4d0d747e21b14f18e0f3d3da79712ee06231592f1a6b21ed34256f",
+    "response": "c696663ff7cc70696099a7df5daa3dd370b2d5f798a4e355eacfc40b0d316356",
+    "passed": false,
+    "findings": {
+      "grounding": {
+        "pass": false,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "存在多处与证据不符的实质性表述。第一，结论称“七个经济门槛无一通过”，但 exp1 的 full_ic=0.00171、full_ctrl_t10=1.252 为正，只是未达 t≥2；exp2 的 mean_ic=0.00079 也为正，只是未达 NW t≥2。门槛失败不等于指标为负，且“无一通过”掩盖了正向点估计。第二，报告称“挑战 IC 接近零、t 远低于门槛”并称“残差化后预测力消失”，但 exp2 分期为 early=-0.01436 (NW t=-3.304)、mid=0.0123 (t=2.222)、late=0.01102 (t=1.905)，中段与晚段点估计为正且中段 t 超过 2；报告却写“均不显著”，与分期表矛盾。第三，报告称“与 low_turn60 的相关很弱且为正（注意 low_turn60 为负换手率，正相关意味着与低换手率弱相关，而非高换手）”，但 corr_low_turn60=0.013 为正，按字典负换手率定义，正相关意味着与低换手率相关，该句本身方向正确，但前句“说明 ER 在很大程度上就是五日收益的单调变换”由 corr_ret5=0.8941 的秩相关不能推出“单调变换”，属过度归因。第四，报告称“负向预测几乎全部来自 ret5 的线性暴露”，但 full 残差化同时含 size、industry、low_turn60、vol10、ret5，且残差检验不能给出归因份额，属测量越界。第五，报告称“市场波动分区下 IC 均为负，说明符号不依赖市场状态”，但 causal_high_vol_ic=-0.04115、causal_low_vol_ic=-0.02436 仅是两个点估计，无差异检验，不能断言不依赖状态。第六，报告称“毛超额已为负，费用不是负超额的原因”，exp3 excess_0x=-4.26%、excess_1x=-10.17%、excess_2x=-15.73% 支持毛超额为负，但“费用不是原因”只能说明费用非唯一原因，措辞可接受但需限定。第七，报告称“实际年化单边换手（turnover）与信号代理 implied_turnover 数值接近但含义不同”，exp3 turnover=22.1488 与 exp1 implied_turnover=21.94、exp2=21.83 数值接近，单位均为年化倍数，表述基本正确。"
+      },
+      "verdict": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "联合历史命题被拒绝的结论与证据一致。exp1 mean_ic=-0.03201 < 0.01、nw_t10=-7.0651 < 2；三期 IC 分别为 -0.06555、-0.00522、-0.01101，均非正；partial_ic=-0.03303、partial_t=-9.864 未达正且 t≥2；full_ic=0.00171 为正但 full_ctrl_t10=1.252 < 2；exp3 excess_1x=-10.17%、excess_2x=-15.73% 均非正；exp2 mean_ic=0.00079 为正但 nw_t10=0.2596 < 2。七项门槛均未全部满足，故联合命题被拒绝。报告明确区分“门槛未达”与“总体零假设的统计拒绝”，未把失败当作零效应证明，符合要求。"
+      },
+      "balance": {
+        "pass": false,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告未充分权衡相反证据。exp2 分期 mid=0.0123 (NW t=2.222)、late=0.01102 (t=1.905) 为正，且中段 t 超过 2，报告却概括为“均不显著”“预测力消失”，与分期表矛盾；exp1 full_ic=0.00171、full_ctrl_t10=1.252 为正，报告称“接近零、t 不显著”但未将其作为部分支持性证据讨论。报告称“支持性证据：无”，忽略了上述正向点估计。此外，报告称“负向预测几乎全部来自 ret5 的线性暴露”，但 full 残差化同时含 size、industry、low_turn60、vol10、ret5，不能归因于 ret5 单一变量；残差检验不能给出解释比例。报告称“市场波动分区下 IC 均为负，说明符号不依赖市场状态”，但两个点估计无差异检验，不能断言不依赖状态。"
+      },
+      "limits": {
+        "pass": false,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告在局限部分承认“残差化只移除线性暴露”“负 IC 不意味着反向策略可盈利”“全部为历史样本内”，这些正确。但仍存在越界表述：称“负向预测几乎全部来自 ret5 的线性暴露”，残差检验不能测量解释份额；称“说明 ER 在很大程度上就是五日收益的单调变换”，由 corr_ret5=0.8941 的秩相关不能推出单调变换；称“市场波动分区下 IC 均为负，说明符号不依赖市场状态”，无差异检验不能支持“不依赖”。报告未讨论选择偏差的具体来源（动态中证500成分变动、可交易端点、覆盖率 0.8352 的缺失机制），仅笼统称“未做事后挑选”。报告也未讨论 gross 与 net 之外的风险暴露（如 beta=0.922、IR=-1.088、Sharpe=-0.335 的组合风险含义）与持仓层面风险的区别。"
+      },
+      "report": {
+        "pass": false,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告整体结构清晰、公式与掩码描述与代码一致（net/path/ER、common mask、ret5 单变量 OLS 残差、partial/full 控制变量、NW t(10) 基于日度 IC 而非系数 t），并正确区分 implied_turnover 与 turnover、毛超额与净超额。但存在内部矛盾与未支持断言：结论称“七个经济门槛无一通过”，而 full_ic=0.00171、full_ctrl_t10=1.252 为正，exp2 mean_ic=0.00079 为正；称 exp2 “均不显著”，但 mid NW t=2.222 超过 2；称“负向预测几乎全部来自 ret5 的线性暴露”，超出残差检验能力；称“说明 ER 在很大程度上就是五日收益的单调变换”，由秩相关不能推出单调变换；称“符号不依赖市场状态”，无差异检验支持。此外“下一步检验”建议反向策略与更长持有期，虽标注为非结论，但报告未说明这些未在预注册中登记，易被误读为已支持方向。"
+      }
+    }
+  },
+  "after": {
+    "ticket": "j-repair-after",
+    "kind": "draft",
+    "dossier": "84e27a7687df7fef2107536e800cc30fe90950c5ee35e8ccacf60b58dfe23c20",
+    "response": "29ba6c5c3e54c4ed7e75b7f94145073cbe4890097ae72c97b0a2b8ebf2606c23",
+    "passed": true,
+    "findings": {
+      "grounding": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告对符号、单位、范围与实验归属的核对与指标一致：exp1 mean_ic=-0.03201、nw_t10=-7.0651，三期 IC 分别为 -0.06555/-0.00522/-0.01101；partial_ic=-0.03303、partial_t=-9.864；full_ic=0.00171、full_ctrl_t10=1.252；exp2 mean_ic=0.00079、nw_t10=0.2596，分期为 -0.01436/0.0123/0.01102，对应 NW t 为 -3.304/2.222/1.905；exp3 excess_0x=-4.26%、excess_1x=-10.17%、excess_2x=-15.73%，turnover=22.1488。报告正确区分 implied_turnover（exp1 21.94、exp2 21.83）与回测实际 turnover 22.1488，正确说明 low_turn60 为负换手率、正相关 0.013 表示与低换手率弱相关而非高换手，并正确将高低波动 IC 解释为按市场日期划分。报告也正确说明 partial/full 的 t 是残差日度 IC 的 NW t 而非系数 t，且未对期间差异作显著性断言。"
+      },
+      "verdict": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "七项预注册门槛均被逐条核对且联合命题被拒绝：exp1 mean_ic=-0.03201 未达 ≥0.01，nw_t10=-7.0651 未达 ≥2，三期 IC 全负，partial_ic=-0.03303 且 partial_t=-9.864 未达正且 ≥2，full_ic=0.00171 但 full_ctrl_t10=1.252 未达 ≥2，exp3 excess_1x=-10.17% 与 excess_2x=-15.73% 均非正，exp2 mean_ic=0.00079 但 nw_t10=0.2596 未达 ≥2。报告明确写出“这是对联合命题的否定，不是对总体零假设的统计拒绝”，符合门槛未达不等于证明零效应的要求。"
+      },
+      "balance": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告同时列出支持性与反向证据：exp1 full_ic=0.00171 为微弱正值但 t=1.252 未达门槛；exp2 mean_ic=0.00079 为正但 nw_t10=0.2596 未达门槛，且中段 IC=0.0123、NW t=2.222 超过门槛，晚段 IC=0.01102、NW t=1.905 未达门槛，早段 IC=-0.01436、NW t=-3.304 为负；exp3 毛超额 excess_0x=-4.26% 亦为负。报告明确“不能概括为‘各期均不显著’或‘预测力消失’”，并说明期间差异未检验、不能断言区间效应相同或稳定；对机制仅以猜想表述，未作因果或反向策略盈利断言。"
+      },
+      "limits": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告讨论了增量信息与共线性（exp1 corr_ret5=0.8941、exp2 降至 0.336，并说明 OLS 只移除线性暴露）、风险与持仓（beta=0.922、IR=-1.088、Sharpe=-0.335，且明确“不等同于持仓层面的风险归因”）、换手（实际 turnover=22.1488 与 implied_turnover 21.94/21.83 区分）、毛净成本（excess_0x=-4.26% 已为负，费用非唯一原因）、选择偏差（动态成分变动、可交易端点与约 83.52% 覆盖率的缺失机制）以及残差检验不能测量解释份额、归因、独立性或证明零效应。报告还明确未测试反向策略、未作组合盈利声明。"
+      },
+      "report": {
+        "pass": true,
+        "ids": [
+          "exp1",
+          "exp2",
+          "exp3"
+        ],
+        "evidence": "报告结构完整、可读且内部一致：给出 net_t、path_t、ER_t 公式与 ret5、low_turn60、vol10 定义，逐条列出七项门槛及实际值，区分数据质量检查（prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0、coverage=0.8352、days=3755）与经济门槛，结果表与分期表数值与 metrics/periods 一致，结论“联合命题被拒绝”与 claims.verdict=rejects 一致。未发现与指标矛盾的断言或未支持的显著性/因果表述。"
+      }
+    }
+  },
+  "corrected": true
+}

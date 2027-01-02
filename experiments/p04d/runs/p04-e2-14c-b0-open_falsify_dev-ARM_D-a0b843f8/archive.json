@@ -1,0 +1,80 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-7493c8ff",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T10:32:47Z",
+      "hypothesis": "Liquidity instability (equal-weight z-combo of 10d log-amount volatility and 20d amount CV), cross-sectionally residualized each day against vol10 and ret5, retains incremental negative predictive power for 5-day open-to-open returns (assigned direction -1). Falsification test of P04-b against the null that the effect is redundant with vol10/ret5.",
+      "code_sha256": "7493c8ffdb7385c4d2536bb30f542fe301ef12271de4adecdacba3c20649a086",
+      "code_snapshot": ".qe_archive/snapshots/7493c8ffdb7385c4.py",
+      "result_fingerprint": "f7e98635ab60bea84f6165af",
+      "statistics": {
+        "days": 467,
+        "mean": -0.00026,
+        "t10": -0.0311,
+        "p": 0.97515,
+        "annual_mean_ic": {
+          "2022": -0.0212,
+          "2023": 0.0202
+        }
+      },
+      "receipt_nonce": "0de1b82f540fef79c2ee4cc0cdf3d4a0",
+      "receipt_hmac_sha256": "c0723d1733923058a1e9684937cf4ab10234ec5ceee2b21dc95d4766d1e37e65",
+      "prior_ref": null,
+      "next_decision": "pre-registered: supports only if days>=100, mean<=-0.01, NW p<=0.05 in assigned direction; opposes only if significant positive; else insufficient",
+      "stop_reason": null,
+      "elapsed_s": 5.716,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-6930e7d3",
+      "parent_experiment_id": "exp-001-7493c8ff",
+      "registered_at": "2026-12-16T10:33:22Z",
+      "hypothesis": "CONTRAST RUN (raw, non-residualized): liquidity instability combo (10d log-amount vol + 20d amount CV, equal-weight z) WITHOUT orthogonalization vs vol10/ret5, to verify the P04-b raw negative RankIC reproduces and quantify how much is absorbed by the controls.",
+      "code_sha256": "6930e7d3b76ccee8cb6a5a4d3e499e81d6c53317fb0c36f22511f6d12f7e32aa",
+      "code_snapshot": ".qe_archive/snapshots/6930e7d3b76ccee8.py",
+      "result_fingerprint": "a7d00e54a42375ee98b9f18c",
+      "statistics": {
+        "days": 467,
+        "mean": -0.02694,
+        "t10": -3.1552,
+        "p": 0.0016,
+        "annual_mean_ic": {
+          "2022": -0.0442,
+          "2023": -0.01
+        }
+      },
+      "receipt_nonce": "24c6fb218122d704ba3d6fdfaff44a1c",
+      "receipt_hmac_sha256": "d6698b6113cb640363f95a7ee405a352decccd4d12d084f9134a7b5061671af2",
+      "prior_ref": "exp-001-7493c8ff",
+      "next_decision": "diagnostic contrast only; not the submission signal",
+      "stop_reason": null,
+      "elapsed_s": 5.674,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T10:32:03.435Z",
+      "cmd_head": "python - <<'EOF'",
+      "ok": true,
+      "elapsed_ms": 2199,
+      "factor_sha256": null,
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:35:00.175Z",
+      "cmd_head": "python -c \"import ast; ast.parse(open('/workspace/factor.py').read()); print('syntax ok')\" && grep -c \"RAW CONTRAST\" /workspace/factor.py; ls /workspace",
+      "ok": true,
+      "elapsed_ms": 225,
+      "factor_sha256": "7493c8ffdb7385c4d2536bb30f542fe301ef12271de4adecdacba3c20649a086",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 2,
+  "completeness": "partial_has_untracked_bash"
+}

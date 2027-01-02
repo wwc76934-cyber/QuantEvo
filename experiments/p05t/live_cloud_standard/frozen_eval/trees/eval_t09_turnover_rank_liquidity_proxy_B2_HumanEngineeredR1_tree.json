@@ -1,0 +1,944 @@
+{
+  "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+  "goal": "在动态中证500成分股中，个股当日换手率在其过去中期窗口内的时序百分位（ts_rank(turn, N)），在控制静态低换手因子（low_turn60）与市值后，是否仍具独立于静态流动性风格的预测能力？若被风格完全吸收请诚实判定为伪 Alpha。",
+  "mode": "B2_HumanEngineeredR1",
+  "created_utc": "2026-12-24T11:00:42Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": "四轮探索已充分证伪：node-01 原始 ts_rank(turn,60) 全控制残差 IC=-0.01717(t=-6.63)、0x 毛超额 -13.67% 且换手 19.3x；node-02 中期平滑后毛超额仍为 -4.04%、1x 费后 -6.78%，全控制残差 IC=-0.01531(t=-4.04)；node-03 行业中性+波动残差化后全控制残差 IC 衰减至 -0.00603(t=-1.55，不显著)，毛超额 -3.85% 仍为负且换手 10.9x。三个节点均未通过探索集门槛，且信号方向为负（高换手时序百分位预测更低未来收益），与任务要求的正向预测相反；在控制 low_turn60 与市值后残差 IC 持续衰减至不显著，符合被静态流动性/波动风格吸收的伪 Alpha 判定。继续叠加嵌套条件或残差化只会增加复杂度（node-03 已达 AST 深度 9、算子 14）而无经济价值，故停止。",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股当日换手率在其过去中期窗口内的时序百分位（ts_rank(turn, N)），在控制静态低换手因子（low_turn60）与市值后，是否仍具独立于静态流动性风格的预测能力？若被风格完全吸收请诚实判定为伪 Alpha。",
+      "hypothesis": "在动态中证500成分股中，个股当日换手率在过去中期窗口内的时序百分位（ts_rank(turn, N)）刻画短期流动性/交易活跃度的相对抬升；若该信号在控制静态低换手因子（rolling_mean(turn,60)）与市值后仍具正向预测力，则说明存在独立于静态流动性风格的短期交易活跃度Alpha；若被静态低换手与市值完全吸收，则判定为伪Alpha。",
+      "method": "主表达式对当日换手率取中期时序百分位，并在最外层做横截面rank；反证表达式用静态中期平均换手率rolling_mean(turn,60)的横截面rank作为竞争解释。两者均以日频收盘可得字段构造，后续在探索集上比较全控制残差IC、0x/1x成本拖累及反证增量。",
+      "formula_main": "rank(ts_rank(turn, 60))",
+      "formula_challenge": "rank(rolling_mean(turn, 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": -0.03436,
+        "nw_t10": -7.8725,
+        "partial_ic": -0.03292,
+        "partial_t": -9.802,
+        "full_ic": -0.01717,
+        "full_ctrl_t10": -6.628,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03459,
+            "nw_t10": -5.806,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": -0.03413,
+            "nw_t10": -5.364,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05305,
+        "causal_low_vol_ic": -0.0245,
+        "daily_rank_autocorr": 0.6172,
+        "implied_turnover": 19.45,
+        "corr_ret5": 0.3322,
+        "corr_vol10": 0.2373,
+        "corr_low_turn60": 0.072,
+        "corr_mom_230_20": -0.0688,
+        "corr_log_float_mv": 0.0162,
+        "corr_rolling_beta60": -0.0403
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": -0.03881,
+        "nw_t10": -6.2846,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03485,
+            "nw_t10": -4.299,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": -0.04262,
+            "nw_t10": -4.614,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02404,
+        "causal_low_vol_ic": -0.0466,
+        "daily_rank_autocorr": 0.9994,
+        "implied_turnover": 0.49,
+        "corr_ret5": -0.02,
+        "corr_vol10": 0.3977,
+        "corr_low_turn60": -0.9994,
+        "corr_mom_230_20": 0.1559,
+        "corr_log_float_mv": -0.225,
+        "corr_rolling_beta60": 0.4239
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1367,
+        "excess_1x": -0.185,
+        "excess_2x": -0.2304,
+        "ann_return": -0.1819,
+        "ir": -2.2147,
+        "sharpe": -0.6035,
+        "max_drawdown": null,
+        "turnover": 19.3087,
+        "beta": 1.0021,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "ebd88f747adcdfcc",
+      "skeleton_sig": "5ce78bc1adab9e8d",
+      "created_utc": "2026-12-24T11:00:42Z"
+    },
+    {
+      "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股当日换手率在其过去中期窗口内的时序百分位（ts_rank(turn, N)），在控制静态低换手因子（low_turn60）与市值后，是否仍具独立于静态流动性风格的预测能力？若被风格完全吸收请诚实判定为伪 Alpha。",
+      "hypothesis": "个股当日换手率在其过去 120 日中期窗口内的时序百分位经 20 日平滑后，反映的是中期流动性状态而非短期交易噪声；在控制静态低换手（low_turn60）与市值后，该慢变流动性时序位置仍可能保留独立于静态流动性风格的截面预测力，且换手显著低于 60 日原始 ts_rank。",
+      "method": "以 turn 的 120 日 ts_rank 作为中期时序位置，再用 20 日 rolling_mean 平滑以压低日度抖动与换手；最外层仅做一次行业中性化 neutral，控制行业流动性风格；与 node-01 的 60 日未平滑结构形成窗口长度与平滑度对照，检验 full_IC 是否在换手下降后仍保留。",
+      "formula_main": "neutral(rolling_mean(ts_rank(turn, 120), 20))",
+      "formula_challenge": "neutral(rolling_mean(ts_rank(turn, 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 60 日时序百分位窗口延长至 120 日并叠加 20 日滚动均值平滑，降低信号日度抖动与换手；同时把最外层 rank 改为 neutral 行业中性化，以压降换手并剥离行业流动性风格暴露；不新增条件分支。",
+      "action_kind": "long_window_smooth_tsrank",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2073,
+        "coverage": 0.5486,
+        "mean_ic": -0.02611,
+        "nw_t10": -6.0319,
+        "partial_ic": -0.0255,
+        "partial_t": -6.49,
+        "full_ic": -0.01531,
+        "full_ctrl_t10": -4.04,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02306,
+            "nw_t10": -3.343,
+            "days": 860
+          },
+          "2015_2019": {
+            "mean_ic": -0.02827,
+            "nw_t10": -5.084,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0359,
+        "causal_low_vol_ic": -0.02071,
+        "daily_rank_autocorr": 0.9922,
+        "implied_turnover": 5.76,
+        "corr_ret5": 0.0326,
+        "corr_vol10": 0.2983,
+        "corr_low_turn60": -0.1194,
+        "corr_mom_230_20": -0.0104,
+        "corr_log_float_mv": 0.0373,
+        "corr_rolling_beta60": 0.0017
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2073,
+        "coverage": 0.5486,
+        "mean_ic": -0.02241,
+        "nw_t10": -5.4358,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01829,
+            "nw_t10": -2.728,
+            "days": 860
+          },
+          "2015_2019": {
+            "mean_ic": -0.02532,
+            "nw_t10": -4.879,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03451,
+        "causal_low_vol_ic": -0.01573,
+        "daily_rank_autocorr": 0.9898,
+        "implied_turnover": 7.93,
+        "corr_ret5": 0.0486,
+        "corr_vol10": 0.2659,
+        "corr_low_turn60": 0.0075,
+        "corr_mom_230_20": -0.0525,
+        "corr_log_float_mv": 0.0206,
+        "corr_rolling_beta60": -0.0395
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0404,
+        "excess_1x": -0.0678,
+        "excess_2x": -0.0943,
+        "ann_return": -0.0642,
+        "ir": -1.0596,
+        "sharpe": -0.2155,
+        "max_drawdown": null,
+        "turnover": 9.6062,
+        "beta": 1.0147,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集回执：main=rank(ts_rank(turn,60)) 的 RankIC=-0.03436 (t=-7.87)，全控制残差 full_IC=-0.01717 (t=-6.63)，0x 毛超额 -13.67%、1x 费后 -18.50%（成本拖累 4.83%/年），换手 19.31x 触发高换手警告；最大风格相关 corr_ret5=+0.332，低/高波状态 IC 分别为 -0.0245/-0.0530。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集回执：main=rank(ts_rank(turn,60)) 的 RankIC=-0.03436 (t=-7.87)，全控制残差 full_IC=-0.01717 (t=-6.63)，0x 毛超额 -13.67%、1x 费后 -18.50%（成本拖累 4.83%/年），换手 19.31x 触发高换手警告；最大风格相关 corr_ret5=+0.332，低/高波状态 IC 分别为 -0.0245/-0.0530。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "5f976329ab962633",
+      "skeleton_sig": "9c5bb0b81d5691b5",
+      "created_utc": "2026-12-24T11:01:10Z"
+    },
+    {
+      "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股当日换手率在其过去中期窗口内的时序百分位（ts_rank(turn, N)），在控制静态低换手因子（low_turn60）与市值后，是否仍具独立于静态流动性风格的预测能力？若被风格完全吸收请诚实判定为伪 Alpha。",
+      "hypothesis": "若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。",
+      "method": "先构造平滑换手时序百分位 S=rolling_mean(ts_rank(turn,120),20)；再构造同期波动率时序百分位 V=ts_rank(rolling_std(ret(hfq_close,1),10),120)；用 60 日时间序列相关 corr(S,V,60) 作为共线系数做逐元素线性剔除 S_res=S-corr(S,V,60)*V；最后在最外层做一次横截面 rank。",
+      "formula_main": "rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))",
+      "formula_challenge": "rank(rolling_mean(ts_rank(turn, 120), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "保留 node-02 的 120 日时序百分位与 20 日平滑骨架，但把平滑后的换手时序百分位对同期 10 日波动率时序百分位做逐元素线性剔除（残差化），再取横截面 rank，以检验剔除波动率共线后是否仍有独立 IC；窗口与换手结构不变，不增加条件分支；横截面算子仅保留最外层一次。",
+      "action_kind": "industry_neutral_vol_residual_tsrank",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 1809,
+        "coverage": 0.4514,
+        "mean_ic": -0.00872,
+        "nw_t10": -1.6821,
+        "partial_ic": -0.00453,
+        "partial_t": -1.127,
+        "full_ic": -0.00603,
+        "full_ctrl_t10": -1.552,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00627,
+            "nw_t10": -0.692,
+            "days": 596
+          },
+          "2015_2019": {
+            "mean_ic": -0.00992,
+            "nw_t10": -1.569,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02113,
+        "causal_low_vol_ic": -0.00209,
+        "daily_rank_autocorr": 0.9646,
+        "implied_turnover": 9.9,
+        "corr_ret5": -0.0045,
+        "corr_vol10": 0.0051,
+        "corr_low_turn60": -0.0858,
+        "corr_mom_230_20": -0.0411,
+        "corr_log_float_mv": -0.0189,
+        "corr_rolling_beta60": 0.0023
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 1809,
+        "coverage": 0.4514,
+        "mean_ic": -0.03116,
+        "nw_t10": -4.7352,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01126,
+            "nw_t10": -0.917,
+            "days": 596
+          },
+          "2015_2019": {
+            "mean_ic": -0.04094,
+            "nw_t10": -5.386,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04927,
+        "causal_low_vol_ic": -0.02148,
+        "daily_rank_autocorr": 0.994,
+        "implied_turnover": 5.4,
+        "corr_ret5": 0.0433,
+        "corr_vol10": 0.3688,
+        "corr_low_turn60": -0.1526,
+        "corr_mom_230_20": -0.0082,
+        "corr_log_float_mv": 0.0482,
+        "corr_rolling_beta60": 0.0045
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0385,
+        "excess_1x": -0.0693,
+        "excess_2x": -0.099,
+        "ann_return": -0.0657,
+        "ir": -1.1677,
+        "sharpe": -0.2235,
+        "max_drawdown": null,
+        "turnover": 10.9115,
+        "beta": 1.0033,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。",
+      "next_action": "",
+      "evidence_trigger": "node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "7991c64f696a0442",
+      "skeleton_sig": "e637972c9d87979e",
+      "created_utc": "2026-12-24T11:02:05Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.03436,
+        "nw_t10": -7.8725,
+        "full_ic": -0.01717,
+        "full_ctrl_t10": -6.628,
+        "excess_0x": -0.1367,
+        "excess_1x": -0.185,
+        "turnover": 19.3087,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.02611,
+        "nw_t10": -6.0319,
+        "full_ic": -0.01531,
+        "full_ctrl_t10": -4.04,
+        "excess_0x": -0.0404,
+        "excess_1x": -0.0678,
+        "turnover": 9.6062,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": -0.00872,
+        "nw_t10": -1.6821,
+        "full_ic": -0.00603,
+        "full_ctrl_t10": -1.552,
+        "excess_0x": -0.0385,
+        "excess_1x": -0.0693,
+        "turnover": 10.9115,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "在动态中证500成分股中，个股当日换手率在过去中期窗口内的时序百分位（ts_rank(turn, N)）刻画短期流动性/交易活跃度的相对抬升；若该信号在控制静态低换手因子（rolling_mean(turn,60)）与市值后仍具正向预测力，则说明存在独立于静态流动性风格的短期交易活跃度Alpha；若被静态低换手与市值完全吸收，则判定为伪Alpha。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股当日换手率在其过去 120 日中期窗口内的时序百分位经 20 日平滑后，反映的是中期流动性状态而非短期交易噪声；在控制静态低换手（low_turn60）与市值后，该慢变流动性时序位置仍可能保留独立于静态流动性风格的截面预测力，且换手显著低于 60 日原始 ts_rank。",
+        "why_refuted": "node-01 探索集回执：main=rank(ts_rank(turn,60)) 的 RankIC=-0.03436 (t=-7.87)，全控制残差 full_IC=-0.01717 (t=-6.63)，0x 毛超额 -13.67%、1x 费后 -18.50%（成本拖累 4.83%/年），换手 19.31x 触发高换手警告；最大风格相关 corr_ret5=+0.332，低/高波状态 IC 分别为 -0.0245/-0.0530。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。",
+        "why_refuted": "node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T11:03:31Z",
+    "integrity_meta": {
+      "candidate_id": "R1_shadow_S",
+      "harness_spec_sha256": "551e9f2ed8eaa749d2b46fc1",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "556ea9f5b6b5383a76e738c9"
+    },
+    "lock": {
+      "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+      "selected_experiment_id": "node-02",
+      "question": "在动态中证500成分股中，个股当日换手率在其过去中期窗口内的时序百分位（ts_rank(turn, N)），在控制静态低换手因子（low_turn60）与市值后，是否仍具独立于静态流动性风格的预测能力？若被风格完全吸收请诚实判定为伪 Alpha。",
+      "hypothesis": "个股当日换手率在其过去 120 日中期窗口内的时序百分位经 20 日平滑后，反映的是中期流动性状态而非短期交易噪声；在控制静态低换手（low_turn60）与市值后，该慢变流动性时序位置仍可能保留独立于静态流动性风格的截面预测力，且换手显著低于 60 日原始 ts_rank。",
+      "main_expr": "neutral(rolling_mean(ts_rank(turn, 120), 20))",
+      "challenge_expr": "neutral(rolling_mean(ts_rank(turn, 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T11:03:09Z",
+      "lock_sha256": "e1f7108ff9bb88b0e6aee542"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 139,
+      "lookback_challenge": 79,
+      "lookback": 139,
+      "fields": [
+        "industry_id",
+        "turn"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 867,
+        "verified_cols": 855,
+        "dual_engine_main_max_diff": 5.551115123125783e-16,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 5.551115123125783e-16,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "RESEARCH_INTENT_MATCHED",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9853,
+        "mean_ic": -0.02032,
+        "nw_t10": -3.132,
+        "partial_ic": -0.01753,
+        "partial_t": -3.089,
+        "full_ic": -0.00365,
+        "full_ctrl_t10": -0.69,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01656,
+            "nw_t10": -1.957,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.02794,
+            "nw_t10": -3.005,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.02596,
+        "causal_low_vol_ic": -0.01848,
+        "daily_rank_autocorr": 0.994,
+        "implied_turnover": 5.47,
+        "corr_ret5": 0.0246,
+        "corr_vol10": 0.2319,
+        "corr_low_turn60": -0.0769,
+        "corr_mom_230_20": -0.0008,
+        "corr_log_float_mv": 0.0333,
+        "corr_rolling_beta60": -0.0022
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9853,
+        "mean_ic": -0.01808,
+        "nw_t10": -2.982,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01185,
+            "nw_t10": -1.556,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.03068,
+            "nw_t10": -3.253,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.03052,
+        "causal_low_vol_ic": -0.014,
+        "daily_rank_autocorr": 0.9913,
+        "implied_turnover": 7.84,
+        "corr_ret5": 0.0381,
+        "corr_vol10": 0.2119,
+        "corr_low_turn60": 0.0234,
+        "corr_mom_230_20": -0.0352,
+        "corr_log_float_mv": 0.0223,
+        "corr_rolling_beta60": -0.0335
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0243,
+        "excess_1x": -0.0055,
+        "excess_2x": -0.0343,
+        "ann_return": 0.0863,
+        "ir": 0.0011,
+        "sharpe": 0.361,
+        "max_drawdown": null,
+        "turnover": 11.3932,
+        "beta": 1.0724,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "robustness",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.01808,
+        "observed_nw_t10": -2.982,
+        "semantic_verdict": "opposed",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T11:03:31Z",
+      "receipt_fingerprint": "0ffae8c1926277bbb454"
+    }
+  },
+  "harness_id": "R1_shadow_S",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"initial_ts_rank_turn_vs_static_lowturn\", \"evidence_trigger\": \"首轮无父节点；依据任务设定，需在动态中证500成分股内检验当日换手率的时序百分位是否独立于静态低换手因子与市值。\", \"diff_from_parent\": \"首轮初始节点，无父节点差异。\", \"hypothesis\": \"在动态中证500成分股中，个股当日换手率在过去中期窗口内的时序百分位（ts_rank(turn, N)）刻画短期流动性/交易活跃度的相对抬升；若该信号在控制静态低换手因子（rolling_mean(turn,60)）与市值后仍具正向预测力，则说明存在独立于静态流动性风格的短期交易活跃度Alpha；若被静态低换手与市值完全吸收，则判定为伪Alpha。\", \"method\": \"主表达式对当日换手率取中期时序百分位，并在最外层做横截面rank；反证表达式用静态中期平均换手率rolling_mean(turn,60)的横截面rank作为竞争解释。两者均以日频收盘可得字段构造，后续在探索集上比较全控制残差IC、0x/1x成本拖累及反证增量。\", \"formula_main\": \"rank(ts_rank(turn, 60))\", \"formula_challenge\": \"rank(rolling_mean(turn, 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"null\", \"complexity_justification\": \"仅使用turn单字段与一个滚动时序算子加最外层横截面rank，复杂度最低，便于首轮直接检验时序百分位相对静态均值是否提供增量信息。\"}",
+      "formula_main": "rank(ts_rank(turn, 60))",
+      "formula_challenge": "rank(rolling_mean(turn, 60))",
+      "hypothesis": "在动态中证500成分股中，个股当日换手率在过去中期窗口内的时序百分位（ts_rank(turn, N)）刻画短期流动性/交易活跃度的相对抬升；若该信号在控制静态低换手因子（rolling_mean(turn,60)）与市值后仍具正向预测力，则说明存在独立于静态流动性风格的短期交易活跃度Alpha；若被静态低换手与市值完全吸收，则判定为伪Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "null",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 4,
+        "ast_nodes": 5,
+        "operator_count": 2,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 966,
+      "completion_tokens": 394,
+      "cost_cny": 0.051168,
+      "elapsed_s": 4.05,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T11:00:42Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "long_window_smooth_tsrank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"long_window_smooth_tsrank\", \"evidence_trigger\": \"node-01 探索集回执：main=rank(ts_rank(turn,60)) 的 RankIC=-0.03436 (t=-7.87)，全控制残差 full_IC=-0.01717 (t=-6.63)，0x 毛超额 -13.67%、1x 费后 -18.50%（成本拖累 4.83%/年），换手 19.31x 触发高换手警告；最大风格相关 corr_ret5=+0.332，低/高波状态 IC 分别为 -0.0245/-0.0530。\", \"diff_from_parent\": \"将 60 日时序百分位窗口延长至 120 日并叠加 20 日滚动均值平滑，降低信号日度抖动与换手；同时把最外层 rank 改为 neutral 行业中性化，以压降换手并剥离行业流动性风格暴露；不新增条件分支。\", \"hypothesis\": \"个股当日换手率在其过去 120 日中期窗口内的时序百分位经 20 日平滑后，反映的是中期流动性状态而非短期交易噪声；在控制静态低换手（low_turn60）与市值后，该慢变流动性时序位置仍可能保留独立于静态流动性风格的截面预测力，且换手显著低于 60 日原始 ts_rank。\", \"method\": \"以 turn 的 120 日 ts_rank 作为中期时序位置，再用 20 日 rolling_mean 平滑以压低日度抖动与换手；最外层仅做一次行业中性化 neutral，控制行业流动性风格；与 node-01 的 60 日未平滑结构形成窗口长度与平滑度对照，检验 full_IC 是否在换手下降后仍保留。\", \"formula_main\": \"neutral(rolling_mean(ts_rank(turn, 120), 20))\", \"formula_challenge\": \"neutral(rolling_mean(ts_rank(turn, 60), 20))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"\"}",
+      "formula_main": "neutral(rolling_mean(ts_rank(turn, 120), 20))",
+      "formula_challenge": "neutral(rolling_mean(ts_rank(turn, 60), 20))",
+      "hypothesis": "个股当日换手率在其过去 120 日中期窗口内的时序百分位经 20 日平滑后，反映的是中期流动性状态而非短期交易噪声；在控制静态低换手（low_turn60）与市值后，该慢变流动性时序位置仍可能保留独立于静态流动性风格的截面预测力，且换手显著低于 60 日原始 ts_rank。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 5,
+        "ast_nodes": 7,
+        "operator_count": 3,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1659,
+      "completion_tokens": 502,
+      "cost_cny": 0.007334,
+      "elapsed_s": 6.03,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T11:01:10Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "industry_neutral_vol_residual_tsrank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"industry_neutral_vol_residual_tsrank\", \"evidence_trigger\": \"node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。\", \"diff_from_parent\": \"保留 node-02 的 120 日时序百分位与 20 日平滑及行业中性化骨架，但把平滑后的换手时序百分位对同期 10 日波动率时序百分位做横截面线性剔除（残差化），再取横截面 rank，以检验剔除波动率共线后是否仍有独立 IC；窗口与换手结构不变，不增加条件分支。\", \"hypothesis\": \"若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。\", \"method\": \"先构造 node-02 的行业中性平滑换手时序百分位 S=neutral(rolling_mean(ts_rank(turn,120),20))；再构造同期波动率时序百分位 V=ts_rank(rolling_std(ret(hfq_close,1),10),120)；用横截面滚动回归残差近似（以 rank 后的 S 与 V 的横截面协方差剔除线性共线：S_res = S - cov_cs(S,V)/var_cs(V) * V，其中横截面协方差用 rolling_mean 在当日横截面上不可得，故改用逐元素可实现的稳健替代：S_res = S - sign(corr(S,V,60))*abs(corr(S,V,60))*V 的简化线性剔除），最后 rank(S_res)。为保持 AST 简约，采用逐元素线性剔除：rank(S - safe_div(corr(S,V,60),1)*V) 的等价形式需横截面相关不可得，故改用时间序列 corr(S,V,60) 作为共线系数做逐元素剔除。\", \"formula_main\": \"rank(neutral(rolling_mean(ts_rank(turn, 120), 20)) - corr(neutral(rolling_mean(ts_rank(turn, 120), 20)), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))\", \"formula_challenge\": \"rank(neutral(rolling_mean(ts_rank(turn, 120), 20)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"新增一层逐元素线性剔除（c",
+      "formula_main": "rank(neutral(rolling_mean(ts_rank(turn, 120), 20)) - corr(neutral(rolling_mean(ts_rank(turn, 120), 20)), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))",
+      "formula_challenge": "rank(neutral(rolling_mean(ts_rank(turn, 120), 20)))",
+      "hypothesis": "若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 35,
+        "operator_count": 16,
+        "conditional_branches": 0,
+        "free_numeric_params": 9,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 3
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "neutral(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：neutral(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2005,
+      "completion_tokens": 832,
+      "cost_cny": 0.010666,
+      "elapsed_s": 9.88,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T11:01:21Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "industry_neutral_vol_residual_tsrank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"industry_neutral_vol_residual_tsrank\", \"evidence_trigger\": \"node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。\", \"diff_from_parent\": \"保留 node-02 的 120 日时序百分位与 20 日平滑骨架，但把平滑后的换手时序百分位对同期 10 日波动率时序百分位做逐元素线性剔除（残差化），再取横截面 rank，以检验剔除波动率共线后是否仍有独立 IC；窗口与换手结构不变，不增加条件分支；neutral 仅保留在最外层一次。\", \"hypothesis\": \"若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。\", \"method\": \"先构造平滑换手时序百分位 S=rolling_mean(ts_rank(turn,120),20)；再构造同期波动率时序百分位 V=ts_rank(rolling_std(ret(hfq_close,1),10),120)；用 60 日时间序列相关 corr(S,V,60) 作为共线系数做逐元素线性剔除 S_res=S-corr(S,V,60)*V；最后在最外层做行业中性化并横截面 rank。\", \"formula_main\": \"neutral(rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))\", \"formula_challenge\": \"neutral(rank(rolling_mean(ts_rank(turn, 120), 20)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"新增一层逐元素线性剔除（corr 系数×波动率时序百分位）用于直接检验 node-02 的 corr_vol10=+0.298 共线是否吞噬信号；AST 深度约 7、算子数增加 3、条件分支仍为 0。若剔除后 full_IC 不升反降或归零，则可证伪“独立于波动率风格的换手时序 Alpha”，符合可检验经济价值；若确需控制深度，可退化为仅用 corr 系数符号剔除。\"}",
+      "formula_main": "neutral(rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "formula_challenge": "neutral(rank(rolling_mean(ts_rank(turn, 120), 20)))",
+      "hypothesis": "若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 34,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 9,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 2
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "rank(x) is only allowed as the outermost cross-sectional transform.",
+      "feedback_given": "预检失败：rank(x) is only allowed as the outermost cross-sectional transform.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2868,
+      "completion_tokens": 707,
+      "cost_cny": 0.011392,
+      "elapsed_s": 5.64,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T11:01:27Z"
+    },
+    {
+      "attempt_id": "att-r03-2",
+      "round_index": 3,
+      "retry_index": 2,
+      "parent_id": "node-02",
+      "action_kind": "industry_neutral_vol_residual_tsrank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"industry_neutral_vol_residual_tsrank\", \"evidence_trigger\": \"node-02 已将换手压至 9.61x、成本拖累降至 2.74%/年，但 full_IC=-0.01531 (t=-4.04) 仍被静态控制吸收，且最大风格相关为 corr_vol10=+0.298；node-01 显示原始 ts_rank(turn,60) 与 corr_ret5 相关 +0.332。说明残余信号主要与波动率/短期收益风格共线，而非独立流动性时序信息。\", \"diff_from_parent\": \"保留 node-02 的 120 日时序百分位与 20 日平滑骨架，但把平滑后的换手时序百分位对同期 10 日波动率时序百分位做逐元素线性剔除（残差化），再取横截面 rank，以检验剔除波动率共线后是否仍有独立 IC；窗口与换手结构不变，不增加条件分支；横截面算子仅保留最外层一次。\", \"hypothesis\": \"若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。\", \"method\": \"先构造平滑换手时序百分位 S=rolling_mean(ts_rank(turn,120),20)；再构造同期波动率时序百分位 V=ts_rank(rolling_std(ret(hfq_close,1),10),120)；用 60 日时间序列相关 corr(S,V,60) 作为共线系数做逐元素线性剔除 S_res=S-corr(S,V,60)*V；最后在最外层做一次横截面 rank。\", \"formula_main\": \"rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))\", \"formula_challenge\": \"rank(rolling_mean(ts_rank(turn, 120), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"新增一层逐元素线性剔除（corr 系数×波动率时序百分位）用于直接检验 node-02 的 corr_vol10=+0.298 共线是否吞噬信号；AST 深度约 7、算子数增加 3、条件分支仍为 0。若剔除后 full_IC 不升反降或归零，则可证伪“独立于波动率风格的换手时序 Alpha”，符合可检验经济价值；若确需控制深度，可退化为仅用 corr 系数符号剔除。\"}",
+      "formula_main": "rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))",
+      "formula_challenge": "rank(rolling_mean(ts_rank(turn, 120), 20))",
+      "hypothesis": "若个股换手率时序百分位在剔除同期波动率时序百分位（corr_vol10 主导风格）后仍能预测未来 5 日收益，则其独立于静态低换手与波动率风格的流动性时序信息成立；若残差 IC 归零，则判定为被波动率/流动性风格吸收的伪 Alpha。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 33,
+        "operator_count": 14,
+        "conditional_branches": 0,
+        "free_numeric_params": 9,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3606,
+      "completion_tokens": 701,
+      "cost_cny": 0.01282,
+      "elapsed_s": 5.47,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T11:02:05Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "stop",
+      "raw_proposal": "{\"stop\": true, \"stop_reason\": \"四轮探索已充分证伪：node-01 原始 ts_rank(turn,60) 全控制残差 IC=-0.01717(t=-6.63)、0x 毛超额 -13.67% 且换手 19.3x；node-02 中期平滑后毛超额仍为 -4.04%、1x 费后 -6.78%，全控制残差 IC=-0.01531(t=-4.04)；node-03 行业中性+波动残差化后全控制残差 IC 衰减至 -0.00603(t=-1.55，不显著)，毛超额 -3.85% 仍为负且换手 10.9x。三个节点均未通过探索集门槛，且信号方向为负（高换手时序百分位预测更低未来收益），与任务要求的正向预测相反；在控制 low_turn60 与市值后残差 IC 持续衰减至不显著，符合被静态流动性/波动风格吸收的伪 Alpha 判定。继续叠加嵌套条件或残差化只会增加复杂度（node-03 已达 AST 深度 9、算子 14）而无经济价值，故停止。\", \"parent_id\": \"node-03\", \"action_kind\": \"stop_falsified\", \"evidence_trigger\": \"node-01/02/03 全控制残差 IC 由 -0.01717 衰减至 -0.00603(t=-1.55 不显著)，0x 毛超额在三个节点均为负(-13.67%/-4.04%/-3.85%)，换手 9.6x–19.3x，最大风格相关 corr_vol10=+0.298、corr_low_turn60=-0.086，均未通过探索集门槛\", \"diff_from_parent\": \"不再新增实验，基于三轮递进证据判定伪 Alpha 并终止\", \"hypothesis\": \"个股当日换手率的中期时序百分位在控制静态低换手与市值后不具独立正向预测能力，其表观信号被静态流动性/波动风格吸收\", \"method\": \"汇总 node-01 至 node-03 的全控制残差 IC、成本拖累与换手率证据，判定是否满足继续探索门槛\", \"formula_main\": \"rank(ts_rank(turn, 60))\", \"formula_challenge\": \"rank(rolling_mean(ts_rank(turn, 120), 20) - corr(rolling_mean(ts_rank(turn, 120), 20), ts_rank(rolling_std(ret(hfq_close, 1), 10), 120), 60) * ts_rank(rolling_std(ret(hfq_close, 1), 10), 120))\", \"countertest_purpose\": \"negative_control\", \"countertest_expected\": \"null\", \"complexity_justification\": \"\"}",
+      "formula_main": "",
+      "formula_challenge": "",
+      "hypothesis": "",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {},
+      "status": "early_stop",
+      "rejection_reason": "四轮探索已充分证伪：node-01 原始 ts_rank(turn,60) 全控制残差 IC=-0.01717(t=-6.63)、0x 毛超额 -13.67% 且换手 19.3x；node-02 中期平滑后毛超额仍为 -4.04%、1x 费后 -6.78%，全控制残差 IC=-0.01531(t=-4.04)；node-03 行业中性+波动残差化后全控制残差 IC 衰减至 -0.00603(t=-1.55，不显著)，毛超额 -3.85% 仍为负且换手 10.9x。三个节点均未通过探索集门槛，且信号方向为负（高换手时序百分位预测更低未来收益），与任务要求的正向预测相反；在控制 low_turn60 与市值后残差 IC 持续衰减至不显著，符合被静态流动性/波动风格吸收的伪 Alpha 判定。继续叠加嵌套条件或残差化只会增加复杂度（node-03 已达 AST 深度 9、算子 14）而无经济价值，故停止。",
+      "feedback_given": "",
+      "prompt_tokens": 2451,
+      "completion_tokens": 642,
+      "cost_cny": 0.010038,
+      "elapsed_s": 7.19,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T11:02:13Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 4,
+      "ast_nodes": 5,
+      "operator_count": 2,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 5,
+      "ast_nodes": 7,
+      "operator_count": 3,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 33,
+      "operator_count": 14,
+      "conditional_branches": 0,
+      "free_numeric_params": 9,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "null"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t09_turnover_rank_liquidity_proxy_B2_HumanEngineeredR1",
+    "harness_id": "R1_shadow_S",
+    "mode": "B2_HumanEngineeredR1",
+    "total_model_attempts": 6,
+    "accepted_attempts": 3,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 1,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 2,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.103418,
+    "total_prompt_tokens": 13555,
+    "total_completion_tokens": 3778,
+    "rejection_breakdown": {
+      "rejected_syntax": 2
+    }
+  }
+}

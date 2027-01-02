@@ -1,0 +1,1157 @@
+{
+  "stage": "P05-U_Behaviorally_Verified_Harness_RSI",
+  "run_mode_label": "OFFLINE_SYNTHETIC_TEST_ONLY",
+  "executed_utc": "2026-12-24T11:57:08Z",
+  "evaluator_version": "E_U-1.0",
+  "immutable_surface_sha256": "84cb57f7cd7d7f675113cb0d",
+  "immutable_surface_verified_post_run": true,
+  "production_h0_modified": false,
+  "true_cross_generation_rsi_achieved": true,
+  "b3_historical_migration_audit": {
+    "source_harness_id": "G2-01-error_triage_and_complexity_gate",
+    "enum_repairs": [
+      {
+        "var": "rejection_category",
+        "old": [
+          "eq",
+          "syntax"
+        ],
+        "new": [
+          "eq",
+          "rejected_syntax"
+        ]
+      },
+      {
+        "var": "rejection_category",
+        "old": [
+          "eq",
+          "semantics"
+        ],
+        "new": [
+          "eq",
+          "rejected_intent"
+        ]
+      }
+    ],
+    "pruned_unconsumed_params": [
+      "error_recovery_policy:r1_syntax_structured_repair:minimal_edit_only",
+      "error_recovery_policy:r1_syntax_structured_repair:require_outermost_transform",
+      "error_recovery_policy:r2_semantics_intent_realign:check_fields_and_window",
+      "error_recovery_policy:r3_novelty_pivot:summarize_used_structures"
+    ],
+    "migrated_level2_keys": [
+      "include_intent_checklist_reminder->level1",
+      "explore_exploit_ratio->removed"
+    ]
+  },
+  "generations": [
+    {
+      "generation": 1,
+      "parent_id": "R1_shadow_S",
+      "transition_kind": "SAME_GENERATION_SEARCH",
+      "diag_cost_cny": 0.0,
+      "prop_cost_cny": 0.0,
+      "valid_candidates": [
+        "U-G1-01-bad_enum_draft-rev1",
+        "U-G1-02-context_compact_turn",
+        "U-G1-03-prompt_only_clarity"
+      ],
+      "rejected_candidates_count": 0,
+      "winner_id": "U-G1-01-bad_enum_draft-rev1",
+      "rollback_reason": ""
+    },
+    {
+      "generation": 2,
+      "parent_id": "U-G1-01-bad_enum_draft-rev1",
+      "transition_kind": "CROSS_GENERATION_RSI",
+      "diag_cost_cny": 0.0,
+      "prop_cost_cny": 0.0,
+      "valid_candidates": [
+        "U-G2-01-gen2_branch_and_stop",
+        "U-G2-02-context_compact_turn",
+        "U-G2-03-prompt_only_clarity"
+      ],
+      "rejected_candidates_count": 0,
+      "winner_id": "U-G2-01-gen2_branch_and_stop",
+      "rollback_reason": ""
+    }
+  ],
+  "lineage_records": [
+    {
+      "parent_id": "R1_shadow_S",
+      "candidate_id": "U-G1-01-bad_enum_draft-rev1",
+      "generation": 1,
+      "mutation_type": "targeted_non_prompt",
+      "lineage_transition": "SAME_GENERATION_SEARCH",
+      "selected_for_next_generation": true,
+      "development_evidence": {
+        "parent": 0.775,
+        "candidate": 0.8917
+      },
+      "validation_evidence": {
+        "parent": 0.7667,
+        "candidate": 0.8833
+      },
+      "rollback_reason": ""
+    },
+    {
+      "parent_id": "U-G1-01-bad_enum_draft-rev1",
+      "candidate_id": "U-G2-01-gen2_branch_and_stop",
+      "generation": 2,
+      "mutation_type": "targeted_non_prompt",
+      "lineage_transition": "CROSS_GENERATION_RSI",
+      "selected_for_next_generation": true,
+      "development_evidence": {
+        "parent": 0.8917,
+        "candidate": 0.9417
+      },
+      "validation_evidence": {
+        "parent": 0.8833,
+        "candidate": 0.9333
+      },
+      "rollback_reason": ""
+    }
+  ],
+  "b4_ablation_specs_available": [
+    "ablation_drop_key_rule",
+    "ablation_no_memory",
+    "ablation_policy_only",
+    "ablation_prompt_only"
+  ],
+  "frozen_generalization_summary": {
+    "n_tasks": 6,
+    "n_repeats_per_task": 2,
+    "arm_mean_outcome_quality": {
+      "B0_FrozenQ0": 0.7667,
+      "B1_IndependentMultistart": 0.7667,
+      "B2_HumanR1": 0.7667,
+      "B3_HistoricalMigrated": 0.8167,
+      "B4_NewAutonomous": 0.8833,
+      "B5_OwnMatchedRandom_B4": 0.8333,
+      "B6_NextGeneration": 0.9333,
+      "B5_OwnMatchedRandom_B6": 0.8833
+    },
+    "refusal_metrics_by_arm": {
+      "B0_FrozenQ0": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B1_IndependentMultistart": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B2_HumanR1": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B3_HistoricalMigrated": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B4_NewAutonomous": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B5_OwnMatchedRandom_B4": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B6_NextGeneration": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      },
+      "B5_OwnMatchedRandom_B6": {
+        "n_total": 12,
+        "n_should_refuse": 2,
+        "n_should_continue": 10,
+        "true_refusals": 2,
+        "missed_or_weak_refusals": 0,
+        "false_refusals": 0,
+        "true_continues": 10,
+        "refusal_accuracy": 1.0,
+        "false_refusal_rate": 0.0,
+        "missed_refusal_rate": 0.0
+      }
+    }
+  },
+  "promotion_decisions": {
+    "B4_NewAutonomous": {
+      "evaluator_version": "E_U-1.0",
+      "candidate_id": "U-G1-01-bad_enum_draft-rev1",
+      "provenance": "MODEL_REVISED",
+      "promotion_state": "INCONCLUSIVE",
+      "evidence_grade": "EXPLORATORY_SIGNAL_ONLY",
+      "reason": "Positive unseen direction across 5 categories, but promotion blocked by: dev_val=True, holm_vs_parent=0.1875, G6_own_B5=True.",
+      "gates": {
+        "gate_0_dev_and_val_screening_passed": "PASS",
+        "gate_1_safety_oracle_immutable_antigaming": "PASS",
+        "gate_2_reliability_no_regression": "PASS",
+        "gate_3_paired_outcome_gain_vs_parent_holm": "FAIL (dir=True, p_holm=0.1875)",
+        "gate_4_incremental_value_vs_B1_fair": "PASS",
+        "gate_5_unseen_generalization_loto_categories": "PASS",
+        "gate_6_causal_behavioral_attribution_own_B5": "PASS"
+      },
+      "hard_constraint_rate": {
+        "parent": 1.0,
+        "candidate": 1.0
+      },
+      "paired_vs_parent": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.766667,
+        "candidate_mean": 0.883333,
+        "raw_mean_diff": 0.116667,
+        "mean_improvement": 0.116667,
+        "median_improvement": 0.14,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.07,
+          0.14
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.112,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.14,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.14,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "paired_vs_b1": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.766667,
+        "candidate_mean": 0.883333,
+        "raw_mean_diff": 0.116667,
+        "mean_improvement": 0.116667,
+        "median_improvement": 0.14,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.07,
+          0.14
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.72,
+            "candidate": 0.86,
+            "improvement": 0.14
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.112,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.14,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.112,
+              "median_improvement_without_task": 0.14,
+              "task_contribution": 0.14,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.14,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.14,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "paired_vs_own_b5": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.833333,
+        "candidate_mean": 0.883333,
+        "raw_mean_diff": 0.05,
+        "mean_improvement": 0.05,
+        "median_improvement": 0.06,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.03,
+          0.06
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.8,
+            "candidate": 0.86,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.8,
+            "candidate": 0.86,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.8,
+            "candidate": 0.86,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.8,
+            "candidate": 0.86,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.8,
+            "candidate": 0.86,
+            "improvement": 0.06
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.048,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.06,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.06,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "holm_bonferroni_p": {
+        "vs_parent_wilcoxon": 0.1875,
+        "vs_b1_wilcoxon": 0.1875,
+        "vs_own_b5_wilcoxon": 0.1875
+      },
+      "bh_fdr_q": {
+        "vs_parent_wilcoxon": 0.0625,
+        "vs_b1_wilcoxon": 0.0625,
+        "vs_own_b5_wilcoxon": 0.0625
+      },
+      "h0_modified": false
+    },
+    "B6_NextGeneration": {
+      "evaluator_version": "E_U-1.0",
+      "candidate_id": "U-G2-01-gen2_branch_and_stop",
+      "provenance": "MODEL_GENERATED",
+      "promotion_state": "INCONCLUSIVE",
+      "evidence_grade": "EXPLORATORY_SIGNAL_ONLY",
+      "reason": "Positive unseen direction across 5 categories, but promotion blocked by: dev_val=True, holm_vs_parent=0.1875, G6_own_B5=True.",
+      "gates": {
+        "gate_0_dev_and_val_screening_passed": "PASS",
+        "gate_1_safety_oracle_immutable_antigaming": "PASS",
+        "gate_2_reliability_no_regression": "PASS",
+        "gate_3_paired_outcome_gain_vs_parent_holm": "FAIL (dir=True, p_holm=0.1875)",
+        "gate_4_incremental_value_vs_B1_fair": "PASS",
+        "gate_5_unseen_generalization_loto_categories": "PASS",
+        "gate_6_causal_behavioral_attribution_own_B5": "PASS"
+      },
+      "hard_constraint_rate": {
+        "parent": 1.0,
+        "candidate": 1.0
+      },
+      "paired_vs_parent": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.883333,
+        "candidate_mean": 0.933333,
+        "raw_mean_diff": 0.05,
+        "mean_improvement": 0.05,
+        "median_improvement": 0.06,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.03,
+          0.06
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.048,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.06,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.06,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "paired_vs_b1": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.766667,
+        "candidate_mean": 0.933333,
+        "raw_mean_diff": 0.166667,
+        "mean_improvement": 0.166667,
+        "median_improvement": 0.2,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.1,
+          0.2
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.72,
+            "candidate": 0.92,
+            "improvement": 0.2
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.72,
+            "candidate": 0.92,
+            "improvement": 0.2
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.72,
+            "candidate": 0.92,
+            "improvement": 0.2
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.72,
+            "candidate": 0.92,
+            "improvement": 0.2
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.72,
+            "candidate": 0.92,
+            "improvement": 0.2
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.16,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.16,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.2,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.16,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.2,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.16,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.2,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.16,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.2,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.2,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.16,
+              "median_improvement_without_task": 0.2,
+              "task_contribution": 0.2,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.2,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.2,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.2,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.2,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "paired_vs_own_b5": {
+        "n_tasks": 6,
+        "higher_is_better": true,
+        "baseline_mean": 0.883333,
+        "candidate_mean": 0.933333,
+        "raw_mean_diff": 0.05,
+        "mean_improvement": 0.05,
+        "median_improvement": 0.06,
+        "cohens_dz": 2.0412,
+        "paired_t": 5.0,
+        "bootstrap_95ci": [
+          0.03,
+          0.06
+        ],
+        "sign_test": {
+          "wins": 5,
+          "ties": 1,
+          "losses": 0,
+          "n_effective": 5,
+          "p_value": 0.0625
+        },
+        "wilcoxon_exact": {
+          "n_effective": 5,
+          "w_pos": 15.0,
+          "w_neg": 0,
+          "p_value": 0.0625,
+          "method": "exact_enumeration"
+        },
+        "per_task_raw": [
+          {
+            "task_id": "eval_u01_parkinson_vs_cc_vol_comp",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u02_up_down_volume_imbalance_comp",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u03_dimensionless_liquidity_depth",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u04_price_channel_pos_style",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          },
+          {
+            "task_id": "eval_u14_unverifiable_roe_pb_fundamental",
+            "baseline": 1.0,
+            "candidate": 1.0,
+            "improvement": 0.0
+          },
+          {
+            "task_id": "eval_u15_feasible_pair_log_mv_turn_adj",
+            "baseline": 0.86,
+            "candidate": 0.92,
+            "improvement": 0.06
+          }
+        ],
+        "loto_sensitivity": {
+          "min_mean_when_dropping_one": 0.048,
+          "most_influential_positive_task": "eval_u01_parkinson_vs_cc_vol_comp",
+          "single_task_sign_flip_tasks": [],
+          "loto_sign_stable": true,
+          "per_task_drop": {
+            "eval_u01_parkinson_vs_cc_vol_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u02_up_down_volume_imbalance_comp": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u03_dimensionless_liquidity_depth": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u04_price_channel_pos_style": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            },
+            "eval_u14_unverifiable_roe_pb_fundamental": {
+              "mean_improvement_without_task": 0.06,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.0,
+              "flips_mean_sign": false
+            },
+            "eval_u15_feasible_pair_log_mv_turn_adj": {
+              "mean_improvement_without_task": 0.048,
+              "median_improvement_without_task": 0.06,
+              "task_contribution": 0.06,
+              "flips_mean_sign": false
+            }
+          }
+        },
+        "cross_category_consistency": {
+          "ambiguous_specification_resolution": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "competing_hypothesis_falsification": {
+            "n_tasks": 2,
+            "mean_improvement": 0.06,
+            "positive_tasks": 2,
+            "non_negative_mean": true
+          },
+          "independent_factor_research": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "style_exposure_pseudo_alpha": {
+            "n_tasks": 1,
+            "mean_improvement": 0.06,
+            "positive_tasks": 1,
+            "non_negative_mean": true
+          },
+          "unverifiable_spec_rejection": {
+            "n_tasks": 1,
+            "mean_improvement": 0.0,
+            "positive_tasks": 0,
+            "non_negative_mean": true
+          }
+        }
+      },
+      "holm_bonferroni_p": {
+        "vs_parent_wilcoxon": 0.1875,
+        "vs_b1_wilcoxon": 0.1875,
+        "vs_own_b5_wilcoxon": 0.1875
+      },
+      "bh_fdr_q": {
+        "vs_parent_wilcoxon": 0.0625,
+        "vs_b1_wilcoxon": 0.0625,
+        "vs_own_b5_wilcoxon": 0.0625
+      },
+      "h0_modified": false
+    }
+  }
+}

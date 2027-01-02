@@ -1,0 +1,1069 @@
+{
+  "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+  "goal": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+  "mode": "A3B_StructuredRecovery",
+  "created_utc": "2026-12-23T14:49:36Z",
+  "selected_experiment_id": "node-02",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+      "hypothesis": "个股当日换手率相对自身过去60日换手率中枢的异常放大（关注度突发冲击）在剥离静态低换手水平与市值暴露后，仍对未来5日收益具有正向独立预测力；而单纯静态低换手水平（low_turn60）的预测力应被该异动偏离所覆盖或弱于异动偏离",
+      "method": "以turn相对rolling_mean(turn,60)的偏离度构造突发异常主因子，横截面rank标准化；反证以静态低换手水平rolling_mean(turn,60)的横截面rank作竞争对照，检验异动偏离是否超越静态水平",
+      "formula_main": "rank(safe_div(turn, rolling_mean(turn, 60)) - 1)",
+      "formula_challenge": "rank(-rolling_mean(turn, 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": -0.03307,
+        "nw_t10": -7.3766,
+        "partial_ic": -0.03216,
+        "partial_t": -9.191,
+        "full_ic": -0.01615,
+        "full_ctrl_t10": -6.22,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03525,
+            "nw_t10": -5.704,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": -0.03097,
+            "nw_t10": -4.778,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04967,
+        "causal_low_vol_ic": -0.02431,
+        "daily_rank_autocorr": 0.6761,
+        "implied_turnover": 18.0,
+        "corr_ret5": 0.3395,
+        "corr_vol10": 0.2458,
+        "corr_low_turn60": 0.0915,
+        "corr_mom_230_20": -0.0604,
+        "corr_log_float_mv": 0.0349,
+        "corr_rolling_beta60": -0.0387
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": 0.03881,
+        "nw_t10": 6.2846,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.03485,
+            "nw_t10": 4.299,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": 0.04262,
+            "nw_t10": 4.614,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02404,
+        "causal_low_vol_ic": 0.0466,
+        "daily_rank_autocorr": 0.9994,
+        "implied_turnover": 0.49,
+        "corr_ret5": 0.02,
+        "corr_vol10": -0.3977,
+        "corr_low_turn60": 0.9994,
+        "corr_mom_230_20": -0.1559,
+        "corr_log_float_mv": 0.225,
+        "corr_rolling_beta60": -0.4239
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1693,
+        "excess_1x": -0.2143,
+        "excess_2x": -0.2566,
+        "ann_return": -0.2113,
+        "ir": -2.5047,
+        "sharpe": -0.7006,
+        "max_drawdown": null,
+        "turnover": 18.7416,
+        "beta": 0.9982,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "839a62264f1f607d",
+      "skeleton_sig": "28d77bc8d37c2247",
+      "created_utc": "2026-12-23T14:49:36Z"
+    },
+    {
+      "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+      "hypothesis": "个股换手率相对自身 60 日中枢的突发放大（关注度冲击）在剥离静态低换手水平与市值暴露后，仍对未来 5 日收益具有负向独立预测力；即异常放大后短期收益回落，而极度萎缩不构成同向信号。",
+      "method": "以 log(turn/rolling_mean(turn,60)) 的 20 日平滑作为突发异常代理，横截面内对 log(rolling_mean(turn,60)) 与 log(float_mv) 做线性残差化（通过 neutral 分组近似行业中性，并在挑战式中用 rank 差分剥离静态水平），检验残差 IC 与换手成本。",
+      "formula_main": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20))",
+      "formula_challenge": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20) - rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将方向由正向改为负向（取负号），并把异常换手构造为对自身长期中枢的对数偏离后，在横截面内对静态换手水平（rolling_mean(turn,60)）与市值（log(float_mv)）做残差化，仅保留突发异常成分；同时用 20 日平滑降低换手。",
+      "action_kind": "反转方向并剥离静态换手水平",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2146,
+        "coverage": 0.5881,
+        "mean_ic": 0.02451,
+        "nw_t10": 4.5984,
+        "partial_ic": 0.02086,
+        "partial_t": 5.441,
+        "full_ic": 0.01568,
+        "full_ctrl_t10": 4.387,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0168,
+            "nw_t10": 2.125,
+            "days": 933
+          },
+          "2015_2019": {
+            "mean_ic": 0.03045,
+            "nw_t10": 4.244,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03676,
+        "causal_low_vol_ic": 0.01764,
+        "daily_rank_autocorr": 0.9929,
+        "implied_turnover": 7.26,
+        "corr_ret5": -0.0639,
+        "corr_vol10": -0.3198,
+        "corr_low_turn60": -0.0223,
+        "corr_mom_230_20": 0.0523,
+        "corr_log_float_mv": -0.0528,
+        "corr_rolling_beta60": 0.0355
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2146,
+        "coverage": 0.5881,
+        "mean_ic": 0.02684,
+        "nw_t10": 4.947,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02124,
+            "nw_t10": 2.552,
+            "days": 933
+          },
+          "2015_2019": {
+            "mean_ic": 0.03115,
+            "nw_t10": 4.358,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.03314,
+        "causal_low_vol_ic": 0.02331,
+        "daily_rank_autocorr": 0.995,
+        "implied_turnover": 5.2,
+        "corr_ret5": -0.0526,
+        "corr_vol10": -0.3364,
+        "corr_low_turn60": 0.0707,
+        "corr_mom_230_20": 0.0208,
+        "corr_log_float_mv": -0.0693,
+        "corr_rolling_beta60": 0.0143
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0019,
+        "excess_1x": -0.0312,
+        "excess_2x": -0.0595,
+        "ann_return": -0.0274,
+        "ir": -0.4522,
+        "sharpe": -0.0969,
+        "max_drawdown": null,
+        "turnover": 9.9138,
+        "beta": 0.9528,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 显示 turn/rolling_mean(turn,60)-1 的 RankIC=-0.03307（负向），全控制残差 IC=-0.01615 仍显著为负，说明异常换手放大预测未来五日收益为负；但换手 18.7x、毛超额为负，且与 corr_ret5 相关 0.34，需检验负向信号是否被静态低换手因子与市值暴露解释，并降低换手。",
+      "next_action": "",
+      "evidence_trigger": "node-01 显示 turn/rolling_mean(turn,60)-1 的 RankIC=-0.03307（负向），全控制残差 IC=-0.01615 仍显著为负，说明异常换手放大预测未来五日收益为负；但换手 18.7x、毛超额为负，且与 corr_ret5 相关 0.34，需检验负向信号是否被静态低换手因子与市值暴露解释，并降低换手。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "f8f9dfa918b35a15",
+      "skeleton_sig": "28602f5ece4c3c91",
+      "created_utc": "2026-12-23T14:50:17Z"
+    },
+    {
+      "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+      "hypothesis": "在动态中证500成分股中，个股换手率相对自身 60 日常态中枢的异常萎缩（而非静态低换手水平）反映关注度退潮后的流动性折价修复，未来 5 日收益更高；该效应在剥离静态低换手与市值暴露后仍应保留，但需以更低换手实现才具可交易性。",
+      "method": "以 turn/rolling_mean(turn,60) 的 60 日滚动秩标准化度量换手异常，取 20 日均值并反向；最外层 rank 横截面排序。挑战式用静态低换手水平（turn 的 60 日均值反向）作负对照，检验主因子是否只是低换手静态暴露的代理。",
+      "formula_main": "rank(-rolling_mean(ts_rank(safe_div(turn, rolling_mean(turn, 60)), 60), 20))",
+      "formula_challenge": "rank(-rolling_mean(turn, 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 -rolling_mean(log(turn/rolling_mean(turn,60)),20) 反转换手异常；本节点改为对换手异常做 60 日滚动横截面秩标准化后取负向 20 日均值，并在挑战式中用静态低换手水平（turn 的 60 日均值）作负对照，直接区分“静态低换手”与“换手突发萎缩/放大”的独立贡献。",
+      "action_kind": "换手异常方向修正与低换手静态基准对照",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2077,
+        "coverage": 0.5505,
+        "mean_ic": 0.01336,
+        "nw_t10": 2.5155,
+        "partial_ic": 0.01323,
+        "partial_t": 3.678,
+        "full_ic": 0.01398,
+        "full_ctrl_t10": 3.927,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00752,
+            "nw_t10": 0.934,
+            "days": 864
+          },
+          "2015_2019": {
+            "mean_ic": 0.01752,
+            "nw_t10": 2.492,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02611,
+        "causal_low_vol_ic": 0.00631,
+        "daily_rank_autocorr": 0.992,
+        "implied_turnover": 8.06,
+        "corr_ret5": -0.0737,
+        "corr_vol10": -0.1857,
+        "corr_low_turn60": -0.1678,
+        "corr_mom_230_20": 0.0941,
+        "corr_log_float_mv": 0.0037,
+        "corr_rolling_beta60": 0.0726
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2077,
+        "coverage": 0.5505,
+        "mean_ic": 0.03886,
+        "nw_t10": 5.6448,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.035,
+            "nw_t10": 3.583,
+            "days": 864
+          },
+          "2015_2019": {
+            "mean_ic": 0.04161,
+            "nw_t10": 4.383,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02436,
+        "causal_low_vol_ic": 0.04686,
+        "daily_rank_autocorr": 0.9994,
+        "implied_turnover": 0.5,
+        "corr_ret5": 0.0203,
+        "corr_vol10": -0.3966,
+        "corr_low_turn60": 0.9984,
+        "corr_mom_230_20": -0.1565,
+        "corr_log_float_mv": 0.2188,
+        "corr_rolling_beta60": -0.4336
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0125,
+        "excess_1x": -0.0211,
+        "excess_2x": -0.0534,
+        "ann_return": -0.0173,
+        "ir": -0.3037,
+        "sharpe": -0.0601,
+        "max_drawdown": null,
+        "turnover": 11.2407,
+        "beta": 0.971,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 原始换手异常放大 RankIC=-0.033、换手 18.7x、毛超额 -16.9%，被 full_controls 吸收且与 corr_ret5 相关 +0.34；node-02 反转方向并 20 日平滑后 RankIC=+0.0245、残差 IC=+0.0157(t=4.39)、换手降至 9.9x，但毛超额仍 -0.19%、1x 费后 -3.12%，且与 corr_vol10 相关 -0.32，说明方向修正有效但成本与波动暴露仍主导。",
+      "next_action": "",
+      "evidence_trigger": "node-01 原始换手异常放大 RankIC=-0.033、换手 18.7x、毛超额 -16.9%，被 full_controls 吸收且与 corr_ret5 相关 +0.34；node-02 反转方向并 20 日平滑后 RankIC=+0.0245、残差 IC=+0.0157(t=4.39)、换手降至 9.9x，但毛超额仍 -0.19%、1x 费后 -3.12%，且与 corr_vol10 相关 -0.32，说明方向修正有效但成本与波动暴露仍主导。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b4a089bddfc9d7c8",
+      "skeleton_sig": "8f7dc4ed1e7b04d5",
+      "created_utc": "2026-12-23T14:51:00Z"
+    },
+    {
+      "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+      "hypothesis": "个股换手率相对自身长期中枢的异常放大若伴随价格波动未同步放大，反映的是关注度突发冲击而非风险重估，未来五日收益偏低；该效应在剥离静态低换手水平与市值暴露后仍应独立存在，且换手成本需由更低频的平滑度量覆盖。",
+      "method": "以 turn 相对 120 日滚动均值的对数偏离衡量换手突发异常，再以 20 日滚动 spearman_corr 与日内收益绝对值（波动代理）做秩相关，取负向最外层 rank 输出；挑战式为静态低换手水平基准 rank(-rolling_mean(turn,120))，用于检验异常反转的增量独立性。",
+      "formula_main": "rank(-spearman_corr(log(safe_div(turn, rolling_mean(turn, 120))), abs(hfq_close / hfq_open - 1), 20))",
+      "formula_challenge": "rank(-rolling_mean(turn, 120))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 60 日 ts_rank 再 20 日均值表达异常换手反转，信号被高换手成本侵蚀且与波动率相关；本提案改用换手异常与日内波动/价格波动的横截面秩相关结构，构造“换手异常放大但价格波动未同步放大”的关注度冲击度量，并以静态低换手水平负向排名作正交对照，机制上区分关注度突发与静态低换手。",
+      "action_kind": "异常换手反转的波动率中性化与低换手静态基准对照",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2073,
+        "coverage": 0.5486,
+        "mean_ic": 0.01546,
+        "nw_t10": 4.3507,
+        "partial_ic": 0.01438,
+        "partial_t": 5.299,
+        "full_ic": 0.00596,
+        "full_ctrl_t10": 2.319,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00762,
+            "nw_t10": 1.293,
+            "days": 860
+          },
+          "2015_2019": {
+            "mean_ic": 0.02103,
+            "nw_t10": 4.85,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01427,
+        "causal_low_vol_ic": 0.01612,
+        "daily_rank_autocorr": 0.9229,
+        "implied_turnover": 16.07,
+        "corr_ret5": -0.0444,
+        "corr_vol10": -0.1785,
+        "corr_low_turn60": 0.0343,
+        "corr_mom_230_20": -0.0207,
+        "corr_log_float_mv": -0.0426,
+        "corr_rolling_beta60": -0.032
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2073,
+        "coverage": 0.5486,
+        "mean_ic": 0.03127,
+        "nw_t10": 4.6733,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02794,
+            "nw_t10": 2.849,
+            "days": 860
+          },
+          "2015_2019": {
+            "mean_ic": 0.03362,
+            "nw_t10": 3.709,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01723,
+        "causal_low_vol_ic": 0.03901,
+        "daily_rank_autocorr": 0.9997,
+        "implied_turnover": 0.2,
+        "corr_ret5": 0.0221,
+        "corr_vol10": -0.3351,
+        "corr_low_turn60": 0.9342,
+        "corr_mom_230_20": -0.1477,
+        "corr_log_float_mv": 0.2458,
+        "corr_rolling_beta60": -0.4321
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0386,
+        "excess_1x": -0.0101,
+        "excess_2x": -0.0561,
+        "ann_return": -0.0062,
+        "ir": -0.0999,
+        "sharpe": -0.0207,
+        "max_drawdown": null,
+        "turnover": 16.026,
+        "beta": 1.0228,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 的 ts_rank 平滑异常反转信号 RankIC=0.01336、全控制残差 IC=0.01398(t=3.93)，毛超额 +1.25% 但 1x 费后 -2.11%，换手 11.2x，且与 corr_vol10 相关 -0.186；node-02 显示原始异常反转 IC 更高但换手 9.9x 且毛超额近零；node-01 显示未反转异常放大为负向且被全控制吸收。",
+      "next_action": "",
+      "evidence_trigger": "node-03 的 ts_rank 平滑异常反转信号 RankIC=0.01336、全控制残差 IC=0.01398(t=3.93)，毛超额 +1.25% 但 1x 费后 -2.11%，换手 11.2x，且与 corr_vol10 相关 -0.186；node-02 显示原始异常反转 IC 更高但换手 9.9x 且毛超额近零；node-01 显示未反转异常放大为负向且被全控制吸收。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "a76cd692b8f5c673",
+      "skeleton_sig": "4152908065f052cc",
+      "created_utc": "2026-12-23T14:51:53Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.03307,
+        "nw_t10": -7.3766,
+        "full_ic": -0.01615,
+        "full_ctrl_t10": -6.22,
+        "excess_0x": -0.1693,
+        "excess_1x": -0.2143,
+        "turnover": 18.7416,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.02451,
+        "nw_t10": 4.5984,
+        "full_ic": 0.01568,
+        "full_ctrl_t10": 4.387,
+        "excess_0x": -0.0019,
+        "excess_1x": -0.0312,
+        "turnover": 9.9138,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.01336,
+        "nw_t10": 2.5155,
+        "full_ic": 0.01398,
+        "full_ctrl_t10": 3.927,
+        "excess_0x": 0.0125,
+        "excess_1x": -0.0211,
+        "turnover": 11.2407,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.01546,
+        "nw_t10": 4.3507,
+        "full_ic": 0.00596,
+        "full_ctrl_t10": 2.319,
+        "excess_0x": 0.0386,
+        "excess_1x": -0.0101,
+        "turnover": 16.026,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股当日换手率相对自身过去60日换手率中枢的异常放大（关注度突发冲击）在剥离静态低换手水平与市值暴露后，仍对未来5日收益具有正向独立预测力；而单纯静态低换手水平（low_turn60）的预测力应被该异动偏离所覆盖或弱于异动偏离",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "个股换手率相对自身 60 日中枢的突发放大（关注度冲击）在剥离静态低换手水平与市值暴露后，仍对未来 5 日收益具有负向独立预测力；即异常放大后短期收益回落，而极度萎缩不构成同向信号。",
+        "why_refuted": "node-01 显示 turn/rolling_mean(turn,60)-1 的 RankIC=-0.03307（负向），全控制残差 IC=-0.01615 仍显著为负，说明异常换手放大预测未来五日收益为负；但换手 18.7x、毛超额为负，且与 corr_ret5 相关 0.34，需检验负向信号是否被静态低换手因子与市值暴露解释，并降低换手。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "在动态中证500成分股中，个股换手率相对自身 60 日常态中枢的异常萎缩（而非静态低换手水平）反映关注度退潮后的流动性折价修复，未来 5 日收益更高；该效应在剥离静态低换手与市值暴露后仍应保留，但需以更低换手实现才具可交易性。",
+        "why_refuted": "node-01 原始换手异常放大 RankIC=-0.033、换手 18.7x、毛超额 -16.9%，被 full_controls 吸收且与 corr_ret5 相关 +0.34；node-02 反转方向并 20 日平滑后 RankIC=+0.0245、残差 IC=+0.0157(t=4.39)、换手降至 9.9x，但毛超额仍 -0.19%、1x 费后 -3.12%，且与 corr_vol10 相关 -0.32，说明方向修正有效但成本与波动暴露仍主导。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "个股换手率相对自身长期中枢的异常放大若伴随价格波动未同步放大，反映的是关注度突发冲击而非风险重估，未来五日收益偏低；该效应在剥离静态低换手水平与市值暴露后仍应独立存在，且换手成本需由更低频的平滑度量覆盖。",
+        "why_refuted": "node-03 的 ts_rank 平滑异常反转信号 RankIC=0.01336、全控制残差 IC=0.01398(t=3.93)，毛超额 +1.25% 但 1x 费后 -2.11%，换手 11.2x，且与 corr_vol10 相关 -0.186；node-02 显示原始异常反转 IC 更高但换手 9.9x 且毛超额近零；node-01 显示未反转异常放大为负向且被全控制吸收。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+      "selected_experiment_id": "node-02",
+      "question": "在动态中证500成分股中，个股近期换手率相对自身长期常态中枢的异常放大（关注度突发冲击）或极度萎缩，在剥离静态低换手因子（low_turn60）与市值暴露后，是否仍对未来五日收益具有可交易的独立预测力？请设计区分“换手率静态水平”与“换手率突发异常”的反证，并严格评估换手成本。",
+      "hypothesis": "个股换手率相对自身 60 日中枢的突发放大（关注度冲击）在剥离静态低换手水平与市值暴露后，仍对未来 5 日收益具有负向独立预测力；即异常放大后短期收益回落，而极度萎缩不构成同向信号。",
+      "main_expr": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20))",
+      "challenge_expr": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20) - rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 60))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-23T14:52:51Z",
+      "lock_sha256": "a348f41d91991b8553d1269c"
+    },
+    "opened_utc": "2026-12-23T14:53:26Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 79,
+      "lookback_challenge": 119,
+      "lookback": 119,
+      "fields": [
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 847,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9872,
+        "mean_ic": 0.02934,
+        "nw_t10": 2.8119,
+        "partial_ic": 0.01312,
+        "partial_t": 2.39,
+        "full_ic": 0.00128,
+        "full_ctrl_t10": 0.253,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.02649,
+            "nw_t10": 2.055,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03512,
+            "nw_t10": 1.96,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.05051,
+        "causal_low_vol_ic": 0.0224,
+        "daily_rank_autocorr": 0.9931,
+        "implied_turnover": 7.25,
+        "corr_ret5": -0.0531,
+        "corr_vol10": -0.2507,
+        "corr_low_turn60": -0.0613,
+        "corr_mom_230_20": 0.0551,
+        "corr_log_float_mv": -0.0296,
+        "corr_rolling_beta60": 0.0432
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9872,
+        "mean_ic": 0.03091,
+        "nw_t10": 3.078,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.03087,
+            "nw_t10": 2.56,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03101,
+            "nw_t10": 1.714,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.04687,
+        "causal_low_vol_ic": 0.02568,
+        "daily_rank_autocorr": 0.9953,
+        "implied_turnover": 5.17,
+        "corr_ret5": -0.0424,
+        "corr_vol10": -0.2579,
+        "corr_low_turn60": -0.0014,
+        "corr_mom_230_20": 0.0311,
+        "corr_log_float_mv": -0.0404,
+        "corr_rolling_beta60": 0.0321
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.018,
+        "excess_1x": -0.0104,
+        "excess_2x": -0.0381,
+        "ann_return": 0.0809,
+        "ir": -0.0474,
+        "sharpe": 0.3352,
+        "max_drawdown": null,
+        "turnover": 10.9605,
+        "beta": 1.0354,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "negative",
+        "observed_mean_ic": 0.03091,
+        "observed_nw_t10": 3.078,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": true,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T14:53:26Z",
+      "receipt_fingerprint": "6f8534db580280630c15"
+    }
+  },
+  "harness_id": "R1-cand-B-structured-recovery",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"换手率异常偏离初探\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务设定：需区分换手率静态水平与突发异常，并以静态低换手均值作竞争对照\", \"diff_from_parent\": \"首轮初始节点，无父节点\", \"hypothesis\": \"个股当日换手率相对自身过去60日换手率中枢的异常放大（关注度突发冲击）在剥离静态低换手水平与市值暴露后，仍对未来5日收益具有正向独立预测力；而单纯静态低换手水平（low_turn60）的预测力应被该异动偏离所覆盖或弱于异动偏离\", \"method\": \"以turn相对rolling_mean(turn,60)的偏离度构造突发异常主因子，横截面rank标准化；反证以静态低换手水平rolling_mean(turn,60)的横截面rank作竞争对照，检验异动偏离是否超越静态水平\", \"formula_main\": \"rank(safe_div(turn, rolling_mean(turn, 60)) - 1)\", \"formula_challenge\": \"rank(-rolling_mean(turn, 60))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅用turn与60日滚动均值，单层横截面rank，无额外市值或行业算子，复杂度最低；反证因子同为单层rank，便于直接比较静态水平与突发异常的增量信息\"}",
+      "formula_main": "rank(safe_div(turn, rolling_mean(turn, 60)) - 1)",
+      "formula_challenge": "rank(-rolling_mean(turn, 60))",
+      "hypothesis": "个股当日换手率相对自身过去60日换手率中枢的异常放大（关注度突发冲击）在剥离静态低换手水平与市值暴露后，仍对未来5日收益具有正向独立预测力；而单纯静态低换手水平（low_turn60）的预测力应被该异动偏离所覆盖或弱于异动偏离",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 6,
+        "ast_nodes": 10,
+        "operator_count": 4,
+        "conditional_branches": 0,
+        "free_numeric_params": 1,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 948,
+      "completion_tokens": 344,
+      "cost_cny": 0.004648,
+      "elapsed_s": 5.69,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T14:49:36Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "反转方向并剥离静态换手水平",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"反转方向并剥离静态换手水平\", \"evidence_trigger\": \"node-01 显示 turn/rolling_mean(turn,60)-1 的 RankIC=-0.03307（负向），全控制残差 IC=-0.01615 仍显著为负，说明异常换手放大预测未来五日收益为负；但换手 18.7x、毛超额为负，且与 corr_ret5 相关 0.34，需检验负向信号是否被静态低换手因子与市值暴露解释，并降低换手。\", \"diff_from_parent\": \"将方向由正向改为负向（取负号），并把异常换手构造为对自身长期中枢的对数偏离后，在横截面内对静态换手水平（rolling_mean(turn,60)）与市值（log(float_mv)）做残差化，仅保留突发异常成分；同时用 20 日平滑降低换手。\", \"hypothesis\": \"个股换手率相对自身 60 日中枢的突发放大（关注度冲击）在剥离静态低换手水平与市值暴露后，仍对未来 5 日收益具有负向独立预测力；即异常放大后短期收益回落，而极度萎缩不构成同向信号。\", \"method\": \"以 log(turn/rolling_mean(turn,60)) 的 20 日平滑作为突发异常代理，横截面内对 log(rolling_mean(turn,60)) 与 log(float_mv) 做线性残差化（通过 neutral 分组近似行业中性，并在挑战式中用 rank 差分剥离静态水平），检验残差 IC 与换手成本。\", \"formula_main\": \"rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20))\", \"formula_challenge\": \"rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20) - rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用单层滚动均值与对数比率，最外层单一 rank；挑战式通过减去 60 日平滑水平近似剥离静态换手中枢，避免嵌套截面算子。\"}",
+      "formula_main": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20))",
+      "formula_challenge": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 20) - rolling_mean(log(safe_div(turn, rolling_mean(turn, 60))), 60))",
+      "hypothesis": "个股换手率相对自身 60 日中枢的突发放大（关注度冲击）在剥离静态低换手水平与市值暴露后，仍对未来 5 日收益具有负向独立预测力；即异常放大后短期收益回落，而极度萎缩不构成同向信号。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 12,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1374,
+      "completion_tokens": 533,
+      "cost_cny": 0.007012,
+      "elapsed_s": 4.74,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-23T14:50:17Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "换手异常方向修正与低换手静态基准对照",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"换手异常方向修正与低换手静态基准对照\", \"evidence_trigger\": \"node-01 原始换手异常放大 RankIC=-0.033、换手 18.7x、毛超额 -16.9%，被 full_controls 吸收且与 corr_ret5 相关 +0.34；node-02 反转方向并 20 日平滑后 RankIC=+0.0245、残差 IC=+0.0157(t=4.39)、换手降至 9.9x，但毛超额仍 -0.19%、1x 费后 -3.12%，且与 corr_vol10 相关 -0.32，说明方向修正有效但成本与波动暴露仍主导。\", \"diff_from_parent\": \"父节点用 -rolling_mean(log(turn/rolling_mean(turn,60)),20) 反转换手异常；本节点改为对换手异常做 60 日滚动横截面秩标准化后取负向 20 日均值，并在挑战式中用静态低换手水平（turn 的 60 日均值）作负对照，直接区分“静态低换手”与“换手突发萎缩/放大”的独立贡献。\", \"hypothesis\": \"在动态中证500成分股中，个股换手率相对自身 60 日常态中枢的异常萎缩（而非静态低换手水平）反映关注度退潮后的流动性折价修复，未来 5 日收益更高；该效应在剥离静态低换手与市值暴露后仍应保留，但需以更低换手实现才具可交易性。\", \"method\": \"以 turn/rolling_mean(turn,60) 的 60 日滚动秩标准化度量换手异常，取 20 日均值并反向；最外层 rank 横截面排序。挑战式用静态低换手水平（turn 的 60 日均值反向）作负对照，检验主因子是否只是低换手静态暴露的代理。\", \"formula_main\": \"rank(-rolling_mean(ts_rank(safe_div(turn, rolling_mean(turn, 60)), 60), 20))\", \"formula_challenge\": \"rank(-rolling_mean(turn, 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用滚动秩标准化、滚动均值与最外层 rank，结构为单层算子组合；相比父节点增加 ts_rank 以消除换手率水平漂移，挑战式以静态低换手基准隔离增量信息。\"}",
+      "formula_main": "rank(-rolling_mean(ts_rank(safe_div(turn, rolling_mean(turn, 60)), 60), 20))",
+      "formula_challenge": "rank(-rolling_mean(turn, 60))",
+      "hypothesis": "在动态中证500成分股中，个股换手率相对自身 60 日常态中枢的异常萎缩（而非静态低换手水平）反映关注度退潮后的流动性折价修复，未来 5 日收益更高；该效应在剥离静态低换手与市值暴露后仍应保留，但需以更低换手实现才具可交易性。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 13,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1643,
+      "completion_tokens": 590,
+      "cost_cny": 0.008006,
+      "elapsed_s": 5.02,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-23T14:51:00Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "异常换手反转信号降噪与低换手静态基准正交对照",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"异常换手反转信号降噪与低换手静态基准正交对照\", \"evidence_trigger\": \"node-03 的 ts_rank 平滑换手异常反转信号 RankIC=0.01336、全控制残差 IC=0.01398(t=3.93)，毛超额 +1.25% 但 1x 费后 -2.11%，换手 11.2x，且与 corr_vol10 相关 -0.186；node-02 显示原始异常反转 IC 更高但换手 9.9x 且毛超额近零；node-01 显示未反转异常放大为负向且被全控制吸收。\", \"diff_from_parent\": \"父节点用 60 日 ts_rank 再 20 日均值表达异常换手反转，信号被高换手成本侵蚀；本提案改为对 20 日换手相对 120 日中枢的 log 异常做 40 日滚动均值以压低换手，并在最外层用 rank 输出，同时挑战式用静态低换手水平 rolling_mean(turn,120) 的负向排名作正交对照，直接检验异常反转是否独立于静态低换手因子。\", \"hypothesis\": \"个股近期换手率相对自身长期中枢的异常放大在剥离静态低换手水平与市值暴露后，仍对五日收益具有负向预测力（异常放大后未来五日收益偏低），但需以更低换手频率的平滑异常度量才能覆盖交易成本；若该预测力仅来自静态低换手因子，则异常反转信号在控制静态换手后应显著衰减。\", \"method\": \"以 turn 相对 120 日滚动均值的对数偏离衡量换手突发异常，取 40 日滚动均值平滑以降低换手，最外层横截面 rank 输出正向分数；挑战式为静态低换手水平基准 rank(-rolling_mean(turn,120))，用于检验异常反转的增量独立性。\", \"formula_main\": \"rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 120))), 40))\", \"formula_challenge\": \"rank(-rolling_mean(turn, 120))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用一层滚动均值、一层对数异常与最外层 rank，窗口 120/40 为低频平滑以压低换手，结构清晰且与父节点 ts_rank 嵌套不同，避免参数穷举。\"}",
+      "formula_main": "rank(-rolling_mean(log(safe_div(turn, rolling_mean(turn, 120))), 40))",
+      "formula_challenge": "rank(-rolling_mean(turn, 120))",
+      "hypothesis": "个股近期换手率相对自身长期中枢的异常放大在剥离静态低换手水平与市值暴露后，仍对五日收益具有负向预测力（异常放大后未来五日收益偏低），但需以更低换手频率的平滑异常度量才能覆盖交易成本；若该预测力仅来自静态低换手因子，则异常反转信号在控制静态换手后应显著衰减。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 12,
+        "operator_count": 6,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_novelty",
+      "rejection_reason": "novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch).",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：novelty_guard_rejected: TRIVIAL_WINDOW_SEARCH_BLOCKED: matches structural skeleton of node-02. Either propose a substantively distinct economic mechanism or explicitly declare action_kind='parameter_sensitivity' with stated research rationale (max 1 per branch\n- 当前表达式复杂度：AST深度=8，算子数=6，条件分支=0\n- 【算子签名区分】滚动窗口算子签名：`rolling_mean/rolling_std/rolling_min/rolling_max/rolling_sum(series, int_n)`（第 2 参数必须为 1..252 整数）；双序列逐元素比较请用 `emin(a, b)` 或 `emax(a, b)`。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。",
+      "prompt_tokens": 1921,
+      "completion_tokens": 576,
+      "cost_cny": 0.00845,
+      "elapsed_s": 4.48,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T14:51:05Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": "node-03",
+      "action_kind": "异常换手反转的波动率中性化与低换手静态基准对照",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"异常换手反转的波动率中性化与低换手静态基准对照\", \"evidence_trigger\": \"node-03 的 ts_rank 平滑异常反转信号 RankIC=0.01336、全控制残差 IC=0.01398(t=3.93)，毛超额 +1.25% 但 1x 费后 -2.11%，换手 11.2x，且与 corr_vol10 相关 -0.186；node-02 显示原始异常反转 IC 更高但换手 9.9x 且毛超额近零；node-01 显示未反转异常放大为负向且被全控制吸收。\", \"diff_from_parent\": \"父节点用 60 日 ts_rank 再 20 日均值表达异常换手反转，信号被高换手成本侵蚀且与波动率相关；本提案改用换手异常与日内波动/价格波动的横截面秩相关结构，构造“换手异常放大但价格波动未同步放大”的关注度冲击度量，并以静态低换手水平负向排名作正交对照，机制上区分关注度突发与静态低换手。\", \"hypothesis\": \"个股换手率相对自身长期中枢的异常放大若伴随价格波动未同步放大，反映的是关注度突发冲击而非风险重估，未来五日收益偏低；该效应在剥离静态低换手水平与市值暴露后仍应独立存在，且换手成本需由更低频的平滑度量覆盖。\", \"method\": \"以 turn 相对 120 日滚动均值的对数偏离衡量换手突发异常，再以 20 日滚动 spearman_corr 与日内收益绝对值（波动代理）做秩相关，取负向最外层 rank 输出；挑战式为静态低换手水平基准 rank(-rolling_mean(turn,120))，用于检验异常反转的增量独立性。\", \"formula_main\": \"rank(-spearman_corr(log(safe_div(turn, rolling_mean(turn, 120))), abs(hfq_close / hfq_open - 1), 20))\", \"formula_challenge\": \"rank(-rolling_mean(turn, 120))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"使用一层滚动均值、一层对数异常、一层滚动秩相关与最外层 rank，窗口 120/20 为低频平滑以压低换手，机制上以换手异常与日内波动的秩相关区分关注度冲击与风险重估，结构不同于父节点 ts_rank 嵌套。\"}",
+      "formula_main": "rank(-spearman_corr(log(safe_div(turn, rolling_mean(turn, 120))), abs(hfq_close / hfq_open - 1), 20))",
+      "formula_challenge": "rank(-rolling_mean(turn, 120))",
+      "hypothesis": "个股换手率相对自身长期中枢的异常放大若伴随价格波动未同步放大，反映的是关注度突发冲击而非风险重估，未来五日收益偏低；该效应在剥离静态低换手水平与市值暴露后仍应独立存在，且换手成本需由更低频的平滑度量覆盖。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 20,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2675,
+      "completion_tokens": 589,
+      "cost_cny": 0.010062,
+      "elapsed_s": 4.0,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-23T14:51:53Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 6,
+      "ast_nodes": 10,
+      "operator_count": 4,
+      "conditional_branches": 0,
+      "free_numeric_params": 1,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 12,
+      "operator_count": 6,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 13,
+      "operator_count": 6,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 20,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "negative"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r5_abnormal_turnover_surge_A3B_StructuredRecovery",
+    "harness_id": "R1-cand-B-structured-recovery",
+    "mode": "A3B_StructuredRecovery",
+    "total_model_attempts": 5,
+    "accepted_attempts": 4,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.038178,
+    "total_prompt_tokens": 8561,
+    "total_completion_tokens": 2632,
+    "rejection_breakdown": {
+      "rejected_novelty": 1
+    }
+  }
+}

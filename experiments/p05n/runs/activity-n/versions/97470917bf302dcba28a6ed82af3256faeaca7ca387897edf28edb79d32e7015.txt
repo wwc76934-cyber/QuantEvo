@@ -1,0 +1,20 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    amount = d['amount'].astype('float64')
+    volume = d['volume'].astype('float64')
+    pos = amount.where(amount > 0)
+    s = pos.rolling(20, min_periods=20).sum()
+    sq = (pos ** 2).rolling(20, min_periods=20).sum()
+    hhi = sq / (s ** 2)
+    hhi = hhi.where(s > 0)
+    main = -hhi
+    vpos = volume.where(volume > 0)
+    vs = vpos.rolling(20, min_periods=20).sum()
+    vsq = (vpos ** 2).rolling(20, min_periods=20).sum()
+    vhhi = vsq / (vs ** 2)
+    vhhi = vhhi.where(vs > 0)
+    chal = -vhhi
+    return main.astype('float64'), chal.astype('float64')

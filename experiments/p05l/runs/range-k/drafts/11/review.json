@@ -1,0 +1,54 @@
+{
+  "ticket": "k-range-k-draft-1",
+  "kind": "draft",
+  "dossier": "841ceddfeafc5bcf9ab06324666f837dc31ce7f00ac2064c1fd3c08e452d27f7",
+  "response": "b22cdffb5684ea039ebb7eee61163809ed6fdfa584364aa2f19f5962c619c478",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "存在多处与证据不符或过度归因的表述。报告称主信号“与 low_turn60 正相关（即与高换手无强关联）”，但控制器明确“A negative correlation with low_turn60 indicates higher turnover”，且 exp1 的 corr_low_turn60=0.0493 为正、exp2 为 0.0631，不能据此断言“与高换手无强关联”。报告称反证“剔除同期 ret5、vol10、low_turn60 后……因此主信号的负向预测主要与同期反转/波动暴露相关，而非独立的振幅扩张信息；这支持‘代理变量’解释”，但 exp2 的 mean_ic=-0.00299、nw_t10=-0.9381，且规则明确“Residual tests cannot tell what proportion is explained, causal drivers, independence or absence of an effect”，该归因超出证据。报告又称“full 残差 IC 接近零且不显著，说明在加入 ret5、vol10、low_turn60 后线性预测基本被吸收”，但 full_ic=-0.00216、full_ctrl_t10=-0.994 只能说明该残差 IC 不显著，不能证明被吸收或解释比例；且“不显著”不能作为零效应证明。报告称“主信号的 IC、NW t、三期符号、partial、full、组合与 challenge 七项门槛均未通过”，但 full 门槛要求 full_ic 为正且 t>=2，exp1 full_ic=-0.00216、full_ctrl_t10=-0.994 确为未通过；然而“七项门槛均未通过”中的“三期符号”应指三期 IC 均为负而非“未通过”表述含糊，且 challenge 门槛为 mean_ic>0 且 NW t>=2，exp2 mean_ic=-0.00299、nw_t10=-0.9381 确未通过。另报告称“反证变体的残差化在控制缺失时以当日截面均值填补，可能引入轻微偏差”，代码确为 np.where(fin, v, np.nanmean(v))，但报告未说明该填补与“同一掩码与缺失处理”的预注册声明存在张力；代码注释称“missing control values are filled with the date's cross-sectional mean (zero after centring) so no cell is lost”，与 notes 中“same missingness as main”不完全一致。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合历史命题被正确拒绝。主信号 exp1：mean_ic=-0.02338（要求>=0.01，未过），nw_t10=-6.3354（要求>=2，未过）；三期 IC 分别为 early=-0.02245、mid=-0.02282、late=-0.02572，均非正（要求全正，未过）；partial_ic=-0.02226、partial_t=-8.681（要求正且t>=2，未过）；full_ic=-0.00216、full_ctrl_t10=-0.994（要求正且t>=2，未过）；组合 exp3 excess_1x=-0.1317、excess_2x=-0.1731（要求两档严格为正，未过）；challenge exp2 mean_ic=-0.00299、nw_t10=-0.9381（要求>0且t>=2，未过）。任一失败即拒绝联合命题，报告结论“rejects”与证据一致。"
+    },
+    "balance": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告对相反证据的权衡不完整且有过度解释。exp1 的 full_ic=-0.00216、full_ctrl_t10=-0.994 为接近零的负值，报告据此称“线性预测基本被吸收”，但该残差 IC 不显著不能证明零效应或解释比例；控制器明确“Even if residual IC disappears it cannot measure the fraction explained by ret5”。exp2 早期 IC=0.00517、nw_t10=1.035 为正但不显著，中后期为负（mid=-0.01318、t=-2.558；late=-0.00453、t=-0.7），报告称“早期为正、中后期为负”属实，但随后“因此主信号的负向预测主要与同期反转/波动暴露相关”属于未支持的机制归因；控制器要求“Discuss alternative explanations as hypotheses”且“no cause”。exp1 的 causal_high_vol_ic=-0.02959、causal_low_vol_ic=-0.01824 均为负，报告称“高波动与低波动日 IC 均为负”属实，但未讨论该分组仅按市场日期划分、不能推断个股波动机制。exp3 的 excess_0x=-0.0863、excess_1x=-0.1317、excess_2x=-0.1731 均为负，报告称“负超额在零成本下已存在，因此不能归因于费用”合理，但未充分讨论高换手（turnover=17.6801）与成本、风险暴露（beta=0.9123）及选择偏差的边界。"
+    },
+    "limits": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告虽提到“全部为历史样本内检验”“未检验反向策略盈利性”“不做因果归因”，但仍存在关键局限缺失或表述不当。其一，报告称“反证变体的残差化在控制缺失时以当日截面均值填补，可能引入轻微偏差”，但未明确指出这与预注册“Same dates, same mask, same missingness as main”及“same missingness”声明不一致；exp2 代码对缺失控制值用 np.nanmean(v) 填补，而 exp1 保留 NaN，且 exp2 的 prefix_na_mismatch_cells=0 仅说明前缀一致性，不消除控制缺失填补带来的样本处理差异。其二，报告称“full 残差消失不能度量 ret5 解释的比例”正确，但前文“线性预测基本被吸收”与之矛盾。其三，报告未讨论 exp1 的 implied_turnover=19.08、exp2 的 implied_turnover=19.03 与 exp3 实际 turnover=17.6801 的高换手对可交易性和净成本的含义，也未讨论 gross excess_0x=-0.0863 与净成本档的差异及 selection bias 的具体影响。其四，报告称“未检验反向（负向）策略的盈利性，也不对其做任何组合推断”符合要求，但“下一步检验”提出“检验振幅扩张的负向信号是否……存在于其他窗口或按流动性分层的子样本”，未明确这些是假设性后续而非已注册测试，且可能被读作对负向策略的隐含推断。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告整体结构清晰、公式与窗口基本完整，但存在内部不一致和未支持断言。报告结论称“主信号的 IC、NW t、三期符号、partial、full、组合与 challenge 七项门槛均未通过”，而 notes 的七项为“primary IC, primary NW t, three signs, partial, full, portfolio, challenge”；其中“three signs”应逐期检查，exp1 三期均为负，报告分期表列出 early=-0.02245/t=-4.206、mid=-0.02282/t=-3.532、late=-0.02572/t=-3.183，数值一致。问题在于报告称“full 残差 IC 接近零且不显著，说明在加入 ret5、vol10、low_turn60 后线性预测基本被吸收”，与“full 残差消失不能度量 ret5 解释的比例”的控制器要求冲突；报告又称“反证……因此主信号的负向预测主要与同期反转/波动暴露相关”，属于未支持的机制归因。报告对 exp2 的“早期为正、中后期为负”与分期表一致（early 0.00517/t=1.035；mid -0.01318/t=-2.558；late -0.00453/t=-0.7），但未说明早期正值不显著、不能断言差异。报告称“low_turn60 取换手均值的负数”与代码 low_turn60=-turn.rolling(60).mean() 一致，但随后“与 low_turn60 正相关（即与高换手无强关联）”的解释与控制器“A negative correlation with low_turn60 indicates higher turnover”不符。报告未给出 partial/full 的完整公式细节（如行业哑变量、截距）虽在 notes 中有，但正文仅简述；且未明确 exp2 的 full_ctrl_t10=-1.823 与 partial_t=-1.654 的逐项含义。"
+    }
+  }
+}

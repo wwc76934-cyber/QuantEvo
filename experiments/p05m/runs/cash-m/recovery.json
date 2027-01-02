@@ -1,0 +1,144 @@
+{
+  "roots": {
+    "a7422d36bc7d765d": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "sealed method mismatch on first_row, history_current",
+      "first": "876fcb4014c0ee9d6c4631d562f2dfe08675e9c329b63311275f2900759d6f11",
+      "last": "bcd1e928ee5206330dc4b2ad5433b44a8679534e92f630901d317b181b700c6a",
+      "file": "factor.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "876fcb4014c0ee9d6c4631d562f2dfe08675e9c329b63311275f2900759d6f11",
+          "after": "bcd1e928ee5206330dc4b2ad5433b44a8679534e92f630901d317b181b700c6a",
+          "at": 7,
+          "error": "sealed method mismatch on first_row, history_current",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 18.937,
+          "token": 13270,
+          "micro": 28820,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -1,25 +1,18 @@",
+            " import numpy as np",
+            " import pandas as pd",
+            "-",
+            "-",
+            "-def _ma(x, n):",
+            "-    return x.rolling(n, min_periods=n).mean()",
+            " ",
+            " ",
+            " def compute(d):",
+            "     amount = d[\"amount\"].astype(\"float64\")",
+            "     active = (d[\"in_csi500\"] == 1) & (d[\"tradable\"] == 1)",
+            "-    # require 60 consecutive finite amount observations ending at t",
+            "     finite = np.isfinite(amount)",
+            "     cnt = finite.rolling(60, min_periods=60).sum()",
+            "     ok = active & (cnt == 60)",
+            "     a = amount.where(ok)",
+            "-    ma5 = _ma(a, 5)",
+            "-    ma20 = _ma(a, 20)",
+            "-    ma60 = _ma(a, 60)",
+            "+    ma20 = a.rolling(20, min_periods=20).mean()",
+            "+    ma60 = a.rolling(60, min_periods=60).mean()",
+            "     sig = np.log(ma20 / ma60)",
+            "     sig = sig.where(np.isfinite(sig) & (ma60 > 0))",
+            "-    # common cross-section size gate",
+            "     nvalid = sig.notna().sum(axis=1)",
+            "     sig = sig.where(nvalid >= 40, axis=0)",
+            "     return sig.astype(\"float64\")"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 5,
+          "source": "876fcb4014c0ee9d6c4631d562f2dfe08675e9c329b63311275f2900759d6f11"
+        },
+        {
+          "call": 7,
+          "source": "bcd1e928ee5206330dc4b2ad5433b44a8679534e92f630901d317b181b700c6a"
+        },
+        {
+          "call": 9,
+          "source": "bcd1e928ee5206330dc4b2ad5433b44a8679534e92f630901d317b181b700c6a"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 9,
+      "time": 68.04699999999139
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "82d101cabf819ac0fd51201aaec221e2d2ea773b895915f0e844fcfaa8d76591"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "19b8c98065ec8c08d72cc3f1a083584355e21be4cd2b337bf773c10c729857a1"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "4c76d12420cd6238d95180a3bc8c459dabc484fb618bb7fa665865d90be92e3c",
+      "action": "49ff3da08acd72fcdb6b9da80534f324696899f3a86825c692d2324f1d6e7891"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "f2ecc7a8eee56e155d98d35c99d2e741e50335071f5ad05b65e4900cc7f3f7b2",
+      "action": "005d2bbcc57f16118f7b0eee3e58051076c9a507904a085393e30a87eedfbeef"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "f2ecc7a8eee56e155d98d35c99d2e741e50335071f5ad05b65e4900cc7f3f7b2",
+      "action": "6c2c13ed7756552f87e3eade3d797e2ef4862bbee2dd7bbf84a45a95166e027d"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "3aee0550f641e702b87b0d3b0e33dd8310847fd57cc53a3f61ea070ba1699747"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "6c2c13ed7756552f87e3eade3d797e2ef4862bbee2dd7bbf84a45a95166e027d"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "3aee0550f641e702b87b0d3b0e33dd8310847fd57cc53a3f61ea070ba1699747"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "6c2c13ed7756552f87e3eade3d797e2ef4862bbee2dd7bbf84a45a95166e027d"
+    },
+    {
+      "call": 10,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "cd47f2c827826f8ab1256dd0299801594e6b01dc2086913720aba04c26668982"
+    },
+    {
+      "call": 11,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d29715f4aa328b443f3775f55cc743f408cbf49164fabc62a29daf86554957e6",
+      "action": "3aee0550f641e702b87b0d3b0e33dd8310847fd57cc53a3f61ea070ba1699747"
+    }
+  ],
+  "stop": "repeated tool or cyclic artifact without progress"
+}

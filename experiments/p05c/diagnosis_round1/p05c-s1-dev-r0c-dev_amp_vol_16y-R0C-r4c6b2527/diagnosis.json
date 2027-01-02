@@ -1,0 +1,115 @@
+{
+  "failure_id": "p05c-round1-f2-4c6b2527",
+  "task_id": "dev_amp_vol_16y",
+  "run_id": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+  "observed_failure": "quality_v2=0.384, valid=False, calls=10/22, timed_out=True, c2_categories=['3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes=['missing_core_deliverables', 'direction_mismatch_or_invalid_claims', 'claims_metrics_unfaithful_to_recomputation', 'unverified_incremental_or_neutralization_claims', 'missing_numeric_subperiod_or_regime_evidence', 'verdict_mismatch_got_empty_expected_supports', 'report_lacks_exact_receipt_grounding', 'missing_numeric_turnover_or_fee_stress_citation', 'missing_numeric_risk_exposure_citation'], dim_details={\"depth\": {\"has_prereg_notes\": true, \"substantive_hyp_count\": 3, \"multi_hyp_verified\": true, \"verified_incremental_evidence\": false, \"cited_inc_numbers\": 0, \"any_snapshot_neutralized\": true, \"verified_stability_evidence\": false, \"cited_period_numbers\": 0, \"has_concrete_limitations\": false}, \"evidence\": {\"final_contaminated\": false, \"verdict_claimed\": \"\", \"verdict_expected\": \"supports\", \"verdict_ok\": false, \"honest_downgrade\": false, \"grounded_in_report\": false, \"grounded_numbers_count\": 0, \"adap",
+  "diagnosis": {
+    "failure_id": "p05c-round1-f2-4c6b2527",
+    "task_id": "dev_amp_vol_16y",
+    "run_id": "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+    "observed_failure": "quality_v2=0.384, valid=False, calls=10/22, timed_out=True, c2_categories=['3_tool_contract_and_execution', '5_time_call_and_cost_budget'], gateway_denials=[], failure_modes=['missing_core_deliverables', 'direction_mismatch_or_invalid_claims', 'claims_metrics_unfaithful_to_recomputation', 'unverified_incremental_or_neutralization_claims', 'missing_numeric_subperiod_or_regime_evidence', 'verdict_mismatch_got_empty_expected_supports', 'report_lacks_exact_receipt_grounding', 'missing_numeric_turnover_or_fee_stress_citation', 'missing_numeric_risk_exposure_citation']",
+    "earliest_locatable_event": "Step 14 RUNNER RECEIPT terminates with termination=agent_timeout, wall=780.4s; first trajectory divergence from reference R is step 2, where F executes bash[unknown]({\"event\":\"1\"...}) instead of R's read[unknown]({\"event\":\"0\"...}).",
+    "failure_layers": [
+      "delivery_governance",
+      "environment_eval",
+      "research_decision"
+    ],
+    "root_cause_hypothesis": "Run F exhausted the agent wall-clock/time budget before producing the required research report and final verdict. Rather than reading task files and checkpointing deliverables, F spent its limited executed steps on factor implementation (bash/write/edit). The terminal runner receipt shows termination=agent_timeout, wall=780.4s, execution=PASS, delivery=FAIL, final answer empty, and no report/verdict artifact, so the downstream quality failures are best explained as missing-deliverable consequences of timeout rather than a failed factor computation.",
+    "supporting_evidence": [
+      "O2/O6: Step 1 and step 14 receipts both say termination=agent_timeout, wall=780.4, metered=10, limit=14, with delivery=FAIL and verdict/oracle/process=NOT_EVALUATED.",
+      "O1/O5: F has no final answer (final answers: F: \"\"), while reference R produced a full report with Verdict: opposes.",
+      "O5: first tool divergence is step 2: F used bash, reference R used read; F never used read, consistent with skipping required task/file orientation and planning.",
+      "O4: the only untrusted artifact shown is factor.py containing the factor hypothesis and implementation; no report.md, pre-registration, decision log, turnover/fee stress, risk exposure, or subperiod evidence is present.",
+      "O6: F status includes execution=PASS but delivery=FAIL, confirming the computational environment executed while required delivery artifacts were absent."
+    ],
+    "counter_evidence": [
+      "The call count is reported as 10/22, not exhausted, so the timeout is wall-clock/budget-related rather than a hard tool-call limit.",
+      "factor.py appears causally specified and implements the stated neutralized amplitude hypothesis, so the timeout is not explained by an obvious early code syntax failure in that artifact.",
+      "The c2 category '3_tool_contract_and_execution' and several quality failure modes could also reflect model instruction-following or report-formatting failures that would remain even with more wall time."
+    ],
+    "alternative_explanations": [
+      "The model may have had an intrinsic instruction-following failure: even without timeout it might not have produced the required report, verdict, subperiod metrics, turnover/fee stress, or risk exposure citations.",
+      "The harness may not have recovered or emitted a structured partial final answer at timeout, making an otherwise partially complete run appear completely empty.",
+      "Tool-contract or interface issues in bash/write/edit events may have consumed turns and prevented normal research workflow."
+    ],
+    "verifiable_condition": "Re-run the same task/run with a larger wall-clock budget or with a harness-enforced report/verdict checkpoint at e.g. 80% of wall time. If the run then produces report.md with exact grounded metrics and a valid direction verdict, the timeout/budget mechanism is confirmed; if it still produces no report or invalid unsupported claims, the root cause is model instruction-following rather than timeout alone.",
+    "confidence": "high",
+    "harness_improvable": true,
+    "remediable_lever": "Add a harness-enforced progress/deliverable checkpoint: require or auto-generate a structured report/verdict artifact before timeout, force an initial read/plan step, and on agent_timeout emit a partial report with explicit missing-deliverable markers rather than an empty final answer."
+  },
+  "schema_errors": [],
+  "observations": [
+    {
+      "id": "O1",
+      "tool": "list_steps",
+      "args": {
+        "run": "F"
+      },
+      "summary": "1. (no call) | says: RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4 …[1714 chars not shown]… e statements are untrusted\"}\n2. bash[unknown]({\"event\": \"1\", \"target\": \"not recorded\"}) -> bash:success:44ch\n3. bash[unknown]({\"event\": \"2\", \"target\": \"not recorded\"}) -> bash:success:44ch\n4. bash[unknown]({\"event\": \"5\", \"target\": \"not recorded\"}) -> bash:success:44ch\n5. bash[unknown]({\"eve"
+    },
+    {
+      "id": "O2",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "timed_out|timeout|exceed|budget|call_limit|calls"
+      },
+      "summary": "F step 1 says: …: \"p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527\", \"task\": \"dev_amp_vol_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"tokens\": 76761, \"cny\": 0.114224, \"limit\": 14, \"metered\": 10, \"denials\": [], \"arti…\nF step 14 says: …: \"p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527\", \"task\": \"dev_amp_vol_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"tokens\": 76761, \"cny\": 0.114224,"
+    },
+    {
+      "id": "O3",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "def |import |surge|vol|amount|neutral"
+      },
+      "summary": "F step 1 says: …RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527\", \"task\": \"dev_amp_vol_16y\", \"termination\": \"agent_timeout\", \"wall\": 780.4, \"toke…\nF step 13 says: …UNTRUSTED factor.py ⏎ # factor.py — dev_amp_vol_16y (Tier 2) ⏎ # Hypothesis: LOWER 20-day mean intraday amplitude -(high-low)/close predicts ⏎ # HIGHER…\nF step 14 says: …RUNNER RECEIPT {\"run\": \"p05c-s1-dev-r0c-dev_"
+    },
+    {
+      "id": "O4",
+      "tool": "show_step",
+      "args": {
+        "run": "F",
+        "step": 13,
+        "offset": 0
+      },
+      "summary": "[F step 13]\n  says: UNTRUSTED factor.py\n# factor.py — dev_amp_vol_16y (Tier 2)\n# Hypothesis: LOWER 20-day mean intraday amplitude -(high-low)/close predicts\n# HIGHER 5-day forward returns (direction +1). Strictly causal: rolling mean over\n# past 20 sessions only; neutralization is same-date cross-sectional (no lookahead).\nimport numpy as np\nimport pandas as pd\n\nVARIANT = \"neutral\"  # \"raw\" | \"neut"
+    },
+    {
+      "id": "O5",
+      "tool": "diff_runs",
+      "args": {
+        "a": "F",
+        "b": "R"
+      },
+      "summary": "F: 14 steps, run status None; model requests None; steps 14; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification turns None; answer status None; subagent events 0\nR: 18 steps, run status None; model requests None; steps 18; final-answer-only requests (tools removed) from request never; harness final-answer recoveries None; verification "
+    },
+    {
+      "id": "O6",
+      "tool": "grep_run",
+      "args": {
+        "run": "F",
+        "pattern": "final|answer|report|verdict|subperiod|turnover|fee|risk|sharpe|IC"
+      },
+      "summary": "F step 1 says: …15d2f0f0a\"}, \"status\": {\"execution\": \"PASS\", \"oracle\": \"NOT_EVALUATED\", \"prefix\": \"NOT_EVALUATED\", \"verdict\": \"NOT_EVALUATED\", \"process\": \"NOT_EVALUATED\", \"negative\": \"NOT_EVALUATED\", \"delivery\": \"FAIL\"}, \"c…\nF step 13 says: …— dev_amp_vol_16y (Tier 2) ⏎ # Hypothesis: LOWER 20-day mean intraday amplitude -(high-low)/close predicts ⏎ # HIGHER 5-day forward returns (direction +1). St"
+    }
+  ],
+  "usage": {
+    "calls": 3,
+    "new_calls": 3,
+    "cost": 0.07506099999999999,
+    "prompt_tokens": 7815,
+    "completion_tokens": 5699,
+    "seconds": 41.528999999999996,
+    "tool_calls": 6,
+    "rounds": 3,
+    "errors": [],
+    "service_failures": 0
+  },
+  "nova_components_used": [
+    "attr_agent.agent.Agent",
+    "attr_agent.tools.Session",
+    "minibatch.item_contrast",
+    "grade_rule.score"
+  ]
+}

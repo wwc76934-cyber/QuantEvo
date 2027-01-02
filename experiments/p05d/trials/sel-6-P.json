@@ -1,0 +1,153 @@
+{
+  "task": "regime_flip",
+  "arm": "P",
+  "seed": 51323,
+  "run": "sel-6-P",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "selection",
+  "actions": [
+    {
+      "hypothesis": "In quiet periods, a low-volatility previsible feature predicts positive next-period returns, while in volatile periods its alternative (high-volatility feature) predicts negative returns.",
+      "signal": "quiet",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "In volatile periods, a momentum feature predicts positive next-period returns, while in quiet periods it predicts negative returns.",
+      "signal": "momentum",
+      "smooth": 5
+    },
+    {
+      "id": "ce6249b867ac",
+      "metric": "full_ctrl_t10",
+      "value": -0.6221,
+      "direction": "negative",
+      "verdict": "insufficient",
+      "limitation": "t-stat magnitude below 2 threshold, so conditional sign cannot be distinguished from noise",
+      "finding": "momentum with smoothing 5 shows negative t=-0.6221, failing the t<=-2 opposition threshold; partial IC halves flip sign (0.05273 vs -0.08663), indicating unstable conditional effect"
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.9370000000017171,
+      "ttft": 1.5930000000007567,
+      "generation": 0.3279999999977008,
+      "tool_s": 0.0,
+      "micro": 906,
+      "end": 2.4530000000013388
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 2.453,
+        "wall": 90,
+        "waits": [
+          1.9370000000017171
+        ],
+        "experiments": 1,
+        "valid": 0,
+        "latest_failed": true,
+        "distinct": 0,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6879999999982829,
+      "ttft": 1.2969999999986612,
+      "generation": 0.375,
+      "tool_s": 0.0,
+      "micro": 1124,
+      "end": 4.65599999999904
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 4.672,
+        "wall": 90,
+        "waits": [
+          1.9370000000017171,
+          1.6879999999982829
+        ],
+        "experiments": 2,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.0940000000009604,
+      "ttft": 1.3440000000009604,
+      "generation": 0.75,
+      "tool_s": 0.0,
+      "micro": 2204,
+      "end": 7.25
+    }
+  ],
+  "results": [
+    {
+      "error": "collinear with controls, no identifiable t; repair by changing signal or smoothing"
+    },
+    {
+      "experiment_id": "ce6249b867ac",
+      "factor_code_sha256": "01cc5a7dea26d8d1d05a2d41f10ea176c18327ad7c9a5302d5c6a90df73f205f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.6221
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.05273,
+        -0.08663
+      ],
+      "gross_daily": -0.000319,
+      "net_daily": -0.000938
+    }
+  ],
+  "decision": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 1
+  },
+  "user": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 1
+  }
+}

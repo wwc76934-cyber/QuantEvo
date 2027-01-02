@@ -1,0 +1,51 @@
+{
+  "role": "finance",
+  "dossier": "26820bd0816fa4d7016ea26f48a2b1dadf4a3dc766bea0ed55faed500a43fa4b",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "preregistration": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "密封预注册固定了经济假设（反应不足，正号）、60日正收益日频率、shift(1)以在t+1开盘入场、ret5/vol10/low_turn60公式、联合掩码、仅main与challenge两个角色、以及七条联合门槛（含1x与2x成本下超额严格为正）。实际exp1/exp3代码与这些定义一致：F=up.rolling(60,min_periods=60).mean().shift(1)，ret5=close/close.shift(5)-1，vol10为对数收益rolling(10).std，low_turn60=-turn.rolling(60).mean；挑战为同日截面OLS对ret5加截距取残差。选择策略始终选main(exp1)，未改窗口或符号。"
+    },
+    "implementation": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "代码核对：exp1的compute返回freq.where(mask)，即原始带符号主因子，未剔除ret5影响；exp3在同一mask上对F做带截距的单变量截面OLS并返回残差，ret5系数由sxy/sxx计算，n>=3且sxx>0才保留，方向与掩码一致。ret5、vol10、low_turn60定义与预注册一致；up=(ret>0).astype(float).where(ret.notna())使NaN不计入，rolling(60,min_periods=60)保证窗口内至少60个有效值，shift(1)避免用当日收盘信息在t+1开盘前不可得的问题。prefix_max_abs_diff=0.0与prefix_na_mismatch_cells=0支持无前视与掩码一致。"
+    },
+    "countertest": {
+      "pass": true,
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3是真正的匹配单变量OLS残差化：与exp1共用同一_common_mask逻辑、同一F与ret5定义、同一日期与证券集合，仅对ret5加截距做截面OLS取残差，非改标签。结果corr_ret5由exp1的0.1206降至exp3的0.0008，符合线性剥离；但exp3 mean_ic=-0.00659、nw_t10=-1.6372，未达预注册额外条件（正IC且t>=2），故反证门槛失败。"
+    },
+    "controls": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3"
+      ],
+      "evidence": "partial（规模+行业+beta）与full（规模+行业+low_turn60+vol10+ret5，无beta）为正确增量控制。exp1 partial_ic=-0.00832、partial_t=-3.15未达正且t>=2；full_ic=0.00452但full_ctrl_t10=1.791<2，未达门槛。报告未声称组合层面风险中性；并明确partial/full IC非组合归因、beta为事后估计、OLS仅移除线性暴露不保证秩相关为零。corr_low_turn60=-0.2032（low_turn60为负换手均值，故与高换手正相关）与报告表述一致。"
+    },
+    "portfolio": {
+      "pass": true,
+      "ids": [
+        "exp4",
+        "exp1"
+      ],
+      "evidence": "exp4为2017–25双周Top50回测，与主策略匹配；实际年化单边换手turnover=10.0598与信号隐含换手代理implied_turnover=10.13（exp1）被明确区分为不同概念。excess_0x=0.6800%、excess_1x=-2.2100%、excess_2x=-4.9900%，1x与2x均未严格为正，门槛6失败；beta=1.0186、ir=-0.171、sharpe=0.0411。报告未把0x毛超额为正当作通过，也未做收益挑选或前视。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-finance-breadth-1",
+  "response": "b583b39f66dbfa3a57179a61074403e2253e818b038d63068f4bae6a7c5b08b1"
+}

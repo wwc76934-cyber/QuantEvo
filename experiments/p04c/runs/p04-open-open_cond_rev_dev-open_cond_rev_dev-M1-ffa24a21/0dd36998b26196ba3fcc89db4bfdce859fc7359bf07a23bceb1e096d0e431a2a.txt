@@ -1,0 +1,35 @@
+import pandas as pd
+
+
+def compute(data):
+    """Trial 3 (H3): reversal conditional on liquidity instability.
+
+    signal_t = rank_x(-ret5_t) * rank_x(liq_instab_t)
+    liq_instab = coefficient of variation of daily amount over 20 days
+    (std/mean), a scale-free liquidity-instability proxy.
+    Higher signal = past loser AND unstable liquidity. Under H3, reversal is
+    concentrated in liquidity-unstable names, so this should predict HIGHER
+    5-day forward returns (direction +1).
+    Context: Trial 1 plain -ret5: IC 0.0109 (p 0.37). Trial 2 vol interaction:
+    IC -0.0209 (p 0.14) - stock-level vol scaling hurt.
+    """
+    close = data["hfq_close"]
+    amount = data["amount"]
+    ret5 = close / close.shift(5) - 1.0
+
+    amt_mean = amount.rolling(20, min_periods=10).mean()
+    amt_std = amount.rolling(20, min_periods=10).std()
+    liq_instab = amt_std / amt_mean
+
+    rev_rank = (-ret5).rank(axis=1, pct=True)
+    liq_rank = liq_instab.rank(axis=1, pct=True)
+    sig = rev_rank * liq_rank
+
+    tradable = data.get("tradable")
+    if tradable is not None:
+        sig = sig.where(tradable.fillna(0) > 0)
+
+    sig = sig.astype(float)
+    assert list(sig.index) == list(close.index)
+    assert list(sig.columns) == list(close.columns)
+    return sig

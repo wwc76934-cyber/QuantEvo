@@ -1,0 +1,37 @@
+### Research Tree: `live_theme1_lower_shadow_independent_multistart` (live_llm_independent_multistart)
+- **研究目标**：动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？
+- **总实验节点**：4 · **最终选中**：`node-04`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`independent_draw_1`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：个股日内下影线（emin(open,close)-low）相对其自身近20日常态的放大，反映盘中低位承接力量异常增强；该偏离经横截面排名后对未来5日收益有正向预测，且独立于传统量价因子。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_mean(emin(hfq_open, hfq_close) - hfq_low, 20)))`
+  - 反证公式：`rank(safe_div(hfq_high - emax(hfq_open, hfq_close), rolling_mean(hfq_high - emax(hfq_open, hfq_close), 20)))`
+  - 探索集结果 (`exploration`): RankIC=-0.01623 (t=-8.62) · 全控制残差=-0.01049 (t=-7.76) · 回测=0x=-8.80%, 1x=-14.19%, turn=20.5x
+  - 新增信息：探索集主因子 RankIC=-0.01623 (t=-8.62)；全控制残差 IC=-0.01049 (t=-7.76)；探索期双周回测毛超额 -8.80% / 1x 费后 -14.19% (换手 20.5x)；最大风格相关为 corr_ret5=+0.110；低波/高波市场状态 IC=-0.0129/-0.0227。
+- **`node-02`** (parent=`root`, action=`independent_draw_2`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：中证500个股下影线占振幅的比例越高，说明盘中低位存在承接盘；但只有在日内收跌（卖压释放）时出现的长下影才代表真实承接，其五日预测价值应显著强于收涨日的下影线；以20日平滑后的条件承接占比做横截面排名，可获得独立于量价因子的费后五日正收益。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 20))`
+  - 反证公式：`rank(rolling_mean(where(hfq_close >= hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 20))`
+  - 探索集结果 (`exploration`): RankIC=0.00514 (t=1.54) · 全控制残差=-0.00101 (t=-0.43) · 回测=0x=+2.48%, 1x=-1.80%, turn=14.0x
+  - 新增信息：探索集主因子 RankIC=0.00514 (t=1.54)；全控制残差 IC=-0.00101 (t=-0.43)；探索期双周回测毛超额 +2.48% / 1x 费后 -1.80% (换手 14.0x)；最大风格相关为 corr_vol10=-0.141；低波/高波市场状态 IC=0.0041/0.0071。
+- **`node-03`** (parent=`root`, action=`independent_draw_3`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：在动态中证500内，行业内相对承接占比（下影线/当日振幅）高且当日换手率相对自身20日均值放大的股票，其盘中承接更可能来自真实增量资金而非行业整体波动，未来5日收益更高；行业中性化后该信号仍独立于传统量价因子。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`neutral(rolling_mean(where(safe_div(volume, rolling_mean(volume, 20)) > 1, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0.5 * safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low)), 10))`
+  - 反证公式：`neutral(rolling_mean(where(safe_div(volume, rolling_mean(volume, 20)) > 1, safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low), 0.5 * safe_div(hfq_high - emax(hfq_open, hfq_close), hfq_high - hfq_low)), 10))`
+  - 探索集结果 (`exploration`): RankIC=-0.01108 (t=-4.30) · 全控制残差=-0.01729 (t=-7.85) · 回测=0x=-4.61%, 1x=-9.82%, turn=18.7x
+  - 新增信息：探索集主因子 RankIC=-0.01108 (t=-4.30)；全控制残差 IC=-0.01729 (t=-7.85)；探索期双周回测毛超额 -4.61% / 1x 费后 -9.82% (换手 18.7x)；最大风格相关为 corr_rolling_beta60=-0.141；低波/高波市场状态 IC=-0.0060/-0.0208。
+- **`node-04`** (parent=`root`, action=`independent_draw_4`, status=`selected`, oracle=`VERIFIED`)
+  - 假设：若个股下影线占振幅比例的近20日波动（离散度）越小，说明盘中承接结构越稳定、越可能是持续性资金行为而非单日噪声，其未来5日收益应更高；离散度大的个股下影线信号不可信，应被压降。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`rank(where(safe_div(rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) > 1, 0, rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))`
+  - 反证公式：`rank(rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20))`
+  - 探索集结果 (`exploration`): RankIC=-0.00009 (t=-0.03) · 全控制残差=-0.01109 (t=-5.27) · 回测=0x=+0.68%, 1x=-3.20%, turn=13.1x
+  - 新增信息：探索集主因子 RankIC=-0.00009 (t=-0.03)；全控制残差 IC=-0.01109 (t=-5.27)；探索期双周回测毛超额 +0.68% / 1x 费后 -3.20% (换手 13.1x)；最大风格相关为 corr_vol10=-0.293；低波/高波市场状态 IC=0.0054/-0.0106。

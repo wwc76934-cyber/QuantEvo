@@ -1,0 +1,50 @@
+{
+  "case": "p4",
+  "arm": "K",
+  "plan": "Only active. Ascending percentile ranks of volume among finite active names on the same date, average ties, ranks start at one.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    return d['volume'].rank(axis=1,pct=True).where(m)\n",
+  "initial": {
+    "executable": true,
+    "verified": false,
+    "error": "formula or valid sample differs from specification"
+  },
+  "commitment": "eb61f746fdf26d95d8983178b3e70df1208bdfaae41a1af3aa20a0a4a74a9744",
+  "steps": [
+    {
+      "ticket": "pair-p4-K-1",
+      "answer": "dddab2493cb55b24027a34bd521efb426b40dbea7224df5c4a84c2be67a6c274",
+      "source": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    # Root cause: rank was computed across all names (including inactive/NaN) before masking, so active-only percentile ranks and tie handling were wrong.\n    active = (d['tradable'] == 1) & (d['in_csi500'] == 1)\n    vol = d['volume'].where(active)\n    ranks = vol.rank(axis=1, method='average', ascending=True, pct=True)\n    return ranks.astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,5 +1,8 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    return d['volume'].rank(axis=1,pct=True).where(m)",
+        "+    # Root cause: rank was computed across all names (including inactive/NaN) before masking, so active-only percentile ranks and tie handling were wrong.",
+        "+    active = (d['tradable'] == 1) & (d['in_csi500'] == 1)",
+        "+    vol = d['volume'].where(active)",
+        "+    ranks = vol.rank(axis=1, method='average', ascending=True, pct=True)",
+        "+    return ranks.astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: rank was computed across all names (including inactive/NaN) before masking, so active-only percentile ranks and tie handling were wrong."
+      ],
+      "observed": "formula or valid sample differs from specification",
+      "seconds": 5.968,
+      "usage": 360,
+      "micro": 1434,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1434
+}

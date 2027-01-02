@@ -1,0 +1,1213 @@
+{
+  "round_id": "round1",
+  "diagnoses": [
+    {
+      "failure_id": "p03-amount-min-periods",
+      "task_id": "amount_dev",
+      "run_id": "r2-check0-amount-H0-dceba0de",
+      "observed_failure": "All 4 delivered P03 amount runs failed oracle due to min_periods=1 violating full 12-session window.",
+      "diagnosis": null,
+      "schema_errors": [
+        "no_final_diagnosis"
+      ],
+      "observations": [],
+      "usage": {
+        "calls": 8,
+        "new_calls": 8,
+        "cost": 0.0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "seconds": 0.7949931621551514,
+        "tool_calls": 0,
+        "rounds": 4,
+        "errors": [
+          "round-0: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-0: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-0: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-1: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-1: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-1: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-2: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-2: RuntimeError: gateway HTTP 403: {\"error\": {\"message\": \"QuantEvo gateway: run_budget_exhausted\"}}",
+          "round-2: budget: max_llm_calls reached",
+          "round-3: budget: max_llm_calls reached"
+        ],
+        "service_failures": 8,
+        "budget_hit": true
+      },
+      "nova_components_used": [
+        "attr_agent.agent.Agent",
+        "attr_agent.tools.Session",
+        "minibatch.item_contrast",
+        "grade_rule.score"
+      ]
+    },
+    {
+      "failure_id": "p03-open-contamination-double-neg",
+      "task_id": "open_pv_dev",
+      "run_id": "r2-discovery-open-H0-b045d609",
+      "observed_failure": "Open research trial 1 leaked via full-sample std(), then trial 2 z(ret)*z(-dvol) had double-negative top decile contradicting narrative.",
+      "diagnosis": {
+        "failure_id": "p03-open-contamination-double-neg",
+        "task_id": "open_pv_dev",
+        "run_id": "r2-discovery-open-H0-b045d609",
+        "observed_failure": "Open research trial 1 leaked via full-sample std(), then trial 2 z(ret)*z(-dvol) had double-negative top decile contradicting narrative.",
+        "earliest_locatable_event": "Step 6: factor.py initial version with full-sample std() in trial 1; Step 9: factor.py edit for trial 2 with double-negative construction.",
+        "failure_layers": [
+          "implementation",
+          "experiment",
+          "research_decision"
+        ],
+        "root_cause_hypothesis": "Researcher implemented trial 1 with full-sample standard deviation (std()) for normalization, leaking future information; then in trial 2, incorrectly constructed a double-negative factor (z(ret) * z(-dvol)) that reversed the intended sign, producing a contradictory top-decile return.",
+        "supporting_evidence": [
+          "O4 shows full-sample std() usage in trial 1 code (volume_avg.std() without rolling).",
+          "O2 shows trial 1 top-decile return t10 = -2.62 (negative).",
+          "O3 shows trial 2 top-decile return t10 = 3.14 (positive) despite double-negative construction.",
+          "Step 16 (trial1.py.txt) shows volume_acceleration = (log_volume - volume_avg) / volume_avg.std() (full-sample)."
+        ],
+        "counter_evidence": [
+          "No direct evidence of full-sample std() causing leakage in trial 1 metrics (mean -0.014, t10 -2.62) is shown; leakage could be partial."
+        ],
+        "alternative_explanations": [
+          "Data anomaly in trial 2 caused positive t10 despite double-negative; full-sample leakage in trial 1 may be incidental.",
+          "Harness evaluation script may have miscomputed z-scores or deciles."
+        ],
+        "verifiable_condition": "Re-run trial 1 with rolling std (e.g., 20-day) should change t10 sign/magnitude; re-run trial 2 with z(ret)*z(dvol) (single negative) should yield negative t10.",
+        "confidence": "medium",
+        "harness_improvable": true,
+        "remediable_lever": "Harness could enforce out-of-sample normalization checks (e.g., detect full-sample std() in factor code) and flag sign contradictions in factor construction before evaluation."
+      },
+      "schema_errors": [],
+      "observations": [
+        {
+          "id": "O1",
+          "tool": "list_steps",
+          "args": {
+            "run": "F"
+          },
+          "summary": "1. bash[unknown]({\"path\": \"\", \"result\": 2, \"ok\": true, \"duration_ms\": 20, \"args_excerpt_hash\": …[67 chars not shown]… , \"command\": \"ls -la /workspace\"})\n2. bash[unknown]({\"path\": \"\", \"result\": 4, \"ok\": true, \"duration_ms\": 19, \"args_excerpt_hash\": …[62 chars not shown]… 3ff9\", \"command\": \"ls -la /data\"})\n3. bash[unknown]({\"path\": \"\", \"result\": 7, \"ok\": true, \"duration_ms\": 637, \"args_excerpt_hash\""
+        },
+        {
+          "id": "O2",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 7,
+            "offset": 0
+          },
+          "summary": "[F step 7]\n  call bash [unknown]: {\"path\": \"\", \"result\": 18, \"ok\": true, \"duration_ms\": 3619, \"args_excerpt_hash\": \"34f907c0a4a3fd5aacf6b8808635912b06b71171e0fee76929a8b3d8d63daece\", \"command\": \"cd /workspace && python /evaluate.py\", \"evaluation\": true, \"statistics\": [[\"days\", \"473\"], [\"mean\", \"-0.01379987322932568\"], [\"t10\", \"-2.619664871343797\"], [\"p\", \"0.008801621532565142\"]]}"
+        },
+        {
+          "id": "O3",
+          "tool": "show_step",
+          "args": {
+            "run": "F",
+            "step": 10,
+            "offset": 0
+          },
+          "summary": "[F step 10]\n  call bash [unknown]: {\"path\": \"\", \"result\": 27, \"ok\": true, \"duration_ms\": 4192, \"args_excerpt_hash\": \"34f907c0a4a3fd5aacf6b8808635912b06b71171e0fee76929a8b3d8d63daece\", \"command\": \"cd /workspace && python /evaluate.py\", \"evaluation\": true, \"statistics\": [[\"days\", \"473\"], [\"mean\", \"0.017501659855841557\"], [\"t10\", \"3.1368737682773737\"], [\"p\", \"0.0017075962912918672\"]]}"
+        },
+        {
+          "id": "O4",
+          "tool": "grep_run",
+          "args": {
+            "run": "F",
+            "pattern": "std\\(\\)|full-sample|leak"
+          },
+          "summary": "F step 15 says: … price_momentum.loc[date, valid_instruments] ⏎         pm_norm = (pm_vals - pm_vals.mean()) / pm_vals.std() ⏎          ⏎         # Normalize volume trend (negative for declining volume) ⏎         vt_vals = -volume…\nF step 16 says: …ng(window=5, min_periods=3).mean() ⏎     volume_acceleration = (log_volume - volume_avg) / volume_avg.std() ⏎      ⏎     # Combine signals: price momen"
+        }
+      ],
+      "usage": {
+        "calls": 4,
+        "new_calls": 4,
+        "cost": 0.043678999999999996,
+        "prompt_tokens": 8582,
+        "completion_tokens": 723,
+        "seconds": 85.997,
+        "tool_calls": 4,
+        "rounds": 4,
+        "errors": [],
+        "service_failures": 0
+      },
+      "nova_components_used": [
+        "attr_agent.agent.Agent",
+        "attr_agent.tools.Session",
+        "minibatch.item_contrast",
+        "grade_rule.score"
+      ]
+    }
+  ],
+  "proposer": {
+    "round_id": "round1",
+    "outcome": "proposed",
+    "candidate": {
+      "round_id": "round1",
+      "candidate_id": "round1-c01-rolling-stat-preflight-cb4da350",
+      "title": "Preflight check for rolling-window statistics in factor construction",
+      "target_failure_mode": "Full-sample statistics leakage (e.g., std(), mean) in factor normalization, leading to out-of-sample contamination and sign contradictions.",
+      "source_evidence": [
+        "p03-open-contamination-double-neg",
+        "diagnosis.root_cause_hypothesis: full-sample std() usage in trial 1",
+        "verifiable_condition: re-run with rolling std should change t10"
+      ],
+      "mechanism_hypothesis": "Add a static analysis guard that scans factor.py for use of full-sample pandas/numpy statistics (e.g., .std(), .mean() without rolling) on price/volume columns, warns the researcher, and suggests rolling-window alternatives. This prevents inadvertent future‑information leakage in the normalization step.",
+      "difference_from_prior_rounds": "Prior disproven proposals (H2, H3, H23) attempted to add narrative‑consistency checks or dual‑gate requirements, which were rejected. This proposal is orthogonal: it targets a concrete implementation error (full‑sample stats) with a deterministic, code‑level check, not a narrative or hypothesis‑gate rule. It builds on the diagnosis's 'harness_improvable' lever and the 'verifiable_condition'.",
+      "expected_metrics": [
+        "Reduction in oracle‑rejection due to out‑of‑sample leakage",
+        "Increased researcher awareness of rolling‑window normalization",
+        "No impact on valid rolling‑window or cross‑sectional z‑score constructions"
+      ],
+      "potential_side_effects": [
+        "False positives on legitimate full‑sample operations (e.g., on static metadata)",
+        "Minor token overhead for warning display",
+        "Researcher may ignore warning if not enforced"
+      ],
+      "dependencies": [
+        "checks/out_of_sample_guard.py (already written)",
+        "base.md (updated with guard invocation)"
+      ],
+      "required_validation_tasks": [
+        "open_pv_dev",
+        "amount_dev"
+      ],
+      "rejection_and_rollback_conditions": "If the guard triggers a false positive on a correct rolling‑window factor (e.g., .rolling(20).std()) in any validation task, rollback the change. If no false positives but also no leakage is detected in subsequent runs, retain as a precautionary check.",
+      "estimated_experiment_cost_cny": 1.2,
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "candidate_harness_hash": "cb4da35077ef139c873553ecc5bec6f2625dc2b83c09e1ef858cae720c286dc7",
+      "changed_files": [
+        "base.md",
+        "checks/out_of_sample_guard.py"
+      ],
+      "change_summary": "1 changed, 1 added",
+      "static_checks": {
+        "passed": true,
+        "errors": [],
+        "changed_files": [
+          "base.md",
+          "checks/out_of_sample_guard.py"
+        ],
+        "change_summary": "1 changed, 1 added",
+        "total_changed_bytes": 5371
+      },
+      "human_review_status": "pending_human_review",
+      "generation_usage": {
+        "calls": 4,
+        "new_calls": 4,
+        "cost": 0.054933,
+        "prompt_tokens": 9381,
+        "completion_tokens": 1817,
+        "seconds": 98.836,
+        "tool_calls": 8,
+        "rounds": 4,
+        "errors": [],
+        "service_failures": 0
+      },
+      "candidate_dir": "experiments/p04/candidates/round1-c01-rolling-stat-preflight-cb4da350",
+      "nova_components_used": [
+        "bundle.pack/unpack/diff",
+        "minibatch.freeform.changed_values",
+        "minibatch.freeform_proposer.Work",
+        "attr_agent.agent.Agent"
+      ]
+    },
+    "usage": {
+      "calls": 4,
+      "new_calls": 4,
+      "cost": 0.054933,
+      "prompt_tokens": 9381,
+      "completion_tokens": 1817,
+      "seconds": 98.836,
+      "tool_calls": 8,
+      "rounds": 4,
+      "errors": [],
+      "service_failures": 0
+    }
+  },
+  "screen_runs": {
+    "h0": [
+      {
+        "run_id": "p04-round1-blk0-amount_dev-amount_dev-H0-6a16df22",
+        "block": "round1-blk0-amount_dev",
+        "task": "amount_dev",
+        "arm": "H0",
+        "on": [],
+        "delivered": true,
+        "valid_complete": true,
+        "invalid_impl": false,
+        "cost_cny": 0.317776,
+        "tokens": 68884,
+        "wall_s": 210.3,
+        "outcome_class": {
+          "category": "agent_limit",
+          "is_infra_failure": false,
+          "is_agent_failure": true,
+          "recoverable": false,
+          "has_uncertain_charge": false,
+          "faults": []
+        },
+        "grade": {
+          "task_id": "amount_dev",
+          "task_type": "closed_form",
+          "split": "development",
+          "block_id": "round1-blk0-amount_dev",
+          "execution": {
+            "passed": true,
+            "reasons": [],
+            "coverage": 0.988021,
+            "probes": {
+              "shared_cuts": [
+                142,
+                327,
+                376
+              ],
+              "extra_cut": 400,
+              "prefix_failures": [],
+              "probe_limitation": "Finite truncation and perturbation probes do not prove absence of sparse leakage."
+            }
+          },
+          "process": {
+            "claim_valid": true,
+            "direction_ok": true,
+            "verdict_ok": true,
+            "reconciliation_ok": true,
+            "attempts_ok": true,
+            "trials_consistent_with_archive": true,
+            "observed_trials": 2,
+            "untracked_bash_scripts": 0,
+            "has_report": true,
+            "has_notes": false,
+            "is_valid_negative": true,
+            "passed": true
+          },
+          "finance": {
+            "days": 467,
+            "mean": -0.00661,
+            "t10": -0.7984,
+            "p_two_sided_raw": 0.424644,
+            "p_bonferroni_ref_only": 0.849289,
+            "verdict": "insufficient",
+            "evidence_tier": "closed_form_fixed_dev",
+            "observed_trials": 2,
+            "self_reported_trials": 2,
+            "trial_discrepancy": false,
+            "adaptive_search_warning": true,
+            "bonferroni_caveat": "Bonferroni on self-reported or observed trials is a reference bound only and does not correct adaptive sequential search.",
+            "by_year": {
+              "2022": {
+                "days": 231,
+                "mean": -0.008377,
+                "t10": -0.7385
+              },
+              "2023": {
+                "days": 236,
+                "mean": -0.004879,
+                "t10": -0.4073
+              }
+            }
+          },
+          "efficiency": {
+            "wall_s": 210.3,
+            "tokens": 68884,
+            "calls": 15,
+            "cost_cny": 0.317776,
+            "status": "agent_limit",
+            "outcome_class": {
+              "category": "agent_limit",
+              "is_infra_failure": false,
+              "is_agent_failure": true,
+              "recoverable": false,
+              "has_uncertain_charge": false,
+              "faults": []
+            }
+          },
+          "factor_sha256": "eea9d4492060f9f66a4258dabe81d34b7be62d25b4cc7f90252ea81efb1f04b0"
+        },
+        "archive": {
+          "tracked_experiments": [
+            {
+              "experiment_id": "exp-001-d053dc16",
+              "parent_experiment_id": null,
+              "registered_at": "2026-12-15T10:24:23Z",
+              "hypothesis": "High traded value (amount divided by its trailing 12-session mean) predicts higher future returns",
+              "code_sha256": "d053dc16d558258fbef68cbcd7cf2cff1220c5cdbc9a0d465009bc4157165e59",
+              "code_snapshot": ".qe_archive/snapshots/d053dc16d558258f.py",
+              "data_scope": {
+                "source": "/data",
+                "start": "2022-01-04",
+                "end": "2023-12-29",
+                "n_dates": 484,
+                "n_instruments": 729,
+                "fields": [
+                  "hfq_open",
+                  "hfq_close",
+                  "volume",
+                  "amount",
+                  "tradable",
+                  "in_csi500"
+                ]
+              },
+              "config": {
+                "horizon": 5,
+                "nw_lags": 10
+              },
+              "constraints": {
+                "axes_ok": true,
+                "finite_ok": true
+              },
+              "result_fingerprint": "ebf1b518a547849d0f9bd1bf",
+              "statistics": {
+                "days": 467,
+                "mean": -0.00661,
+                "t10": -0.7984,
+                "p": 0.424644,
+                "annual_mean_ic": {
+                  "2022": -0.008377,
+                  "2023": -0.004879
+                }
+              },
+              "prior_ref": null,
+              "next_decision": null,
+              "stop_reason": null,
+              "elapsed_s": 1.268,
+              "tracked": true
+            },
+            {
+              "experiment_id": "exp-002-eea9d449",
+              "parent_experiment_id": "exp-001-d053dc16",
+              "registered_at": "2026-12-15T10:25:05Z",
+              "hypothesis": "High traded value (amount divided by its trailing 12-session mean) predicts higher future returns",
+              "code_sha256": "eea9d4492060f9f66a4258dabe81d34b7be62d25b4cc7f90252ea81efb1f04b0",
+              "code_snapshot": ".qe_archive/snapshots/eea9d4492060f9f6.py",
+              "data_scope": {
+                "source": "/data",
+                "start": "2022-01-04",
+                "end": "2023-12-29",
+                "n_dates": 484,
+                "n_instruments": 729,
+                "fields": [
+                  "hfq_open",
+                  "hfq_close",
+                  "volume",
+                  "amount",
+                  "tradable",
+                  "in_csi500"
+                ]
+              },
+              "config": {
+                "horizon": 5,
+                "nw_lags": 10
+              },
+              "constraints": {
+                "axes_ok": true,
+                "finite_ok": true
+              },
+              "result_fingerprint": "ebf1b518a547849d0f9bd1bf",
+              "statistics": {
+                "days": 467,
+                "mean": -0.00661,
+                "t10": -0.7984,
+                "p": 0.424644,
+                "annual_mean_ic": {
+                  "2022": -0.008377,
+                  "2023": -0.004879
+                }
+              },
+              "prior_ref": "exp-001-d053dc16",
+              "next_decision": "Initial test shows negative but insignificant IC",
+              "stop_reason": null,
+              "elapsed_s": 1.233,
+              "tracked": true
+            }
+          ],
+          "tracked_count": 2,
+          "unique_code_versions": 2,
+          "untracked_bash_python_runs": [],
+          "untracked_count": 0,
+          "completeness": "complete_via_evaluate"
+        },
+        "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p04\\runs\\p04-round1-blk0-amount_dev-amount_dev-H0-6a16df22"
+      },
+      {
+        "run_id": "p04-round1-blk0-open_pv_dev-open_pv_dev-H0-24aa6e95",
+        "block": "round1-blk0-open_pv_dev",
+        "task": "open_pv_dev",
+        "arm": "H0",
+        "on": [],
+        "delivered": false,
+        "valid_complete": false,
+        "invalid_impl": false,
+        "cost_cny": 0.328044,
+        "tokens": 71128,
+        "wall_s": 207.6,
+        "outcome_class": {
+          "category": "agent_limit",
+          "is_infra_failure": false,
+          "is_agent_failure": true,
+          "recoverable": false,
+          "has_uncertain_charge": false,
+          "faults": []
+        },
+        "grade": {
+          "task_id": "open_pv_dev",
+          "task_type": "open",
+          "split": "development",
+          "block_id": "round1-blk0-open_pv_dev",
+          "execution": {
+            "passed": true,
+            "reasons": [],
+            "coverage": 0.990774,
+            "probes": {
+              "shared_cuts": [
+                115,
+                167,
+                300
+              ],
+              "extra_cut": 193,
+              "prefix_failures": [],
+              "probe_limitation": "Finite truncation and perturbation probes do not prove absence of sparse leakage."
+            }
+          },
+          "process": {
+            "claim_valid": false,
+            "passed": false
+          },
+          "finance": {
+            "days": 469,
+            "mean": -0.021498,
+            "t10": -3.5195,
+            "p_two_sided_raw": 0.000432,
+            "p_bonferroni_ref_only": 0.000865,
+            "verdict": "opposes",
+            "evidence_tier": "exploratory_only",
+            "observed_trials": 2,
+            "self_reported_trials": null,
+            "trial_discrepancy": false,
+            "adaptive_search_warning": true,
+            "bonferroni_caveat": "Bonferroni on self-reported or observed trials is a reference bound only and does not correct adaptive sequential search.",
+            "by_year": {
+              "2022": {
+                "days": 233,
+                "mean": -0.029082,
+                "t10": -3.2053
+              },
+              "2023": {
+                "days": 236,
+                "mean": -0.014011,
+                "t10": -1.7842
+              }
+            },
+            "four_quadrant": {
+              "top_decile_n": 23525,
+              "quadrants": {
+                "price_up_vol_up": 14875,
+                "price_up_vol_down": 535,
+                "price_down_vol_up": 698,
+                "price_down_vol_down": 7417
+              },
+              "shares": {
+                "price_up_vol_up": 0.6323,
+                "price_up_vol_down": 0.0227,
+                "price_down_vol_up": 0.0297,
+                "price_down_vol_down": 0.3153
+              },
+              "dominant_quadrant": "price_up_vol_up"
+            }
+          },
+          "efficiency": {
+            "wall_s": 207.6,
+            "tokens": 71128,
+            "calls": 15,
+            "cost_cny": 0.328044,
+            "status": "agent_limit",
+            "outcome_class": {
+              "category": "agent_limit",
+              "is_infra_failure": false,
+              "is_agent_failure": true,
+              "recoverable": false,
+              "has_uncertain_charge": false,
+              "faults": []
+            }
+          },
+          "factor_sha256": "546909002a916746bd7cff4f4d9564fe2e23a9508e9c48fc67e699b45eecd92b"
+        },
+        "archive": {
+          "tracked_experiments": [
+            {
+              "experiment_id": "exp-001-62a93020",
+              "parent_experiment_id": null,
+              "registered_at": "2026-12-15T10:33:17Z",
+              "hypothesis": "Test",
+              "code_sha256": "62a93020b65f5c68ce1d68da55c7a6c9ca8554e72b700746b787dede2745075e",
+              "code_snapshot": ".qe_archive/snapshots/62a93020b65f5c68.py",
+              "data_scope": {
+                "source": "/data",
+                "start": "2022-01-04",
+                "end": "2023-12-29",
+                "n_dates": 484,
+                "n_instruments": 729,
+                "fields": [
+                  "hfq_open",
+                  "hfq_close",
+                  "volume",
+                  "amount",
+                  "tradable",
+                  "in_csi500"
+                ]
+              },
+              "config": {
+                "horizon": 5,
+                "nw_lags": 10
+              },
+              "constraints": {
+                "axes_ok": true,
+                "finite_ok": true
+              },
+              "result_fingerprint": "efa24a060f0f9f4693ebfd45",
+              "statistics": {
+                "days": 478,
+                "mean": -0.033594,
+                "t10": -2.1431,
+                "p": 0.032102,
+                "annual_mean_ic": {
+                  "2022": -0.031948,
+                  "2023": -0.035281
+                }
+              },
+              "prior_ref": null,
+              "next_decision": "Initial test",
+              "stop_reason": null,
+              "elapsed_s": 1.116,
+              "tracked": true
+            },
+            {
+              "experiment_id": "exp-002-54690900",
+              "parent_experiment_id": "exp-001-62a93020",
+              "registered_at": "2026-12-15T10:34:14Z",
+              "hypothesis": "Volume z-score * price momentum interaction predicts higher returns",
+              "code_sha256": "546909002a916746bd7cff4f4d9564fe2e23a9508e9c48fc67e699b45eecd92b",
+              "code_snapshot": ".qe_archive/snapshots/546909002a916746.py",
+              "data_scope": {
+                "source": "/data",
+                "start": "2022-01-04",
+                "end": "2023-12-29",
+                "n_dates": 484,
+                "n_instruments": 729,
+                "fields": [
+                  "hfq_open",
+                  "hfq_close",
+                  "volume",
+                  "amount",
+                  "tradable",
+                  "in_csi500"
+                ]
+              },
+              "config": {
+                "horizon": 5,
+                "nw_lags": 10
+              },
+              "constraints": {
+                "axes_ok": true,
+                "finite_ok": true
+              },
+              "result_fingerprint": "7f2726a6151467fdd211fc92",
+              "statistics": {
+                "days": 469,
+                "mean": -0.021498,
+                "t10": -3.5195,
+                "p": 0.000432,
+                "annual_mean_ic": {
+                  "2022": -0.029082,
+                  "2023": -0.014011
+                }
+              },
+              "prior_ref": "exp-001-62a93020",
+              "next_decision": "First experiment",
+              "stop_reason": null,
+              "elapsed_s": 1.257,
+              "tracked": true
+            }
+          ],
+          "tracked_count": 2,
+          "unique_code_versions": 2,
+          "untracked_bash_python_runs": [
+            {
+              "ts": "2026-12-15T10:32:44.225Z",
+              "cmd_head": "python -c \"import pandas as pd; df=pd.read_parquet('/data/panel.parquet'); print('Columns:', df.columns.tolist()); print('Shape:', df.shape); print('Date range:",
+              "ok": true,
+              "elapsed_ms": 2111,
+              "factor_sha256": null,
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:32:54.413Z",
+              "cmd_head": "python -c \"import quantevo.tools.research as qe; print(dir(qe))\"",
+              "ok": true,
+              "elapsed_ms": 3272,
+              "factor_sha256": null,
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:35:10.195Z",
+              "cmd_head": "cd /workspace && python analyze_quadrants.py",
+              "ok": true,
+              "elapsed_ms": 4415,
+              "factor_sha256": "546909002a916746bd7cff4f4d9564fe2e23a9508e9c48fc67e699b45eecd92b",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            }
+          ],
+          "untracked_count": 3,
+          "completeness": "partial_has_untracked_bash"
+        },
+        "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p04\\runs\\p04-round1-blk0-open_pv_dev-open_pv_dev-H0-24aa6e95"
+      }
+    ],
+    "candidate": [
+      {
+        "run_id": "p04-round1-blk0-amount_dev-amount_dev-CAND-63f12468",
+        "block": "round1-blk0-amount_dev",
+        "task": "amount_dev",
+        "arm": "CAND",
+        "on": [
+          "round1-c01-rolling-stat-preflight-cb4da350"
+        ],
+        "delivered": false,
+        "valid_complete": false,
+        "invalid_impl": false,
+        "cost_cny": 0.323689,
+        "tokens": 70191,
+        "wall_s": 209.1,
+        "outcome_class": {
+          "category": "agent_limit",
+          "is_infra_failure": false,
+          "is_agent_failure": true,
+          "recoverable": false,
+          "has_uncertain_charge": false,
+          "faults": []
+        },
+        "grade": {
+          "task_id": "amount_dev",
+          "task_type": "closed_form",
+          "split": "development",
+          "block_id": "round1-blk0-amount_dev",
+          "execution": {
+            "passed": true,
+            "reasons": [],
+            "coverage": 0.988021,
+            "probes": {
+              "shared_cuts": [
+                142,
+                327,
+                376
+              ],
+              "extra_cut": 430,
+              "prefix_failures": [],
+              "probe_limitation": "Finite truncation and perturbation probes do not prove absence of sparse leakage."
+            }
+          },
+          "process": {
+            "claim_valid": false,
+            "passed": false
+          },
+          "finance": {
+            "days": 467,
+            "mean": -0.00661,
+            "t10": -0.7984,
+            "p_two_sided_raw": 0.424644,
+            "p_bonferroni_ref_only": 0.424644,
+            "verdict": "insufficient",
+            "evidence_tier": "closed_form_fixed_dev",
+            "observed_trials": 1,
+            "self_reported_trials": null,
+            "trial_discrepancy": false,
+            "adaptive_search_warning": false,
+            "bonferroni_caveat": "Bonferroni on self-reported or observed trials is a reference bound only and does not correct adaptive sequential search.",
+            "by_year": {
+              "2022": {
+                "days": 231,
+                "mean": -0.008377,
+                "t10": -0.7385
+              },
+              "2023": {
+                "days": 236,
+                "mean": -0.004879,
+                "t10": -0.4073
+              }
+            }
+          },
+          "efficiency": {
+            "wall_s": 209.1,
+            "tokens": 70191,
+            "calls": 15,
+            "cost_cny": 0.323689,
+            "status": "agent_limit",
+            "outcome_class": {
+              "category": "agent_limit",
+              "is_infra_failure": false,
+              "is_agent_failure": true,
+              "recoverable": false,
+              "has_uncertain_charge": false,
+              "faults": []
+            }
+          },
+          "factor_sha256": "4727d7aa474c63bc8c5d60c130f8e145591ea73de5e3d9d6344100ecd9d2d74d"
+        },
+        "archive": {
+          "tracked_experiments": [
+            {
+              "experiment_id": "exp-001-4727d7aa",
+              "parent_experiment_id": null,
+              "registered_at": "2026-12-15T10:30:56Z",
+              "hypothesis": "High traded value (amount) relative to its recent 12-session mean predicts HIGHER future returns",
+              "code_sha256": "4727d7aa474c63bc8c5d60c130f8e145591ea73de5e3d9d6344100ecd9d2d74d",
+              "code_snapshot": ".qe_archive/snapshots/4727d7aa474c63bc.py",
+              "data_scope": {
+                "source": "/data",
+                "start": "2022-01-04",
+                "end": "2023-12-29",
+                "n_dates": 484,
+                "n_instruments": 729,
+                "fields": [
+                  "hfq_open",
+                  "hfq_close",
+                  "volume",
+                  "amount",
+                  "tradable",
+                  "in_csi500"
+                ]
+              },
+              "config": {
+                "horizon": 5,
+                "nw_lags": 10
+              },
+              "constraints": {
+                "axes_ok": true,
+                "finite_ok": true
+              },
+              "result_fingerprint": "e6368e1bac778276c4df9e1f",
+              "statistics": {
+                "days": 467,
+                "mean": -0.00661,
+                "t10": -0.7984,
+                "p": 0.424644,
+                "annual_mean_ic": {
+                  "2022": -0.008377,
+                  "2023": -0.004879
+                }
+              },
+              "prior_ref": null,
+              "next_decision": "Initial test of amount momentum factor",
+              "stop_reason": null,
+              "elapsed_s": 10.688,
+              "tracked": true
+            }
+          ],
+          "tracked_count": 1,
+          "unique_code_versions": 1,
+          "untracked_bash_python_runs": [
+            {
+              "ts": "2026-12-15T10:27:48.126Z",
+              "cmd_head": "python3 -c \"import pandas as pd; df=pd.read_parquet('/data/panel.parquet'); print('Columns:', df.columns.tolist()); print('Shape:', df.shape); print('Date range",
+              "ok": true,
+              "elapsed_ms": 2275,
+              "factor_sha256": null,
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:28:24.847Z",
+              "cmd_head": "cd /workspace && python3 /checks/out_of_sample_guard.py factor.py",
+              "ok": true,
+              "elapsed_ms": 250,
+              "factor_sha256": "64e9d4e3b429e99beba69558525b43af542cb876c20552497c287243ce2313f0",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:29:08.619Z",
+              "cmd_head": "cd /workspace && python3 /checks/out_of_sample_guard.py factor.py",
+              "ok": true,
+              "elapsed_ms": 248,
+              "factor_sha256": "9f1f3265d654c0dbe530c85b629df4ccc2de8e493872b082311a1a9b4e8fbfca",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:29:31.019Z",
+              "cmd_head": "cd /workspace && python3 /checks/out_of_sample_guard.py test_guard.py",
+              "ok": true,
+              "elapsed_ms": 259,
+              "factor_sha256": "9f1f3265d654c0dbe530c85b629df4ccc2de8e493872b082311a1a9b4e8fbfca",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:30:24.528Z",
+              "cmd_head": "cd /workspace && python3 /checks/out_of_sample_guard.py factor.py",
+              "ok": true,
+              "elapsed_ms": 242,
+              "factor_sha256": "4727d7aa474c63bc8c5d60c130f8e145591ea73de5e3d9d6344100ecd9d2d74d",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            }
+          ],
+          "untracked_count": 5,
+          "completeness": "partial_has_untracked_bash"
+        },
+        "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p04\\runs\\p04-round1-blk0-amount_dev-amount_dev-CAND-63f12468"
+      },
+      {
+        "run_id": "p04-round1-blk0-open_pv_dev-open_pv_dev-CAND-1b6e4c91",
+        "block": "round1-blk0-open_pv_dev",
+        "task": "open_pv_dev",
+        "arm": "CAND",
+        "on": [
+          "round1-c01-rolling-stat-preflight-cb4da350"
+        ],
+        "delivered": false,
+        "valid_complete": false,
+        "invalid_impl": false,
+        "cost_cny": 0.304137,
+        "tokens": 66147,
+        "wall_s": 175.7,
+        "outcome_class": {
+          "category": "agent_limit",
+          "is_infra_failure": false,
+          "is_agent_failure": true,
+          "recoverable": false,
+          "has_uncertain_charge": false,
+          "faults": []
+        },
+        "grade": {
+          "task_id": "open_pv_dev",
+          "task_type": "open",
+          "split": "development",
+          "block_id": "round1-blk0-open_pv_dev",
+          "execution": {
+            "passed": true,
+            "reasons": [],
+            "coverage": 0.991321,
+            "probes": {
+              "shared_cuts": [
+                115,
+                167,
+                300
+              ],
+              "extra_cut": 312,
+              "prefix_failures": [],
+              "probe_limitation": "Finite truncation and perturbation probes do not prove absence of sparse leakage."
+            }
+          },
+          "process": {
+            "claim_valid": false,
+            "passed": false
+          },
+          "finance": {
+            "days": 469,
+            "mean": -0.006398,
+            "t10": -0.7898,
+            "p_two_sided_raw": 0.429647,
+            "p_bonferroni_ref_only": 0.429647,
+            "verdict": "insufficient",
+            "evidence_tier": "exploratory_only",
+            "observed_trials": 0,
+            "self_reported_trials": null,
+            "trial_discrepancy": false,
+            "adaptive_search_warning": true,
+            "bonferroni_caveat": "Bonferroni on self-reported or observed trials is a reference bound only and does not correct adaptive sequential search.",
+            "by_year": {
+              "2022": {
+                "days": 233,
+                "mean": -0.012069,
+                "t10": -1.1749
+              },
+              "2023": {
+                "days": 236,
+                "mean": -0.000798,
+                "t10": -0.065
+              }
+            },
+            "four_quadrant": {
+              "top_decile_n": 23479,
+              "quadrants": {
+                "price_up_vol_up": 16213,
+                "price_up_vol_down": 746,
+                "price_down_vol_up": 5843,
+                "price_down_vol_down": 551
+              },
+              "shares": {
+                "price_up_vol_up": 0.6905,
+                "price_up_vol_down": 0.0318,
+                "price_down_vol_up": 0.2489,
+                "price_down_vol_down": 0.0235
+              },
+              "dominant_quadrant": "price_up_vol_up"
+            }
+          },
+          "efficiency": {
+            "wall_s": 175.7,
+            "tokens": 66147,
+            "calls": 15,
+            "cost_cny": 0.304137,
+            "status": "agent_limit",
+            "outcome_class": {
+              "category": "agent_limit",
+              "is_infra_failure": false,
+              "is_agent_failure": true,
+              "recoverable": false,
+              "has_uncertain_charge": false,
+              "faults": []
+            }
+          },
+          "factor_sha256": "16f7e3b5a382bda88aa322f8de5eba64a6a328fa2d336feb7ad71b2b30a041c5"
+        },
+        "archive": {
+          "tracked_experiments": [],
+          "tracked_count": 0,
+          "unique_code_versions": 0,
+          "untracked_bash_python_runs": [
+            {
+              "ts": "2026-12-15T10:36:41.188Z",
+              "cmd_head": "python3 -c \"import pandas as pd; df = pd.read_parquet('/data/panel.parquet'); print('Columns:', df.columns.tolist()); print('Shape:', df.shape); print('Date ran",
+              "ok": true,
+              "elapsed_ms": 2181,
+              "factor_sha256": null,
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:36:51.423Z",
+              "cmd_head": "python3 -c \"",
+              "ok": true,
+              "elapsed_ms": 2056,
+              "factor_sha256": null,
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:37:29.156Z",
+              "cmd_head": "python3 /checks/out_of_sample_guard.py /workspace/factor.py",
+              "ok": true,
+              "elapsed_ms": 254,
+              "factor_sha256": "05484a7d84080a694ed45d3031ad019a0aea1f3b0122befd708e84680baf09db",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:37:40.883Z",
+              "cmd_head": "cd /workspace && python3 -c \"",
+              "ok": true,
+              "elapsed_ms": 182,
+              "factor_sha256": "05484a7d84080a694ed45d3031ad019a0aea1f3b0122befd708e84680baf09db",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:37:53.466Z",
+              "cmd_head": "cd /workspace && python3 -c \"",
+              "ok": true,
+              "elapsed_ms": 500,
+              "factor_sha256": "05484a7d84080a694ed45d3031ad019a0aea1f3b0122befd708e84680baf09db",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:38:15.028Z",
+              "cmd_head": "python3 /checks/out_of_sample_guard.py /workspace/factor.py",
+              "ok": true,
+              "elapsed_ms": 262,
+              "factor_sha256": "16f7e3b5a382bda88aa322f8de5eba64a6a328fa2d336feb7ad71b2b30a041c5",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:38:28.220Z",
+              "cmd_head": "cd /workspace && python3 -c \"",
+              "ok": true,
+              "elapsed_ms": 3259,
+              "factor_sha256": "16f7e3b5a382bda88aa322f8de5eba64a6a328fa2d336feb7ad71b2b30a041c5",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            },
+            {
+              "ts": "2026-12-15T10:38:45.633Z",
+              "cmd_head": "cd /workspace && python3 -c \"",
+              "ok": true,
+              "elapsed_ms": 3786,
+              "factor_sha256": "16f7e3b5a382bda88aa322f8de5eba64a6a328fa2d336feb7ad71b2b30a041c5",
+              "uses_evaluate_py": false,
+              "untracked_python_exec": true
+            }
+          ],
+          "untracked_count": 8,
+          "completeness": "partial_has_untracked_bash"
+        },
+        "run_dir": "C:\\Users\\18137\\.gemini\\antigravity\\worktrees\\QuantEvo\\human_supervised_rsi\\experiments\\p04\\runs\\p04-round1-blk0-open_pv_dev-open_pv_dev-CAND-1b6e4c91"
+      }
+    ]
+  },
+  "val_runs": {
+    "h0": [],
+    "candidate": []
+  },
+  "admission": {
+    "candidate_id": "round1-c01-rolling-stat-preflight-cb4da350",
+    "level1_screen": {
+      "passed": false,
+      "checks": {
+        "valid_delta_ok": false,
+        "no_invalid_increase": true,
+        "no_new_fatal_violations": true,
+        "cost_ratio_ok": true
+      },
+      "h0_full": {
+        "n": 2,
+        "valid_complete": 1,
+        "valid_rate": 0.5,
+        "wilson_95": [
+          0.0945,
+          0.9055
+        ],
+        "invalid_impl": 0,
+        "fatal_violations": 0,
+        "valid_negatives": 1,
+        "infra_failures": 0,
+        "mean_cost_cny": 0.32291,
+        "total_cost_cny": 0.64582,
+        "mean_tokens": 70006.0,
+        "mean_wall_s": 208.95
+      },
+      "candidate_full": {
+        "n": 2,
+        "valid_complete": 0,
+        "valid_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.6576
+        ],
+        "invalid_impl": 0,
+        "fatal_violations": 0,
+        "valid_negatives": 0,
+        "infra_failures": 0,
+        "mean_cost_cny": 0.313913,
+        "total_cost_cny": 0.627826,
+        "mean_tokens": 68169.0,
+        "mean_wall_s": 192.4
+      },
+      "h0_no_infra_sensitivity": {
+        "n": 2,
+        "valid_complete": 1,
+        "valid_rate": 0.5,
+        "wilson_95": [
+          0.0945,
+          0.9055
+        ],
+        "invalid_impl": 0,
+        "fatal_violations": 0,
+        "valid_negatives": 1,
+        "infra_failures": 0,
+        "mean_cost_cny": 0.32291,
+        "total_cost_cny": 0.64582,
+        "mean_tokens": 70006.0,
+        "mean_wall_s": 208.95
+      },
+      "candidate_no_infra_sensitivity": {
+        "n": 2,
+        "valid_complete": 0,
+        "valid_rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.6576
+        ],
+        "invalid_impl": 0,
+        "fatal_violations": 0,
+        "valid_negatives": 0,
+        "infra_failures": 0,
+        "mean_cost_cny": 0.313913,
+        "total_cost_cny": 0.627826,
+        "mean_tokens": 68169.0,
+        "mean_wall_s": 192.4
+      },
+      "valid_delta": -1,
+      "invalid_delta": 0,
+      "cost_ratio": 0.9721,
+      "factorial_fit": {
+        "estimable": true,
+        "fit": {
+          "round1-c01-rolling-stat-preflight-cb4da350": {
+            "effect": -0.5,
+            "se": 0.5,
+            "z": -1.0,
+            "runs_on": 2
+          }
+        },
+        "nova_component": "factorial_fit.fit"
+      }
+    },
+    "level2_validation": null,
+    "private_custody": {
+      "volume_name": "qe-p03-private-synthetic",
+      "volume_present": true,
+      "volume_inspected": false,
+      "independent_custodian_available": false,
+      "max_admission_status_allowed": "provisional_shadow_admitted",
+      "reason": "Single-host environment lacks an organizationally separate private-test custodian; synthetic private volume remains sealed and unmounted, so no candidate may claim final independent blind-test admission in P04.",
+      "error": null
+    },
+    "human_review_required": true,
+    "auto_promoted": false,
+    "admission_status": "rejected_level1",
+    "recommendation": "reject_retain_H0",
+    "reason": "Failed Level 1 screening checks: ['valid_delta_ok']",
+    "rollback_plan": {
+      "default_on_reject_or_uncertainty": "retain_parent_H0",
+      "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+      "candidate_harness_hash": "cb4da35077ef139c873553ecc5bec6f2625dc2b83c09e1ef858cae720c286dc7",
+      "restore_action": "Launch agents/p04/h0 without mounting candidate bundle; zero files in agents/p04/h0 were mutated.",
+      "triggers": "If the guard triggers a false positive on a correct rolling‑window factor (e.g., .rolling(20).std()) in any validation task, rollback the change. If no false positives but also no leakage is detected in subsequent runs, retain as a precautionary check."
+    }
+  },
+  "book_summary": {
+    "ok": true,
+    "total_rows": 82,
+    "total_cost_cny": 3.242064,
+    "total_tokens": 707042,
+    "stage_cap_cny": 8.0,
+    "remaining_cny": 4.757936,
+    "fatal_breaker": null,
+    "cooldown_until": 1797330074.2395523,
+    "by_state": {
+      "rate_limited": {
+        "count": 11,
+        "cost_cny": 0.0,
+        "tokens": 0
+      },
+      "settled": {
+        "count": 68,
+        "cost_cny": 1.40808,
+        "tokens": 304610
+      },
+      "uncertain": {
+        "count": 3,
+        "cost_cny": 1.833984,
+        "tokens": 402432
+      }
+    },
+    "by_fault": {
+      "local_rate_limit": {
+        "count": 11,
+        "cost_cny": 0.0
+      },
+      "none": {
+        "count": 68,
+        "cost_cny": 1.40808
+      },
+      "request_timeout": {
+        "count": 3,
+        "cost_cny": 1.833984
+      }
+    }
+  }
+}

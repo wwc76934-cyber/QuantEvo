@@ -1,0 +1,71 @@
+import os
+import numpy as np
+import pandas as pd
+
+
+def _xrank(df):
+    """Cross-sectional percentile rank per date -> [0,1]."""
+    return df.rank(axis=1, pct=True)
+
+
+def _ret(close, n):
+    return close / close.shift(n) - 1.0
+
+
+def compute(data):
+    """Composite factor, direction +1 (higher predicts higher 5d fwd returns).
+
+    Hypothesis switch via env var HYP:
+      h1: value + quality + low-vol composite (disciplined, low turnover)
+      h2: quality-only (PIT roe/np_yoy/cfo_per_share)
+      h3: liquidity-adjusted momentum (12-1 momentum, turnover-scaled)
+      h4: value-only (pe_ttm/pb_mrq cheapness)
+    All signals smoothed 20d to keep turnover low; strictly causal (shifted data only).
+    """
+    hyp = os.environ.get("HYP", "h1")
+
+    close = data["hfq_close"]
+    turn = data["turn"]
+    pe = data["pe_ttm"]
+    pb = data["pb_mrq"]
+    roe = data["roe"]
+    npyoy = data["np_yoy"]
+    cfo = data["cfo_per_share"]
+
+    # strictly causal: only past info. signals are computed from t and earlier,
+    # evaluated against open(t+1)->open(t+6) returns by the harness.
+    def smooth(x, n=20):
+        return x.rolling(n, min_periods=n).mean()
+
+    if hyp == "h1":
+        # value: cheap = high score (pe/pb inverted)
+        val = (_xrank(-pe) + _xrank(-pb)) / 2.0
+        # quality: profitable, growing, cash-generative (PIT, 2014+ coverage)
+        q_parts = [_xrank(roe), _xrank(npyoy), _xrank(cfo)]
+        # quality neutral (0.5) before PIT fundamentals exist (pre-2014)
+        qual = sum(q.fillna(0.5) for q in q_parts) / 3.0
+        # low volatility: 60d daily return std, inverted
+        ret1 = close.pct_change(fill_method=None)
+        vol = ret1.rolling(60, min_periods=40).std()
+        lowvol = -_xrank(vol)
+        f = 0.4 * val + 0.3 * qual + 0.3 * lowvol
+    elif hyp == "h2":
+        # quality-only
+        q_parts = [_xrank(roe), _xrank(npyoy), _xrank(cfo)]
+        qual = sum(q.fillna(0.5) for q in q_parts) / 3.0
+        f = qual.where(q_parts[0].notna() | q_parts[1].notna() | q_parts[2].notna())
+    elif hyp == "h3":
+        # liquidity-adjusted momentum: 12-1 month skip momentum, scaled down
+        # by turnover rank (quiet winners score higher)
+        mom = _ret(close, 230) - _ret(close, 20)
+        trank = _xrank(turn.rolling(60, min_periods=40).mean())
+        f = _xrank(mom) * (1.5 - trank)
+    else:  # h4 value-only
+        f = (_xrank(-pe) + _xrank(-pb)) / 2.0
+
+    # low-turnover discipline: 20d smooth of the cross-sectional signal
+    f = smooth(f, 20)
+    # mask to CSI500 membership
+    mask = data["in_csi500"] > 0
+    f = f.where(mask)
+    return f

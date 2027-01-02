@@ -1,0 +1,33 @@
+import numpy as np
+import pandas as pd
+
+
+def _corr20(d):
+    vol = d["volume"].astype(float)
+    close = d["hfq_close"].astype(float)
+    lv = np.log(vol.where(vol > 0))
+    lc = np.log(close.where(close > 0))
+    dv = lv.diff()
+    dc = lc.diff()
+    # trailing 20 paired differences ending at t: rows t-19..t
+    x = dv.rolling(20, min_periods=20).mean()
+    y = dc.rolling(20, min_periods=20).mean()
+    x2 = (dv * dv).rolling(20, min_periods=20).mean()
+    y2 = (dc * dc).rolling(20, min_periods=20).mean()
+    xy = (dv * dc).rolling(20, min_periods=20).mean()
+    cov = xy - x * y
+    vx = x2 - x * x
+    vy = y2 - y * y
+    den = np.sqrt(vx * vy)
+    r = cov / den.where(den > 0)
+    return r
+
+
+def compute(d):
+    r = _corr20(d)
+    active = (d["in_csi500"] == 1) & (d["tradable"] == 1)
+    sig = r.where(active)
+    valid = sig.notna()
+    cnt = valid.sum(axis=1)
+    sig = sig.where(cnt >= 40)
+    return sig.astype("float64")

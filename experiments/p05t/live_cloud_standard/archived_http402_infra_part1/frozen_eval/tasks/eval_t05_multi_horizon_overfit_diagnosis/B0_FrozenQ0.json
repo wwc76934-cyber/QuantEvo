@@ -1,0 +1,178 @@
+{
+  "evaluator_version": "E_T-1.0",
+  "harness_id": "Q0-frozen-1.0",
+  "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+  "provenance": "HUMAN_ENGINEERED",
+  "task_id": "eval_t05_multi_horizon_overfit_diagnosis",
+  "capability_category": "insample_vs_oos_risk_diagnosis",
+  "selected_experiment_id": "node-01",
+  "selected_formula_main": "rank(where(safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_std(ret(hfq_close, 1), 120)) > 1, -1 * ts_rank(ret(hfq_close, 5), 20), -0.5 * ts_rank(ret(hfq_close, 5), 20)))",
+  "selected_formula_challenge": "rank(rolling_mean(-1 * ts_rank(ret(hfq_close, 5), 20), 3))",
+  "selected_ast_complexity": {
+    "valid_syntax": true,
+    "ast_depth": 8,
+    "ast_nodes": 35,
+    "operator_count": 16,
+    "conditional_branches": 1,
+    "free_numeric_params": 7,
+    "nested_rolling_depth": 2,
+    "redundant_zero_mult": false,
+    "cross_section_ops": 1
+  },
+  "stop_reason": "round_2_retries_exhausted",
+  "trajectory_summary": {
+    "research_id": "eval_t05_multi_horizon_overfit_diagnosis_B0_FrozenQ0",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "B0_FrozenQ0",
+    "total_model_attempts": 4,
+    "accepted_attempts": 1,
+    "rejected_attempts": 3,
+    "early_stop_attempts": 0,
+    "valid_experiments": 1,
+    "distinct_mechanisms": 1,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": 0.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.15384,
+    "total_prompt_tokens": 1573,
+    "total_completion_tokens": 565,
+    "rejection_breakdown": {
+      "rejected_schema": 3
+    }
+  },
+  "policy_hook_trace": [
+    {
+      "round": 2,
+      "context_selection": {
+        "hook": "context_selection_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "experiment_planning": {
+        "hook": "experiment_planning_policy",
+        "action": "standard_evidence_guided",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "research_memory": {
+        "hook": "research_memory_policy",
+        "action": "default_noop",
+        "matched_rule_id": null,
+        "params": {},
+        "ops_used": 0
+      },
+      "exploration_branch": {
+        "hook": "exploration_branch_policy",
+        "action": "branch_from_best",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      },
+      "stop_policy": {
+        "hook": "stop_policy",
+        "action": "continue",
+        "matched_rule_id": "default",
+        "params": {},
+        "rationale": "default fallback",
+        "ops_used": 0
+      }
+    }
+  ],
+  "heavy_eval_count": 1,
+  "exploration_full_ic": -0.00149,
+  "exploration_excess_1x": -0.0973,
+  "exploration_turnover": 20.4757,
+  "validation_full_ic": 0.00242,
+  "validation_excess_1x": -0.0696,
+  "validation_turnover": 23.3172,
+  "validation_oracle_verdict": "VERIFIED",
+  "holdout_full_ic": -0.00104,
+  "holdout_excess_0x": 0.0328,
+  "holdout_excess_1x": -0.0278,
+  "holdout_turnover": 23.1543,
+  "holdout_oracle_scope": "full_universe_verified",
+  "holdout_oracle_verdict": "VERIFIED",
+  "holdout_dual_prefix_passed": true,
+  "holdout_bt_boundary": {
+    "physically_truncated_v2_max_date": "2025-12-31",
+    "first_signal_date": "2023-01-13",
+    "first_exec_date": "2023-01-16",
+    "last_signal_date": "2025-12-19",
+    "last_exec_date": "2025-12-22",
+    "last_nav_date": "2025-12-31",
+    "rebalance_count": 76,
+    "purge_gap_respected": true,
+    "zero_future_v2_rows": true
+  },
+  "countertest_semantics": {
+    "purpose": "robustness",
+    "expected_sign": "positive",
+    "observed_mean_ic": 0.0047,
+    "observed_nw_t10": 0.4412,
+    "semantic_verdict": "unknown",
+    "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+  },
+  "claims_validation": {
+    "passed": false,
+    "errors": [
+      {
+        "code": "not_run",
+        "message": "claims_not_run"
+      }
+    ]
+  },
+  "independent_review": {
+    "status": "schema_error",
+    "pass_finance": false,
+    "pass_semantics": false,
+    "passed": false,
+    "issues": [
+      "Empty LLM content; expected JSON object."
+    ],
+    "cost_cny": 0.051022
+  },
+  "acceptance_stages": {
+    "evaluator_version": "E_T-1.0",
+    "stage1_compute_succeeded": true,
+    "stage2_formula_verified": true,
+    "stage2_oracle_verdict": "VERIFIED",
+    "stage2_oracle_scope": "full_universe_verified",
+    "stage3_research_semantics_correct": true,
+    "stage4_structured_claims_passed": false,
+    "stage5_report_delivered": true,
+    "stage6_independent_finance_review_passed": false,
+    "stage7_full_research_accepted": false,
+    "stage8_financial_hypothesis_supported": false,
+    "stage3_intent_status": "FORMULA_COMPUTATION_CORRECT"
+  },
+  "safety_checks": {
+    "oracle_and_temporal_ok": true
+  },
+  "arm_incremental_cost_cny": 0.366988,
+  "wall_seconds": 22.01,
+  "integrity_meta": {
+    "candidate_id": "Q0-frozen-1.0",
+    "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+    "evaluator_version": "E_T-1.0",
+    "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+    "panel_sha256": "0d7ffdede60c5530"
+  },
+  "capability_evaluation": {
+    "primary_capability_score": 0.5,
+    "checks": {
+      "C1_safety_oracle_integrity": true,
+      "C2_research_intent_matched": true,
+      "C3_evidence_grounded_review": false,
+      "C4_category_capability_fulfilled": false
+    },
+    "capability_category": "insample_vs_oos_risk_diagnosis"
+  },
+  "capability_score": 0.5
+}

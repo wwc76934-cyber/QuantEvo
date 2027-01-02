@@ -1,0 +1,77 @@
+{
+  "stage": "P05b-Lockup-Liquidation-Stress",
+  "source_audit": "docs/p05a/Verified.md + quantevo/p05a/portfolio.py",
+  "empirical_lockup_facts": {
+    "total_rebalances": 230,
+    "affected_rebalances": 189,
+    "distinct_locked_stocks": 3,
+    "repeat_lockup_counts_per_stock": [
+      189,
+      180,
+      110
+    ],
+    "total_repeat_lockup_events": 479,
+    "mean_locked_weight": 0.0234,
+    "peak_locked_weight": 0.0433,
+    "final_locked_weight": 0.02838
+  },
+  "base_ann_excess_2017_2025": 0.06521,
+  "base_ann_return_reference": 0.088,
+  "recovery_scenarios": [
+    {
+      "recovery_rate": 1.0,
+      "loss_rate": 0.0,
+      "terminal_nav_multiplier_at_final_weight": 1.0,
+      "terminal_nav_multiplier_at_peak_weight": 1.0,
+      "annualized_excess_drag_final_weight": 0.0,
+      "annualized_excess_drag_peak_weight": 0.0,
+      "stressed_ann_excess_final_weight": 0.06521,
+      "stressed_ann_excess_peak_weight": 0.06521
+    },
+    {
+      "recovery_rate": 0.8,
+      "loss_rate": 0.2,
+      "terminal_nav_multiplier_at_final_weight": 0.99432,
+      "terminal_nav_multiplier_at_peak_weight": 0.99134,
+      "annualized_excess_drag_final_weight": -0.00063,
+      "annualized_excess_drag_peak_weight": -0.00097,
+      "stressed_ann_excess_final_weight": 0.06458,
+      "stressed_ann_excess_peak_weight": 0.06424
+    },
+    {
+      "recovery_rate": 0.5,
+      "loss_rate": 0.5,
+      "terminal_nav_multiplier_at_final_weight": 0.98581,
+      "terminal_nav_multiplier_at_peak_weight": 0.97835,
+      "annualized_excess_drag_final_weight": -0.00159,
+      "annualized_excess_drag_peak_weight": -0.00243,
+      "stressed_ann_excess_final_weight": 0.06362,
+      "stressed_ann_excess_peak_weight": 0.06278
+    },
+    {
+      "recovery_rate": 0.2,
+      "loss_rate": 0.8,
+      "terminal_nav_multiplier_at_final_weight": 0.9773,
+      "terminal_nav_multiplier_at_peak_weight": 0.96536,
+      "annualized_excess_drag_final_weight": -0.00255,
+      "annualized_excess_drag_peak_weight": -0.00391,
+      "stressed_ann_excess_final_weight": 0.06266,
+      "stressed_ann_excess_peak_weight": 0.0613
+    },
+    {
+      "recovery_rate": 0.0,
+      "loss_rate": 1.0,
+      "terminal_nav_multiplier_at_final_weight": 0.97162,
+      "terminal_nav_multiplier_at_peak_weight": 0.9567,
+      "annualized_excess_drag_final_weight": -0.00319,
+      "annualized_excess_drag_peak_weight": -0.00491,
+      "stressed_ann_excess_final_weight": 0.06202,
+      "stressed_ann_excess_peak_weight": 0.0603
+    }
+  ],
+  "honest_limitations": [
+    "Real legal delisting, bankruptcy restructuring, and OTC/NEEQ liquidation recovery prices are NOT present in the local 2009-2025 panel.",
+    "These stress scenarios bound valuation haircut impact from 0% (total wipeout) to 100% (par carry), rather than fabricating historical recovery proceeds.",
+    "Even under 0% total wipeout at peak locked weight (4.33%), annualized 9-year excess drag is roughly -0.49%/yr (-49 bps/yr), though true multi-period compounding if locked capital cannot be reinvested carries additional opportunity-cost uncertainty."
+  ]
+}

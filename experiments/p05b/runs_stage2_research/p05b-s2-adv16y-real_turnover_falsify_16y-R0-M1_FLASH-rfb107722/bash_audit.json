@@ -1,0 +1,119 @@
+[
+  {
+    "ts": "2026-12-16T18:39:07.002Z",
+    "cmd_head": "ls -la /workspace /data /tools 2>/dev/null; echo \"---\"; cat /data/schema.json 2>/dev/null | head -100",
+    "ok": true,
+    "elapsed_ms": 37,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:39:07.271Z",
+    "cmd_head": "python3 /tools/kb_query.py \"reversal turnover liquidity\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 306,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:39:29.369Z",
+    "cmd_head": "cat /evaluate.py 2>/dev/null | head -50; echo \"===\"; cat /tools/backtest.py",
+    "ok": true,
+    "elapsed_ms": 18,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:41:21.263Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H1: smoothed reversal+lowvol+lowturn blend keeps positive RankIC at materially lower turnover than the falsified 17x liquidity-instability factor",
+    "ok": true,
+    "elapsed_ms": 65803,
+    "factor_sha256": "37cd4d02f1226bd3b01e3cf9c17734528d644352ac867a85b562d6cd91d73ed8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:43:12.595Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3: dropping the fast reversal leg (persistent lowvol+lowturn only, 5d smooth) cuts implied turnover below ~6x while retaining positive RankIC\" -",
+    "ok": true,
+    "elapsed_ms": 64994,
+    "factor_sha256": "3fcd625a844e3aa6572c6c0604a5fcf4ab0f44747888bdcf8d20b1f9b54122a1",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:43:39.631Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V2 lowvol+lowturn 5d smooth\" 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 14711,
+    "factor_sha256": "3fcd625a844e3aa6572c6c0604a5fcf4ab0f44747888bdcf8d20b1f9b54122a1",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:45:26.556Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3b: longer windows (vol20/turn120) plus persistent long-term-reversal leg cuts turnover below ~6x while keeping RankIC >= 0.03 across all sub-pe",
+    "ok": true,
+    "elapsed_ms": 64354,
+    "factor_sha256": "3e55c45eb6d97eb3cc584cc71d2dd191b8dc0ea0823a624f1c65ab1db1e7498b",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:47:11.729Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3c: vol10+turn60+liquidity-stability(60d amount variability) with 10d smoothing keeps IC near 0.045 while cutting turnover below ~7x; stability ",
+    "ok": true,
+    "elapsed_ms": 66443,
+    "factor_sha256": "d5b5913c2efecee29ee383aa01a053e0cd8eb4d0feb1fa3541e7d5144cb53118",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:47:34.591Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V4 lowvol+lowturn+amt-stab 10d smooth\" 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 14707,
+    "factor_sha256": "d5b5913c2efecee29ee383aa01a053e0cd8eb4d0feb1fa3541e7d5144cb53118",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:49:10.119Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"H3d: same persistent legs as V2 but 10d composite smoothing cuts implied turnover to ~6x while keeping RankIC >= 0.04 across sub-periods\" --direc",
+    "ok": true,
+    "elapsed_ms": 63078,
+    "factor_sha256": "09a06c38fbc2e0630f3ed7861305544432aa662624c0fbf3f4b93ae52c4c4dc4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:49:30.911Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V5 lowvol+lowturn 10d smooth\" 2>&1 | tail -3",
+    "ok": true,
+    "elapsed_ms": 14819,
+    "factor_sha256": "09a06c38fbc2e0630f3ed7861305544432aa662624c0fbf3f4b93ae52c4c4dc4",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:51:21.029Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"FINAL V5: turnover-aware lowvol+lowturn blend (10d smooth) — best net-of-fee rescue of the short-horizon reversal/liquidity family; falsification",
+    "ok": true,
+    "elapsed_ms": 63324,
+    "factor_sha256": "670ef161780b767c664be23d0dc6e5c80fd5c779d5c36ed28a77c01bb8c134f5",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:52:08.712Z",
+    "cmd_head": "cd /workspace && python3 -c \"import json; c=json.load(open('claims.json')); print(c)\" && ls -la && echo \"--- archive ---\" && wc -l .qe_archive/experiments.jsonl .qe_archive/backtes",
+    "ok": true,
+    "elapsed_ms": 236,
+    "factor_sha256": "670ef161780b767c664be23d0dc6e5c80fd5c779d5c36ed28a77c01bb8c134f5",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

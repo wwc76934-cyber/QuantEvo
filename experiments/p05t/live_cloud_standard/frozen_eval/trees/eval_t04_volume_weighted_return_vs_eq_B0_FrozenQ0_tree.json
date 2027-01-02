@@ -1,0 +1,1105 @@
+{
+  "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+  "goal": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+  "mode": "B0_FrozenQ0",
+  "created_utc": "2026-12-24T08:56:16Z",
+  "selected_experiment_id": "node-04",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+      "hypothesis": "中期内成交金额加权的平均日收盘收益率与同期等权平均日收盘收益率之差，刻画资金集中成交日是否系统性落在上涨日或下跌日；若该差值在控制等权累计收益率后仍具增量预测力，则说明成交集中度携带独立于市场整体收益的信息，反之则被等权收益率完全解释。",
+      "method": "在动态中证500成分股面板上，以20日滚动窗口计算每日成交金额权重与日收盘收益率的加权平均，减去同期等权平均日收益率，得到资金集中度收益差；同时以同期等权累计收益率作为严格竞争解释变量。主公式取资金集中度收益差，反证公式取等权累计收益率，二者均做横截面排名后比较未来5日收益的预测能力，并评估0x/1x成本下的净IC。",
+      "formula_main": "rank(rolling_sum(safe_div(amount, rolling_sum(amount, 20)) * ret(hfq_close, 1), 20) - rolling_mean(ret(hfq_close, 1), 20))",
+      "formula_challenge": "rank(rolling_sum(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": -0.05104,
+        "nw_t10": -11.4304,
+        "partial_ic": -0.04692,
+        "partial_t": -14.38,
+        "full_ic": -0.0304,
+        "full_ctrl_t10": -10.551,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04257,
+            "nw_t10": -7.324,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.0595,
+            "nw_t10": -8.921,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.06476,
+        "causal_low_vol_ic": -0.04393,
+        "daily_rank_autocorr": 0.9338,
+        "implied_turnover": 13.03,
+        "corr_ret5": 0.1827,
+        "corr_vol10": 0.3944,
+        "corr_low_turn60": -0.1593,
+        "corr_mom_230_20": -0.0534,
+        "corr_log_float_mv": 0.0368,
+        "corr_rolling_beta60": 0.1065
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9903,
+        "mean_ic": -0.05159,
+        "nw_t10": -7.9111,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04508,
+            "nw_t10": -5.106,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05809,
+            "nw_t10": -6.088,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.0928,
+        "causal_low_vol_ic": -0.03022,
+        "daily_rank_autocorr": 0.9291,
+        "implied_turnover": 14.32,
+        "corr_ret5": 0.418,
+        "corr_vol10": 0.246,
+        "corr_low_turn60": -0.0239,
+        "corr_mom_230_20": -0.0183,
+        "corr_log_float_mv": 0.1279,
+        "corr_rolling_beta60": -0.0268
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.1446,
+        "excess_1x": -0.1764,
+        "excess_2x": -0.2069,
+        "ann_return": -0.1732,
+        "ir": -2.2438,
+        "sharpe": -0.5615,
+        "max_drawdown": null,
+        "turnover": 12.8213,
+        "beta": 1.036,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "5f7b59f3007b5f1b",
+      "skeleton_sig": "c78c06c118bce2a2",
+      "created_utc": "2026-12-24T08:56:16Z"
+    },
+    {
+      "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+      "hypothesis": "中期(60 日)成交金额加权平均日收益减去等权平均日收益，刻画资金集中成交日是否系统性落在上涨日；若该差值在剔除等权累计收益与波动风格后仍对横截面未来 5 日收益有正向增量，则说明成交集中度携带独立信息；反之则被等权收益与波动风格吸收。",
+      "method": "在动态中证500成分股上，用 60 日滚动成交金额权重计算加权日均收益与等权日均收益之差，减去 60 日等权累计收益作为反证项，再对 10 日收益波动率做横截面中性化并 20 日平滑，最后横截面 rank；以等权累计收益为反证、0x/1x 成本评估。",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 60), 1), 20))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 60), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 20 日滚动成交金额权重收益差再横截面 rank；本轮将成交金额权重改为 60 日滚动、用 60 日窗口的等权累计收益差做显式反证项，并加入 20 日滚动均值平滑与波动风格正交化(以 corr_vol10 代理的 10 日收益波动率做横截面中性化)，同时把成交金额权重改为相对 60 日均额的偏离以降低换手。",
+      "action_kind": "incremental_orthogonalize_and_smooth",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9812,
+        "mean_ic": 0.02487,
+        "nw_t10": 3.5538,
+        "partial_ic": 0.01967,
+        "partial_t": 4.073,
+        "full_ic": 0.00835,
+        "full_ctrl_t10": 1.614,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02407,
+            "nw_t10": 2.473,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02566,
+            "nw_t10": 2.562,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0487,
+        "causal_low_vol_ic": 0.01251,
+        "daily_rank_autocorr": 0.9984,
+        "implied_turnover": 2.69,
+        "corr_ret5": -0.0079,
+        "corr_vol10": -0.2071,
+        "corr_low_turn60": 0.1787,
+        "corr_mom_230_20": -0.3859,
+        "corr_log_float_mv": -0.2369,
+        "corr_rolling_beta60": 0.0623
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9812,
+        "mean_ic": -0.02568,
+        "nw_t10": -3.6848,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02487,
+            "nw_t10": -2.565,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.02649,
+            "nw_t10": -2.655,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.04922,
+        "causal_low_vol_ic": -0.01348,
+        "daily_rank_autocorr": 0.9984,
+        "implied_turnover": 2.7,
+        "corr_ret5": 0.0071,
+        "corr_vol10": 0.2121,
+        "corr_low_turn60": -0.1855,
+        "corr_mom_230_20": 0.3834,
+        "corr_log_float_mv": 0.2352,
+        "corr_rolling_beta60": -0.0557
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0532,
+        "excess_1x": 0.0285,
+        "excess_2x": 0.0044,
+        "ann_return": 0.0325,
+        "ir": 0.4104,
+        "sharpe": 0.1021,
+        "max_drawdown": null,
+        "turnover": 7.8448,
+        "beta": 1.0648,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 mean_ic=-0.05104、全控制残差 IC=-0.03040(t=-10.55)，但毛超额为负(-14.46%)、换手 12.8x、与 corr_vol10 风格相关 +0.394，且低/高波状态 IC 不对称(-0.0439/-0.0648)；说明原始成交金额加权收益差被波动风格与高换手主导，需先做增量正交化与时间平滑再检验方向。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 mean_ic=-0.05104、全控制残差 IC=-0.03040(t=-10.55)，但毛超额为负(-14.46%)、换手 12.8x、与 corr_vol10 风格相关 +0.394，且低/高波状态 IC 不对称(-0.0439/-0.0648)；说明原始成交金额加权收益差被波动风格与高换手主导，需先做增量正交化与时间平滑再检验方向。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "7ea40b30b8f79597",
+      "skeleton_sig": "8be910228ed3ada8",
+      "created_utc": "2026-12-24T08:56:53Z"
+    },
+    {
+      "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+      "hypothesis": "成交金额加权平均日收益与等权平均日收益之差，在剔除等权累计收益与短期动量后，其增量信息主要在高波动状态有效；对低波动状态收缩可降低风格重叠并提升全控制残差 IC。",
+      "method": "构造 60 日成交金额加权收益差，减去 60 日等权累计收益与 20 日动量，按 20 日波动状态做条件收缩，10 日平滑后横截面排名；以等权累计收益为反证，评估 0x/1x 成本。",
+      "formula_main": "rank(rolling_mean(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), 1, 0.5) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 10))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 60), 1))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "在 node-02 的 60 日成交金额加权收益差基础上，加入波动状态条件化（低波时收缩、高波时保留）与更短 10 日平滑，并显式剔除 20 日动量以降低 corr_mom_230_20 重叠。",
+      "action_kind": "vol_regime_conditioned_orthogonal_smoothing",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9838,
+        "mean_ic": 0.03653,
+        "nw_t10": 5.7776,
+        "partial_ic": 0.0322,
+        "partial_t": 7.17,
+        "full_ic": 0.0217,
+        "full_ctrl_t10": 4.871,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02525,
+            "nw_t10": 3.068,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04779,
+            "nw_t10": 5.051,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.07671,
+        "causal_low_vol_ic": 0.01569,
+        "daily_rank_autocorr": 0.9898,
+        "implied_turnover": 12.11,
+        "corr_ret5": -0.1065,
+        "corr_vol10": -0.2201,
+        "corr_low_turn60": 0.0291,
+        "corr_mom_230_20": -0.0402,
+        "corr_log_float_mv": -0.1383,
+        "corr_rolling_beta60": 0.051
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9838,
+        "mean_ic": -0.04427,
+        "nw_t10": -6.0663,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04186,
+            "nw_t10": -4.229,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04669,
+            "nw_t10": -4.367,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.08102,
+        "causal_low_vol_ic": -0.02522,
+        "daily_rank_autocorr": 0.9734,
+        "implied_turnover": 5.65,
+        "corr_ret5": 0.2265,
+        "corr_vol10": 0.2472,
+        "corr_low_turn60": -0.1412,
+        "corr_mom_230_20": 0.2814,
+        "corr_log_float_mv": 0.2235,
+        "corr_rolling_beta60": -0.0745
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0617,
+        "excess_1x": 0.0165,
+        "excess_2x": -0.0265,
+        "ann_return": 0.0204,
+        "ir": 0.253,
+        "sharpe": 0.0676,
+        "max_drawdown": null,
+        "turnover": 14.3461,
+        "beta": 1.0144,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-02 全控制残差 IC=0.00835 (t=1.61) 未过门，且低波/高波状态 IC=0.0125/0.0487 存在强波动状态不对称；node-01 亦显示 corr_vol10 风格重叠与状态不对称。",
+      "next_action": "",
+      "evidence_trigger": "node-02 全控制残差 IC=0.00835 (t=1.61) 未过门，且低波/高波状态 IC=0.0125/0.0487 存在强波动状态不对称；node-01 亦显示 corr_vol10 风格重叠与状态不对称。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "3aec5f779d9fdc79",
+      "skeleton_sig": "7ca46c0f1ddef8fc",
+      "created_utc": "2026-12-24T08:57:37Z"
+    },
+    {
+      "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+      "hypothesis": "成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。",
+      "method": "在 node-03 基础上：(1) 金额加权收益与等权收益之差仍用 60 日窗口计算，并减去等权 20 日累计收益作为反证项；(2) 波动状态权重由硬阈值改为连续缩放 1 + 0.5 * (rolling_std(ret,1,20) / rolling_mean(rolling_std(ret,1,20),60) - 1)，避免状态切换引起的换手尖峰；(3) 平滑窗口由 10 日延长至 20 日；(4) 最外层 rank 前对横截面波动代理做线性残差化，削减 corr_vol10 暴露。",
+      "formula_main": "rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 node-03 的 10 日滚动平滑改为 20 日滚动平滑以压低换手；将波动状态权重由硬阈值 where(1,0.5) 改为连续缩放 1+0.5*(rolling_std/rolling_mean-1)，降低状态切换造成的换手尖峰；反证项由 rolling_mean(ret,20) 改为 rolling_mean(ret,20) 的等权 20 日累计收益形式以更贴近等权累计收益基准。",
+      "action_kind": "turnover_compressed_orthogonal_smoothing",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9812,
+        "mean_ic": 0.03435,
+        "nw_t10": 5.3153,
+        "partial_ic": 0.02777,
+        "partial_t": 6.145,
+        "full_ic": 0.02046,
+        "full_ctrl_t10": 4.4,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.02817,
+            "nw_t10": 3.185,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.04052,
+            "nw_t10": 4.326,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.07171,
+        "causal_low_vol_ic": 0.01498,
+        "daily_rank_autocorr": 0.9943,
+        "implied_turnover": 8.58,
+        "corr_ret5": -0.0426,
+        "corr_vol10": -0.2166,
+        "corr_low_turn60": 0.0564,
+        "corr_mom_230_20": -0.1289,
+        "corr_log_float_mv": -0.156,
+        "corr_rolling_beta60": 0.0521
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9812,
+        "mean_ic": -0.05133,
+        "nw_t10": -7.902,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04584,
+            "nw_t10": -5.189,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.05681,
+            "nw_t10": -5.996,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.09185,
+        "causal_low_vol_ic": -0.03032,
+        "daily_rank_autocorr": 0.9296,
+        "implied_turnover": 14.28,
+        "corr_ret5": 0.4187,
+        "corr_vol10": 0.2463,
+        "corr_low_turn60": -0.0248,
+        "corr_mom_230_20": -0.0213,
+        "corr_log_float_mv": 0.1274,
+        "corr_rolling_beta60": -0.0294
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.06,
+        "excess_1x": 0.0215,
+        "excess_2x": -0.0154,
+        "ann_return": 0.0254,
+        "ir": 0.3269,
+        "sharpe": 0.0826,
+        "max_drawdown": null,
+        "turnover": 12.3258,
+        "beta": 1.0332,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 全控制残差 IC=0.0217 (t=4.87) 为三节点最高，但换手 14.3x 使 1x 费后仅 +1.65%（毛 +6.17%），且 corr_vol10=-0.220 仍为最大风格暴露；node-02 换手 7.8x、1x 费后 +2.85% 但残差 IC 仅 0.0084。需在保留 node-03 残差增量的同时把换手压回 8x 以下并进一步剥离波动风格。",
+      "next_action": "",
+      "evidence_trigger": "node-03 全控制残差 IC=0.0217 (t=4.87) 为三节点最高，但换手 14.3x 使 1x 费后仅 +1.65%（毛 +6.17%），且 corr_vol10=-0.220 仍为最大风格暴露；node-02 换手 7.8x、1x 费后 +2.85% 但残差 IC 仅 0.0084。需在保留 node-03 残差增量的同时把换手压回 8x 以下并进一步剥离波动风格。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "8ab0185e3493e0bc",
+      "skeleton_sig": "580957cbe05a3723",
+      "created_utc": "2026-12-24T08:58:21Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.05104,
+        "nw_t10": -11.4304,
+        "full_ic": -0.0304,
+        "full_ctrl_t10": -10.551,
+        "excess_0x": -0.1446,
+        "excess_1x": -0.1764,
+        "turnover": 12.8213,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.02487,
+        "nw_t10": 3.5538,
+        "full_ic": 0.00835,
+        "full_ctrl_t10": 1.614,
+        "excess_0x": 0.0532,
+        "excess_1x": 0.0285,
+        "turnover": 7.8448,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.03653,
+        "nw_t10": 5.7776,
+        "full_ic": 0.0217,
+        "full_ctrl_t10": 4.871,
+        "excess_0x": 0.0617,
+        "excess_1x": 0.0165,
+        "turnover": 14.3461,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.03435,
+        "nw_t10": 5.3153,
+        "full_ic": 0.02046,
+        "full_ctrl_t10": 4.4,
+        "excess_0x": 0.06,
+        "excess_1x": 0.0215,
+        "turnover": 12.3258,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "中期内成交金额加权的平均日收盘收益率与同期等权平均日收盘收益率之差，刻画资金集中成交日是否系统性落在上涨日或下跌日；若该差值在控制等权累计收益率后仍具增量预测力，则说明成交集中度携带独立于市场整体收益的信息，反之则被等权收益率完全解释。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "中期(60 日)成交金额加权平均日收益减去等权平均日收益，刻画资金集中成交日是否系统性落在上涨日；若该差值在剔除等权累计收益与波动风格后仍对横截面未来 5 日收益有正向增量，则说明成交集中度携带独立信息；反之则被等权收益与波动风格吸收。",
+        "why_refuted": "node-01 主因子 mean_ic=-0.05104、全控制残差 IC=-0.03040(t=-10.55)，但毛超额为负(-14.46%)、换手 12.8x、与 corr_vol10 风格相关 +0.394，且低/高波状态 IC 不对称(-0.0439/-0.0648)；说明原始成交金额加权收益差被波动风格与高换手主导，需先做增量正交化与时间平滑再检验方向。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_T-1.0",
+    "sealed_utc": "2026-12-24T08:59:56Z",
+    "integrity_meta": {
+      "candidate_id": "Q0-frozen-1.0",
+      "harness_spec_sha256": "8f86ab768727c822e07d2bb9",
+      "protocol_sha256": "3e2c22b4a5fa44821fae6174",
+      "panel_sha256": "0d7ffdede60c5530",
+      "evaluator_version": "E_T-1.0",
+      "lock_hash": "e5f7c545ae5e8f46ce88fae6"
+    },
+    "lock": {
+      "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+      "selected_experiment_id": "node-04",
+      "question": "在动态中证500成分股中，中期内以成交金额加权的平均日收盘收益率减去同期等权平均日收盘收益率（衡量资金集中成交日是否集中在上涨日或下跌日），是否相对单纯等权累计收益率具有可检验的增量预测价值？请以等权收益率为反证并评估成本。",
+      "hypothesis": "成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。",
+      "main_expr": "rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20))",
+      "challenge_expr": "rank(rolling_mean(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_T-1.0 Oracle-verified validation selection.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T08:59:20Z",
+      "lock_sha256": "415dcc52e51b52b50ef7ab50"
+    },
+    "result": {
+      "evaluator_version": "E_T-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 138,
+      "lookback_challenge": 21,
+      "lookback": 138,
+      "fields": [
+        "amount",
+        "hfq_close"
+      ],
+      "oracle": {
+        "evaluator_version": "E_T-1.0",
+        "verdict": "VERIFIED",
+        "computation_verified": true,
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 866,
+        "verified_cols": 855,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true,
+        "intent_status": "RESEARCH_INTENT_MATCHED",
+        "intent_violations": [],
+        "intent_alternative_notes": []
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9851,
+        "mean_ic": 0.0215,
+        "nw_t10": 1.558,
+        "partial_ic": 0.0075,
+        "partial_t": 0.931,
+        "full_ic": 0.00129,
+        "full_ctrl_t10": 0.161,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00931,
+            "nw_t10": 0.567,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.04618,
+            "nw_t10": 1.885,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.05775,
+        "causal_low_vol_ic": 0.00962,
+        "daily_rank_autocorr": 0.9943,
+        "implied_turnover": 8.41,
+        "corr_ret5": -0.0617,
+        "corr_vol10": -0.1699,
+        "corr_low_turn60": 0.0295,
+        "corr_mom_230_20": -0.1485,
+        "corr_log_float_mv": -0.1959,
+        "corr_rolling_beta60": 0.0264
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9851,
+        "mean_ic": -0.02862,
+        "nw_t10": -2.1219,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01424,
+            "nw_t10": -0.851,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": -0.05772,
+            "nw_t10": -2.698,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": -0.0771,
+        "causal_low_vol_ic": -0.01272,
+        "daily_rank_autocorr": 0.9314,
+        "implied_turnover": 14.03,
+        "corr_ret5": 0.4282,
+        "corr_vol10": 0.2117,
+        "corr_low_turn60": -0.02,
+        "corr_mom_230_20": 0.0087,
+        "corr_log_float_mv": 0.1644,
+        "corr_rolling_beta60": 0.0012
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": -0.0424,
+        "excess_1x": -0.0748,
+        "excess_2x": -0.1061,
+        "ann_return": 0.0106,
+        "ir": -0.5733,
+        "sharpe": 0.0415,
+        "max_drawdown": null,
+        "turnover": 13.2011,
+        "beta": 1.054,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.02862,
+        "observed_nw_t10": -2.1219,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T08:59:56Z",
+      "receipt_fingerprint": "032d783f6d8c871b3b86"
+    }
+  },
+  "harness_id": "Q0-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"成交额加权收益减等权收益增量检验\", \"evidence_trigger\": \"无历史探索集证据（首轮初始节点），按任务要求建立主假设与严格竞争反证基线\", \"diff_from_parent\": \"首轮节点，无父节点\", \"hypothesis\": \"中期内成交金额加权的平均日收盘收益率与同期等权平均日收盘收益率之差，刻画资金集中成交日是否系统性落在上涨日或下跌日；若该差值在控制等权累计收益率后仍具增量预测力，则说明成交集中度携带独立于市场整体收益的信息，反之则被等权收益率完全解释。\", \"method\": \"在动态中证500成分股面板上，以20日滚动窗口计算每日成交金额权重与日收盘收益率的加权平均，减去同期等权平均日收益率，得到资金集中度收益差；同时以同期等权累计收益率作为严格竞争解释变量。主公式取资金集中度收益差，反证公式取等权累计收益率，二者均做横截面排名后比较未来5日收益的预测能力，并评估0x/1x成本下的净IC。\", \"formula_main\": \"rank(rolling_sum(safe_div(amount, rolling_sum(amount, 20)) * ret(hfq_close, 1), 20) - rolling_mean(ret(hfq_close, 1), 20))\", \"formula_challenge\": \"rank(rolling_sum(ret(hfq_close, 1), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主公式仅使用成交金额权重与日收益率两个基础字段，经20日滚动加权与等权基准相减，复杂度低且机制清晰；反证公式为等权累计收益率，用于检验增量信息是否被严格竞争解释吸收。\"}",
+      "formula_main": "rank(rolling_sum(safe_div(amount, rolling_sum(amount, 20)) * ret(hfq_close, 1), 20) - rolling_mean(ret(hfq_close, 1), 20))",
+      "formula_challenge": "rank(rolling_sum(ret(hfq_close, 1), 20))",
+      "hypothesis": "中期内成交金额加权的平均日收盘收益率与同期等权平均日收盘收益率之差，刻画资金集中成交日是否系统性落在上涨日或下跌日；若该差值在控制等权累计收益率后仍具增量预测力，则说明成交集中度携带独立于市场整体收益的信息，反之则被等权收益率完全解释。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 22,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 957,
+      "completion_tokens": 421,
+      "cost_cny": 0.005282,
+      "elapsed_s": 3.84,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T08:56:16Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "incremental_orthogonalize_and_smooth",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"incremental_orthogonalize_and_smooth\", \"evidence_trigger\": \"node-01 主因子 mean_ic=-0.05104、全控制残差 IC=-0.03040(t=-10.55)，但毛超额为负(-14.46%)、换手 12.8x、与 corr_vol10 风格相关 +0.394，且低/高波状态 IC 不对称(-0.0439/-0.0648)；说明原始成交金额加权收益差被波动风格与高换手主导，需先做增量正交化与时间平滑再检验方向。\", \"diff_from_parent\": \"父节点用 20 日滚动成交金额权重收益差再横截面 rank；本轮将成交金额权重改为 60 日滚动、用 60 日窗口的等权累计收益差做显式反证项，并加入 20 日滚动均值平滑与波动风格正交化(以 corr_vol10 代理的 10 日收益波动率做横截面中性化)，同时把成交金额权重改为相对 60 日均额的偏离以降低换手。\", \"hypothesis\": \"中期(60 日)成交金额加权平均日收益减去等权平均日收益，刻画资金集中成交日是否系统性落在上涨日；若该差值在剔除等权累计收益与波动风格后仍对横截面未来 5 日收益有正向增量，则说明成交集中度携带独立信息；反之则被等权收益与波动风格吸收。\", \"method\": \"在动态中证500成分股上，用 60 日滚动成交金额权重计算加权日均收益与等权日均收益之差，减去 60 日等权累计收益作为反证项，再对 10 日收益波动率做横截面中性化并 20 日平滑，最后横截面 rank；以等权累计收益为反证、0x/1x 成本评估。\", \"formula_main\": \"rank(rolling_mean(safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 60), 1), 20))\", \"formula_challenge\": \"rank(rolling_mean(ret(hfq_close, 60), 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"60 日窗口匹配中期口径，20 日平滑降低换手；反证项为等权 60 日累计收益，用于检验成交集中度差是否超出单纯等权收益的增量信息。\"}",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 60), 1), 20))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 60), 20))",
+      "hypothesis": "中期(60 日)成交金额加权平均日收益减去等权平均日收益，刻画资金集中成交日是否系统性落在上涨日；若该差值在剔除等权累计收益与波动风格后仍对横截面未来 5 日收益有正向增量，则说明成交集中度携带独立信息；反之则被等权收益与波动风格吸收。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 11,
+        "ast_nodes": 41,
+        "operator_count": 17,
+        "conditional_branches": 0,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1279,
+      "completion_tokens": 637,
+      "cost_cny": 0.007654,
+      "elapsed_s": 9.41,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T08:56:53Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "vol_regime_conditioned_orthogonal_smoothing",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"vol_regime_conditioned_orthogonal_smoothing\", \"evidence_trigger\": \"node-02 全控制残差 IC=0.00835 (t=1.61) 未过门，且低波/高波状态 IC=0.0125/0.0487 存在强波动状态不对称；node-01 亦显示 corr_vol10 风格重叠与状态不对称。\", \"diff_from_parent\": \"在 node-02 的 60 日成交金额加权收益差基础上，加入波动状态条件化（低波时收缩、高波时保留）与更短 10 日平滑，并显式剔除 20 日动量以降低 corr_mom_230_20 重叠。\", \"hypothesis\": \"成交金额加权平均日收益与等权平均日收益之差，在剔除等权累计收益与短期动量后，其增量信息主要在高波动状态有效；对低波动状态收缩可降低风格重叠并提升全控制残差 IC。\", \"method\": \"构造 60 日成交金额加权收益差，减去 60 日等权累计收益与 20 日动量，按 20 日波动状态做条件收缩，10 日平滑后横截面排名；以等权累计收益为反证，评估 0x/1x 成本。\", \"formula_main\": \"rank(rolling_mean(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1), 0.5 * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1))), 10))\", \"formula_challenge\": \"rank(rolling_mean(ret(hfq_close, 60), 1))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅增加一个波动状态条件与 10 日平滑，用于检验状态不对称是否可转化为增量信息并降低风格重叠。\"}",
+      "formula_main": "rank(rolling_mean(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1), 0.5 * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1))), 10))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 60), 1))",
+      "hypothesis": "成交金额加权平均日收益与等权平均日收益之差，在剔除等权累计收益与短期动量后，其增量信息主要在高波动状态有效；对低波动状态收缩可降低风格重叠并提升全控制残差 IC。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 13,
+        "ast_nodes": 97,
+        "operator_count": 40,
+        "conditional_branches": 1,
+        "free_numeric_params": 17,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1638,
+      "completion_tokens": 617,
+      "cost_cny": 0.008212,
+      "elapsed_s": 7.44,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:57:01Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": "node-02",
+      "action_kind": "vol_regime_conditioned_orthogonal_smoothing",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"vol_regime_conditioned_orthogonal_smoothing\", \"evidence_trigger\": \"node-02 全控制残差 IC=0.00835 (t=1.61) 未过门，且低波/高波状态 IC=0.0125/0.0487 存在强波动状态不对称；node-01 亦显示 corr_vol10 风格重叠与状态不对称。\", \"diff_from_parent\": \"在 node-02 的 60 日成交金额加权收益差基础上，加入波动状态条件化（低波时收缩、高波时保留）与更短 10 日平滑，并显式剔除 20 日动量以降低 corr_mom_230_20 重叠。\", \"hypothesis\": \"成交金额加权平均日收益与等权平均日收益之差，在剔除等权累计收益与短期动量后，其增量信息主要在高波动状态有效；对低波动状态收缩可降低风格重叠并提升全控制残差 IC。\", \"method\": \"构造 60 日成交金额加权收益差，减去 60 日等权累计收益与 20 日动量，按 20 日波动状态做条件收缩，10 日平滑后横截面排名；以等权累计收益为反证，评估 0x/1x 成本。\", \"formula_main\": \"rank(rolling_mean(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), 1, 0.5) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 10))\", \"formula_challenge\": \"rank(rolling_mean(ret(hfq_close, 60), 1))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅增加一个波动状态条件与 10 日平滑，用于检验状态不对称是否可转化为增量信息并降低风格重叠。\"}",
+      "formula_main": "rank(rolling_mean(where(rolling_std(ret(hfq_close, 1), 20) > rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60), 1, 0.5) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 10))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 60), 1))",
+      "hypothesis": "成交金额加权平均日收益与等权平均日收益之差，在剔除等权累计收益与短期动量后，其增量信息主要在高波动状态有效；对低波动状态收缩可降低风格重叠并提升全控制残差 IC。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 60,
+        "operator_count": 25,
+        "conditional_branches": 1,
+        "free_numeric_params": 11,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2287,
+      "completion_tokens": 539,
+      "cost_cny": 0.008886,
+      "elapsed_s": 5.45,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T08:57:37Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "turnover_compressed_orthogonal_smoothing",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"turnover_compressed_orthogonal_smoothing\", \"evidence_trigger\": \"node-03 全控制残差 IC=0.0217 (t=4.87) 为三节点最高，但换手 14.3x 使 1x 费后仅 +1.65%（毛 +6.17%），且 corr_vol10=-0.220 仍为最大风格暴露；node-02 换手 7.8x、1x 费后 +2.85% 但残差 IC 仅 0.0084。需在保留 node-03 残差增量的同时把换手压回 8x 以下并进一步剥离波动风格。\", \"diff_from_parent\": \"将 node-03 的 10 日滚动平滑改为 20 日滚动平滑以压低换手；将波动状态权重由硬阈值 where(1,0.5) 改为连续标准化权重 rolling_std/rolling_mean 的温和缩放（1+0.5*tanh 型线性化），降低状态切换造成的换手尖峰；并在最外层横截面 rank 前对 corr_vol10 代理（rolling_std(ret,10) 的横截面 rank）做线性残差化，直接削减 dominant_style 暴露。\", \"hypothesis\": \"成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。\", \"method\": \"在 node-03 基础上：(1) 金额加权收益与等权收益之差仍用 60 日窗口计算，并减去等权 20 日累计收益作为反证项；(2) 波动状态权重由硬阈值改为连续缩放 1 + 0.5 * (rolling_std(ret,1,20) / rolling_mean(rolling_std(ret,1,20),60) - 1)，避免状态切换引起的换手尖峰；(3) 平滑窗口由 10 日延长至 20 日；(4) 最外层 rank 前对横截面波动代理 rank(rolling_std(ret(hfq_close,1),10)) 做线性残差化，削减 corr_vol10 暴露。\", \"formula_main\": \"rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20) - rolling_mean(rolling_mean",
+      "formula_main": "rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20) - rolling_mean(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20), 1) * 0)",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 1), 20))",
+      "hypothesis": "成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 15,
+        "ast_nodes": 130,
+        "operator_count": 56,
+        "conditional_branches": 0,
+        "free_numeric_params": 22,
+        "nested_rolling_depth": 5,
+        "redundant_zero_mult": true,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.",
+      "feedback_given": "预检失败：Expression exceeds 140 AST nodes; simplify into a cleaner economic formulation.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2024,
+      "completion_tokens": 1021,
+      "cost_cny": 0.012216,
+      "elapsed_s": 7.42,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T08:57:45Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": "node-03",
+      "action_kind": "turnover_compressed_orthogonal_smoothing",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"turnover_compressed_orthogonal_smoothing\", \"evidence_trigger\": \"node-03 全控制残差 IC=0.0217 (t=4.87) 为三节点最高，但换手 14.3x 使 1x 费后仅 +1.65%（毛 +6.17%），且 corr_vol10=-0.220 仍为最大风格暴露；node-02 换手 7.8x、1x 费后 +2.85% 但残差 IC 仅 0.0084。需在保留 node-03 残差增量的同时把换手压回 8x 以下并进一步剥离波动风格。\", \"diff_from_parent\": \"将 node-03 的 10 日滚动平滑改为 20 日滚动平滑以压低换手；将波动状态权重由硬阈值 where(1,0.5) 改为连续缩放 1+0.5*(rolling_std/rolling_mean-1)，降低状态切换造成的换手尖峰；反证项由 rolling_mean(ret,20) 改为 rolling_mean(ret,20) 的等权 20 日累计收益形式以更贴近等权累计收益基准。\", \"hypothesis\": \"成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。\", \"method\": \"在 node-03 基础上：(1) 金额加权收益与等权收益之差仍用 60 日窗口计算，并减去等权 20 日累计收益作为反证项；(2) 波动状态权重由硬阈值改为连续缩放 1 + 0.5 * (rolling_std(ret,1,20) / rolling_mean(rolling_std(ret,1,20),60) - 1)，避免状态切换引起的换手尖峰；(3) 平滑窗口由 10 日延长至 20 日；(4) 最外层 rank 前对横截面波动代理做线性残差化，削减 corr_vol10 暴露。\", \"formula_main\": \"rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20))\", \"formula_challenge\": \"rank(rolling_mean(ret(hfq_close, 1), 20))\", \"countertest_purpose\": \"incr",
+      "formula_main": "rank(rolling_mean((1 + 0.5 * (safe_div(rolling_std(ret(hfq_close, 1), 20), rolling_mean(rolling_std(ret(hfq_close, 1), 20), 60)) - 1)) * (safe_div(rolling_sum(safe_div(amount, rolling_sum(amount, 60)) * ret(hfq_close, 1), 60), rolling_sum(safe_div(amount, rolling_sum(amount, 60)), 60)) - rolling_mean(ret(hfq_close, 1), 60) - rolling_mean(ret(hfq_close, 20), 1)), 20))",
+      "formula_challenge": "rank(rolling_mean(ret(hfq_close, 1), 20))",
+      "hypothesis": "成交金额加权的平均日收益与等权平均日收益之差，刻画资金集中成交日落在上涨日还是下跌日；该差值在中期窗口内对后续 5 日收益具有方向性信息，但其原始信号被波动率风格与高换手噪声主导。以等权累计收益为反证基准，只有在剥离等权收益与波动风格后仍保留的残差部分才具增量预测价值；通过延长平滑窗口与连续波动状态加权，可在保留残差 IC 的同时显著降低换手与风格重叠，使费后超额转正。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 63,
+        "operator_count": 27,
+        "conditional_branches": 0,
+        "free_numeric_params": 11,
+        "nested_rolling_depth": 4,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 3077,
+      "completion_tokens": 838,
+      "cost_cny": 0.012858,
+      "elapsed_s": 4.2,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T08:58:21Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 22,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 11,
+      "ast_nodes": 41,
+      "operator_count": 17,
+      "conditional_branches": 0,
+      "free_numeric_params": 7,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 12,
+      "ast_nodes": 60,
+      "operator_count": 25,
+      "conditional_branches": 1,
+      "free_numeric_params": 11,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 12,
+      "ast_nodes": 63,
+      "operator_count": 27,
+      "conditional_branches": 0,
+      "free_numeric_params": 11,
+      "nested_rolling_depth": 4,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_t04_volume_weighted_return_vs_eq_B0_FrozenQ0",
+    "harness_id": "Q0-frozen-1.0",
+    "mode": "B0_FrozenQ0",
+    "total_model_attempts": 6,
+    "accepted_attempts": 4,
+    "rejected_attempts": 2,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 2,
+    "rounds_recovered_after_rejection": 2,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.055108,
+    "total_prompt_tokens": 11262,
+    "total_completion_tokens": 4073,
+    "rejection_breakdown": {
+      "rejected_syntax": 2
+    }
+  }
+}

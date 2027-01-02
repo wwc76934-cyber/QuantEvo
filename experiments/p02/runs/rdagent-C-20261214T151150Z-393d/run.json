@@ -1,0 +1,77 @@
+{
+ "run_id": "rdagent-C-20261214T151150Z-393d",
+ "task_id": "C_open_explore_rdagent_native",
+ "agent": {
+  "name": "rdagent",
+  "source": "microsoft/RD-Agent@484776c211e4fbbeef03e0ec00d6bbee7362a4f4",
+  "entry": "rdagent.app.qlib_rd_loop.factor (fin_factor)",
+  "loops": 2,
+  "model": "deepseek-ai/DeepSeek-V3.2",
+  "embedding": "BAAI/bge-m3",
+  "temperature": 0.5,
+  "segments": {
+   "train_start": "2016-01-01",
+   "train_end": "2020-12-31",
+   "valid_start": "2021-01-01",
+   "valid_end": "2021-12-31",
+   "test_start": "2022-01-01",
+   "test_end": "2023-12-29"
+  },
+  "adaptations": [
+   "visible Qlib provider",
+   "csi300->csi500, SH000300->SH000905 in templates",
+   "conda shim",
+   "budget gateway"
+  ],
+  "memory": "fresh knowledge base, no prior runs"
+ },
+ "parent_run_id": null,
+ "repeat_index": 1,
+ "started_utc": "2026-12-14T15:11:51Z",
+ "ended_utc": "2026-12-14T15:44:58Z",
+ "wall_seconds": 1987.7,
+ "status": "environment_misconfiguration",
+ "status_detail": "both loops ran hypothesis and CoSTEER coding with real LLM, but every Qlib backtest failed: test_end=2023-12-29 is the last calendar session (IndexError 2336). Our config error, fixed for later runs",
+ "environment": {
+  "image": "quantevo/rdagent:p02",
+  "image_id": "sha256:e66649b1a94fb1a9fcccbeb55c40ea005d3ee0f638536fcdb9befe714e04f031",
+  "network": "qe-internal",
+  "data_manifest_sha256": "2d0de61035961e7a40fb052e0149a587991a1a573e71af4d24307782c39b6a1d",
+  "git": {
+   "commit": "e317086356aca7e7211dfbc1e2add5b95acfa833",
+   "dirty_files": 19
+  },
+  "gateway_before": {
+   "ok": true,
+   "global_cny": 1.221371,
+   "cap": 40.0
+  }
+ },
+ "llm_usage": {
+  "calls": 86,
+  "failed_calls": 3,
+  "refused_by_budget": 0,
+  "prompt_tokens": 154564,
+  "completion_tokens": 16306,
+  "cached_tokens": 9472,
+  "usage_missing_calls": 3,
+  "cost_cny_conservative": 0.712656,
+  "llm_latency_seconds": 1340.9,
+  "models": [
+   "BAAI/bge-m3",
+   "deepseek-ai/DeepSeek-V3.2"
+  ],
+  "first_ts": 1797261205.502537,
+  "last_ts": 1797262862.5385203
+ },
+ "artifacts": [],
+ "notes": [
+  {
+   "correction_utc": "2026-12-14T17:13:17Z",
+   "status": "environment_misconfiguration",
+   "reason": "both loops ran hypothesis and CoSTEER coding with real LLM, but every Qlib backtest failed: test_end=2023-12-29 is the last calendar session (IndexError 2336). Our config error, fixed for later runs"
+  }
+ ],
+ "original_status": "completed",
+ "original_status_detail": null
+}

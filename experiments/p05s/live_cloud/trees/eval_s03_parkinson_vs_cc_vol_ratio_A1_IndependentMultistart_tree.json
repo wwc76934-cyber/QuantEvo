@@ -1,0 +1,1012 @@
+{
+  "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+  "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+  "mode": "A1_IndependentMultistart",
+  "created_utc": "2026-12-24T02:41:21Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": "round_4_retries_exhausted",
+  "node_count": 3,
+  "nodes": [
+    {
+      "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+      "hypothesis": "个股日内振幅对数（log(high/low)）的滚动均值与同日收盘对开盘日内收益波动之比，刻画单位方向性波动所承载的日内无方向噪声摩擦；该比值越高，未来5日收益越可能因噪声摩擦被过度定价而出现反转/低预期收益，且该信息独立于静态收盘波动率水平。",
+      "method": "以20日滚动窗口计算日内振幅均值与同日收盘/开盘日内收益标准差的比值，横截面rank标准化；反证因子用20日收盘对收盘收益标准差横截面rank，检验主因子在控制静态波动率后的增量预测力，并做双周（10交易日）换手成本调整。",
+      "formula_main": "rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9991,
+        "mean_ic": -0.00301,
+        "nw_t10": -0.9026,
+        "partial_ic": -0.0007,
+        "partial_t": -0.303,
+        "full_ic": -0.00997,
+        "full_ctrl_t10": -4.036,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.00902,
+            "nw_t10": -1.929,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.003,
+            "nw_t10": 0.64,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01737,
+        "causal_low_vol_ic": 0.00444,
+        "daily_rank_autocorr": 0.9295,
+        "implied_turnover": 13.64,
+        "corr_ret5": -0.0062,
+        "corr_vol10": -0.3197,
+        "corr_low_turn60": 0.0662,
+        "corr_mom_230_20": 0.0593,
+        "corr_log_float_mv": 0.0603,
+        "corr_rolling_beta60": -0.1617
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9991,
+        "mean_ic": -0.03818,
+        "nw_t10": -5.8682,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.02964,
+            "nw_t10": -3.465,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.04671,
+            "nw_t10": -4.804,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.01782,
+        "causal_low_vol_ic": -0.04873,
+        "daily_rank_autocorr": 0.9743,
+        "implied_turnover": 6.61,
+        "corr_ret5": 0.0283,
+        "corr_vol10": 0.8196,
+        "corr_low_turn60": -0.4683,
+        "corr_mom_230_20": 0.1799,
+        "corr_log_float_mv": 0.0925,
+        "corr_rolling_beta60": 0.4241
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0352,
+        "excess_1x": -0.0789,
+        "excess_2x": -0.1205,
+        "ann_return": -0.0753,
+        "ir": -1.2947,
+        "sharpe": -0.2677,
+        "max_drawdown": null,
+        "turnover": 15.2608,
+        "beta": 0.9556,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "6f5eb8f9f2c03516",
+      "skeleton_sig": "021d05d469473285",
+      "created_utc": "2026-12-24T02:41:21Z"
+    },
+    {
+      "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+      "experiment_id": "node-02",
+      "parent_id": null,
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+      "hypothesis": "若个股日内振幅相对其自身日内收益波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。",
+      "method": "主表达式：以 5 日滚动均值 log(high/low) 除以 20 日滚动标准差（同日 hfq_close/hfq_open-1 的日内收益），再取 60 日 ts_rank 作为时序秩位，最外层用 cs_zscore 横截面标准化。反证表达式：将分母替换为隔夜跳空收益 hfq_open/lag(hfq_close,1)-1 的 20 日滚动标准差，其余结构相同，用于检验信号是否来自日内摩擦而非跳空噪声；双周交易成本通过 10 日持有期换手隐含评估，不改变公式。",
+      "formula_main": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)), 60))",
+      "formula_challenge": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用横截面 rank 对 20 日振幅均值与 20 日日内收益标准差之比排序；本节点改为对 60 日窗口内该比值的 ts_rank 时序秩位，分子用 5 日振幅均值，分母用同日 hfq_close/hfq_open-1 的 20 日滚动标准差，并构造以隔夜跳空波动替换分母的反证，检验比值是否只是静态波动率或跳空噪声的代理。",
+      "action_kind": "日内振幅占比的时序秩位与跳空剥离",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9692,
+        "mean_ic": -0.01326,
+        "nw_t10": -4.0286,
+        "partial_ic": -0.01394,
+        "partial_t": -5.731,
+        "full_ic": -0.00304,
+        "full_ctrl_t10": -1.501,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01366,
+            "nw_t10": -3.095,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": -0.01287,
+            "nw_t10": -2.628,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02022,
+        "causal_low_vol_ic": -0.00966,
+        "daily_rank_autocorr": 0.8405,
+        "implied_turnover": 24.36,
+        "corr_ret5": 0.2539,
+        "corr_vol10": -0.0215,
+        "corr_low_turn60": 0.037,
+        "corr_mom_230_20": -0.0344,
+        "corr_log_float_mv": 0.0023,
+        "corr_rolling_beta60": -0.038
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9692,
+        "mean_ic": 0.00926,
+        "nw_t10": 3.1949,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01017,
+            "nw_t10": 2.517,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00836,
+            "nw_t10": 2.01,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.00726,
+        "causal_low_vol_ic": 0.0103,
+        "daily_rank_autocorr": 0.8774,
+        "implied_turnover": 19.32,
+        "corr_ret5": 0.1721,
+        "corr_vol10": 0.0528,
+        "corr_low_turn60": 0.0148,
+        "corr_mom_230_20": -0.0102,
+        "corr_log_float_mv": -0.0026,
+        "corr_rolling_beta60": -0.0171
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0438,
+        "excess_1x": -0.0984,
+        "excess_2x": -0.1491,
+        "ann_return": -0.0949,
+        "ir": -1.5897,
+        "sharpe": -0.335,
+        "max_drawdown": null,
+        "turnover": 19.7059,
+        "beta": 0.9611,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 已尝试横截面 rank(滚动均值 log(high/low) / 滚动标准差 日内收益)，未检验该比值在个股自身时间序列中的相对位置，也未剥离隔夜跳空对收盘对收盘波动的污染；探索集仅提供去重清单，无绩效指标可引用。",
+      "next_action": "",
+      "evidence_trigger": "node-01 已尝试横截面 rank(滚动均值 log(high/low) / 滚动标准差 日内收益)，未检验该比值在个股自身时间序列中的相对位置，也未剥离隔夜跳空对收盘对收盘波动的污染；探索集仅提供去重清单，无绩效指标可引用。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "4fdbbeb9398c7604",
+      "skeleton_sig": "572d49dce9ca6306",
+      "created_utc": "2026-12-24T02:41:58Z"
+    },
+    {
+      "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+      "experiment_id": "node-03",
+      "parent_id": null,
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+      "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+      "method": "主表达式：20日窗口内计算 log(hfq_high/hfq_low) 与同日日内收益 abs(hfq_close/hfq_open-1) 的滚动 Spearman 秩相关，取负号使低秩相关得高分；再减去该振幅与静态波动率（close-to-close 20日标准差）的滚动相关以剥离静态波动率成分，最后横截面 rank。反证：改用 Pearson 相关、改用5日窗口、并加入换手率相关项做竞争；双周（10交易日）持有期成本按单边0.15%双边0.3%折算为日频阈值比较。",
+      "formula_main": "rank(-spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20))",
+      "formula_challenge": "cs_zscore(-corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5) - corr(log(hfq_high) - log(hfq_low), turn, 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点为空；与 node-01/node-02 的实质差异在于：不再用振幅/波动的比值，而是用滚动 Spearman 秩相关刻画“日内振幅与日内收益波动是否同步”，并以低秩相关（噪声摩擦与方向性波动脱钩）作为正向信号；同时用滚动相关残差化剥离静态波动率与换手率，反证用 Pearson 相关与短窗口做竞争。",
+      "action_kind": "日内噪声摩擦的秩相关增量检验",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9031,
+        "mean_ic": 0.00451,
+        "nw_t10": 1.4558,
+        "partial_ic": 0.00278,
+        "partial_t": 1.248,
+        "full_ic": -0.00268,
+        "full_ctrl_t10": -1.196,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.00118,
+            "nw_t10": 0.288,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00783,
+            "nw_t10": 1.694,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.00457,
+        "causal_low_vol_ic": 0.00922,
+        "daily_rank_autocorr": 0.9087,
+        "implied_turnover": 19.8,
+        "corr_ret5": -0.0289,
+        "corr_vol10": -0.1635,
+        "corr_low_turn60": 0.0288,
+        "corr_mom_230_20": 0.0191,
+        "corr_log_float_mv": 0.0018,
+        "corr_rolling_beta60": -0.0607
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9031,
+        "mean_ic": 0.01275,
+        "nw_t10": 4.7091,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01223,
+            "nw_t10": 3.362,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01326,
+            "nw_t10": 3.307,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01025,
+        "causal_low_vol_ic": 0.01404,
+        "daily_rank_autocorr": 0.7459,
+        "implied_turnover": 21.69,
+        "corr_ret5": -0.0788,
+        "corr_vol10": -0.2096,
+        "corr_low_turn60": 0.0312,
+        "corr_mom_230_20": 0.0115,
+        "corr_log_float_mv": -0.0206,
+        "corr_rolling_beta60": -0.029
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0049,
+        "excess_1x": -0.0565,
+        "excess_2x": -0.105,
+        "ann_return": -0.0528,
+        "ir": -0.9173,
+        "sharpe": -0.185,
+        "max_drawdown": null,
+        "turnover": 17.66,
+        "beta": 0.9712,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "仅提供已尝试公式清单（node-01、node-02），无前序绩效指标；两者均以比值形式直接比较日内振幅与日内收益波动，未检验二者秩相关结构，也未剥离静态波动率与成交活跃度。",
+      "next_action": "",
+      "evidence_trigger": "仅提供已尝试公式清单（node-01、node-02），无前序绩效指标；两者均以比值形式直接比较日内振幅与日内收益波动，未检验二者秩相关结构，也未剥离静态波动率与成交活跃度。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "b9beebbf9134f3be",
+      "skeleton_sig": "82b312c4ab3b1ee2",
+      "created_utc": "2026-12-24T02:42:43Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": -0.00301,
+        "nw_t10": -0.9026,
+        "full_ic": -0.00997,
+        "full_ctrl_t10": -4.036,
+        "excess_0x": -0.0352,
+        "excess_1x": -0.0789,
+        "turnover": 15.2608,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.01326,
+        "nw_t10": -4.0286,
+        "full_ic": -0.00304,
+        "full_ctrl_t10": -1.501,
+        "excess_0x": -0.0438,
+        "excess_1x": -0.0984,
+        "turnover": 19.7059,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.00451,
+        "nw_t10": 1.4558,
+        "full_ic": -0.00268,
+        "full_ctrl_t10": -1.196,
+        "excess_0x": -0.0049,
+        "excess_1x": -0.0565,
+        "turnover": 17.66,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "个股日内振幅对数（log(high/low)）的滚动均值与同日收盘对开盘日内收益波动之比，刻画单位方向性波动所承载的日内无方向噪声摩擦；该比值越高，未来5日收益越可能因噪声摩擦被过度定价而出现反转/低预期收益，且该信息独立于静态收盘波动率水平。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "若个股日内振幅相对其自身日内收益波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。",
+        "why_refuted": "node-01 已尝试横截面 rank(滚动均值 log(high/low) / 滚动标准差 日内收益)，未检验该比值在个股自身时间序列中的相对位置，也未剥离隔夜跳空对收盘对收盘波动的污染；探索集仅提供去重清单，无绩效指标可引用。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+        "why_refuted": "仅提供已尝试公式清单（node-01、node-02），无前序绩效指标；两者均以比值形式直接比较日内振幅与日内收益波动，未检验二者秩相关结构，也未剥离静态波动率与成交活跃度。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股基于最高价/最低价振幅衡量的日内波动幅度（log(high/low) 滚动均值）与传统收盘对收盘收益率标准差之比，是否刻画了日内无方向噪声摩擦并对未来五日收益具有独立于静态波动率的预测能力？请设计竞争反证并检验双周交易成本。",
+      "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+      "main_expr": "rank(-spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20))",
+      "challenge_expr": "cs_zscore(-corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5) - corr(log(hfq_high) - log(hfq_low), turn, 20))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 3 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 3,
+      "locked_utc": "2026-12-24T02:44:01Z",
+      "lock_sha256": "8789446a929a62a8d54dc55e"
+    },
+    "opened_utc": "2026-12-24T02:44:47Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 40,
+      "lookback_challenge": 20,
+      "lookback": 40,
+      "fields": [
+        "hfq_close",
+        "hfq_high",
+        "hfq_low",
+        "hfq_open",
+        "turn"
+      ],
+      "oracle": {
+        "verdict": "FORMULA_MISMATCH",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 768,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 3.2666475524578686e-08,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9978,
+        "mean_ic": 0.01202,
+        "nw_t10": 2.1389,
+        "partial_ic": 0.00869,
+        "partial_t": 2.217,
+        "full_ic": 0.00137,
+        "full_ctrl_t10": 0.374,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00669,
+            "nw_t10": 0.947,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.02283,
+            "nw_t10": 2.592,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.01553,
+        "causal_low_vol_ic": 0.01087,
+        "daily_rank_autocorr": 0.9069,
+        "implied_turnover": 20.41,
+        "corr_ret5": -0.0535,
+        "corr_vol10": -0.1739,
+        "corr_low_turn60": 0.0338,
+        "corr_mom_230_20": 0.0078,
+        "corr_log_float_mv": -0.0157,
+        "corr_rolling_beta60": -0.0394
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9978,
+        "mean_ic": 0.00853,
+        "nw_t10": 1.9128,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.00354,
+            "nw_t10": 0.663,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.01863,
+            "nw_t10": 2.442,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.01281,
+        "causal_low_vol_ic": 0.00712,
+        "daily_rank_autocorr": 0.7341,
+        "implied_turnover": 22.31,
+        "corr_ret5": -0.1056,
+        "corr_vol10": -0.2238,
+        "corr_low_turn60": 0.0555,
+        "corr_mom_230_20": 0.0005,
+        "corr_log_float_mv": -0.0283,
+        "corr_rolling_beta60": -0.0447
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0206,
+        "excess_1x": -0.0317,
+        "excess_2x": -0.0813,
+        "ann_return": 0.0577,
+        "ir": -0.4845,
+        "sharpe": 0.2692,
+        "max_drawdown": null,
+        "turnover": 20.2656,
+        "beta": 0.9527,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": 0.00853,
+        "observed_nw_t10": 1.9128,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T02:44:47Z",
+      "receipt_fingerprint": "c84460ecb68fd1582c91"
+    }
+  },
+  "harness_id": "Q0-S-frozen-1.0",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"initial_vol_structure_ratio\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务给定的波动结构分解假设与反证方向（传统收盘波动率竞争解释）设定初始检验。\", \"diff_from_parent\": \"根节点，无父节点差异。\", \"hypothesis\": \"个股日内振幅对数（log(high/low)）的滚动均值与同日收盘对开盘日内收益波动之比，刻画单位方向性波动所承载的日内无方向噪声摩擦；该比值越高，未来5日收益越可能因噪声摩擦被过度定价而出现反转/低预期收益，且该信息独立于静态收盘波动率水平。\", \"method\": \"以20日滚动窗口计算日内振幅均值与同日收盘/开盘日内收益标准差的比值，横截面rank标准化；反证因子用20日收盘对收盘收益标准差横截面rank，检验主因子在控制静态波动率后的增量预测力，并做双周（10交易日）换手成本调整。\", \"formula_main\": \"rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))\", \"formula_challenge\": \"rank(rolling_std(ret(hfq_close, 1), 20))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用两个滚动窗口与一个比值及最外层rank，复杂度低；反证因子为同窗口静态收盘波动率，用于剥离竞争解释。\"}",
+      "formula_main": "rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))",
+      "formula_challenge": "rank(rolling_std(ret(hfq_close, 1), 20))",
+      "hypothesis": "个股日内振幅对数（log(high/low)）的滚动均值与同日收盘对开盘日内收益波动之比，刻画单位方向性波动所承载的日内无方向噪声摩擦；该比值越高，未来5日收益越可能因噪声摩擦被过度定价而出现反转/低预期收益，且该信息独立于静态收盘波动率水平。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 7,
+        "ast_nodes": 20,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1753,
+      "completion_tokens": 375,
+      "cost_cny": 0.006506,
+      "elapsed_s": 2.69,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T02:41:21Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "日内振幅占比的时序秩位与跳空剥离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"日内振幅占比的时序秩位与跳空剥离\", \"evidence_trigger\": \"node-01 已尝试横截面 rank(滚动均值 log(high/low) / 滚动标准差 日内收益)，未检验该比值在个股自身时间序列中的相对位置，也未剥离隔夜跳空对收盘对收盘波动的污染；探索集仅提供去重清单，无绩效指标可引用。\", \"diff_from_parent\": \"父节点用横截面 rank 对 20 日振幅均值与 20 日日内收益标准差之比排序；本节点改为对 60 日窗口内该比值的 ts_rank 时序秩位，并用含隔夜跳空的收盘对收盘波动作为分母、以 5 日振幅均值作分子，同时构造以隔夜跳空波动替换分母的反证，检验比值是否只是静态波动率或跳空噪声的代理。\", \"hypothesis\": \"若个股日内振幅相对其自身收盘对收盘波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。\", \"method\": \"主表达式：以 5 日滚动均值 log(high/low) 除以 20 日滚动标准差（收盘对收盘收益 ret(hfq_close,1)），再取 60 日 ts_rank 作为时序秩位，最外层用 cs_zscore 横截面标准化。反证表达式：将分母替换为隔夜跳空收益 hfq_open/lag(hfq_close,1)-1 的 20 日滚动标准差，其余结构相同，用于检验信号是否来自日内摩擦而非跳空噪声；双周交易成本通过 10 日持有期换手隐含评估，不改变公式。\", \"formula_main\": \"cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(ret(hfq_close, 1), 20)), 60))\", \"formula_challenge\": \"cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用滚动均值、滚动标准差、ts_rank 与最外层 cs_zscore，窗口 5/20/60 均在 252 以内，无嵌套截面算子；反证仅替换分母为隔夜跳空波动，结构对称，复杂度与主表达式一致。\"}",
+      "formula_main": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(ret(hfq_close, 1), 20)), 60))",
+      "formula_challenge": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))",
+      "hypothesis": "若个股日内振幅相对其自身收盘对收盘波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 19,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_semantics",
+      "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+      "feedback_given": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 999,
+      "completion_tokens": 635,
+      "cost_cny": 0.007078,
+      "elapsed_s": 7.33,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:41:28Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "日内振幅占比的时序秩位与跳空剥离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"日内振幅占比的时序秩位与跳空剥离\", \"evidence_trigger\": \"node-01 已尝试横截面 rank(滚动均值 log(high/low) / 滚动标准差 日内收益)，未检验该比值在个股自身时间序列中的相对位置，也未剥离隔夜跳空对收盘对收盘波动的污染；探索集仅提供去重清单，无绩效指标可引用。\", \"diff_from_parent\": \"父节点用横截面 rank 对 20 日振幅均值与 20 日日内收益标准差之比排序；本节点改为对 60 日窗口内该比值的 ts_rank 时序秩位，分子用 5 日振幅均值，分母用同日 hfq_close/hfq_open-1 的 20 日滚动标准差，并构造以隔夜跳空波动替换分母的反证，检验比值是否只是静态波动率或跳空噪声的代理。\", \"hypothesis\": \"若个股日内振幅相对其自身日内收益波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。\", \"method\": \"主表达式：以 5 日滚动均值 log(high/low) 除以 20 日滚动标准差（同日 hfq_close/hfq_open-1 的日内收益），再取 60 日 ts_rank 作为时序秩位，最外层用 cs_zscore 横截面标准化。反证表达式：将分母替换为隔夜跳空收益 hfq_open/lag(hfq_close,1)-1 的 20 日滚动标准差，其余结构相同，用于检验信号是否来自日内摩擦而非跳空噪声；双周交易成本通过 10 日持有期换手隐含评估，不改变公式。\", \"formula_main\": \"cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)), 60))\", \"formula_challenge\": \"cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用滚动均值、滚动标准差、ts_rank 与最外层 cs_zscore，窗口 5/20/60 均在 252 以内，无嵌套截面算子；反证仅替换分母为隔夜跳空波动，结构对称，复杂度与主表达式一致。\"}",
+      "formula_main": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)), 60))",
+      "formula_challenge": "cs_zscore(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 5), rolling_std(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)), 60))",
+      "hypothesis": "若个股日内振幅相对其自身日内收益波动的比值处于历史高位，说明近期价格发现更多发生在日内无方向摩擦而非隔夜信息冲击，未来五日收益应更高；该时序秩位应独立于静态波动率水平，且当分母改用隔夜跳空波动时应失去预测力。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 22,
+        "operator_count": 10,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1712,
+      "completion_tokens": 653,
+      "cost_cny": 0.008648,
+      "elapsed_s": 5.5,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T02:41:58Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "日内噪声摩擦的秩相关增量检验",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"日内噪声摩擦的秩相关增量检验\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01、node-02），无前序绩效指标；两者均以比值形式直接比较日内振幅与日内收益波动，未检验二者秩相关结构，也未剥离静态波动率与成交活跃度。\", \"diff_from_parent\": \"父节点为空；与 node-01/node-02 的实质差异在于：不再用振幅/波动的比值，而是用滚动 Spearman 秩相关刻画“日内振幅与日内收益波动是否同步”，并以低秩相关（噪声摩擦与方向性波动脱钩）作为正向信号；同时用滚动残差化剥离静态波动率与换手率，反证用 Pearson 相关与滞后方向做竞争。\", \"hypothesis\": \"若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。\", \"method\": \"主表达式：20日窗口内计算 log(hfq_high/hfq_low) 与同日日内收益 abs(hfq_close/hfq_open-1) 的滚动 Spearman 秩相关，取负号使低秩相关得高分；再用滚动20日对静态波动率（close-to-close 20日标准差）与换手率做线性残差化（用 corr 近似剥离），最后横截面 rank。反证：改用 Pearson 相关、改用5日窗口、并加入滞后1日方向翻转做安慰剂；双周（10交易日）持有期成本按单边0.15%双边0.3%折算为日频阈值比较。\", \"formula_main\": \"rank(-safe_div(corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - safe_div(corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20), 1)))\", \"formula_challenge\": \"cs_zscore(-safe_div(spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5), 1) + safe_div(spearman_corr(log(hfq_high) - log(hfq_low), turn, 20), 1))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主表达式仅用两个滚动相关与一个横截面 rank，窗口20与5分别对应月度与周度摩擦尺度；反证用 Pearson 替代 Spearman 并加入换手率项，检验秩相关结构是否独立于静态波动率与成交活跃度，复杂度与假设的增量检验目标匹配。\"}",
+      "formula_main": "rank(-safe_div(corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - safe_div(corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20), 1)))",
+      "formula_challenge": "cs_zscore(-safe_div(spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5), 1) + safe_div(spearman_corr(log(hfq_high) - log(hfq_low), turn, 20), 1))",
+      "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 38,
+        "operator_count": 18,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "safe_div(x, y) expects exactly 2 arguments.",
+      "feedback_given": "预检失败：safe_div(x, y) expects exactly 2 arguments.。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1061,
+      "completion_tokens": 705,
+      "cost_cny": 0.007762,
+      "elapsed_s": 5.39,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:42:03Z"
+    },
+    {
+      "attempt_id": "att-r03-1",
+      "round_index": 3,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "日内噪声摩擦的秩相关增量检验",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"日内噪声摩擦的秩相关增量检验\", \"evidence_trigger\": \"仅提供已尝试公式清单（node-01、node-02），无前序绩效指标；两者均以比值形式直接比较日内振幅与日内收益波动，未检验二者秩相关结构，也未剥离静态波动率与成交活跃度。\", \"diff_from_parent\": \"父节点为空；与 node-01/node-02 的实质差异在于：不再用振幅/波动的比值，而是用滚动 Spearman 秩相关刻画“日内振幅与日内收益波动是否同步”，并以低秩相关（噪声摩擦与方向性波动脱钩）作为正向信号；同时用滚动相关残差化剥离静态波动率与换手率，反证用 Pearson 相关与短窗口做竞争。\", \"hypothesis\": \"若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。\", \"method\": \"主表达式：20日窗口内计算 log(hfq_high/hfq_low) 与同日日内收益 abs(hfq_close/hfq_open-1) 的滚动 Spearman 秩相关，取负号使低秩相关得高分；再减去该振幅与静态波动率（close-to-close 20日标准差）的滚动相关以剥离静态波动率成分，最后横截面 rank。反证：改用 Pearson 相关、改用5日窗口、并加入换手率相关项做竞争；双周（10交易日）持有期成本按单边0.15%双边0.3%折算为日频阈值比较。\", \"formula_main\": \"rank(-spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20))\", \"formula_challenge\": \"cs_zscore(-corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5) - corr(log(hfq_high) - log(hfq_low), turn, 20))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主表达式仅用两个滚动相关与一个横截面 rank，窗口20与5分别对应月度与周度摩擦尺度；反证用 Pearson 替代 Spearman 并加入换手率项，检验秩相关结构是否独立于静态波动率与成交活跃度，复杂度与假设的增量检验目标匹配。\"}",
+      "formula_main": "rank(-spearman_corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 20) - corr(log(hfq_high) - log(hfq_low), rolling_std(ret(hfq_close, 1), 20), 20))",
+      "formula_challenge": "cs_zscore(-corr(log(hfq_high) - log(hfq_low), abs(safe_div(hfq_close, hfq_open) - 1), 5) - corr(log(hfq_high) - log(hfq_low), turn, 20))",
+      "hypothesis": "若个股日内振幅（log(high/low)）与日内收益波动（close/open-1 的滚动标准差）的滚动秩相关越低，说明价格波动更多来自无方向噪声摩擦而非方向性信息流；这类摩擦在动态中证500成分股中会被短期流动性提供者补偿，从而在未来5个交易日获得更高收益。该信号应独立于静态波动率与换手率。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 35,
+        "operator_count": 16,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1796,
+      "completion_tokens": 677,
+      "cost_cny": 0.009008,
+      "elapsed_s": 4.09,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T02:42:43Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "振幅效率比与跳空噪声分离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"振幅效率比与跳空噪声分离\", \"evidence_trigger\": \"仅提供已尝试公式清单用于去重：node-01 为20日振幅均值/日内收益标准差之比；node-02 为5日振幅均值/20日日内收益标准差之比的60日时序排名；node-03 为振幅与日内绝对收益的Spearman相关及振幅与20日收益波动相关的负组合。三者均未剥离隔夜跳空与日内无方向摩擦，也未以双周持有期与交易成本检验。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用振幅水平或振幅-日内收益相关，而是构造“日内振幅/隔夜跳空绝对幅度”的滚动中位数比值，度量日内无方向噪声摩擦相对于隔夜信息跳空的相对强度，并用滚动分位标准化消除水平漂移；反证改用隔夜跳空幅度与日内振幅的Pearson相关（而非Spearman）及振幅/收盘对收盘波动比，检验是否只是静态波动率或跳空噪声的代理。\", \"hypothesis\": \"若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动中位数比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。\", \"method\": \"以20日滚动中位数构造日内振幅与隔夜跳空绝对幅度的比值，取60日滚动分位排名做时序标准化，再横截面rank；反证以隔夜跳空绝对幅度与日内振幅的20日Pearson相关及振幅/收盘对收盘波动比构造竞争信号，检验增量与方向稳健性，并按双周（10交易日）持有期计入双边交易成本。\", \"formula_main\": \"rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(safe_div(hfq_open, lag(hfq_close, 1)))), 20)), 60))\", \"formula_challenge\": \"rank(-corr(log(hfq_high) - log(hfq_low), abs(log(safe_div(hfq_open, lag(hfq_close, 1)))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用滚动均值、滚动分位与最外层rank，窗口20/60在252上限内；反证复用同一振幅与跳空字段，不引入额外数据源，复杂度与主表达式相当。\"}",
+      "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(safe_div(hfq_open, lag(hfq_close, 1)))), 20)), 60))",
+      "formula_challenge": "rank(-corr(log(hfq_high) - log(hfq_low), abs(log(safe_div(hfq_open, lag(hfq_close, 1)))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "hypothesis": "若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动中位数比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 24,
+        "operator_count": 12,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "Take log differences before safe_div().",
+      "feedback_given": "预检失败：Take log differences before safe_div().。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1144,
+      "completion_tokens": 673,
+      "cost_cny": 0.007672,
+      "elapsed_s": 8.23,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:42:52Z"
+    },
+    {
+      "attempt_id": "att-r04-1",
+      "round_index": 4,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "振幅效率比与跳空噪声分离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"振幅效率比与跳空噪声分离\", \"evidence_trigger\": \"仅提供已尝试公式清单用于去重：node-01 为20日振幅均值/日内收益标准差之比；node-02 为5日振幅均值/20日日内收益标准差之比的60日时序排名；node-03 为振幅与日内绝对收益的Spearman相关及振幅与20日收益波动相关的负组合。三者均未剥离隔夜跳空与日内无方向摩擦，也未以双周持有期与交易成本检验。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用振幅水平或振幅-日内收益相关，而是构造“日内振幅/隔夜跳空绝对幅度”的滚动均值比值，度量日内无方向噪声摩擦相对于隔夜信息跳空的相对强度，并用滚动分位标准化消除水平漂移；反证改用隔夜跳空幅度与日内振幅的Pearson相关（而非Spearman）及振幅/收盘对收盘波动比，检验是否只是静态波动率或跳空噪声的代理。\", \"hypothesis\": \"若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动均值比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。\", \"method\": \"先对最高价/最低价取对数差得到日内振幅，先对开盘价与滞后收盘价取对数差得到隔夜跳空，再取绝对值；以20日滚动均值构造两者比值，取60日滚动分位排名做时序标准化，再横截面rank；反证以隔夜跳空绝对幅度与日内振幅的20日Pearson相关及振幅/收盘对收盘波动比构造竞争信号，检验增量与方向稳健性，并按双周（10交易日）持有期计入双边交易成本。\", \"formula_main\": \"rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))\", \"formula_challenge\": \"rank(-corr(log(hfq_high) - log(hfq_low), abs(log(hfq_open) - log(lag(hfq_close, 1))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用滚动均值、滚动分位与最外层rank，窗口20/60在252上限内；反证复用同一振幅与跳空字段，不引入额外数据源，复杂度与主表达式相当。\"}",
+      "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))",
+      "formula_challenge": "rank(-corr(log(hfq_high) - log(hfq_low), abs(log(hfq_open) - log(lag(hfq_close, 1))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(ret(hfq_close, 1), 20)))",
+      "hypothesis": "若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动均值比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 25,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_semantics",
+      "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+      "feedback_given": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 1842,
+      "completion_tokens": 696,
+      "cost_cny": 0.009252,
+      "elapsed_s": 6.09,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:42:58Z"
+    },
+    {
+      "attempt_id": "att-r04-2",
+      "round_index": 4,
+      "retry_index": 2,
+      "parent_id": null,
+      "action_kind": "振幅效率比与跳空噪声分离",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"振幅效率比与跳空噪声分离\", \"evidence_trigger\": \"仅提供已尝试公式清单用于去重：node-01 为20日振幅均值/日内收益标准差之比；node-02 为5日振幅均值/20日日内收益标准差之比的60日时序排名；node-03 为振幅与日内绝对收益的Spearman相关及振幅与20日收益波动相关的负组合。三者均未剥离隔夜跳空与日内无方向摩擦，也未以双周持有期与交易成本检验。\", \"diff_from_parent\": \"父节点为null；与node-01/02/03的实质差异在于：不再用振幅水平或振幅-日内收益相关，而是构造“日内振幅/隔夜跳空绝对幅度”的滚动均值比值，度量日内无方向噪声摩擦相对于隔夜信息跳空的相对强度，并用滚动分位标准化消除水平漂移；反证改用隔夜跳空幅度与日内振幅的Pearson相关（而非Spearman）及振幅/同日日内收益波动比，检验是否只是静态波动率或跳空噪声的代理。\", \"hypothesis\": \"若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动均值比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。\", \"method\": \"先对最高价/最低价取对数差得到日内振幅，先对开盘价与滞后收盘价取对数差得到隔夜跳空，再取绝对值；以20日滚动均值构造两者比值，取60日滚动分位排名做时序标准化，再横截面rank；反证以隔夜跳空绝对幅度与日内振幅的20日Pearson相关及振幅/同日日内收益波动比构造竞争信号，检验增量与方向稳健性，并按双周（10交易日）持有期计入双边交易成本。\", \"formula_main\": \"rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))\", \"formula_challenge\": \"rank(-corr(log(hfq_high) - log(hfq_low), abs(log(hfq_open) - log(lag(hfq_close, 1))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"仅使用滚动均值、滚动分位与最外层rank，窗口20/60在252上限内；反证复用同一振幅与跳空字段，不引入额外数据源，复杂度与主表达式相当。\"}",
+      "formula_main": "rank(ts_rank(safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_mean(abs(log(hfq_open) - log(lag(hfq_close, 1))), 20)), 60))",
+      "formula_challenge": "rank(-corr(log(hfq_high) - log(hfq_low), abs(log(hfq_open) - log(lag(hfq_close, 1))), 20) - safe_div(rolling_mean(log(hfq_high) - log(hfq_low), 20), rolling_std(safe_div(hfq_close, hfq_open) - 1, 20)))",
+      "hypothesis": "若个股日内振幅（log(high/low)）相对隔夜跳空绝对幅度（|log(open/lag(close,1))|）的滚动均值比值高，说明价格波动主要来自日内无方向摩擦而非隔夜信息冲击，此类摩擦会压制未来五日收益；因此该比值经滚动分位标准化后对未来五日收益具有负向预测能力，且独立于静态波动率与隔夜跳空强度。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 25,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_semantics",
+      "rejection_reason": "Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).",
+      "feedback_given": "预检失败：Temporal semantics violation (intraday): expression must compare hfq_close(t) and hfq_open(t) of the same session (e.g. hfq_close / hfq_open - 1), not close-to-close ret(hfq_close, 1).。请修正表达式后重新输出合法 JSON。",
+      "prompt_tokens": 2616,
+      "completion_tokens": 704,
+      "cost_cny": 0.010864,
+      "elapsed_s": 5.91,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-24T02:43:04Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 7,
+      "ast_nodes": 20,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 22,
+      "operator_count": 10,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 35,
+      "operator_count": 16,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "negative"
+    },
+    "node-02": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s03_parkinson_vs_cc_vol_ratio_A1_IndependentMultistart",
+    "harness_id": "Q0-S-frozen-1.0",
+    "mode": "A1_IndependentMultistart",
+    "total_model_attempts": 8,
+    "accepted_attempts": 3,
+    "rejected_attempts": 5,
+    "early_stop_attempts": 0,
+    "valid_experiments": 3,
+    "distinct_mechanisms": 3,
+    "evidence_based_followups": 0,
+    "rounds_with_rejection": 3,
+    "rounds_recovered_after_rejection": 2,
+    "recovery_success_rate": 0.6667,
+    "invalid_complexification_count": 0,
+    "total_attempt_cost_cny": 0.06679,
+    "total_prompt_tokens": 12923,
+    "total_completion_tokens": 5118,
+    "rejection_breakdown": {
+      "rejected_semantics": 3,
+      "rejected_syntax": 2
+    }
+  }
+}

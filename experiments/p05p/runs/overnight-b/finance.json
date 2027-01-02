@@ -1,0 +1,100 @@
+{
+  "ticket": "k-overnight-b-final-finance",
+  "kind": "finance",
+  "dossier": "1794a27bda7afd2b54cc8500353e38fc037e71f02066df6005aa947c40c79fb4",
+  "response": "e223832f2286b02991a1cbc84c2d569b429dded3d425365c5b592127c6e2d9f8",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1与exp2源码均以hfq_open/lag(hfq_close,1)-1构造10日平均隔夜跳空，_ordered_sum按窗口逐项累加后除以10，主项取负、反证取负绝对值，再按行平均秩百分位；active.rolling(11).sum()==11落实连续11日成员与可交易要求，联合有限掩码在排名前执行且min_names=40在排名前后均检查，未填充NaN。exp3哈希与exp1一致，报告明确零成本超额-8.88%、1倍-13.69%、2倍-18.23%，未做反向测试。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "主项方向性反转与反证幅度机制在封存notes中事前固定，同样本、同字段、同11行lookback、同连续成员规则；标签由评估器独立按open(t+6)/open(t+1)-1计算，信号仅用t及以前信息。报告分别列出七项事前门槛、三期IC与NW t、partial/full残差IC及组合0x/1x/2x成本，未以期间差异或未拒绝零假设作结论。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项要求均有对应数值：exp1 mean_ic=-0.00324、nw_t10=-1.1709、early/mid/late=0.00262/-0.01171/-0.0029、partial_ic=-0.00655、full_ic=-0.00806、exp3 excess_1x=-0.1369与excess_2x=-0.1823、exp2 mean_ic=0.02434与nw_t10=8.8131；coverage=0.9585、days=3880、min_names=40与连续成员规则均有记录，足以判定联合历史筛选。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将结论限定为“历史联合命题的判定为拒绝”，并明确“不是总体零假设检验”“不能确认倒U型”“竞争机制是更强候选，而非已证实的因果机制”。方向核对正确：exp1 corr_low_turn60=-0.1274表示高分对应原始换手较高，exp2为+0.2082表示高分对应原始换手较低；exp1早期正、中后期负被如实列出，未宣称期间差异显著。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛中六项未过：主项mean_ic=-0.00324<0.01、nw_t10=-1.1709<2、三期方向不齐（mid=-0.01171、late=-0.0029）、partial_ic=-0.00655<0、full_ic=-0.00806<0、组合1x/2x超额均为负；仅反证exp2通过（0.02434，t=8.8131）。故按封存规则拒绝主项联合历史命题，而非证明机制不存在。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3与exp1同哈希，2017–25双周Top50，年化单边换手18.8412；excess_0x=-0.0888、excess_1x=-0.1369、excess_2x=-0.1823，均非正，未满足“1x与2x成本下年化超额均为正”的组合筛选；零成本已负说明成本非主因。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存notes事前固定主项rank(-mean(gap,10))、反证rank(-abs(mean(gap,10)))、lookback=11、history=continuous、min_names=40、target=open(t+6)/open(t+1)-1及七项门槛；selection明确“不做反向测试”，实际exp3哈希与exp1一致，未事后改选exp2或反向信号。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "源码中x2=x1.shift(1)仅用滞后收盘，x3=x0/x2.where(x2!=0)避免零除，x5=_ordered_sum(x4,10)/10为10个完整窗口均值（含t共11行），x6=-x5、x8=-x5.abs()符号与封存一致；rank为average pct，joint掩码先于排名且排名后再次检查有限性与40只下限，prefix_max_abs_diff=0、prefix_na_mismatch_cells=0支持因果前缀一致性。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2为封存同样本反证：同字段hfq_open/hfq_close、同11行lookback、同连续成员与40只下限、同标签，仅将主项负均值改为负绝对值均值；结果mean_ic=0.02434、nw_t10=8.8131，三期均正（0.02166/0.02521/0.02797），partial_ic=0.02044、full_ic=0.01265，构成与主项对照的匹配检验。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial含size、industry、beta，full含size、industry、low_turn60、vol10、ret5且不含beta，均按合同先对信号截面回归取残差再算Rank IC；exp1 partial_ic=-0.00655(t=-3.479)、full_ic=-0.00806(t=-4.783)，exp2 partial_ic=0.02044、full_ic=0.01265，报告未把残差IC解释为解释比例、因果或中性，并指出反证与低波动、低换手同向。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3哈希42cee8b8eadd4a28与exp1主项一致，双周Top50多头、相对中证500，2017–25；报告给出turnover=18.8412、beta=1.0526、ir=-1.7041、sharpe=-0.4604及excess_0x/-1x/-2x=-0.0888/-0.1369/-0.1823，逐层成本归因且明确未做反向测试、未将负表现解读为反向可获利。"
+    }
+  }
+}

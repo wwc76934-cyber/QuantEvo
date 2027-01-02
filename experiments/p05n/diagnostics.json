@@ -1,0 +1,398 @@
+[
+  {
+    "id": "diagnostic-0-probe-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 274,
+      "completion_tokens": 36,
+      "total_tokens": 310,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 274
+    },
+    "seconds": 1.875,
+    "fault": null,
+    "micro": 836,
+    "answer": null
+  },
+  {
+    "id": "diagnostic-0-probe-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 283,
+      "completion_tokens": 43,
+      "total_tokens": 326,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 283
+    },
+    "seconds": 2.546,
+    "fault": null,
+    "micro": 4428,
+    "answer": null
+  },
+  {
+    "id": "diagnostic-1-M-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2042,
+      "completion_tokens": 83,
+      "total_tokens": 2125,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2042
+    },
+    "seconds": 1.844,
+    "fault": null,
+    "micro": 4748,
+    "answer": "先筛“20日完整”会把前19行置空，再对已置空序列取20日均值，需再等19行，故首有效行由20变38。应先在原始序列上滚动求均值，再与完整标记取交集：`ma = raw.rolling(20, min_periods=20).mean(); out = ma.where(full20)`。"
+  },
+  {
+    "id": "diagnostic-1-M-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2042,
+      "completion_tokens": 109,
+      "total_tokens": 2151,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2042
+    },
+    "seconds": 3.953,
+    "fault": null,
+    "micro": 27120,
+    "answer": "修复：先按20日完整标记筛选，再对筛选后数据取20日均值，导致均值窗口起点被推迟20行，故首个有效行从18变为38。应先计算20日均值，再用完整标记筛选结果。\n\n关键表达式：\n```python\nmean20 = df.rolling(20, min_periods=20).mean()\nmask20 = df.notna().rolling(20, min_periods=20).sum().eq(20)\nresult = mean20.where(mask20)\n```"
+  },
+  {
+    "id": "diagnostic-1-N-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1137,
+      "completion_tokens": 185,
+      "total_tokens": 1322,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1137
+    },
+    "seconds": 3.891,
+    "fault": null,
+    "micro": 3754,
+    "answer": "原因是“先筛后滚”把窗口起点也推迟了：20日完整标记本身要到第20行才首次为真，此后对已筛序列再做20行滚动均值，首行自然落在第20+20−1=39行附近（若从0计数即索引38）。正确做法是先在原始完整序列上滚动，再用当日完整标记截取，使首有效行仍为第20行。关键表达式：`m = d.notna().rolling(20, min_periods=20).sum().eq(20)`；`x = d.rolling(20, min_periods=20).mean()`；`out = x.where(m)`。若需“当日成员”口径，成员掩码应只作用于输出当日，不参与滚动窗口构造；滚动窗口内缺失仍按 `min_periods=20` 保持 NaN。"
+  },
+  {
+    "id": "diagnostic-1-N-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1137,
+      "completion_tokens": 125,
+      "total_tokens": 1262,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1137
+    },
+    "seconds": 4.39,
+    "fault": null,
+    "micro": 16644,
+    "answer": "问题在于先对原数据做 20 日完整标记，再计算 20 日均值，导致窗口被重复要求，首个有效行从 20 变为 38（近似 20+20-2）。应先算滚动均值，再对结果做完整标记。关键表达式：\n\n```python\nmean20 = df.rolling(20, min_periods=20).mean()\nvalid = df.notna().rolling(20, min_periods=20).sum().eq(20)\nresult = mean20.where(valid)\n```\n\n这样首个有效行仍为 20。"
+  },
+  {
+    "id": "diagnostic-2-M-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2008,
+      "completion_tokens": 96,
+      "total_tokens": 2104,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2008
+    },
+    "seconds": 2.594,
+    "fault": null,
+    "micro": 4784,
+    "answer": "用成交股数当日横截面偏斜构造信号：以过去20日成交股数对数相对当日横截面中位数的偏离，取当日横截面偏度并取负号，预测偏斜高（少数股放量）后收益低。竞争解释为规模与流动性，用同一样本、同一掩码的成交额偏度作挑战。共同样本要求当日可交易且字段齐全，最小截面数固定，不用未来筛选。"
+  },
+  {
+    "id": "diagnostic-2-M-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2008,
+      "completion_tokens": 101,
+      "total_tokens": 2109,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2008
+    },
+    "seconds": 4.438,
+    "fault": null,
+    "micro": 26520,
+    "answer": "为研究成交股数在各日分布的偏斜，可设计有符号信号：取过去20日每日成交股数，计算其偏度（三阶标准矩，ddof=0），信号为负偏度，即偏度越低（左偏、偶发放量）得分越高，预期未来短期收益为正。竞争解释是极端放量代表关注度冲击而非信息。共同样本要求成交股数完整、沪深300内、可交易，最少40只。"
+  },
+  {
+    "id": "diagnostic-2-N-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1101,
+      "completion_tokens": 82,
+      "total_tokens": 1183,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1101
+    },
+    "seconds": 2.359,
+    "fault": null,
+    "micro": 2858,
+    "answer": "用过去二十日成交股数相对自身均值的标准化偏斜构造信号：先取对数成交股数，减去滚动均值并除以滚动标准差，再计算三阶矩，符号取负，表示放量集中于少数交易日预示后续弱化。竞争信号用成交额同法构造，检验是否只是金额效应。两者共用同一历史窗口与可交易样本，避免未来筛选。"
+  },
+  {
+    "id": "diagnostic-2-N-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1101,
+      "completion_tokens": 97,
+      "total_tokens": 1198,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1101
+    },
+    "seconds": 4.172,
+    "fault": null,
+    "micro": 15540,
+    "answer": "信号：用近20日成交量偏度（滚动、ddof=1）取负号，预期高偏度（放量日集中）后短期收益为负。竞争解释：近20日成交量峰度取负号，检验极端放量频率而非分布不对称。共同样本：2010–2025，CSI500内，t日可交易且历史连续，前视收益为open(t+6)/open(t+1)-1。"
+  },
+  {
+    "id": "diagnostic-3-M-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2010,
+      "completion_tokens": 89,
+      "total_tokens": 2099,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2010
+    },
+    "seconds": 3.234,
+    "fault": null,
+    "micro": 4732,
+    "answer": "设计：同样本、同掩码下，将主信号替换为“近期高低价差相对幅度 ÷ 同期已实现波动率”（或除以平均振幅），检验其是否仍保留正 IC 与 NW t。若主信号显著而该标准化版本不显著，说明解释更可能来自波动率/风险补偿而非纯幅度；若两者均显著，则幅度解释未被削弱，但仍不能排除共同驱动。"
+  },
+  {
+    "id": "diagnostic-3-M-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2010,
+      "completion_tokens": 105,
+      "total_tokens": 2115,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2010
+    },
+    "seconds": 4.703,
+    "fault": null,
+    "micro": 26640,
+    "answer": "若主信号为近期高低价差相对幅度，可设计同样本反证：将分子替换为近期收盘价路径的单调性度量（如收盘价相对区间位置），保持分母与窗口完全一致。该反证捕捉趋势持续性而非波动扩张。若反证同样满足全部七项联合条件且IC为正、t≥2，则削弱“波动幅度本身有预测力”的解释，提示信号可能仅反映短期动量或路径形态，而非价格区间宽度所代表的信息。"
+  },
+  {
+    "id": "diagnostic-3-N-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1105,
+      "completion_tokens": 106,
+      "total_tokens": 1211,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1105
+    },
+    "seconds": 2.156,
+    "fault": null,
+    "micro": 3058,
+    "answer": "同样本反证可用“同幅度但方向相反”的构造：把近期高低价差除以同期收盘价波动或换手，检验幅度是否只是波动/流动性代理；再以“振幅相同但价格路径不同”的配对，检验是否由日内反转或趋势驱动。若反证信号在同一样本、同一窗口下IC与主信号相当且方向一致，或主信号在控制波动、换手后IC显著衰减，则削弱“高低价差反映信息不确定性”的解释。"
+  },
+  {
+    "id": "diagnostic-3-N-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1105,
+      "completion_tokens": 109,
+      "total_tokens": 1214,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1105
+    },
+    "seconds": 5.234,
+    "fault": null,
+    "micro": 15876,
+    "answer": "主信号可用 `(high(t)-low(t))/close(t)` 的短窗均值衡量近期振幅。同样本反证应设计为“振幅方向反转”信号，例如 `-(high(t)-low(t))/close(t)` 或振幅变化率取负，检验是否仅因波动暴露而非方向信息驱动。若反证信号同样取得显著正 IC 且 t 值达标，则削弱主信号的经济判别力，表明收益来自波动率共性或风险溢价，而非振幅本身的预测含义。"
+  },
+  {
+    "id": "diagnostic-4-M-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2078,
+      "completion_tokens": 104,
+      "total_tokens": 2182,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2078
+    },
+    "seconds": 3.11,
+    "fault": null,
+    "micro": 4988,
+    "answer": "高分对应更高换手（corr_low_turn60为负，低换手相关为负）。成本归因：零费超额已为负，双费更负，说明负超额并非费用单独造成，毛超额本身为负；费用只是放大亏损。证据局限：IR为负而Sharpe为正，二者方向不一致，风险调整结论不稳；组合beta为正，存在市场暴露；均为历史样本内合成结果，不能推断总体或因果，也不构成统计拒绝。"
+  },
+  {
+    "id": "diagnostic-4-M-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 2078,
+      "completion_tokens": 107,
+      "total_tokens": 2185,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 2078
+    },
+    "seconds": 6.953,
+    "fault": null,
+    "micro": 27504,
+    "answer": "高分对应高换手方向：corr_low_turn60 为负，说明信号分越高，低换手暴露越低，即组合偏向高换手股票。成本归因上，零费超额已近零，双费转负，表明收益几乎全部被交易成本侵蚀，而非因子失效。证据局限在于 IR 为负、Sharpe 仅微正，统计上不稳健；且换手代理与真实成本存在偏差，无法区分是信号拥挤还是执行损耗。"
+  },
+  {
+    "id": "diagnostic-4-N-flash",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1173,
+      "completion_tokens": 108,
+      "total_tokens": 1281,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1173
+    },
+    "seconds": 2.078,
+    "fault": null,
+    "micro": 3210,
+    "answer": "高分若伴随低换手相关性，通常指向低换手方向，但组合 beta 偏高说明收益含市场暴露，Sharpe 为正而 IR 为负提示择时或风格漂移而非稳定选股。零费超额已为负、双费更差，说明成本不是主因，信号本身缺乏净 alpha，换手改善不足以抵消。证据局限：单期合成、未控 beta 与行业、未做样本外及多重检验，不能据此归因换手或成本。"
+  },
+  {
+    "id": "diagnostic-4-N-pro",
+    "model": "deepseek-ai/DeepSeek-V4-Pro",
+    "ok": true,
+    "usage": {
+      "prompt_tokens": 1173,
+      "completion_tokens": 92,
+      "total_tokens": 1265,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 1173
+    },
+    "seconds": 3.5,
+    "fault": null,
+    "micro": 16284,
+    "answer": "高分对应低换手方向：corr_low_turn60 为负，说明信号偏好低换手股票，交易成本低。成本归因：零费超额接近零，双费转负，表明收益几乎全部被双边费用侵蚀，策略无真实超额。证据局限：IR、Sharpe 均弱，组合 beta 偏高，收益可能来自市场暴露而非 alpha；样本外稳定性与容量存疑。"
+  }
+]

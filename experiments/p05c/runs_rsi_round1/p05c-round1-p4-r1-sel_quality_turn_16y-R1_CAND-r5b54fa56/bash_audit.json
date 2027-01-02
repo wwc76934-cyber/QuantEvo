@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T04:45:38.277Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 21,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:45:38.578Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low_turn60 turnover quality roe gross_margin cfo\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 322,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:46:01.316Z",
+    "cmd_head": "head -60 /evaluate.py; echo ---; head -60 /tools/backtest.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 17,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:48:49.782Z",
+    "cmd_head": "python3 /evaluate.py --file factor_A.py --hypothesis \"PIT quality (roe/gross_margin/cfo z-blend) added to low_turn60 improves 5d predictability vs standalone low-turn\" --direction ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90595,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:48:49.829Z",
+    "cmd_head": "python3 /evaluate.py --file factor_B.py --hypothesis \"Quality-gated low_turn60 (conviction scaling by PIT quality rank) improves 5d predictability vs standalone low-turn\" --directi",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90644,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:48:49.924Z",
+    "cmd_head": "python3 /evaluate.py --file factor_lowturn.py --hypothesis \"Control: standalone low_turn60 baseline receipt for head-to-head vs quality blends\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90737,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:51:13.786Z",
+    "cmd_head": "cp factor_A.py factor.py && python3 /evaluate.py --hypothesis \"PIT quality blend added to low_turn60 improves 5d predictability vs standalone low-turn\" --direction 1 2>&1 | tail -4",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 67116,
+    "factor_sha256": "7c0e694cbf1b8475a1235d9a9f84be5ed12ff87219893e5afd21960344420f40",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:52:01.855Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"A_quality_turn_blend\" 2>&1 | tail -5; echo ===CONTROL===; python3 /tools/backtest.py --file factor_lowturn.py --direction 1 --labe",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 30650,
+    "factor_sha256": "7c0e694cbf1b8475a1235d9a9f84be5ed12ff87219893e5afd21960344420f40",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:52:21.177Z",
+    "cmd_head": "wc -l .qe_archive/backtests.jsonl; python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 102,
+    "factor_sha256": "7c0e694cbf1b8475a1235d9a9f84be5ed12ff87219893e5afd21960344420f40",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T04:53:29.343Z",
+    "cmd_head": "ls -la /workspace/*.py /workspace/*.md /workspace/*.json 2>/dev/null; echo ---; python3 -c \"import json; c=json.load(open('/workspace/claims.json')); print(c)\"; echo ---; python3 -",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1042,
+    "factor_sha256": "7c0e694cbf1b8475a1235d9a9f84be5ed12ff87219893e5afd21960344420f40",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T04:54:07.838Z",
+    "cmd_head": "grep -n \"Verdict\\|Supports\\|0.01077\\|3.694\\|0.0254\\|0.0224\" /workspace/report.md | head; echo ---; head -3 /workspace/report.md",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 21,
+    "factor_sha256": "7c0e694cbf1b8475a1235d9a9f84be5ed12ff87219893e5afd21960344420f40",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  }
+]

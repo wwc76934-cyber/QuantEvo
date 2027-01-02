@@ -1,0 +1,71 @@
+{
+  "run": "probe-2",
+  "turn": 1,
+  "model": "moonshotai/Kimi-K2.7-Code",
+  "stage": "frontier",
+  "request": {
+    "model": "moonshotai/Kimi-K2.7-Code",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Use the inspect_signal tool once with window 17. Do not reply in prose."
+      }
+    ],
+    "max_tokens": 256,
+    "temperature": 0.2,
+    "enable_thinking": false,
+    "stream": true,
+    "stream_options": {
+      "include_usage": true
+    },
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "inspect_signal",
+          "description": "Inspect a synthetic signal",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "window"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "upper": 244678,
+  "ttft": 1.5630000000019209,
+  "generation": 4.078000000001339,
+  "wall": 5.76600000000326,
+  "content": "The user wants me to use the inspect_signal tool with window 17 and not reply in prose. I should just make the function call. Since they said \"Do not reply in prose\", I should keep the response minimal or just the tool call result. Let me call the function.",
+  "tools": [
+    {
+      "name": "inspect_signal",
+      "arguments": "{\"window\": 17}"
+    }
+  ],
+  "state": "settled",
+  "usage": {
+    "prompt_tokens": 63,
+    "completion_tokens": 73,
+    "total_tokens": 136,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 63
+  },
+  "observed": [
+    "moonshotai/Kimi-K2.7-Code"
+  ],
+  "conservative_micro": 2381
+}

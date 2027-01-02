@@ -1,0 +1,1069 @@
+{
+  "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+  "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+  "mode": "A3B_StructuredRecovery",
+  "created_utc": "2026-12-23T15:05:13Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+      "method": "以日频收盘数据计算5日收盘收益作为短期反转原始信号（取负号使低收益股票得高分）；用10日滚动收益标准差刻画个股自身波动率状态，并以120日滚动时间序列分位（ts_rank）标准化为0-1状态变量；构造波动状态与反转信号的交互：低/温和波动区间赋予反转信号更高权重，高波动区间衰减权重，形成条件交互因子。反证因子采用完全同口径的无条件5日反转（仅最外层rank），用于检验波动条件过滤是否真正改善残差与费后双周Top-50表现及换手拖累。",
+      "formula_main": "rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9993,
+        "mean_ic": 0.03352,
+        "nw_t10": 7.2407,
+        "partial_ic": 0.03644,
+        "partial_t": 10.348,
+        "full_ic": -0.00227,
+        "full_ctrl_t10": -1.111,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0469,
+            "nw_t10": 7.236,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.02015,
+            "nw_t10": 3.164,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04314,
+        "causal_low_vol_ic": 0.02853,
+        "daily_rank_autocorr": 0.6167,
+        "implied_turnover": 24.49,
+        "corr_ret5": -0.7198,
+        "corr_vol10": -0.1039,
+        "corr_low_turn60": -0.0602,
+        "corr_mom_230_20": 0.0459,
+        "corr_log_float_mv": -0.0222,
+        "corr_rolling_beta60": 0.0439
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9993,
+        "mean_ic": 0.03451,
+        "nw_t10": 7.3118,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.05361,
+            "nw_t10": 8.124,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01543,
+            "nw_t10": 2.464,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04552,
+        "causal_low_vol_ic": 0.02881,
+        "daily_rank_autocorr": 0.6237,
+        "implied_turnover": 24.89,
+        "corr_ret5": -0.8348,
+        "corr_vol10": 0.0907,
+        "corr_low_turn60": -0.0832,
+        "corr_mom_230_20": 0.038,
+        "corr_log_float_mv": -0.0262,
+        "corr_rolling_beta60": 0.0541
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0151,
+        "excess_1x": -0.0462,
+        "excess_2x": -0.1038,
+        "ann_return": -0.0425,
+        "ir": -0.4811,
+        "sharpe": -0.1366,
+        "max_drawdown": null,
+        "turnover": 20.6505,
+        "beta": 1.0456,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "93c3b276ac9ff47e",
+      "skeleton_sig": "c8dffc888d482aba",
+      "created_utc": "2026-12-23T15:05:13Z"
+    },
+    {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。",
+      "method": "以 20 日收益波动率的横截面 rank 构造温和波动状态掩码（0.25–0.75），在该状态内取 10 日反转的负值，状态外置零；挑战式为高波动状态（rank>0.75）内的同向反转，用于方向与状态依赖性对照。两者均仅在最外层使用一次 rank。",
+      "formula_main": "rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, negative(ret(hfq_close, 10)), 0), 0))",
+      "formula_challenge": "rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) > 0.75, negative(ret(hfq_close, 10)), 0))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点用 5 日反转乘以 1-ts_rank(10日波动,120) 的连续权重，换手 20.7x 且与 corr_ret5 高度重叠。本提案改为：1) 用 20 日波动率横截面 rank 的温和区间（0.25–0.75）作为状态条件，仅在该状态内做 10 日反转，其余置零；2) 用 10 日反转替代 5 日以降低换手；3) 挑战式加入高波动状态（rank>0.75）反转作为方向对照。",
+      "action_kind": "vol_state_conditioned_reversal_low_turnover",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2415,
+        "coverage": 0.9989,
+        "mean_ic": 0.00958,
+        "nw_t10": 3.1062,
+        "partial_ic": 0.01429,
+        "partial_t": 6.109,
+        "full_ic": -0.00458,
+        "full_ctrl_t10": -1.828,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01344,
+            "nw_t10": 3.244,
+            "days": 1206
+          },
+          "2015_2019": {
+            "mean_ic": 0.00572,
+            "nw_t10": 1.262,
+            "days": 1209
+          }
+        },
+        "causal_high_vol_ic": 0.01809,
+        "causal_low_vol_ic": 0.00517,
+        "daily_rank_autocorr": 0.6695,
+        "implied_turnover": 23.52,
+        "corr_ret5": -0.2484,
+        "corr_vol10": -0.0057,
+        "corr_low_turn60": -0.0393,
+        "corr_mom_230_20": 0.0291,
+        "corr_log_float_mv": -0.0201,
+        "corr_rolling_beta60": 0.017
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2403,
+        "coverage": 0.9989,
+        "mean_ic": 0.00483,
+        "nw_t10": 1.4764,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01067,
+            "nw_t10": 2.815,
+            "days": 1197
+          },
+          "2015_2019": {
+            "mean_ic": -0.00097,
+            "nw_t10": -0.186,
+            "days": 1206
+          }
+        },
+        "causal_high_vol_ic": 0.01984,
+        "causal_low_vol_ic": -0.00289,
+        "daily_rank_autocorr": 0.7088,
+        "implied_turnover": 22.91,
+        "corr_ret5": -0.1891,
+        "corr_vol10": 0.1734,
+        "corr_low_turn60": -0.0415,
+        "corr_mom_230_20": 0.0003,
+        "corr_log_float_mv": -0.0137,
+        "corr_rolling_beta60": -0.0037
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0167,
+        "excess_1x": -0.0417,
+        "excess_2x": -0.0965,
+        "ann_return": -0.038,
+        "ir": -0.5654,
+        "sharpe": -0.1267,
+        "max_drawdown": null,
+        "turnover": 19.5533,
+        "beta": 1.0177,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 探索集证据：主因子 RankIC=0.03352 但全控制残差 IC=-0.00227 (t=-1.11)，被 corr_ret5 风格吸收（corr=-0.720），双周毛超额 +1.51% 但 1x 费后 -4.62%、换手 20.7x，且低波/高波市场状态 IC 不对称（0.0285 vs 0.0431）。表明无条件短期反转被风格与换手拖累，需检验波动率状态条件交互并降低换手。",
+      "next_action": "",
+      "evidence_trigger": "node-01 探索集证据：主因子 RankIC=0.03352 但全控制残差 IC=-0.00227 (t=-1.11)，被 corr_ret5 风格吸收（corr=-0.720），双周毛超额 +1.51% 但 1x 费后 -4.62%、换手 20.7x，且低波/高波市场状态 IC 不对称（0.0285 vs 0.0431）。表明无条件短期反转被风格与换手拖累，需检验波动率状态条件交互并降低换手。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "fc9c5c09a76ffc9d",
+      "skeleton_sig": "d847e78dfd6dac8e",
+      "created_utc": "2026-12-23T15:05:45Z"
+    },
+    {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+      "experiment_id": "node-03",
+      "parent_id": "node-02",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "短期收盘反转在个股自身低/温和波动率状态下更有效，在高波动状态下被噪声与流动性冲击掩盖；用连续波动率状态权重替代硬门控、并对反转项做短期平滑，可在保留条件交互信息的同时显著降低换手，使双周 Top-50 费后收益转正。",
+      "method": "构造 5 日反转信号 negative(ret(hfq_close,5)) 的 20 日滚动均值以平滑换手；用 60 日波动率 ts_rank 构造连续状态权重（低波高权重、高波低权重），两者相乘后横截面 rank；反证用无条件 5 日反转 rank 作为对照，检验条件交互是否带来增量而非仅风格暴露。",
+      "formula_main": "rank(rolling_mean(negative(ret(hfq_close, 5)), 20) * (1.5 - ts_rank(rolling_std(ret(hfq_close, 1), 20), 60)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "父节点 node-02 用 20 日波动率 ts_rank 的 [0.25,0.75] 区间门控 10 日反转，且对门控外直接置 0，导致大量样本被截断、换手仍高。本提案改为：以 5 日反转与 20 日波动率 ts_rank 的连续条件交互（低波区间权重高、高波区间权重低但非零），并用 20 日滚动均值平滑反转项以降低换手；同时把波动率状态改为 60 日 ts_rank 以稳定状态判定，避免 120 日窗口带来的频繁状态切换。",
+      "action_kind": "vol_regime_gated_reversal_with_turnover_penalty",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": 0.02153,
+        "nw_t10": 3.3154,
+        "partial_ic": 0.02176,
+        "partial_t": 5.177,
+        "full_ic": 0.01512,
+        "full_ctrl_t10": 3.522,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01303,
+            "nw_t10": 1.566,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.03002,
+            "nw_t10": 3.03,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0633,
+        "causal_low_vol_ic": -0.00013,
+        "daily_rank_autocorr": 0.9673,
+        "implied_turnover": 12.28,
+        "corr_ret5": -0.231,
+        "corr_vol10": -0.0493,
+        "corr_low_turn60": -0.2243,
+        "corr_mom_230_20": 0.1093,
+        "corr_log_float_mv": -0.0586,
+        "corr_rolling_beta60": 0.27
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9999,
+        "mean_ic": 0.03455,
+        "nw_t10": 7.3234,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.05361,
+            "nw_t10": 8.123,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.0155,
+            "nw_t10": 2.477,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04554,
+        "causal_low_vol_ic": 0.02885,
+        "daily_rank_autocorr": 0.6237,
+        "implied_turnover": 24.89,
+        "corr_ret5": -0.8348,
+        "corr_vol10": 0.0908,
+        "corr_low_turn60": -0.0833,
+        "corr_mom_230_20": 0.038,
+        "corr_log_float_mv": -0.0262,
+        "corr_rolling_beta60": 0.054
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0338,
+        "excess_1x": -0.0105,
+        "excess_2x": -0.0529,
+        "ann_return": -0.0067,
+        "ir": 0.0354,
+        "sharpe": -0.0201,
+        "max_drawdown": null,
+        "turnover": 14.6423,
+        "beta": 1.113,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "FORMULA_MISMATCH",
+      "failure_reason": null,
+      "new_information": "node-01 显示无条件短期反转 RankIC=0.0335 但被 corr_ret5 风格吸收(-0.72)、换手 20.7x 且费后 -4.62%；node-02 用 20 日波动率分位门控后 RankIC 降至 0.0096、风格相关降至 -0.25，但换手仍 19.6x、费后仍 -4.17%，且全控制残差 t=-1.83 未通过。说明门控方向有效但信号强度与换手拖累是主要瓶颈，需在保留波动状态条件交互的同时压缩换手并提升条件内信号纯度。",
+      "next_action": "",
+      "evidence_trigger": "node-01 显示无条件短期反转 RankIC=0.0335 但被 corr_ret5 风格吸收(-0.72)、换手 20.7x 且费后 -4.62%；node-02 用 20 日波动率分位门控后 RankIC 降至 0.0096、风格相关降至 -0.25，但换手仍 19.6x、费后仍 -4.17%，且全控制残差 t=-1.83 未通过。说明门控方向有效但信号强度与换手拖累是主要瓶颈，需在保留波动状态条件交互的同时压缩换手并提升条件内信号纯度。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "2dadad9766cefad7",
+      "skeleton_sig": "d84df2c059e2791f",
+      "created_utc": "2026-12-23T15:06:12Z"
+    },
+    {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "短期收盘反转在温和波动状态下更稳定，且通过时间平滑降低换手后，费后双周 Top-50 可交易性改善；无条件反转及高波动状态作为反证。",
+      "method": "用 10 日滚动平均的负 5 日收益作为反转核心，乘以温和波动状态门控（20 日收益波动率 ts_rank 在 0.25–0.75 之间），最外层横截面 rank；挑战式为无条件短期反转 rank(negative(ret(hfq_close, 5)))，用于检验条件交互是否增量。",
+      "formula_main": "rank(rolling_mean(negative(ret(hfq_close, 5)), 10) * where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, 1, 0), 0))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 5 日反转信号改为 10 日滚动均值以降低换手，并把波动状态门控从连续线性权重改为温和波动区间硬门控（ts_rank 20日波动率在 0.25–0.75 之间），同时保留最外层 rank，避免重复微调窗口。",
+      "action_kind": "low_turnover_vol_gated_reversal_smoothing",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2423,
+        "coverage": 0.9989,
+        "mean_ic": 0.00774,
+        "nw_t10": 2.5207,
+        "partial_ic": 0.00949,
+        "partial_t": 4.456,
+        "full_ic": 0.00756,
+        "full_ctrl_t10": 3.897,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01035,
+            "nw_t10": 2.66,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.00513,
+            "nw_t10": 1.084,
+            "days": 1211
+          }
+        },
+        "causal_high_vol_ic": 0.0168,
+        "causal_low_vol_ic": 0.00306,
+        "daily_rank_autocorr": 0.799,
+        "implied_turnover": 20.31,
+        "corr_ret5": -0.1068,
+        "corr_vol10": 0.0572,
+        "corr_low_turn60": -0.0615,
+        "corr_mom_230_20": 0.038,
+        "corr_log_float_mv": -0.0072,
+        "corr_rolling_beta60": 0.0451
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2425,
+        "coverage": 0.9989,
+        "mean_ic": 0.03452,
+        "nw_t10": 7.3119,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.05364,
+            "nw_t10": 8.131,
+            "days": 1212
+          },
+          "2015_2019": {
+            "mean_ic": 0.01541,
+            "nw_t10": 2.459,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.0455,
+        "causal_low_vol_ic": 0.02883,
+        "daily_rank_autocorr": 0.6237,
+        "implied_turnover": 24.89,
+        "corr_ret5": -0.8348,
+        "corr_vol10": 0.0907,
+        "corr_low_turn60": -0.0833,
+        "corr_mom_230_20": 0.038,
+        "corr_log_float_mv": -0.0262,
+        "corr_rolling_beta60": 0.054
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0088,
+        "excess_1x": -0.0641,
+        "excess_2x": -0.1163,
+        "ann_return": -0.0605,
+        "ir": -0.7472,
+        "sharpe": -0.1905,
+        "max_drawdown": null,
+        "turnover": 19.1517,
+        "beta": 1.0771,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 全控制残差 IC=0.01512 (t=3.52) 且低波/高波状态 IC 为 -0.0001/0.0633，说明反转仅在特定波动状态有效；但换手 14.6x 导致 1x 费后仍为 -1.05%，且 node-01/02 显示高换手与 corr_ret5 重叠是主要拖累。",
+      "next_action": "",
+      "evidence_trigger": "node-03 全控制残差 IC=0.01512 (t=3.52) 且低波/高波状态 IC 为 -0.0001/0.0633，说明反转仅在特定波动状态有效；但换手 14.6x 导致 1x 费后仍为 -1.05%，且 node-01/02 显示高换手与 corr_ret5 重叠是主要拖累。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "a81dd39bbf584dff",
+      "skeleton_sig": "20f9512f44b7f12b",
+      "created_utc": "2026-12-23T15:06:39Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.03352,
+        "nw_t10": 7.2407,
+        "full_ic": -0.00227,
+        "full_ctrl_t10": -1.111,
+        "excess_0x": 0.0151,
+        "excess_1x": -0.0462,
+        "turnover": 20.6505,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": 0.00958,
+        "nw_t10": 3.1062,
+        "full_ic": -0.00458,
+        "full_ctrl_t10": -1.828,
+        "excess_0x": 0.0167,
+        "excess_1x": -0.0417,
+        "turnover": 19.5533,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.02153,
+        "nw_t10": 3.3154,
+        "full_ic": 0.01512,
+        "full_ctrl_t10": 3.522,
+        "excess_0x": 0.0338,
+        "excess_1x": -0.0105,
+        "turnover": 14.6423,
+        "oracle_status": "FORMULA_MISMATCH"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.00774,
+        "nw_t10": 2.5207,
+        "full_ic": 0.00756,
+        "full_ctrl_t10": 3.897,
+        "excess_0x": -0.0088,
+        "excess_1x": -0.0641,
+        "turnover": 19.1517,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-01",
+        "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+        "why_refuted": "shared initial node"
+      },
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。",
+        "why_refuted": "node-01 探索集证据：主因子 RankIC=0.03352 但全控制残差 IC=-0.00227 (t=-1.11)，被 corr_ret5 风格吸收（corr=-0.720），双周毛超额 +1.51% 但 1x 费后 -4.62%、换手 20.7x，且低波/高波市场状态 IC 不对称（0.0285 vs 0.0431）。表明无条件短期反转被风格与换手拖累，需检验波动率状态条件交互并降低换手。"
+      },
+      {
+        "experiment_id": "node-03",
+        "hypothesis": "短期收盘反转在个股自身低/温和波动率状态下更有效，在高波动状态下被噪声与流动性冲击掩盖；用连续波动率状态权重替代硬门控、并对反转项做短期平滑，可在保留条件交互信息的同时显著降低换手，使双周 Top-50 费后收益转正。",
+        "why_refuted": "node-01 显示无条件短期反转 RankIC=0.0335 但被 corr_ret5 风格吸收(-0.72)、换手 20.7x 且费后 -4.62%；node-02 用 20 日波动率分位门控后 RankIC 降至 0.0096、风格相关降至 -0.25，但换手仍 19.6x、费后仍 -4.17%，且全控制残差 t=-1.83 未通过。说明门控方向有效但信号强度与换手拖累是主要瓶颈，需在保留波动状态条件交互的同时压缩换手并提升条件内信号纯度。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "短期收盘反转在温和波动状态下更稳定，且通过时间平滑降低换手后，费后双周 Top-50 可交易性改善；无条件反转及高波动状态作为反证。",
+        "why_refuted": "node-03 全控制残差 IC=0.01512 (t=3.52) 且低波/高波状态 IC 为 -0.0001/0.0633，说明反转仅在特定波动状态有效；但换手 14.6x 导致 1x 费后仍为 -1.05%，且 node-01/02 显示高换手与 corr_ret5 重叠是主要拖累。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，短期收盘收益反转效应是否高度依赖个股自身所处的波动率状态（即仅在温和/低波动或高波动特定状态下有效，而非全截面无条件成立）？请设计清晰的条件交互因子与无条件短期反转反证，重点检验费后双周 Top-50 可交易性及换手拖累。",
+      "hypothesis": "短期收盘反转在个股自身低/温和波动率状态下更有效，在高波动状态下被噪声与流动性冲击掩盖；用连续波动率状态权重替代硬门控、并对反转项做短期平滑，可在保留条件交互信息的同时显著降低换手，使双周 Top-50 费后收益转正。",
+      "main_expr": "rank(rolling_mean(negative(ret(hfq_close, 5)), 20) * (1.5 - ts_rank(rolling_std(ret(hfq_close, 1), 20), 60)))",
+      "challenge_expr": "rank(negative(ret(hfq_close, 5)))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_R validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-23T15:07:10Z",
+      "lock_sha256": "fc9082169bccc944b275917a"
+    },
+    "opened_utc": "2026-12-23T15:07:25Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_R-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 80,
+      "lookback_challenge": 6,
+      "lookback": 80,
+      "fields": [
+        "hfq_close"
+      ],
+      "oracle": {
+        "verdict": "FORMULA_MISMATCH",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 808,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.014056224899598346,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9998,
+        "mean_ic": -0.00628,
+        "nw_t10": -0.4297,
+        "partial_ic": -0.01079,
+        "partial_t": -1.395,
+        "full_ic": -0.00976,
+        "full_ctrl_t10": -1.305,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.02755,
+            "nw_t10": -1.503,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.03677,
+            "nw_t10": 1.69,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.06425,
+        "causal_low_vol_ic": -0.0294,
+        "daily_rank_autocorr": 0.9752,
+        "implied_turnover": 11.04,
+        "corr_ret5": -0.2623,
+        "corr_vol10": 0.0977,
+        "corr_low_turn60": -0.2968,
+        "corr_mom_230_20": 0.0546,
+        "corr_log_float_mv": -0.0894,
+        "corr_rolling_beta60": 0.2957
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 716,
+        "coverage": 0.9998,
+        "mean_ic": -0.00105,
+        "nw_t10": -0.101,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": -0.01595,
+            "nw_t10": -1.207,
+            "days": 479
+          },
+          "2025": {
+            "mean_ic": 0.02907,
+            "nw_t10": 1.972,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.03994,
+        "causal_low_vol_ic": -0.01441,
+        "daily_rank_autocorr": 0.6685,
+        "implied_turnover": 25.14,
+        "corr_ret5": -0.8907,
+        "corr_vol10": 0.0926,
+        "corr_low_turn60": -0.0978,
+        "corr_mom_230_20": 0.0079,
+        "corr_log_float_mv": -0.05,
+        "corr_rolling_beta60": 0.075
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0062,
+        "excess_1x": -0.0327,
+        "excess_2x": -0.0701,
+        "ann_return": 0.0566,
+        "ir": -0.1532,
+        "sharpe": 0.2039,
+        "max_drawdown": null,
+        "turnover": 15.1422,
+        "beta": 1.1923,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "incremental",
+        "expected_sign": "positive",
+        "observed_mean_ic": -0.00105,
+        "observed_nw_t10": -0.101,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": false
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": false
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": false
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-23T15:07:25Z",
+      "receipt_fingerprint": "aae49f4aa62b3548dda6"
+    }
+  },
+  "harness_id": "R1-cand-B-structured-recovery",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 1,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"缩短波动状态窗口以通过预检并保留条件交互结构\", \"evidence_trigger\": \"首轮预检失败：最小所需观测272超过252，原因是20日滚动波动率叠加252日ts_rank；需缩短滚动窗口使总观测需求不超过252。\", \"diff_from_parent\": \"父节点为空；本轮将波动率状态窗口由20日缩短为10日，并将状态分位窗口由252日缩短为120日，使最小观测需求降至约130，保留条件交互与无条件反转反证结构。\", \"hypothesis\": \"中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。\", \"method\": \"以日频收盘数据计算5日收盘收益作为短期反转原始信号（取负号使低收益股票得高分）；用10日滚动收益标准差刻画个股自身波动率状态，并以120日滚动时间序列分位（ts_rank）标准化为0-1状态变量；构造波动状态与反转信号的交互：低/温和波动区间赋予反转信号更高权重，高波动区间衰减权重，形成条件交互因子。反证因子采用完全同口径的无条件5日反转（仅最外层rank），用于检验波动条件过滤是否真正改善残差与费后双周Top-50表现及换手拖累。\", \"formula_main\": \"rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))\", \"formula_challenge\": \"rank(negative(ret(hfq_close, 5)))\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅增加一个10日滚动波动率状态变量及其120日时间序列分位缩放，总观测需求约130日，低于252上限；反证因子为同口径无条件反转，二者复杂度差异仅来自波动状态过滤，便于归因。\"}",
+      "formula_main": "rank(negative(ret(hfq_close, 5)) * (1 - ts_rank(rolling_std(ret(hfq_close, 1), 10), 120)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "hypothesis": "中证500成分股中，短期收盘收益反转并非全截面无条件成立，而是依赖个股自身波动率状态：低/温和波动状态下短期过度反应更易被纠正，5日反转更强；高波动状态下反转可能被噪声交易与流动性冲击淹没。若波动条件过滤有效，条件化反转因子的费后双周Top-50组合应优于无条件反转基线且换手拖累可控。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 17,
+        "operator_count": 8,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1496,
+      "completion_tokens": 515,
+      "cost_cny": 0.007112,
+      "elapsed_s": 3.62,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-23T15:05:13Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "vol_state_conditioned_reversal_low_turnover",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"vol_state_conditioned_reversal_low_turnover\", \"evidence_trigger\": \"node-01 探索集证据：主因子 RankIC=0.03352 但全控制残差 IC=-0.00227 (t=-1.11)，被 corr_ret5 风格吸收（corr=-0.720），双周毛超额 +1.51% 但 1x 费后 -4.62%、换手 20.7x，且低波/高波市场状态 IC 不对称（0.0285 vs 0.0431）。表明无条件短期反转被风格与换手拖累，需检验波动率状态条件交互并降低换手。\", \"diff_from_parent\": \"父节点用 5 日反转乘以 1-ts_rank(10日波动,120) 的连续权重，换手 20.7x 且与 corr_ret5 高度重叠。本提案改为：1) 用 20 日波动率横截面 rank 的温和区间（0.25–0.75）作为状态条件，仅在该状态内做 5 日反转，其余置零；2) 用 10 日反转替代 5 日以降低换手；3) 挑战式加入高波动状态（rank>0.75）反转作为方向对照，检验反转是否仅在温和波动有效。\", \"hypothesis\": \"短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。\", \"method\": \"以 20 日收益波动率的横截面 rank 构造温和波动状态掩码（0.25–0.75），在该状态内取 10 日反转的负值，状态外置零；挑战式为高波动状态（rank>0.75）内的同向反转，用于方向与状态依赖性对照。两者均仅在最外层使用一次 rank。\", \"formula_main\": \"rank(where((ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25) * (ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75), negative(ret(hfq_close, 10)), 0))\", \"formula_challenge\": \"rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) > 0.75, negative(ret(hfq_close, 10)), 0))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用 rolling_std、ret、ts_rank 与最外层 rank，无嵌套截面算子；用状态掩码替代连续权重以降低换手并检验状态条件性，复杂度与父节点相当但结构更清晰。\"}",
+      "formula_main": "rank(where((ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25) * (ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75), negative(ret(hfq_close, 10)), 0))",
+      "formula_challenge": "rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) > 0.75, negative(ret(hfq_close, 10)), 0))",
+      "hypothesis": "短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 29,
+        "operator_count": 13,
+        "conditional_branches": 1,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "rejected_syntax",
+      "rejection_reason": "First argument to where(cond, x, y) must be a comparison like (hfq_close > hfq_open).",
+      "feedback_given": "结构化错误诊断：\n- 原始报错：First argument to where(cond, x, y) must be a comparison like (hfq_close > hfq_open).\n- 当前表达式复杂度：AST深度=9，算子数=13，条件分支=1\n- 【通用简化修复】请核对算子签名与括号匹配，优先构造简洁无冗余子项的表达式（移除 `* 0` 等无效分支，确保最外层仅一个截面算子）。\n请严格依据上述局部诊断简化修正后重新输出合法 JSON。",
+      "prompt_tokens": 1386,
+      "completion_tokens": 702,
+      "cost_cny": 0.008388,
+      "elapsed_s": 5.27,
+      "linked_experiment_id": null,
+      "created_utc": "2026-12-23T15:05:19Z"
+    },
+    {
+      "attempt_id": "att-r02-1",
+      "round_index": 2,
+      "retry_index": 1,
+      "parent_id": "node-01",
+      "action_kind": "vol_state_conditioned_reversal_low_turnover",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"vol_state_conditioned_reversal_low_turnover\", \"evidence_trigger\": \"node-01 探索集证据：主因子 RankIC=0.03352 但全控制残差 IC=-0.00227 (t=-1.11)，被 corr_ret5 风格吸收（corr=-0.720），双周毛超额 +1.51% 但 1x 费后 -4.62%、换手 20.7x，且低波/高波市场状态 IC 不对称（0.0285 vs 0.0431）。表明无条件短期反转被风格与换手拖累，需检验波动率状态条件交互并降低换手。\", \"diff_from_parent\": \"父节点用 5 日反转乘以 1-ts_rank(10日波动,120) 的连续权重，换手 20.7x 且与 corr_ret5 高度重叠。本提案改为：1) 用 20 日波动率横截面 rank 的温和区间（0.25–0.75）作为状态条件，仅在该状态内做 10 日反转，其余置零；2) 用 10 日反转替代 5 日以降低换手；3) 挑战式加入高波动状态（rank>0.75）反转作为方向对照。\", \"hypothesis\": \"短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。\", \"method\": \"以 20 日收益波动率的横截面 rank 构造温和波动状态掩码（0.25–0.75），在该状态内取 10 日反转的负值，状态外置零；挑战式为高波动状态（rank>0.75）内的同向反转，用于方向与状态依赖性对照。两者均仅在最外层使用一次 rank。\", \"formula_main\": \"rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, negative(ret(hfq_close, 10)), 0), 0))\", \"formula_challenge\": \"rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) > 0.75, negative(ret(hfq_close, 10)), 0))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用 rolling_std、ret、ts_rank 与最外层 rank；将复合区间条件拆为两层 where 比较，满足 where 首参数为比较的要求，无嵌套截面算子。\"}",
+      "formula_main": "rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, negative(ret(hfq_close, 10)), 0), 0))",
+      "formula_challenge": "rank(where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) > 0.75, negative(ret(hfq_close, 10)), 0))",
+      "hypothesis": "短期收盘收益反转并非全截面无条件成立，而是集中在个股自身波动率处于温和区间（20日波动率横截面 rank 0.25–0.75）时有效；在极端高波动状态下反转可能被过度反应/流动性冲击主导而失效或反向。条件交互可降低与 corr_ret5 的风格重叠并减少换手。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 9,
+        "ast_nodes": 30,
+        "operator_count": 13,
+        "conditional_branches": 2,
+        "free_numeric_params": 7,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2205,
+      "completion_tokens": 690,
+      "cost_cny": 0.00993,
+      "elapsed_s": 4.92,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-23T15:05:45Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-02",
+      "action_kind": "vol_regime_gated_reversal_with_turnover_penalty",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-02\", \"action_kind\": \"vol_regime_gated_reversal_with_turnover_penalty\", \"evidence_trigger\": \"node-01 显示无条件短期反转 RankIC=0.0335 但被 corr_ret5 风格吸收(-0.72)、换手 20.7x 且费后 -4.62%；node-02 用 20 日波动率分位门控后 RankIC 降至 0.0096、风格相关降至 -0.25，但换手仍 19.6x、费后仍 -4.17%，且全控制残差 t=-1.83 未通过。说明门控方向有效但信号强度与换手拖累是主要瓶颈，需在保留波动状态条件交互的同时压缩换手并提升条件内信号纯度。\", \"diff_from_parent\": \"父节点 node-02 用 20 日波动率 ts_rank 的 [0.25,0.75] 区间门控 10 日反转，且对门控外直接置 0，导致大量样本被截断、换手仍高。本提案改为：以 5 日反转与 20 日波动率 ts_rank 的连续条件交互（低波区间权重高、高波区间权重低但非零），并用 20 日滚动均值平滑反转项以降低换手；同时把波动率状态改为 60 日 ts_rank 以稳定状态判定，避免 120 日窗口带来的频繁状态切换。\", \"hypothesis\": \"短期收盘反转在个股自身低/温和波动率状态下更有效，在高波动状态下被噪声与流动性冲击掩盖；用连续波动率状态权重替代硬门控、并对反转项做短期平滑，可在保留条件交互信息的同时显著降低换手，使双周 Top-50 费后收益转正。\", \"method\": \"构造 5 日反转信号 negative(ret(hfq_close,5)) 的 20 日滚动均值以平滑换手；用 60 日波动率 ts_rank 构造连续状态权重（低波高权重、高波低权重），两者相乘后横截面 rank；反证用无条件 5 日反转 rank 作为对照，检验条件交互是否带来增量而非仅风格暴露。\", \"formula_main\": \"rank(rolling_mean(negative(ret(hfq_close, 5)), 20) * (1.5 - ts_rank(rolling_std(ret(hfq_close, 1), 20), 60)))\", \"formula_challenge\": \"rank(negative(ret(hfq_close, 5)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用逐元素乘法与两个滚动算子（rolling_mean、ts_rank），最外层单一 rank；相比父节点去掉了 where 硬门控与双层 ts_rank 嵌套，结构更简洁且直接针对换手与风格吸收两个已诊断瓶颈。\"}",
+      "formula_main": "rank(rolling_mean(negative(ret(hfq_close, 5)), 20) * (1.5 - ts_rank(rolling_std(ret(hfq_close, 1), 20), 60)))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "hypothesis": "短期收盘反转在个股自身低/温和波动率状态下更有效，在高波动状态下被噪声与流动性冲击掩盖；用连续波动率状态权重替代硬门控、并对反转项做短期平滑，可在保留条件交互信息的同时显著降低换手，使双周 Top-50 费后收益转正。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 8,
+        "ast_nodes": 19,
+        "operator_count": 9,
+        "conditional_branches": 0,
+        "free_numeric_params": 5,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1736,
+      "completion_tokens": 671,
+      "cost_cny": 0.00884,
+      "elapsed_s": 5.83,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-23T15:06:12Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "low_turnover_vol_gated_reversal_smoothing",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"low_turnover_vol_gated_reversal_smoothing\", \"evidence_trigger\": \"node-03 全控制残差 IC=0.01512 (t=3.52) 且低波/高波状态 IC 为 -0.0001/0.0633，说明反转仅在特定波动状态有效；但换手 14.6x 导致 1x 费后仍为 -1.05%，且 node-01/02 显示高换手与 corr_ret5 重叠是主要拖累。\", \"diff_from_parent\": \"将 5 日反转信号改为 10 日滚动均值以降低换手，并把波动状态门控从连续线性权重改为温和波动区间硬门控（ts_rank 20日波动率在 0.25–0.75 之间），同时保留最外层 rank，避免重复微调窗口。\", \"hypothesis\": \"短期收盘反转在温和波动状态下更稳定，且通过时间平滑降低换手后，费后双周 Top-50 可交易性改善；无条件反转及高波动状态作为反证。\", \"method\": \"用 10 日滚动平均的负 5 日收益作为反转核心，乘以温和波动状态门控（20 日收益波动率 ts_rank 在 0.25–0.75 之间），最外层横截面 rank；挑战式为无条件短期反转 rank(negative(ret(hfq_close, 5)))，用于检验条件交互是否增量。\", \"formula_main\": \"rank(rolling_mean(negative(ret(hfq_close, 5)), 10) * where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, 1, 0), 0))\", \"formula_challenge\": \"rank(negative(ret(hfq_close, 5)))\", \"countertest_purpose\": \"incremental\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"仅使用单层滚动平滑、波动率状态门控与最外层 rank，结构清晰，避免内层截面嵌套和参数穷举。\"}",
+      "formula_main": "rank(rolling_mean(negative(ret(hfq_close, 5)), 10) * where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) >= 0.25, where(ts_rank(rolling_std(ret(hfq_close, 1), 20), 120) <= 0.75, 1, 0), 0))",
+      "formula_challenge": "rank(negative(ret(hfq_close, 5)))",
+      "hypothesis": "短期收盘反转在温和波动状态下更稳定，且通过时间平滑降低换手后，费后双周 Top-50 可交易性改善；无条件反转及高波动状态作为反证。",
+      "countertest_purpose": "incremental",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 34,
+        "operator_count": 15,
+        "conditional_branches": 2,
+        "free_numeric_params": 8,
+        "nested_rolling_depth": 3,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2045,
+      "completion_tokens": 525,
+      "cost_cny": 0.00829,
+      "elapsed_s": 3.72,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-23T15:06:39Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 17,
+      "operator_count": 8,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 9,
+      "ast_nodes": 30,
+      "operator_count": 13,
+      "conditional_branches": 2,
+      "free_numeric_params": 7,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 8,
+      "ast_nodes": 19,
+      "operator_count": 9,
+      "conditional_branches": 0,
+      "free_numeric_params": 5,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 34,
+      "operator_count": 15,
+      "conditional_branches": 2,
+      "free_numeric_params": 8,
+      "nested_rolling_depth": 3,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "direction",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "incremental",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "incremental",
+      "expected": "positive"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_r6_reversal_vol_regime_interaction_A3B_StructuredRecovery",
+    "harness_id": "R1-cand-B-structured-recovery",
+    "mode": "A3B_StructuredRecovery",
+    "total_model_attempts": 5,
+    "accepted_attempts": 4,
+    "rejected_attempts": 1,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 1,
+    "rounds_recovered_after_rejection": 1,
+    "recovery_success_rate": 1.0,
+    "invalid_complexification_count": 2,
+    "total_attempt_cost_cny": 0.04256,
+    "total_prompt_tokens": 8868,
+    "total_completion_tokens": 3103,
+    "rejection_breakdown": {
+      "rejected_syntax": 1
+    }
+  }
+}

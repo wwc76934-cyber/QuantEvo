@@ -1,0 +1,62 @@
+[
+  {
+    "issue": "Extreme return anomaly exceeding market limits",
+    "evidence": "SH601155 shows 198.88% return on 2015-12-04 (close: 29.35, preclose: 9.82). Exceeds normal Chinese market limits of +10%/-10% for regular stocks and +44%/-36% for IPOs.",
+    "severity": "high",
+    "handling": "Filter returns >50% as likely data errors; investigate for legitimate corporate actions; use price-based return calculation as cross-check."
+  },
+  {
+    "issue": "Time alignment inconsistency between calendar and panel",
+    "evidence": "Panel has 146 extra dates in 2014 (before calendar starts 2015-01-05). Calendar date 2018-06-18 missing from panel but present in index (with missing OHLC values).",
+    "severity": "high",
+    "handling": "Use calendar as authoritative date source; align all data to calendar dates; investigate 2018-06-18 as potential trading holiday; exclude 2014 data or extend calendar."
+  },
+  {
+    "issue": "CSI 500 membership count abnormalities",
+    "evidence": "151 dates have CSI 500 count outside expected 450-550 range. Average count is 467 (below ~500). Early 2014 shows 0 CSI 500 stocks for all dates.",
+    "severity": "high",
+    "handling": "Cross-validate with official CSI 500 constituent lists; implement robust membership verification; consider using external universe data."
+  },
+  {
+    "issue": "High percentage of missing return data",
+    "evidence": "pct_chg missing for 440,313 rows (28.8% of dataset). Missing returns concentrated in specific periods/instruments.",
+    "severity": "high",
+    "handling": "Calculate returns from close/preclose when pct_chg missing; document missing patterns; consider exclusion for heavily missing periods."
+  },
+  {
+    "issue": "Missing fundamental data",
+    "evidence": "ps_ttm missing 28.8%, turn missing 3.3%, float_mv missing 3.3%, volume/amount missing 0.03%.",
+    "severity": "medium",
+    "handling": "Implement industry/sector median imputation for missing fundamentals; exclude instruments with chronic missing data; document imputation methodology."
+  },
+  {
+    "issue": "Valuation ratio outliers and negative values",
+    "evidence": "pe_ttm: 136,522 negative values, 9,680 > 1000. pb_mrq: 1,828 negative, 363 > 100. ps_ttm: 471 negative, 1,092 > 100.",
+    "severity": "medium",
+    "handling": "Winsorize at reasonable percentiles (e.g., 1st/99th); treat negative ratios as missing or apply transformations; use robust value factor definitions."
+  },
+  {
+    "issue": "Universe construction inconsistencies",
+    "evidence": "190 instruments have multiple universe entries. 56 instruments in panel but not universe. 2 instruments in universe but not panel.",
+    "severity": "medium",
+    "handling": "Reconstruct universe from reliable sources; verify membership periods with external data; document universe construction methodology."
+  },
+  {
+    "issue": "Early 2014 data period without calendar support",
+    "evidence": "Panel contains 146 trading days from 2014-06-03 to 2014-12-31, but calendar starts at 2015-01-05. 80,444 rows from 2014 period.",
+    "severity": "medium",
+    "handling": "Either extend calendar to include 2014 or exclude 2014 data for consistency; validate 2014 data quality separately."
+  },
+  {
+    "issue": "Index data missing OHLC values",
+    "evidence": "CSI 500 index missing open, high, low for 2018-06-18 (close and total return close present).",
+    "severity": "low",
+    "handling": "Use close price for index calculations on affected date; investigate data source for missing values; consider simple imputation if needed."
+  },
+  {
+    "issue": "Frequent adjustment factor changes",
+    "evidence": "Some instruments show daily adjustment factor changes (e.g., SH601155 has 898 adjustment factor changes), suggesting potential data quality issues.",
+    "severity": "low",
+    "handling": "Verify adjustment factor stability; use forward-adjusted prices for consistency; document adjustment methodology."
+  }
+]

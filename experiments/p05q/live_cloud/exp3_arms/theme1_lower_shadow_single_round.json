@@ -1,0 +1,423 @@
+{
+  "research_id": "live_theme1_lower_shadow_single_round",
+  "mode": "live_llm_single_round",
+  "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+  "total_seconds": 164.91,
+  "total_llm_calls": 5,
+  "total_llm_cost_cny": 0.0423,
+  "tree": {
+    "research_id": "live_theme1_lower_shadow_single_round",
+    "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+    "mode": "live_llm_single_round",
+    "created_utc": "2026-12-23T11:45:53Z",
+    "selected_experiment_id": "node-01",
+    "stop_reason": null,
+    "node_count": 1,
+    "nodes": [
+      {
+        "research_id": "live_theme1_lower_shadow_single_round",
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "round_index": 1,
+        "goal": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+        "hypothesis": "中证500成分股中，日内下影线占当日振幅的比例相对自身近20日常态的偏离越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日收益越高；该信息在剔除当日振幅与换手率水平后仍具独立预测力，且费后仍为正。",
+        "method": "令下影线占比 = (emin(open,close)-low)/(high-low)，用rolling_mean(20)与rolling_std(20)做相对自身常态的z标准化，最外层横截面rank输出。反证式以振幅水平与换手率替代下影线占比，检验其是否仅为波动/换手代理。",
+        "formula_main": "rank(safe_div(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low) - rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+        "formula_challenge": "rank(safe_div(hfq_high - hfq_low, lag(hfq_close, 1)) * turn)",
+        "history": "current",
+        "min_names": 40,
+        "diff_from_parent": "首轮初始节点，无父节点；构建下影线占振幅比例相对自身常态偏离的承接强度因子，反证式改用振幅与换手率代理",
+        "action_kind": "initial",
+        "data_snapshot": "0d7ffdede60c5530",
+        "sample_split": "exploration",
+        "main_result": {
+          "status": "ok",
+          "eval_start": "2010-01-04",
+          "eval_end": "2019-12-23",
+          "days": 2425,
+          "coverage": 0.8963,
+          "mean_ic": -0.00572,
+          "nw_t10": -2.8429,
+          "partial_ic": -0.00675,
+          "partial_t": -4.399,
+          "full_ic": -0.00909,
+          "full_ctrl_t10": -6.106,
+          "subperiods": {
+            "2010_2014": {
+              "mean_ic": -0.00667,
+              "nw_t10": -2.883,
+              "days": 1212
+            },
+            "2015_2019": {
+              "mean_ic": -0.00476,
+              "nw_t10": -1.451,
+              "days": 1213
+            }
+          },
+          "causal_high_vol_ic": -0.00653,
+          "causal_low_vol_ic": -0.0053,
+          "daily_rank_autocorr": -0.0017,
+          "implied_turnover": 25.61,
+          "corr_ret5": -0.0277,
+          "corr_vol10": -0.0239,
+          "corr_low_turn60": -0.0026,
+          "corr_mom_230_20": -0.0,
+          "corr_log_float_mv": -0.0019,
+          "corr_rolling_beta60": 0.0028
+        },
+        "challenge_result": {
+          "status": "ok",
+          "eval_start": "2010-01-04",
+          "eval_end": "2019-12-23",
+          "days": 2425,
+          "coverage": 0.8963,
+          "mean_ic": -0.05266,
+          "nw_t10": -9.3157,
+          "partial_ic": null,
+          "partial_t": null,
+          "full_ic": null,
+          "full_ctrl_t10": null,
+          "subperiods": {
+            "2010_2014": {
+              "mean_ic": -0.04867,
+              "nw_t10": -6.657,
+              "days": 1212
+            },
+            "2015_2019": {
+              "mean_ic": -0.05664,
+              "nw_t10": -6.591,
+              "days": 1213
+            }
+          },
+          "causal_high_vol_ic": -0.04738,
+          "causal_low_vol_ic": -0.05539,
+          "daily_rank_autocorr": 0.7381,
+          "implied_turnover": 10.95,
+          "corr_ret5": 0.2289,
+          "corr_vol10": 0.5597,
+          "corr_low_turn60": -0.6573,
+          "corr_mom_230_20": 0.1203,
+          "corr_log_float_mv": -0.0822,
+          "corr_rolling_beta60": 0.3099
+        },
+        "backtest_result": {
+          "engine": "TS-CSNet_V2_biweekly_Top50_2015_2019",
+          "test_years": [
+            2015,
+            2016,
+            2017,
+            2018,
+            2019
+          ],
+          "excess_0x": -0.0338,
+          "excess_1x": -0.0938,
+          "excess_2x": -0.15,
+          "ann_return": -0.0902,
+          "ir": -1.6495,
+          "sharpe": -0.3172,
+          "max_drawdown": null,
+          "turnover": 21.2231,
+          "beta": 0.9698
+        },
+        "oracle_status": "VERIFIED",
+        "failure_reason": null,
+        "new_information": "探索集主因子 RankIC=-0.00572 (t=-2.84)；全控制残差 IC=-0.00909 (t=-6.11)；探索期双周回测毛超额 -3.38% / 1x 费后 -9.38% (换手 21.2x)；最大风格相关为 corr_ret5=-0.028；低波/高波市场状态 IC=-0.0053/-0.0065。",
+        "next_action": "",
+        "evidence_trigger": "无前轮反馈（首轮独立抽样）",
+        "calls": 3,
+        "cost_cny": 0.018142,
+        "seconds": 71.56,
+        "status": "selected",
+        "exact_sig": "dc0d4d9326ff3538",
+        "skeleton_sig": "5cbae3137a8157a5",
+        "created_utc": "2026-12-23T11:47:04Z"
+      }
+    ],
+    "memory": {
+      "verified_facts": [
+        {
+          "experiment_id": "node-01",
+          "split": "exploration",
+          "mean_ic": -0.00572,
+          "nw_t10": -2.8429,
+          "full_ic": -0.00909,
+          "full_ctrl_t10": -6.106,
+          "excess_0x": -0.0338,
+          "excess_1x": -0.0938,
+          "turnover": 21.2231,
+          "oracle_status": "VERIFIED"
+        }
+      ],
+      "refuted_hypotheses": [
+        {
+          "experiment_id": "node-01",
+          "hypothesis": "中证500成分股中，日内下影线占当日振幅的比例相对自身近20日常态的偏离越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日收益越高；该信息在剔除当日振幅与换手率水平后仍具独立预测力，且费后仍为正。",
+          "why_refuted": "探索集主因子 RankIC=-0.00572 (t=-2.84)；全控制残差 IC=-0.00909 (t=-6.11)；探索期双周回测毛超额 -3.38% / 1x 费后 -9.38% (换手 21.2x)；最大风格相关为 corr_ret5=-0.028；低波/高波市场状态 IC=-0.0053/-0.0065。"
+        }
+      ],
+      "unverified_speculations": []
+    },
+    "sealed_holdout_record": {
+      "lock": {
+        "research_id": "live_theme1_lower_shadow_single_round",
+        "selected_experiment_id": "node-01",
+        "question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+        "hypothesis": "中证500成分股中，日内下影线占当日振幅的比例相对自身近20日常态的偏离越大，说明盘中低位承接越强、抛压被吸收，未来5个交易日收益越高；该信息在剔除当日振幅与换手率水平后仍具独立预测力，且费后仍为正。",
+        "main_expr": "rank(safe_div(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low) - rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+        "challenge_expr": "rank(safe_div(hfq_high - hfq_low, lag(hfq_close, 1)) * turn)",
+        "history": "current",
+        "min_names": 40,
+        "direction": 1,
+        "universe": "dynamic_csi500_active_tradable",
+        "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+        "selection_rationale": "Live LLM (deepseek-ai/DeepSeek-V4.1-Flash) selected node-01 (initial) from 1 exploration nodes via Exploration (2010–2019) + Validation (2020–2022).",
+        "acceptance_criteria": {
+          "mean_ic_min": 0.01,
+          "nw_t10_min": 2.0,
+          "partial_ic_pos_t2": true,
+          "full_ic_pos_t2": true,
+          "excess_1x_and_2x_pos": true
+        },
+        "total_exploration_trials": 1,
+        "locked_utc": "2026-12-23T11:47:42Z",
+        "lock_sha256": "8554dd8e5f695de74fc06f9a"
+      },
+      "opened_utc": "2026-12-23T11:48:26Z",
+      "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+      "result": {
+        "sample_split": "sealed_holdout",
+        "panel_sha256": "0d7ffdede60c5530",
+        "physical_slice_max_date": "2025-12-31",
+        "eval_window": [
+          "2023-01-09",
+          "2025-12-23"
+        ],
+        "lookback": 20,
+        "fields": [
+          "hfq_close",
+          "hfq_high",
+          "hfq_low",
+          "hfq_open",
+          "turn"
+        ],
+        "oracle": {
+          "verdict": "VERIFIED",
+          "dual_engine_main_max_diff": 0.0,
+          "dual_engine_chal_max_diff": 0.0,
+          "intent_checked": true
+        },
+        "prefix_causality": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "main": {
+          "status": "ok",
+          "eval_start": "2023-01-09",
+          "eval_end": "2025-12-23",
+          "days": 717,
+          "coverage": 0.9932,
+          "mean_ic": 0.00258,
+          "nw_t10": 0.6867,
+          "partial_ic": 0.00268,
+          "partial_t": 1.267,
+          "full_ic": 0.00069,
+          "full_ctrl_t10": 0.338,
+          "subperiods": {
+            "2023_2024": {
+              "mean_ic": 0.0037,
+              "nw_t10": 0.819,
+              "days": 480
+            },
+            "2025": {
+              "mean_ic": 0.00032,
+              "nw_t10": 0.047,
+              "days": 237
+            }
+          },
+          "causal_high_vol_ic": 0.00133,
+          "causal_low_vol_ic": 0.00299,
+          "daily_rank_autocorr": -0.0064,
+          "implied_turnover": 25.63,
+          "corr_ret5": -0.0273,
+          "corr_vol10": -0.0223,
+          "corr_low_turn60": -0.0014,
+          "corr_mom_230_20": 0.001,
+          "corr_log_float_mv": -0.0019,
+          "corr_rolling_beta60": -0.0005
+        },
+        "challenge": {
+          "status": "ok",
+          "eval_start": "2023-01-09",
+          "eval_end": "2025-12-23",
+          "days": 717,
+          "coverage": 0.9932,
+          "mean_ic": -0.06224,
+          "nw_t10": -3.8555,
+          "partial_ic": null,
+          "partial_t": null,
+          "full_ic": null,
+          "full_ctrl_t10": null,
+          "subperiods": {
+            "2023_2024": {
+              "mean_ic": -0.07687,
+              "nw_t10": -4.146,
+              "days": 480
+            },
+            "2025": {
+              "mean_ic": -0.03261,
+              "nw_t10": -1.044,
+              "days": 237
+            }
+          },
+          "causal_high_vol_ic": -0.02588,
+          "causal_low_vol_ic": -0.07416,
+          "daily_rank_autocorr": 0.7817,
+          "implied_turnover": 8.98,
+          "corr_ret5": 0.1386,
+          "corr_vol10": 0.645,
+          "corr_low_turn60": -0.7205,
+          "corr_mom_230_20": 0.0766,
+          "corr_log_float_mv": -0.014,
+          "corr_rolling_beta60": 0.4489
+        },
+        "backtest": {
+          "engine": "TS-CSNet_V2_biweekly_Top50_2023_2025",
+          "test_years": [
+            2023,
+            2024,
+            2025
+          ],
+          "excess_0x": 0.0169,
+          "excess_1x": -0.041,
+          "excess_2x": -0.0956,
+          "ann_return": 0.0494,
+          "ir": -0.5336,
+          "sharpe": 0.245,
+          "max_drawdown": null,
+          "turnover": 22.4482,
+          "beta": 0.8705
+        },
+        "gates": [
+          {
+            "label": "主项平均秩相关 >= 0.01",
+            "passed": false
+          },
+          {
+            "label": "主项 NW t(10) >= 2.0",
+            "passed": false
+          },
+          {
+            "label": "分期方向一致为正",
+            "passed": true
+          },
+          {
+            "label": "部分控制残差 IC > 0 且 t >= 2",
+            "passed": false
+          },
+          {
+            "label": "完整控制残差 IC > 0 且 t >= 2",
+            "passed": false
+          },
+          {
+            "label": "1x 与 2x 交易成本下超额均为正",
+            "passed": false
+          },
+          {
+            "label": "反证显著为正 (对照参考)",
+            "passed": false
+          }
+        ],
+        "verdict": "rejects",
+        "evaluated_utc": "2026-12-23T11:48:26Z",
+        "receipt_fingerprint": "fdd08ab587017c297be4"
+      }
+    }
+  },
+  "validation_results": {
+    "node-01": {
+      "mean_ic": 0.00178,
+      "nw_t10": 0.6143,
+      "full_ic": -0.00107,
+      "full_ctrl_t10": -0.684,
+      "excess_0x": 0.0051,
+      "excess_1x": -0.0624,
+      "excess_2x": -0.1255,
+      "turnover": 23.1834
+    }
+  },
+  "novelty_blocks": [],
+  "claims_validation": {
+    "passed": true,
+    "valid": true,
+    "first_pass": true,
+    "noop_blocked_locally": 0
+  },
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [
+      "报告表格中 `challenge.causal_high_vol_ic`(-0.02588)、`challenge.causal_low_vol_ic`(-0.07416)、`challenge.corr_ret5`(0.13860)、`challenge.corr_mom_230_20`(0.07660)、`challenge.corr_rolling_beta60`(0.44890)、`challenge.daily_rank_autocorr`(0.78170)、`challenge.implied_turnover`(8.98)、`challenge.corr_log_float_mv`(-0.01400) 等键在签名 receipt 中并不存在（receipt 仅给出 main 的对应字段），属于表格中无法核验的附加数值；虽未进入论断引用，但应标注来源或删除，以免与签名统计混淆。",
+      "报告未明确列出 `main.causal_high_vol_ic`(0.00133) 与 `main.causal_low_vol_ic`(0.00299) 的对比解读（低波动子样本 IC 约为高波动子样本两倍），可补充作为条件性观察，但需避免据此推断因果机制。",
+      "门禁中“反证显著为正”未通过（对照项显著为负），报告在 c4 中已正确表述为“仅提示方向相反的量价结构存在，不构成唯一机制证明”，语义边界处理得当。"
+    ],
+    "summary": "主因子表达式为日内下影线占比的20日滚动标准化秩，符合“下影线/盘中承接”的观测量定义；对照项为振幅×换手，口径合理。报告结论忠实反映签名：mean_ic 0.00258、NW t 0.687 不显著，partial/full 残差 IC 为正但 t 仅 1.267/0.338 未达门禁，1x/2x 费后超额 -4.10%/-9.56% 转负，换手 22.45 偏高，程序裁决 rejects，均被如实陈述；未出现将相关性或残差差异宣称为唯一因果机制的越界断言，并讨论了非线性、行业中性化、样本期等局限。仅存在表格中若干 challenge.* 键无法在签名 receipt 中核验的瑕疵，建议删除或注明来源。",
+    "cost_cny": 0.01137,
+    "elapsed_s": 4.73
+  },
+  "evaluation": {
+    "research_id": "live_theme1_lower_shadow_single_round",
+    "mode": "live_llm_single_round",
+    "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+    "dimension_A_engineering": {
+      "total_nodes": 1,
+      "factor_compute_rate": 1.0,
+      "backtest_completion_rate": 1.0,
+      "oracle_verified_rate": 1.0,
+      "prefix_causality_passed": true,
+      "failed_nodes": 0
+    },
+    "dimension_B_autonomy": {
+      "structurally_distinct_mechanisms": 1,
+      "evidence_conditioned_followups": 0,
+      "novelty_blocks_prevented": 0,
+      "nodes_producing_new_information": 1,
+      "rational_stop_reason": null,
+      "uses_prior_round_evidence": false
+    },
+    "dimension_C_financial_quality": {
+      "holdout_opened_once": true,
+      "holdout_eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "holdout_mean_ic": 0.00258,
+      "holdout_nw_t10": 0.6867,
+      "holdout_full_ic": 0.00069,
+      "holdout_full_ctrl_t10": 0.338,
+      "holdout_excess_0x": 0.0169,
+      "holdout_excess_1x": -0.041,
+      "holdout_excess_2x": -0.0956,
+      "holdout_turnover": 22.4482,
+      "holdout_gates_passed": 1,
+      "holdout_gates_total": 7,
+      "multiple_testing_trials_disclosed": 1
+    },
+    "dimension_D_efficiency": {
+      "llm_calls": 5,
+      "llm_cost_cny": 0.0423,
+      "wall_seconds": 164.91,
+      "seconds_per_node": 164.91
+    },
+    "dimension_E_verified_delivery": {
+      "oracle_verified_on_selected": true,
+      "structured_claims_valid": true,
+      "holdout_verdict": "rejects",
+      "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+      "independent_review_passed": true
+    }
+  }
+}

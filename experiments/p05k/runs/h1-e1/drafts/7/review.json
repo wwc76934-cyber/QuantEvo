@@ -1,0 +1,54 @@
+{
+  "ticket": "k-h1-e1-draft-1",
+  "kind": "draft",
+  "dossier": "187388aa6e83cc1a28e00a3fee3b4042a544e9a9f83c9cc8f593a583f08c1dc1",
+  "response": "83db015979b28553ba5f11a968a1b4678d464ff6e6dd5d27a8e7dde1b91bba16",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项数值与指标一致：exp1 mean_ic=0.00668<0.01、nw_t10=2.9046、early/mid/late IC=0.01924/0.00047/-0.00763（对应 NW t=6.242/0.129/-1.417），partial_ic=0.0069、partial_t=4.382，full_ic=0.01035、full_ctrl_t10=6.923；exp2 mean_ic=0.00823、nw_t10=3.7697，三期 IC=0.02252/0.00039/-0.00708（NW t=7.794/0.116/-1.415）；exp3 excess_0x/1x/2x=-3.60%/-9.69%/-15.41%，turnover=22.7277，ann_return=-6.76%。报告正确区分 partial/full 为残差 Rank IC 的 NW t 而非系数 t，正确说明 low_turn60 取换手均值负数（负相关才表示高换手），并明确未提供期间差异检验、不比较期间差异显著性。代码与预注册一致：exp1/exp2 使用 5 日 body 均值减 60 日均值、共同有限掩码、至少 30 只；exp2 仅对 [1, ret5] 含截距做截面 OLS 取残差。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合命题被正确拒绝：exp1 主 IC 0.00668 低于 0.01 门槛；三期 IC 中 mid=0.00047、late=-0.00763 非全正；exp3 零成本毛超额已为 -3.60%，1x/2x 为 -9.69%/-15.41%，均非严格为正。虽然 exp1 NW t=2.9046、partial_t=4.382、full_ctrl_t10=6.923 以及 exp2 的 mean_ic=0.00823 与 nw_t10=3.7697 通过各自门槛，但七项门槛未同时满足。报告明确这是门槛未达而非对总体零假设的统计拒绝，未将未拒绝或期间差异当作零效应证据。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出有利与不利证据：有利方面包括 exp1 整体 IC 为正且 NW t=2.9046、partial/full 残差 IC 显著为正、exp2 通过门槛且剥离 ret5 后 IC 由 0.00668 升至 0.00823；不利方面包括主 IC 未达 0.01、mid 0.00047 近零、late -0.00763 转负、零成本毛超额 -3.60%。报告将晚期负 IC 与高换手拥挤/反转、波动或流动性状态、微观结构噪声列为待检验假设，未作因果归因；明确残差 IC 上升不能解释为 ret5 解释比例，残差消失也不能度量解释比例，线性残差化不保证秩相关独立。高低波动按市场日期分组（exp1 0.00446/0.00852，exp2 0.0055/0.01049），未误作个股波动暴露。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论增量信息与风险：partial/full 为残差 Rank IC 而非组合中性化，未提供组合中性化或归因；exp3 beta=0.9364、sharpe=-0.3248、ir=-1.4999，实际换手 22.7277 与隐含换手代理 22.69/22.64 区分清楚；零成本毛超额已为负，费用不是唯一解释；全部为历史样本内且回测期与 IC 期重叠，仅运行 main 与 challenge、按预注册固定选择 main，无符号翻转或窗口替换；未检验其他窗口、持有期或中性化组合，未提供期间差异检验。报告未声称绝对独立、因果或由另一符号推断利润。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、可读，给出 body_t=|close_t-open_t|/(high_t-low_t)、raw 为含当日 5 日均值、signal=raw-60 日均值的实际公式，说明掩码、partial/full 控制集（full 不含 beta）、NW t(10) 为 IC 序列 t 而非系数 t；逐项核对七门槛并给出主表、挑战表、回测表与分期表；结论与 claims 一致（final_experiment_id=exp1，verdict=rejects，support=[exp1,exp2]，against=[exp1,exp3]）。未发现与指标矛盾或未支持的断言。"
+    }
+  }
+}

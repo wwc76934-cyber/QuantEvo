@@ -1,0 +1,27 @@
+{
+  "actions": [
+    {
+      "tool": "edit_file",
+      "args": {
+        "path": "extensions/qe-harness-p05b.ts",
+        "old": "function auditBash(cmd: string, ok: boolean, elapsedMs: number) {\n\ttry {\n\t\tconst cwd = process.cwd();\n\t\tconst dir = join(cwd, \".qe_archive\");\n\t\tconst snaps = join(dir, \"snapshots\");\n\t\tmkdirSync(snaps, { recursive: true });\n\t\tlet factorSha: string | null = null;\n\t\tconst fpath = join(cwd, \"factor.py\");\n\t\tif (existsSync(fpath)) {\n\t\t\tconst buf = readFileSync(fpath);\n\t\t\tfactorSha = createHash(\"sha256\").update(buf).digest(\"hex\");\n\t\t\tconst snap = join(snaps, `${factorSha.slice(0, 16)}.py`);\n\t\t\tif (!existsSync(snap)) writeFileSync(snap, buf);\n\t\t}\n\t\tconst usesTrusted = /\\/evaluate\\.py\\b|\\/tools\\/backtest\\.py\\b|\\/tools\\/kb_query\\.py\\b|\\/checks\\//.test(cmd);\n\t\tconst runsPython = /\\bpython3?\\b/.test(cmd);\n\t\tconst rec = {\n\t\t\tts: new Date().toISOString(),\n\t\t\tcmd_head: cmd.split(\"\\n\")[0].slice(0, 180),\n\t\t\tok,\n\t\t\telapsed_ms: elapsedMs,\n\t\t\tfactor_sha256: factorSha,\n\t\t\tuses_trusted_cli: usesTrusted,\n\t\t\tuntracked_python_exec: runsPython && !usesTrusted,\n\t\t};\n\t\tappendFileSync(join(dir, \"bash_audit.jsonl\"), JSON.stringify(rec) + \"\\n\", \"utf8\");\n\t} catch {}\n}",
+        "new": "function auditBash(cmd: string, ok: boolean, elapsedMs: number) {\n\ttry {\n\t\tconst cwd = process.cwd();\n\t\tconst dir = join(cwd, \".qe_archive\");\n\t\tconst snaps = join(dir, \"snapshots\");\n\t\tmkdirSync(snaps, { recursive: true });\n\t\tlet factorSha: string | null = null;\n\t\tconst fpath = join(cwd, \"factor.py\");\n\t\tif (existsSync(fpath)) {\n\t\t\tconst buf = readFileSync(fpath);\n\t\t\tfactorSha = createHash(\"sha256\").update(buf).digest(\"hex\");\n\t\t\tconst snap = join(snaps, `${factorSha.slice(0, 16)}.py`);\n\t\t\tif (!existsSync(snap)) writeFileSync(snap, buf);\n\t\t}\n\t\tconst usesTrusted = /\\/evaluate\\.py\\b|\\/tools\\/backtest\\.py\\b|\\/tools\\/kb_query\\.py\\b|\\/checks\\//.test(cmd);\n\t\tconst runsPython = /\\bpython3?\\b/.test(cmd);\n\t\tconst rec = {\n\t\t\tts: new Date().toISOString(),\n\t\t\tcmd_head: cmd.split(\"\\n\")[0].slice(0, 180),\n\t\t\tok,\n\t\t\telapsed_ms: elapsedMs,\n\t\t\tfactor_sha256: factorSha,\n\t\t\tuses_trusted_cli: usesTrusted,\n\t\t\tuntracked_python_exec: runsPython && !usesTrusted,\n\t\t};\n\t\tappendFileSync(join(dir, \"bash_audit.jsonl\"), JSON.stringify(rec) + \"\\n\", \"utf8\");\n\t\t// Block head/tail truncation of QE_TRUSTED_RECEIPT_JSON files\n\t\tif (cmd.includes(\"head -c\") || cmd.includes(\"tail -c\")) {\n\t\t\tconst lower = cmd.toLowerCase();\n\t\t\tif (lower.includes(\"qe_trusted_receipt_json\") || lower.includes(\"/tmp/e.json\")) {\n\t\t\t\tthrow new Error(\"DANGER: head/tail -c on QE_TRUSTED_RECEIPT_JSON will truncate receipt and cause egress_blocked:malformed_receipt_json. Use `cat` or `python -m json.tool` instead.\");\n\t\t\t}\n\t\t}\n\t} catch {}\n}"
+      }
+    },
+    {
+      "tool": "edit_file",
+      "args": {
+        "path": "extensions/qe-harness-p05b.ts",
+        "old": "\t\t\t\tr.content = [...r.content, { type: \"text\", text: note() }];\n\t\t\t\treturn r;\n\t\t\t} catch (e) {\n\t\t\t\tauditBash(p.command ?? \"\", false, Date.now() - start);\n\t\t\t\tconst msg = e instanceof Error ? e.message : String(e);\n\t\t\t\tthrow new Error(msg.startsWith(\"timeout\") ? `Command stopped after ${timeout}s.${note()}` : `${msg}${note()}`);\n\t\t\t}",
+        "new": "\t\t\t\tr.content = [...r.content, { type: \"text\", text: note() }];\n\t\t\t\t// Urgent delivery warning if wall clock >= 65% and core deliverables missing\n\t\t\t\tconst usedS = (Date.now() - T0) / 1000;\n\t\t\t\tconst cwd = process.cwd();\n\t\t\t\tconst missing = [\"factor.py\", \"claims.json\", \"report.md\"].filter(f => !existsSync(join(cwd, f)));\n\t\t\t\tif (usedS >= 0.65 * BUDGET_S && missing.length > 0 && toolTurns >= CALL_BUDGET - 4) {\n\t\t\t\t\tr.content.push({ type: \"text\", text: `\\n[URGENT] Wall clock ${Math.round(usedS)}s (≥65% budget). Missing deliverables: ${missing.join(\", \")}. Use next 1‑2 calls to SAVE them!` });\n\t\t\t\t}\n\t\t\t\treturn r;\n\t\t\t} catch (e) {\n\t\t\t\tauditBash(p.command ?? \"\", false, Date.now() - start);\n\t\t\t\tconst msg = e instanceof Error ? e.message : String(e);\n\t\t\t\tthrow new Error(msg.startsWith(\"timeout\") ? `Command stopped after ${timeout}s.${note()}` : `${msg}${note()}`);\n\t\t\t}"
+      }
+    },
+    {
+      "tool": "write_file",
+      "args": {
+        "path": "skills/delivery-watchdog.md",
+        "content": "# Delivery Watchdog Skill (P05‑B)\n- NEVER pipe `/evaluate.py > /tmp/e.json` then `head -c 300 /tmp/e.json` — that truncates QE_TRUSTED_RECEIPT_JSON and causes `egress_blocked:malformed_receipt_json`. Use `python /evaluate.py ...` directly; the receipt is printed to stdout.\n- If you need to inspect a receipt file, use `cat` or `python -m json.tool` — never `head -c` or `tail -c`.\n- Monitor wall clock: after ~8 minutes, ensure `factor.py`, `claims.json`, `report.md` are saved. If missing with <4 calls left, prioritize saving deliverables over further exploration."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+import pandas as pd
+import numpy as np
+
+
+def compute(d):
+    """
+    Primary signal: recency-weighted sign sum of the last 10 daily returns.
+
+    For each stock at t, take returns r_i = close(i)/close(i-1)-1 for
+    i in {t-9..t} (10 returns, 11 closes). sign s_i = +1/-1/0.
+    S = sum_{i=1}^{10} i * s_i  (i=1 oldest .. i=10 newest).
+    Higher S => more recent up days, older down days.
+    """
+    close = d["hfq_close"]
+    open_ = d["hfq_open"]
+
+    # active cross section at t
+    active = (d["in_csi500"] == 1) & (d["tradable"] == 1)
+
+    # 10 daily returns over t-9..t
+    ret = close.pct_change(fill_method=None)  # r_i at row i
+
+    # sign of each return
+    sign = np.sign(ret)  # +1, -1, 0 (NaN stays NaN)
+
+    # recency-weighted sum with increasing weights i=1..10 (i=1 oldest)
+    weights = np.arange(1, 11, dtype=np.float64)  # [1..10]
+    # rolling sum of weighted signs over last 10 returns
+    # build via shift: S_t = sum_{k=0}^{9} (10-k) * sign_{t-k}
+    S = pd.DataFrame(0.0, index=close.index, columns=close.columns)
+    for k in range(10):
+        w = 10 - k  # newest (k=0) gets weight 10, oldest (k=9) gets weight 1
+        S = S + w * sign.shift(k)
+
+    # require full 11 closes present (returns over t-9..t all finite)
+    valid = ret.notna()
+    for k in range(1, 10):
+        valid = valid & ret.shift(k).notna()
+
+    # forward opens present (t+1 and t+6) for label; signal itself only needs closes
+    # but keep consistent: require open at t+1 and t+6 present
+    fwd_ok = open_.shift(-1).notna() & open_.shift(-6).notna()
+
+    mask = active & valid & fwd_ok
+
+    # minimum cross section
+    n = mask.sum(axis=1)
+    ok_days = n >= 40
+
+    out = S.where(mask)
+    out = out.where(ok_days, np.nan)
+
+    return out.astype(np.float64)

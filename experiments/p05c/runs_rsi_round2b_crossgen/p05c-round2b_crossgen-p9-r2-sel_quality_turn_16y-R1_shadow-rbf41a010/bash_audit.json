@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T09:31:23.195Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 31,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:31:23.467Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low_turn60 turnover\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 300,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:31:23.485Z",
+    "cmd_head": "python3 /tools/kb_query.py \"fundamental quality roe gross_margin cfo PIT\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 320,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:32:50.002Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Blending PIT quality (roe/gross_margin/cfo_per_share ranks) 50/50 into low_turn60 improves RankIC and residual IC vs standalone low_turn60\" --dir",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 11702,
+    "factor_sha256": "c0813ea4b7588ba63db948ded75478efabf5ddaf9558260a80d23f566cc8211a",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:34:08.089Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Blending PIT quality (roe/gross_margin/cfo_per_share ranks) 50/50 into low_turn60 improves RankIC and residual IC vs standalone low_turn60\" --dir",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 53462,
+    "factor_sha256": "be5a82e8a36a21f0ec2c6a13acd3ad227083341236da726b89e5e034c7ee39f7",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:35:10.247Z",
+    "cmd_head": "sed -i 's/VARIANT = \"combo50\"/VARIANT = \"quality\"/' factor.py && python3 /evaluate.py --hypothesis \"PIT quality composite (roe/gross_margin/cfo_per_share ranks) has positive residu",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 53274,
+    "factor_sha256": "ef9c9effdcc5b3b563f3a09ce8134081351122d7a42acc08ecfaca156e4d6713",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:36:32.747Z",
+    "cmd_head": "sed -i 's/VARIANT = \"quality\"/VARIANT = \"lowturn\"/' factor.py && python3 /evaluate.py --hypothesis \"Standalone low_turn60 baseline: negative 60d average turnover predicts 5-day ret",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 61031,
+    "factor_sha256": "33a35d5a2a6c3316b8c6f47936b8fd15d8b7dc8d36298fc9a66e5d759d11dc8f",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:38:16.998Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Light blend 75/25 low_turn60+PIT quality preserves low_turn60 RankIC while adding small quality increment\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 54134,
+    "factor_sha256": "d7e2b1699900679f467da24f04485f2e59f95c2bb8e4af3cfd82625c4011fc95",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:38:42.272Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"combo75_lowturn_quality\" 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14997,
+    "factor_sha256": "d7e2b1699900679f467da24f04485f2e59f95c2bb8e4af3cfd82625c4011fc95",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:39:13.440Z",
+    "cmd_head": "sed -i 's/VARIANT = \"combo75\"/VARIANT = \"lowturn\"/' factor.py && python3 /tools/backtest.py --direction 1 --label \"standalone_low_turn60\" 2>&1 | head -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 25250,
+    "factor_sha256": "fb82e427675e050146c55d7158d2aafcf6c609e4dc30df1f10866f92317bf1ce",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T09:43:29.976Z",
+    "cmd_head": "python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1003,
+    "factor_sha256": "d7e2b1699900679f467da24f04485f2e59f95c2bb8e4af3cfd82625c4011fc95",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

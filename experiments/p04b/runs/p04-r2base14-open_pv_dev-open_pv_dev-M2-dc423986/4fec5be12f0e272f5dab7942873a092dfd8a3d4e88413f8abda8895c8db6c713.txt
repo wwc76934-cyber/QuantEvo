@@ -1,0 +1,25 @@
+"""Experiment 1: volume-confirmed momentum interaction on CSI500 panel.
+
+signal(t) = cs_rank(5d past return) * cs_rank(volume shock)
+  - 5d past return: close(t)/close(t-5) - 1
+  - volume shock: mean(volume, t-4..t) / mean(volume, t-24..t-5) - 1
+All inputs strictly backward-looking (windows end at t). No forward data touched.
+"""
+import pandas as pd
+
+
+def compute(data):
+    close = data["hfq_close"]
+    volume = data["volume"]
+    tradable = data["tradable"]
+
+    ret5 = close / close.shift(5) - 1.0
+    v5 = volume.rolling(5).mean()          # window t-4..t
+    v20 = volume.shift(5).rolling(20).mean()  # window t-24..t-5 (no overlap)
+    vol_shock = v5 / v20 - 1.0
+
+    active = tradable.notna() & (tradable != 0)
+
+    sig = ret5.rank(axis=1, pct=True) * vol_shock.rank(axis=1, pct=True)
+    sig = sig.where(active)
+    return sig.reindex(index=close.index, columns=close.columns).astype(float)

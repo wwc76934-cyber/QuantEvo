@@ -1,0 +1,40 @@
+### Research Tree: `live_theme2_intraday_dispersion_stability_multi_round_autoresearch` (live_llm_multi_round_autoresearch)
+- **研究目标**：动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。
+- **总实验节点**：4 · **最终选中**：`node-03`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`initial`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：中证500成分股中，日内收益（hfq_close/hfq_open-1）的滚动离散度相对其自身长期常态的偏离具有独立预测价值：当近5日日内收益离散度显著低于自身60日常态（压缩）时，未来5日收益更高（正向）；该偏离不是绝对波动水平或换手率的代理，行业中性化后仍显著。
+  - 相对父节点差异：首轮无父节点；将最外层横截面处理统一为 neutral（行业去均值），不再在内部嵌套 rank；核心机制仍为日内收益离散度相对自身60日常态的偏离（压缩得高分），反证为同窗口绝对离散度水平
+  - 触发证据：无前轮反馈（首轮独立提出）；预检拦截：rank 只能作为最外层横截面算子，故改为仅用 neutral 作为最外层
+  - 主公式：`neutral(-(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)) - 1))`
+  - 反证公式：`neutral(-rolling_std(hfq_close / hfq_open - 1, 5))`
+  - 探索集结果 (`exploration`): RankIC=0.00687 (t=2.72) · 全控制残差=-0.01138 (t=-5.18) · 回测=0x=-1.43%, 1x=-7.09%, turn=19.7x
+  - 新增信息：探索集主因子 RankIC=0.00687 (t=2.72)；全控制残差 IC=-0.01138 (t=-5.18)；探索期双周回测毛超额 -1.43% / 1x 费后 -7.09% (换手 19.7x)；最大风格相关为 corr_vol10=-0.345；低波/高波市场状态 IC=0.0032/0.0140。
+  - 下一步决策：分支探索 node-02 (cost_mitigation)
+  - **`node-02`** (parent=`node-01`, action=`cost_mitigation`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：中证500成分股中，日内收益离散度处于自身长期（120日）低位压缩状态时，未来5日收益更高；该效应只在压缩端有效（非对称），且经20日平滑与行业中性化后换手显著下降、与低波风格的重叠减弱，费后仍能保留正超额。
+    - 相对父节点差异：父节点用 5 日滚动离散度相对 60 日常态的比值偏离，换手极高且与低波风格高度重叠。本节点改为：先对日内收益离散度做 20 日平滑（rolling_mean 压降换手），再以 120 日滚动分位 ts_rank 构造“相对自身长期常态的压缩”条件，并用 where 做非对称分解——仅在离散度处于自身低位（压缩）时给分，高位时置零，避免对称比值在波动放大期产生反向暴露；同时用 neutral 行业中性化剥离行业波动差异。
+    - 触发证据：node-01 探索集：主因子 RankIC=0.00687(t=2.72)，但全控制残差 IC=-0.01138(t=-5.18) 说明信号被波动/换手风格吸收；双周换手 19.7x，毛超额 -1.43%、1x 费后 -7.09%，成本吞噬严重；最大风格相关 corr_vol10=-0.345。
+    - 主公式：`neutral(where(ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120) < 0.3, 1 - ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120), 0))`
+    - 反证公式：`neutral(-ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120))`
+    - 探索集结果 (`exploration`): RankIC=0.00807 (t=3.01) · 全控制残差=-0.00309 (t=-1.23) · 回测=0x=-0.21%, 1x=-4.77%, turn=15.5x
+    - 新增信息：探索集主因子 RankIC=0.00807 (t=3.01)；全控制残差 IC=-0.00309 (t=-1.23)；探索期双周回测毛超额 -0.21% / 1x 费后 -4.77% (换手 15.5x)；最大风格相关为 corr_vol10=-0.234；低波/高波市场状态 IC=0.0102/0.0040。
+    - 下一步决策：分支探索 node-03 (interaction_mechanism)
+  - **`node-03`** (parent=`node-02`, action=`interaction_mechanism`, status=`selected`, oracle=`VERIFIED`)
+    - 假设：中证500成分股中，日内收益离散度相对自身常态的压缩只有在换手率不拥挤（低于自身60日均值）时才具有正向预测力；高换手端的离散度压缩是拥挤交易噪声，应被条件置零。该交互结构应降低与低波/换手风格的重叠、减少无效换手，并在费后保留正超额。
+    - 相对父节点差异：node-02 是“日内收益离散度自身低位压缩”的单变量非对称截断；本分支改为条件交互机制：以日内收益离散度相对自身常态的偏离作为方向，但仅在换手率处于自身常态偏低（非拥挤）时生效，且用 where 把高换手端置零，形成“低换手×离散度压缩”的联合条件，结构上不再是单纯水平或窗口微调，而是引入换手交互与拥挤度过滤。
+    - 触发证据：node-02 的探索集证据显示：主因子 RankIC 0.00807 (t=3.01) 但全控制残差 IC 仅 -0.00309 (t=-1.23)，说明信号几乎被波动/换手等控制变量吸收；最大风格相关 corr_vol10=-0.234 仍偏高；换手 15.5x 导致 0x→1x 费后超额从 -0.21% 恶化到 -4.77%。因此单纯压缩日内离散度水平缺乏独立增量，需要把离散度从“水平”转为“与换手/振幅的交互条件结构”，以剥离低波风格并降低换手。
+    - 主公式：`neutral(where(safe_div(volume, rolling_mean(volume, 60)) < 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)), 120), 0))`
+    - 反证公式：`neutral(where(safe_div(volume, rolling_mean(volume, 60)) >= 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)), 120), 0))`
+    - 探索集结果 (`exploration`): RankIC=0.01553 (t=5.77) · 全控制残差=0.00468 (t=2.20) · 回测=0x=+4.34%, 1x=-1.75%, turn=19.9x
+    - 新增信息：探索集主因子 RankIC=0.01553 (t=5.77)；全控制残差 IC=0.00468 (t=2.20)；探索期双周回测毛超额 +4.34% / 1x 费后 -1.75% (换手 19.9x)；最大风格相关为 corr_vol10=-0.223；低波/高波市场状态 IC=0.0116/0.0231。
+    - 下一步决策：分支探索 node-04 (cost_mitigation)
+  - **`node-04`** (parent=`node-03`, action=`cost_mitigation`, status=`pruned`, oracle=`VERIFIED`)
+    - 假设：中证500成分股中，日内收益离散度相对自身常态的压缩在换手不拥挤时具有正向预测力；用20日平滑离散度与20日均量拥挤度替代5日/当日口径，可显著降低换手与短期反转/低波重叠，使双周1x费后超额由负转正，同时保留全控制残差显著性。
+    - 相对父节点差异：保留 node-03 的『换手不拥挤 + 日内离散度相对常态压缩』条件交互核心，但把 5 日离散度改为 20 日滚动均值后再做 120 日 ts_rank（中周期平滑），并把换手条件从当日 volume/60日均值 改为 20日均量/60日均量 的平滑拥挤度，同时把压缩阈值从连续 ts_rank 改为 ts_rank<0.3 的硬阈值以降低边界抖动；结构上属于换手压降与信号平滑，而非单纯窗口微调。
+    - 触发证据：node-03 探索集主因子 RankIC=0.01553 (t=5.77)、全控制残差 IC=0.00468 (t=2.20) 仍显著，毛超额 +4.34%，但换手 19.9x 使 1x 费后转为 -1.75%；且 corr_ret5=-0.179、corr_vol10=-0.223 显示信号与短期反转/低波仍有重叠。需在保留 node-03 条件交互机制的前提下，用中周期平滑与低换手条件压降换手，并检验费后能否转正。
+    - 主公式：`neutral(where(safe_div(rolling_mean(volume, 20), rolling_mean(volume, 60)) < 1, where(ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120) < 0.3, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120), 0), 0))`
+    - 反证公式：`neutral(where(safe_div(rolling_mean(volume, 20), rolling_mean(volume, 60)) < 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120), 0))`
+    - 探索集结果 (`exploration`): RankIC=0.00350 (t=1.48) · 全控制残差=-0.00080 (t=-0.38) · 回测=0x=+1.99%, 1x=-2.90%, turn=16.3x
+    - 新增信息：探索集主因子 RankIC=0.00350 (t=1.48)；全控制残差 IC=-0.00080 (t=-0.38)；探索期双周回测毛超额 +1.99% / 1x 费后 -2.90% (换手 16.3x)；最大风格相关为 corr_vol10=-0.139；低波/高波市场状态 IC=0.0037/0.0031。

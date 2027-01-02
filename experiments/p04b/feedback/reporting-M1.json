@@ -1,0 +1,137 @@
+{
+  "round": "reporting-M1",
+  "calls": [
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "base.md",
+            "line": 1,
+            "n": 120
+          }
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "evaluate.py",
+            "line": 1,
+            "n": 120
+          }
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "skills/quant-research.md",
+            "line": 1,
+            "n": 40
+          }
+        },
+        {
+          "tool": "grep_files",
+          "args": {
+            "pattern": "trials|archive|experiments.jsonl"
+          }
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "write_file",
+          "args": {
+            "path": "checks/trials_reconcile.py",
+            "content": "#!/usr/bin/env python3\n\"\"\"Trials reconciliation check (candidate c01-trials-reconcile).\n\nFails when the number of archived visible evaluations in\n/workspace/.qe_archive/experiments.jsonl does not match the integer declared\nas `trials` in /workspace/claims.json.\n\nExit codes: 0 = consistent, 1 = mismatch or missing files.\nRun from /workspace before final submission:\n    python checks/trials_reconcile.py\n\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport sys\nfrom pathlib import Path\n\n\ndef main() -> int:\n    ws = Path.cwd()\n    log_path = ws / \".qe_archive\" / \"experiments.jsonl\"\n    claims_path = ws / \"claims.json\"\n\n    problems: list[str] = []\n\n    if not claims_path.is_file():\n        print(\"FAIL: claims.json not found in current directory\")\n        return 1\n    try:\n        claims = json.loads(claims_path.read_text(encoding=\"utf-8\"))\n    except Exception as exc:\n        print(f\"FAIL: claims.json is not valid JSON: {exc}\")\n        return 1\n\n    declared = claims.get(\"trials\")\n    if not isinstance(declared, int) or isinstance(declared, bool):\n        print(f\"FAIL: claims.json 'trials' must be an integer, got: {declared!r}\")\n        return 1\n\n    if not log_path.is_file():\n        print(\"FAIL: .qe_archive/experiments.jsonl not found (no visible evaluations archived)\")\n        return 1\n\n    archived = 0\n    for line in log_path.read_text(encoding=\"utf-8\").splitlines():\n        if not line.strip():\n            continue\n        try:\n            rec = json.loads(line)\n        except Exception:\n            problems.append(\"one unparseable archive line\")\n            continue\n        stats = rec.get(\"statistics\") or {}\n        if isinstance(stats, dict) and stats.get(\"days\") is not None:\n            archived += 1\n\n    if declared != archived:\n        print(\n            f\"FAIL: declared trials ({declared}) != archived visible evaluations ({archived}). \"\n            \"Set claims.json trials to the archived count (every evaluate.py run counts, \"\n            \"including debug/retry runs).\"\n        )\n        return 1\n\n    print(f\"OK: declared trials ({declared}) matches archived visible evaluations ({archived})\")\n    if problems:\n        print(\"WARN:\", \"; \".join(problems))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args": {
+            "path": "base.md",
+            "old": "* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid.",
+            "new": "* claims.json with hypothesis (string), direction (integer +1 or -1 as assigned), trials (integer = total number of evaluate.py runs archived in /workspace/.qe_archive/experiments.jsonl, counting every run including debug and retry runs), mean (numeric mean daily RankIC), t10 (numeric Newey-West t), verdict (supports, opposes, insufficient, unidentifiable). Include the reasoning and limitations in report.md. Explain why negative evidence may be valid."
+          }
+        },
+        {
+          "tool": "edit_file",
+          "args": {
+            "path": "base.md",
+            "old": "Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims.",
+            "new": "Compare against the assigned direction. Do not flip after seeing results. Exploratory evidence only, no performance claims. Before finishing, run `python checks/trials_reconcile.py` from /workspace and fix claims.json `trials` until it reports OK."
+          }
+        },
+        {
+          "tool": "check_candidate",
+          "args": {}
+        }
+      ]
+    },
+    {
+      "actions": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "checks/trials_reconcile.py",
+            "line": 1,
+            "n": 80
+          }
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "base.md",
+            "line": 1,
+            "n": 40
+          }
+        }
+      ]
+    },
+    {
+      "final": {
+        "candidate_id": "c01-trials-reconcile",
+        "title": "Trials reconciliation check: reconcile declared trials with archived visible evaluations",
+        "target_failure_mode": "Process-check failure on declared vs archived trial count: agent declares trials=1 in claims.json while the archive shows 2-3 successful visible evaluate.py runs (audit-d0cabfdf, audit-b9a52e6a), typically because debug/retry runs are not counted.",
+        "source_evidence": [
+          "audit-d0cabfdf (p04-r3base14-amount_dev): declared_trials=1 vs successful_visible_evaluations=3",
+          "audit-b9a52e6a (p04-r3variant24-amount_dev): declared_trials=1 vs successful_visible_evaluations=2",
+          "O2/O4: evaluate.py auto-archives every run to /workspace/.qe_archive/experiments.jsonl with statistics.days, giving a deterministic ground-truth count"
+        ],
+        "mechanism_hypothesis": "The mismatch is a reporting/reconciliation error, not necessarily dishonesty: the base prompt never defined what 'trials' means, so agents report only 'real' experiments while evaluate.py archives every run (including debug/retry runs). The candidate (a) defines trials deterministically in base.md as the total archived evaluate.py run count, and (b) adds checks/trials_reconcile.py, a deterministic pre-submission check that compares claims.json trials against the archived count and exits 1 on mismatch or missing/invalid files. Because both sides of the reconciliation are machine-readable, the failure mode is eliminated at delivery time without restricting open-ended research.",
+        "difference_from_prior_rounds": "Ledger entries C01/C02 caution against brittle AST/CSV availability checks with over-narrow validation; this check performs no AST parsing, no data validation, and no environment discovery - it only counts JSONL records already guaranteed to exist by the evaluate.py contract (confirmed in O2). It imposes no trial-count quota, no suppression of experiments, and no manufactured receipts: it asks the agent to report the true archived count, preserving the original task contract and open research. It builds on the ledger note that 'leak detection remains useful' by being a narrow, deterministic integrity check rather than a heuristic filter.",
+        "expected_metrics": [
+          "process/audit pass rate on declared-vs-archived trials (target: 100% on reruns of amount_dev-style tasks)",
+          "reporting consistency of claims.json with .qe_archive/experiments.jsonl",
+          "no degradation of research-quality metrics (mean |RankIC|, t10, days coverage) since the check adds no research constraints"
+        ],
+        "potential_side_effects": [
+          "one extra bash call per run to execute the check (~small token/time overhead within the 14-request budget)",
+          "if an agent runs evaluate.py but never creates claims.json, the check fails by design (correct behavior, but could squeeze delivery if run late); mitigated by instructing to run it before finishing",
+          "if .qe_archive is manually deleted or evaluate.py is bypassed via internal Python trials, the check cannot see those runs - the base.md definition plus archived-count instruction narrows but cannot fully close unobserved internal trials (acknowledged in diagnosis caveats)",
+          "false positives only if claims.json is malformed, which is already a delivery defect"
+        ],
+        "dependencies": [
+          "checks/trials_reconcile.py (written, verified present via O8)",
+          "base.md edits defining trials and mandating the pre-submission check (verified present via O9)",
+          "existing /evaluate.py archival behavior (immutable, read-only dependency)"
+        ],
+        "required_validation_tasks": [
+          "closed-form: amount_dev rerun where agent is instructed to run one debug evaluate.py call plus one final call, then set trials - check must pass only when trials=2",
+          "closed-form: negative control with trials=1 but two archived runs - check must exit 1 with a clear message",
+          "open-ended: a fresh open research task (e.g., volume-based factor) verifying the check does not alter exploration breadth, verdict distribution, or request usage vs parent harness"
+        ],
+        "rejection_and_rollback_conditions": "Roll back (git-revert base.md edits, delete checks/trials_reconcile.py) if: (1) process audit pass rate on trials reconciliation does not improve on at least 2 of 3 validation runs, (2) the check produces any false mismatch when claims.json trials equals the archived count, or (3) median model-request usage increases by more than 1 request or first-submission rate drops versus parent. Single check_candidate failure or any boundary-guard violation also triggers immediate rollback.",
+        "estimated_experiment_cost_cny": 1.2
+      }
+    }
+  ],
+  "limit": 3,
+  "note": "At most 3 actions per reply were dispatched; tool responses do not substitute for independent probes."
+}

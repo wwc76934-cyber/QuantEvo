@@ -1,0 +1,54 @@
+{
+  "ticket": "k-c2-k-draft-3",
+  "kind": "draft",
+  "dossier": "54cf42874c6bd7e1c6fe871e8c35dffb721ee51986d3edf2a4c7861cd5979835",
+  "response": "b41273e0275dcce385ad14866d8fa03bb565747d388d8a59a16ed76ca00abf85",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告将 exp1 的 full 控制残差 IC 写成“full_ic 0.01216、full_ctrl_t10 5.369”，但按控制器定义，full 应控制 size、行业、low_turn60、vol10、ret5 且不含 beta；exp2 的 full_ic=0.01479、full_ctrl_t10=6.994 才是该控制集的结果。报告还把 exp2 的 partial_ic=0.00924、partial_t=4.467 与 full 指标混列，未说明 exp2 的 partial 控制 size、行业、beta。报告称“挑战 exp2 按封存规则（mean_ic 为正且 NW t 达标）也通过”，但封存规则要求挑战 mean_ic 为正且 NW t>=2；exp2 整体 mean_ic=0.00895、nw_t10=3.8696 确实满足，但报告同时称“晚期 IC 为负（NW t 为负）”，晚期 IC=-0.00178、NW t=-0.377，说明挑战并非三期均正，报告未把这一条件与挑战规则区分清楚。报告称“组合 0x 毛超额、1x 与 2x 净超额：均非严格正”，与 exp3 excess_0x=-1.0600%、excess_1x=-5.3700%、excess_2x=-9.4900% 一致；但报告称“实际年化单边换手与隐含换手代理均为高值，二者不同”，exp3 turnover=15.5159、exp1 implied_turnover=15.99、exp2 implied_turnover=18.0，数值接近但确为不同指标，表述可接受。报告称“高波动市场分组 IC 高于低波动分组”，exp1 causal_high_vol_ic=0.03901、causal_low_vol_ic=0.01861，exp2 为 0.01352 与 0.00517，方向一致。报告称“与 ret5、vol10 呈负相关（与低换手负相关意味着关联高换手）”，exp1 corr_ret5=-0.2638、corr_vol10=-0.3341、corr_low_turn60=-0.0969，方向一致；exp2 corr_ret5=0.0359、corr_vol10=0.0979 转正，报告已注明。报告称“回测 beta 接近市场”，exp3 beta=0.9687，一致。报告称“年化收益与 Sharpe 为负，IR 为负”，exp3 ann_return=-2.2900%、sharpe=-0.1041、ir=-0.6333，一致。报告称“主信号在早中晚三段均正”，exp1 0.02946/0.02528/0.02825，一致。报告称“partial / full：均为正且 t 达标（exp1）”，exp1 partial_ic=0.02513、partial_t=9.471、full_ic=0.01216、full_ctrl_t10=5.369，数值本身为正且 t 达标，但 full 指标归属与控制器定义不符，构成实质归因缺陷。"
+    },
+    "verdict": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "封存联合规则要求主 IC>=0.01 且 NW t>=2、三期 IC 均正、partial 与 full 均正且 t>=2、1x 与 2x 年化超额严格为正、挑战 mean_ic 正且 NW t>=2。exp1 mean_ic=0.02785、nw_t10=7.2065，三期 0.02946/0.02528/0.02825 均正，partial_ic=0.02513、partial_t=9.471，full_ic=0.01216、full_ctrl_t10=5.369，均满足；exp2 mean_ic=0.00895、nw_t10=3.8696 满足挑战门槛，但晚期 IC=-0.00178、NW t=-0.377 为负，报告已作为反证记录；exp3 excess_1x=-5.3700%、excess_2x=-9.4900% 均非严格正，且 excess_0x=-1.0600% 也为负，组合门槛明确失败。因此联合历史命题被拒绝，报告 verdict=rejects 与证据一致。但报告把 exp1 的 full 指标与 exp2 的 full 指标混用，且称挑战“按封存规则也通过”而未明确挑战规则只要求整体 mean_ic 与 NW t、不要求三期均正；这属于归因与规则表述缺陷，不能判为完全通过。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持与反证：exp1 三期 IC 均正（0.02946/0.02528/0.02825）且 NW t 分别为 5.19/3.656/3.494；exp2 整体 mean_ic=0.00895、nw_t10=3.8696 为正，但晚期 IC=-0.00178、NW t=-0.377 为负，报告明确称为“反向证据”；exp3 excess_0x=-1.0600%、excess_1x=-5.3700%、excess_2x=-9.4900% 均为负，报告称“0x 毛超额为负是关键反证”。报告将“信号在近期样本中可能被反转/波动结构主导”标为“假设性解释，非因果”，并称“残差检验不能做因果归因，也不能量化 ret5 解释的比例”，符合不把残差消失当作解释比例或因果证据的要求。报告未声称期间差异显著，也未用未拒绝证明为零。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论“全部为历史样本内，存在多重检验与样本内选择风险”，并称“IC 显著不等于可交易”；指出 exp3 在 0x 成本下毛超额已为负，“不能把负毛超额归因于费用”，1x、2x 成本下进一步恶化；报告区分实际年化单边换手 turnover=15.5159 与隐含换手代理 implied_turnover=15.99/18.0，称“二者不同，均非信号代理”；报告称“高换手与负毛超额并存，说明组合层面未实现 IC 所暗示的收益”，并将 Top50 双周构建与信号衰减的交互列为可能解释而非已证机制；报告还称“残差 IC 消失与否不能度量 ret5 的解释份额；不能从残差或符号推断其他策略盈利”，并列出“检验组合构建（权重、持有期、行业中性化）与信号衰减，并做样本外滚动验证”为未测试设想。报告未把 beta 或线性残差当作组合中性化或归因，符合限制要求。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整，包含公式、样本、窗口、逐条规则、稳定性、毛净收益、选择偏差与反证，且给出 s_turn5、s_turn60、shock、signal 及挑战残差公式；但存在内部不一致：报告在“逐条规则”中称“partial / full：均为正且 t 达标（exp1）”，却把 exp1 的 full_ic=0.01216、full_ctrl_t10=5.369 与 exp2 的 full_ic=0.01479、full_ctrl_t10=6.994 混列，未说明 exp2 的 partial_ic=0.00924、partial_t=4.467 对应 size、行业、beta 控制；报告称“挑战 exp2 按封存规则（mean_ic 为正且 NW t 达标）也通过”，但封存规则对挑战只要求整体 mean_ic 正且 NW t>=2，报告未明确该规则不要求挑战三期均正，容易与“晚期 IC 为负”产生表面矛盾。报告称“组合 0x 毛超额、1x 与 2x 净超额：均非严格正”，与 exp3 excess_0x=-1.0600%、excess_1x=-5.3700%、excess_2x=-9.4900% 一致；报告称“实际年化单边换手与隐含换手代理均为高值，二者不同”，exp3 turnover=15.5159 与 exp1/exp2 implied_turnover=15.99/18.0 确为不同指标。报告未声称期间差异显著，也未把残差结果解释为因果或解释比例。"
+    }
+  }
+}

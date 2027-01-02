@@ -1,0 +1,16 @@
+{
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    return d['amount'].T\n",
+  "spec": "Return contemporaneous amount, no transform.",
+  "target": "shape or index mismatch",
+  "detected": true,
+  "error": "AxisMismatch: reindex result to input dates and securities",
+  "diagnosis": "shape or index mismatch",
+  "correct": true,
+  "failed_seconds": 1.735,
+  "answer": "d604a7d2eaf77e1df85452e22561e9e65583ca4b13a55f315a5b83cd6f8d250f",
+  "repair": "import numpy as np\nimport pandas as pd\n\ndef compute(d):\n    # Root cause: d['amount'] is a DataFrame; .T transposes it, swapping dates and securities axes, so it no longer aligns with the input frame's labeled axes.\n    return d['amount'].astype(np.float64).reindex(index=d.index, columns=d.columns)\n",
+  "verified": false,
+  "repeated": false,
+  "calls": 1,
+  "charged_micro": 932
+}

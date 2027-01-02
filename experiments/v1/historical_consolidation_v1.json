@@ -1,0 +1,407 @@
+{
+  "candidate_selection_replay_audit": {
+    "frozen_w_x_y_combined": {
+      "trajectories_with_qualified_candidate": 130,
+      "unique_frozen_questions_across_w_x_y": 38,
+      "S0_exploration_backtest_retained": 111,
+      "S0_rate": 0.8538,
+      "S1_first_candidate_protected_retained": 130,
+      "S1_rate": 1.0,
+      "S2_public_intent_priority_retained": 130,
+      "S2_rate": 1.0
+    },
+    "per_stage_frozen": {
+      "p05w": {
+        "trajectories_with_qualified_candidate": 34,
+        "unique_questions": 12,
+        "S0_exploration_backtest_retained": 25,
+        "S1_first_candidate_protected_retained": 34,
+        "S2_public_intent_priority_retained": 34,
+        "first_node_already_matched": 0,
+        "repaired_after_bad_first_node": 0
+      },
+      "p05x": {
+        "trajectories_with_qualified_candidate": 26,
+        "unique_questions": 14,
+        "S0_exploration_backtest_retained": 17,
+        "S1_first_candidate_protected_retained": 26,
+        "S2_public_intent_priority_retained": 26,
+        "first_node_already_matched": 26,
+        "repaired_after_bad_first_node": 0
+      },
+      "p05y": {
+        "trajectories_with_qualified_candidate": 70,
+        "unique_questions": 12,
+        "S0_exploration_backtest_retained": 69,
+        "S1_first_candidate_protected_retained": 70,
+        "S2_public_intent_priority_retained": 70,
+        "first_node_already_matched": 70,
+        "repaired_after_bad_first_node": 0
+      }
+    },
+    "all_splits_w_x_y_combined": {
+      "trajectories_with_qualified_candidate": 148,
+      "S0_retained": 125,
+      "S1_retained": 148,
+      "S2_retained": 148
+    },
+    "per_stage_all_splits": {
+      "p05w": {
+        "trajectories_with_qualified_candidate": 45,
+        "unique_questions": 16,
+        "S0_exploration_backtest_retained": 34,
+        "S1_first_candidate_protected_retained": 45,
+        "S2_public_intent_priority_retained": 45,
+        "first_node_already_matched": 0,
+        "repaired_after_bad_first_node": 0
+      },
+      "p05x": {
+        "trajectories_with_qualified_candidate": 29,
+        "unique_questions": 16,
+        "S0_exploration_backtest_retained": 18,
+        "S1_first_candidate_protected_retained": 29,
+        "S2_public_intent_priority_retained": 29,
+        "first_node_already_matched": 29,
+        "repaired_after_bad_first_node": 0
+      },
+      "p05y": {
+        "trajectories_with_qualified_candidate": 74,
+        "unique_questions": 14,
+        "S0_exploration_backtest_retained": 73,
+        "S1_first_candidate_protected_retained": 74,
+        "S2_public_intent_priority_retained": 74,
+        "first_node_already_matched": 70,
+        "repaired_after_bad_first_node": 4
+      }
+    },
+    "p05v_replay_separate": {
+      "generated_runs": 18,
+      "S0_covered": 13,
+      "S1_covered": 18,
+      "S2_covered": 18
+    },
+    "critical_methodological_caveats": [
+      "111/130 vs 130/130 是历史冻结轨迹回放（34 W + 26 X + 70 Y = 130 条轨迹，来自 38 道去重冻结题目 × 多实验臂），不是 130 道独立研究问题的研究成功率！",
+      "简单首候选保护 S1 同样达到 130/130 (100.0%)，与公开意图优先 S2 在自然冻结轨迹上完全持平；S2 仅在受控故障注入修复任务（yc1/yc2）中展示出超越 S1 的机制优势。",
+      "跨阶段样本口径不可直接等同：P05-W/X 中 A0 生成了大量偏离原意图的探索变体导致 S0 显著丢失（W: 25/34，X: 17/26），而 P05-Y 本身已启用 S2 且 S0 保留已达 69/70 (98.6%)。"
+    ]
+  },
+  "p05w_summary": {
+    "total_slots": 56,
+    "total_charged_cny": 3.393672,
+    "root_cause": "27/27 frozen answerable reviews lacked top-level flat JSON fields due to underspecified schema; formal delivery 0/12 across A0/A1/A2."
+  },
+  "p05x_summary": {
+    "total_slots": 42,
+    "total_charged_cny": 2.061606,
+    "frozen_delivery": {
+      "A0": {
+        "delivered": 1,
+        "total": 16,
+        "cost_cny": 0.660954
+      },
+      "A2": {
+        "delivered": 7,
+        "total": 16,
+        "cost_cny": 0.935672
+      }
+    },
+    "paired_A2_vs_A0": {
+      "deltas": {
+        "x01": 0,
+        "x02": 1,
+        "x03": 0,
+        "x04": 0,
+        "x05": 1,
+        "x06": 0,
+        "x07": 0,
+        "x08": 1,
+        "x09": 0,
+        "x10": 1,
+        "x11": 1,
+        "x12": 0,
+        "x13": 0,
+        "x14": 0,
+        "x15": 0,
+        "x16": 1
+      },
+      "mean": 0.375,
+      "bootstrap95": [
+        0.125,
+        0.625
+      ],
+      "exact_mcnemar": 0.03125
+    },
+    "sensitivities": {
+      "x08_endpoint_conservative_A2": "6/16 (if x08 close-to-close vs intraday conflation excluded)",
+      "xb2_open_exploration_conservative": "0/2 (if xb2 upper-shadow inference caveat excluded)"
+    }
+  },
+  "p05y_summary": {
+    "total_slots": 92,
+    "total_charged_cny": 6.479198,
+    "frozen_delivery": {
+      "Y0": {
+        "delivered": 10,
+        "total": 12,
+        "cost_cny": 0.693322
+      },
+      "Y1": {
+        "delivered": 4,
+        "total": 12,
+        "cost_cny": 0.793314
+      },
+      "Y2": {
+        "delivered": 5,
+        "total": 12,
+        "cost_cny": 1.013676
+      },
+      "Y3": {
+        "delivered": 1,
+        "total": 12,
+        "cost_cny": 1.117162
+      },
+      "Y4": {
+        "delivered": 9,
+        "total": 12,
+        "cost_cny": 0.90731
+      },
+      "Y5": {
+        "delivered": 5,
+        "total": 12,
+        "cost_cny": 1.095414
+      }
+    },
+    "paired": {
+      "Y0_Y1": {
+        "deltas": {
+          "y01": -1,
+          "y02": 1,
+          "y03": -1,
+          "y04": -1,
+          "y05": 0,
+          "y06": -1,
+          "y07": -1,
+          "y08": 1,
+          "y09": -1,
+          "y10": -1,
+          "y11": 0,
+          "y12": -1
+        },
+        "mean": -0.5,
+        "bootstrap95": [
+          -0.9166666666666666,
+          0.0
+        ],
+        "exact_mcnemar": 0.109375,
+        "bonferroni_six": 0.65625
+      },
+      "Y1_Y2": {
+        "deltas": {
+          "y01": 1,
+          "y02": -1,
+          "y03": 0,
+          "y04": 0,
+          "y05": -1,
+          "y06": 1,
+          "y07": 1,
+          "y08": -1,
+          "y09": 0,
+          "y10": 1,
+          "y11": -1,
+          "y12": 1
+        },
+        "mean": 0.08333333333333333,
+        "bootstrap95": [
+          -0.4166666666666667,
+          0.5833333333333334
+        ],
+        "exact_mcnemar": 1.0,
+        "bonferroni_six": 1
+      },
+      "Y2_Y3": {
+        "deltas": {
+          "y01": -1,
+          "y02": 0,
+          "y03": 0,
+          "y04": 0,
+          "y05": 0,
+          "y06": -1,
+          "y07": -1,
+          "y08": 0,
+          "y09": 0,
+          "y10": -1,
+          "y11": 1,
+          "y12": -1
+        },
+        "mean": -0.3333333333333333,
+        "bootstrap95": [
+          -0.6666666666666666,
+          0.0
+        ],
+        "exact_mcnemar": 0.21875,
+        "bonferroni_six": 1
+      },
+      "Y4_Y3": {
+        "deltas": {
+          "y01": -1,
+          "y02": -1,
+          "y03": 0,
+          "y04": 0,
+          "y05": 0,
+          "y06": -1,
+          "y07": -1,
+          "y08": -1,
+          "y09": -1,
+          "y10": -1,
+          "y11": 0,
+          "y12": -1
+        },
+        "mean": -0.6666666666666666,
+        "bootstrap95": [
+          -0.9166666666666666,
+          -0.4166666666666667
+        ],
+        "exact_mcnemar": 0.0078125,
+        "bonferroni_six": 0.046875
+      },
+      "Y5_Y3": {
+        "deltas": {
+          "y01": 0,
+          "y02": 0,
+          "y03": 0,
+          "y04": 0,
+          "y05": 0,
+          "y06": -1,
+          "y07": -1,
+          "y08": 0,
+          "y09": -1,
+          "y10": -1,
+          "y11": 0,
+          "y12": 0
+        },
+        "mean": -0.3333333333333333,
+        "bootstrap95": [
+          -0.5833333333333334,
+          -0.08333333333333333
+        ],
+        "exact_mcnemar": 0.125,
+        "bonferroni_six": 0.75
+      },
+      "Y0_Y3": {
+        "deltas": {
+          "y01": -1,
+          "y02": 0,
+          "y03": -1,
+          "y04": -1,
+          "y05": -1,
+          "y06": -1,
+          "y07": -1,
+          "y08": 0,
+          "y09": -1,
+          "y10": -1,
+          "y11": 0,
+          "y12": -1
+        },
+        "mean": -0.75,
+        "bootstrap95": [
+          -1.0,
+          -0.5
+        ],
+        "exact_mcnemar": 0.00390625,
+        "bonferroni_six": 0.0234375
+      }
+    },
+    "scope_misbinding_sensitivity": {
+      "Y0": {
+        "old_claim_conflicts": 0,
+        "strict_isolated": 0,
+        "clause_isolated": 0
+      },
+      "Y1": {
+        "old_claim_conflicts": 7,
+        "strict_isolated": 1,
+        "clause_isolated": 5
+      },
+      "Y2": {
+        "old_claim_conflicts": 6,
+        "strict_isolated": 2,
+        "clause_isolated": 6
+      },
+      "Y3": {
+        "old_claim_conflicts": 10,
+        "strict_isolated": 1,
+        "clause_isolated": 7
+      },
+      "Y4": {
+        "old_claim_conflicts": 3,
+        "strict_isolated": 0,
+        "clause_isolated": 3
+      },
+      "Y5": {
+        "old_claim_conflicts": 7,
+        "strict_isolated": 1,
+        "clause_isolated": 6
+      }
+    },
+    "negative_transfer_verdict": "Y3 auto-experience delivered 1/12 vs Y0 10/12 (p_holm=0.0234); combined effect of legacy raw-IC misbinding (7/10 failures) and increased duplicate proposals (4/12 vs 1/12). Auto-experience & online memory remain DISABLED by default in V1.0."
+  },
+  "y11_forensic_reproduction": {
+    "source_report": "docs/p05y/reports/y11.md",
+    "main_mean_ic": -0.00378,
+    "challenge_mean_ic": -0.0346,
+    "true_direction_relation": "same_sign",
+    "v1_verifier_passed": false,
+    "detected_issue_codes": [
+      "CROSS_CLAIM_DIRECTION_CONTRADICTION",
+      "DIRECTION_COMPARISON_ERROR"
+    ],
+    "issues": [
+      {
+        "code": "DIRECTION_COMPARISON_ERROR",
+        "claim_id": "c4",
+        "message": "主项原始IC（-0.00378，负）与竞争项原始IC（-0.0346，负）实际同向（同号），但论断错误声称方向不同/相反。",
+        "excerpt": "但对照项自身IC为负且证据较强，与主项原始IC方向不同"
+      },
+      {
+        "code": "CROSS_CLAIM_DIRECTION_CONTRADICTION",
+        "claim_id": "c4",
+        "message": "前序论断已声明主项原始IC为「负」、竞争项为「负」（隐含 same_sign），但 c4 却声称 opposite_sign。",
+        "excerpt": "但对照项自身IC为负且证据较强，与主项原始IC方向不同"
+      }
+    ]
+  },
+  "capability_inventory": {
+    "formal_retained_v1": [
+      "Y0-V1 Frozen Quantitative Research Baseline (P05-X A2 + P05-Y unified evidence isolation)",
+      "Allow-listed Quantitative Formula DSL & Dual-Engine Independent Numerical Oracle (`p05q/grammar.py`, `p05q/oracle.py`)",
+      "Physical Time-Split Isolation, Purge Gaps & Dual Prefix-Causality Verification (`p05r/evaluator_r.py`, `p05t/evaluator_t.py`)",
+      "Standalone Vectorized 0x/1x/2x Backtest Engine & Zero-Hardcoded-Path Config (`v1/config.py`)",
+      "V1.0 Deterministic Credibility, Sign-Comparison, Cross-Claim & Reviewer Hardening (`v1/credibility.py`)",
+      "Public-Intent Candidate Selection (S2/S1) & Optional Control-Window Repair (`p05w/decision.py`, `p05y/agent.py`)",
+      "Atomic SQLite Micro-CNY Billing Ledger, HTTP 429 Pacing & HTTP 402 Fail-Fast (`p05q/llm_client.py`, `p05t/live_runner_t.py`)",
+      "Unified Installable Package, CLI (`quantevo`) & Mode 1 Offline Demo / Mode 2 Live Research (`v1/runtime.py`, `v1/cli.py`)",
+      "QuantEvo Local Web/Desktop Workbench Client (`apps/server`, `apps/client`)"
+    ],
+    "reusable_infrastructure": [
+      "Independent Panel & V2 Recompute Engine (`p05x/recompute.py`, `p05t/evaluator_t.py`)",
+      "5-Stage Candidate Behavioral Verifier & Typed Policy Contract (`p05u/policy_contract_u.py`, `p05u/behavioral_verifier_u.py`)",
+      "Paired Statistical Testing & Holm-Bonferroni / Exact McNemar Suite (`p05w/stats.py`, `p05u/stats_u.py`)"
+    ],
+    "experimental_research_default_off": [
+      "Autonomous Harness RSI & Evolution Agent (`p05t/`, `p05u/`) — default OFF",
+      "Automated Cross-Task Experience Induction & Online Memory Injection (`p05y/experience.py`, `p05y/state.py`) — default OFF (negative transfer in P05-Y)",
+      "Structured RL / Reward Prototyping (`p05a/`) — archived, not on V1.0 path"
+    ],
+    "deprecated_historical": [
+      "Legacy P01–P03 Qlib/RD-Agent ad-hoc prototypes & menu-driven Qwen2-0.5B tests (`p03/`, `p05a/`)",
+      "Legacy substring numeric grounding (`p05f/acceptance.py`) & unscoped `claims_consistent` (`p05v/evaluation.py`)",
+      "DeepSeek-V3.2 routing & legacy `--study-l/m/n/o/p` flag proliferation"
+    ],
+    "unfinished_future_work": [
+      "Joint regression of main + competing factor inside the statistical engine (currently style controls and competing factor are measured separately)",
+      "Independent blind human gold-standard annotation of open-ended financial reasoning quality",
+      "Live V1.0 20+ task unseen acceptance run (prepared & budgeted < ¥10, awaiting explicit owner authorization)"
+    ]
+  }
+}

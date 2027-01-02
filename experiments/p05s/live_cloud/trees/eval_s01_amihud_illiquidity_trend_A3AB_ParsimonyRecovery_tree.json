@@ -1,0 +1,1026 @@
+{
+  "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+  "goal": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+  "mode": "A3AB_ParsimonyRecovery",
+  "created_utc": "2026-12-24T02:22:36Z",
+  "selected_experiment_id": "node-03",
+  "stop_reason": null,
+  "node_count": 4,
+  "nodes": [
+    {
+      "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+      "experiment_id": "node-01",
+      "parent_id": null,
+      "round_index": 1,
+      "goal": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+      "hypothesis": "Amihud非流动性代理（|日内收益|/成交金额）相对自身60日水平的上升，反映单位成交金额引发的价格冲击加剧、流动性恶化，未来5日应伴随更高的流动性溢价补偿；但需排除纯成交金额萎缩与纯高波动风格的竞争解释，因此以Amihud相对自身中长期水平的趋势作为主因子，并用纯成交金额变化与纯绝对收益水平作反证。",
+      "method": "以同日hfq_close/hfq_open-1的绝对值为日内价格波动，除以当日成交金额得到逐日Amihud代理；用其20日均值相对60日均值的比值（再减1）刻画相对自身中长期水平的变化趋势；最外层横截面rank标准化；反证因子分别用纯成交金额20日变化率与纯20日平均绝对日内收益水平，同样横截面rank。",
+      "formula_main": "rank(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)) - 1)",
+      "formula_challenge": "rank(safe_div(rolling_mean(amount, 20), rolling_mean(amount, 60)) - 1)",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "shared_initial_root",
+      "action_kind": "shared_initial",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": 0.03001,
+        "nw_t10": 6.846,
+        "partial_ic": 0.02385,
+        "partial_t": 7.837,
+        "full_ic": 0.02355,
+        "full_ctrl_t10": 7.935,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.0287,
+            "nw_t10": 4.797,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": 0.03127,
+            "nw_t10": 4.894,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.04779,
+        "causal_low_vol_ic": 0.02063,
+        "daily_rank_autocorr": 0.9737,
+        "implied_turnover": 9.78,
+        "corr_ret5": -0.014,
+        "corr_vol10": -0.1067,
+        "corr_low_turn60": 0.0338,
+        "corr_mom_230_20": -0.0282,
+        "corr_log_float_mv": -0.0633,
+        "corr_rolling_beta60": 0.0195
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2380,
+        "coverage": 0.7429,
+        "mean_ic": -0.03602,
+        "nw_t10": -7.0353,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.03264,
+            "nw_t10": -4.67,
+            "days": 1167
+          },
+          "2015_2019": {
+            "mean_ic": -0.03927,
+            "nw_t10": -5.267,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05951,
+        "causal_low_vol_ic": -0.02363,
+        "daily_rank_autocorr": 0.9894,
+        "implied_turnover": 8.93,
+        "corr_ret5": 0.0695,
+        "corr_vol10": 0.3239,
+        "corr_low_turn60": 0.0329,
+        "corr_mom_230_20": -0.0274,
+        "corr_log_float_mv": 0.068,
+        "corr_rolling_beta60": -0.0566
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0454,
+        "excess_1x": 0.0045,
+        "excess_2x": -0.0347,
+        "ann_return": 0.0084,
+        "ir": 0.0953,
+        "sharpe": 0.0287,
+        "max_drawdown": null,
+        "turnover": 13.2486,
+        "beta": 0.9959,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "shared initial node",
+      "next_action": "",
+      "evidence_trigger": "",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "71cb06894c8982e6",
+      "skeleton_sig": "1a4ead74543a275d",
+      "created_utc": "2026-12-24T02:22:36Z"
+    },
+    {
+      "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+      "experiment_id": "node-02",
+      "parent_id": "node-01",
+      "round_index": 2,
+      "goal": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发更大价格波动）反映流动性恶化与信息不对称加剧，未来五日超额收益更低；经行业中性化与 10 日平滑后，该信号在控制规模、换手与波动率风格后仍具独立负向预测力，且换手显著低于 node-01，使 1x 费后超额转正。",
+      "method": "以日内收益绝对值/成交金额构造日度 Amihud 代理，取 20 日与 60 日滚动均值之比的对数作为趋势，再对 10 日滚动均值平滑；最外层行业中性化后取负向（低流动性恶化得分高）。挑战式用 5 日短窗比值并保留 rank 最外层，检验平滑与行业中性化是否为收益来源。",
+      "formula_main": "neutral(-rolling_mean(log(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60))), 10))",
+      "formula_challenge": "rank(-safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 5), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "将 20/60 日 Amihud 比值改为 20/60 日 Amihud 均值的对数差并叠加 10 日滚动平滑以压低日度抖动与换手；最外层由 rank 改为 neutral 做行业中性化以剥离行业与规模/波动风格；AST 深度由 10 降至约 6、算子数由 13 降至约 9。",
+      "action_kind": "amihud_trend_smooth_industry_neutral",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2332,
+        "coverage": 0.7134,
+        "mean_ic": -0.01792,
+        "nw_t10": -5.5495,
+        "partial_ic": -0.01782,
+        "partial_t": -6.012,
+        "full_ic": -0.01638,
+        "full_ctrl_t10": -5.491,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.01941,
+            "nw_t10": -4.522,
+            "days": 1119
+          },
+          "2015_2019": {
+            "mean_ic": -0.01655,
+            "nw_t10": -3.462,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.03066,
+        "causal_low_vol_ic": -0.01115,
+        "daily_rank_autocorr": 0.9927,
+        "implied_turnover": 8.74,
+        "corr_ret5": -0.0188,
+        "corr_vol10": 0.0762,
+        "corr_low_turn60": -0.0473,
+        "corr_mom_230_20": 0.0475,
+        "corr_log_float_mv": 0.0515,
+        "corr_rolling_beta60": -0.0344
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2332,
+        "coverage": 0.7134,
+        "mean_ic": -0.04009,
+        "nw_t10": -9.1999,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.04231,
+            "nw_t10": -6.626,
+            "days": 1119
+          },
+          "2015_2019": {
+            "mean_ic": -0.03805,
+            "nw_t10": -6.384,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.05256,
+        "causal_low_vol_ic": -0.03347,
+        "daily_rank_autocorr": 0.8645,
+        "implied_turnover": 18.96,
+        "corr_ret5": 0.1069,
+        "corr_vol10": 0.0809,
+        "corr_low_turn60": -0.0044,
+        "corr_mom_230_20": -0.0094,
+        "corr_log_float_mv": 0.0446,
+        "corr_rolling_beta60": -0.0172
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": -0.0638,
+        "excess_1x": -0.0959,
+        "excess_2x": -0.1268,
+        "ann_return": -0.0923,
+        "ir": -1.6069,
+        "sharpe": -0.3148,
+        "max_drawdown": null,
+        "turnover": 11.5633,
+        "beta": 0.9999,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 RankIC=0.03001、全控制残差 IC=0.02355(t=7.93)，但 0x 毛超额 4.54% 被 1x 成本拖累 4.09% 吞噬至 0.45%，换手 13.25x，且 AST 深度 10、算子数 13 触发高复杂度警告；风格暴露 corr_vol10=-0.107 且低/高波状态 IC 不对称(0.0206/0.0478)。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 RankIC=0.03001、全控制残差 IC=0.02355(t=7.93)，但 0x 毛超额 4.54% 被 1x 成本拖累 4.09% 吞噬至 0.45%，换手 13.25x，且 AST 深度 10、算子数 13 触发高复杂度警告；风格暴露 corr_vol10=-0.107 且低/高波状态 IC 不对称(0.0206/0.0478)。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "bd984b5b60c48079",
+      "skeleton_sig": "b4d770e0ff476072",
+      "created_utc": "2026-12-24T02:23:19Z"
+    },
+    {
+      "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+      "experiment_id": "node-03",
+      "parent_id": "node-01",
+      "round_index": 3,
+      "goal": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来 5 日超额收益应更低；对 20 日平滑后的趋势做横截面排序可保留该负向预测力，同时显著降低换手，使 1x 成本后仍具可实施性。",
+      "method": "以 |hfq_close/hfq_open-1|/amount 构造日度 Amihud 非流动性，计算 20 日均值相对 60 日均值的比值，取 20 日滚动均值平滑后横截面 rank；方向为负（rank 越高预测未来 5 日收益越低），仅用最外层一次 rank。",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 60))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "保留 node-01 的 20/60 日 Amihud 相对趋势核心，去掉 log 与行业中性化，改为 20 日滚动均值平滑以压低换手，并仅在最外层用 rank；AST 深度由 10 降至约 6。",
+      "action_kind": "amihud_trend_medium_smooth_rank",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2146,
+        "coverage": 0.5881,
+        "mean_ic": 0.0191,
+        "nw_t10": 3.7364,
+        "partial_ic": 0.01229,
+        "partial_t": 3.438,
+        "full_ic": 0.01037,
+        "full_ctrl_t10": 2.968,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01683,
+            "nw_t10": 2.239,
+            "days": 933
+          },
+          "2015_2019": {
+            "mean_ic": 0.02084,
+            "nw_t10": 2.995,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02908,
+        "causal_low_vol_ic": 0.0135,
+        "daily_rank_autocorr": 0.9962,
+        "implied_turnover": 6.58,
+        "corr_ret5": 0.0212,
+        "corr_vol10": -0.1209,
+        "corr_low_turn60": 0.1103,
+        "corr_mom_230_20": -0.0945,
+        "corr_log_float_mv": -0.0753,
+        "corr_rolling_beta60": 0.0204
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2146,
+        "coverage": 0.5881,
+        "mean_ic": 0.01961,
+        "nw_t10": 3.8804,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01953,
+            "nw_t10": 2.668,
+            "days": 933
+          },
+          "2015_2019": {
+            "mean_ic": 0.01967,
+            "nw_t10": 2.825,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.01827,
+        "causal_low_vol_ic": 0.02036,
+        "daily_rank_autocorr": 0.9984,
+        "implied_turnover": 2.74,
+        "corr_ret5": 0.0227,
+        "corr_vol10": -0.1343,
+        "corr_low_turn60": 0.2534,
+        "corr_mom_230_20": -0.19,
+        "corr_log_float_mv": -0.1204,
+        "corr_rolling_beta60": 0.0237
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0531,
+        "excess_1x": 0.0208,
+        "excess_2x": -0.0104,
+        "ann_return": 0.0248,
+        "ir": 0.3049,
+        "sharpe": 0.0862,
+        "max_drawdown": null,
+        "turnover": 10.4444,
+        "beta": 0.9745,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-01 主因子 RankIC=0.03001、full_IC=0.02355(t=7.93) 显示 Amihud 相对趋势有独立预测力，但换手 13.25x、1x 费后仅 +0.45%，且 AST 深度 10 过高；node-02 的 10 日平滑+行业中性化把 IC 翻负，说明过度平滑/中性化破坏了信号方向，不能沿用。",
+      "next_action": "",
+      "evidence_trigger": "node-01 主因子 RankIC=0.03001、full_IC=0.02355(t=7.93) 显示 Amihud 相对趋势有独立预测力，但换手 13.25x、1x 费后仅 +0.45%，且 AST 深度 10 过高；node-02 的 10 日平滑+行业中性化把 IC 翻负，说明过度平滑/中性化破坏了信号方向，不能沿用。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "ced0427b53e73c5a",
+      "skeleton_sig": "5cb7472b6a61c6ce",
+      "created_utc": "2026-12-24T02:24:01Z"
+    },
+    {
+      "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+      "experiment_id": "node-04",
+      "parent_id": "node-03",
+      "round_index": 4,
+      "goal": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来五日超额收益应更高；在行业内做中性化可剥离规模与行业层面的成交金额差异，降低对 corr_vol10 波动率风格的暴露并压降换手，从而提升全控制残差 IC 与 1x 费后可实施性。",
+      "method": "以同日 |hfq_close/hfq_open-1|/amount 构造 Amihud 非流动性日度代理，取 20 日与 60 日滚动均值之比作为相对自身中长期水平的变化趋势，再对 20 日滚动平滑以降低日度抖动，最后在行业内去均值（neutral）输出横截面信号；反证用同结构但以 60/20 反向比值（趋势反转）检验方向性。",
+      "formula_main": "neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20)), 20))",
+      "history": "current",
+      "min_names": 40,
+      "diff_from_parent": "保留 node-03 的 20/60 日 Amihud 比值与 20 日平滑核心，仅将最外层 rank 替换为 neutral 做行业去均值，去掉 log 与额外滚动层，AST 深度由 10 降至约 8，自由参数保持 2，用于检验行业中性化对 corr_vol10 风格吸收与换手的净效应。",
+      "action_kind": "amihud_trend_industry_neutral_rank",
+      "data_snapshot": "0d7ffdede60c5530",
+      "sample_split": "exploration",
+      "main_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2300,
+        "coverage": 0.6841,
+        "mean_ic": 0.01431,
+        "nw_t10": 4.112,
+        "partial_ic": 0.01352,
+        "partial_t": 4.345,
+        "full_ic": 0.01104,
+        "full_ctrl_t10": 3.539,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": 0.01634,
+            "nw_t10": 3.435,
+            "days": 1087
+          },
+          "2015_2019": {
+            "mean_ic": 0.01249,
+            "nw_t10": 2.481,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": 0.02275,
+        "causal_low_vol_ic": 0.00977,
+        "daily_rank_autocorr": 0.9943,
+        "implied_turnover": 6.92,
+        "corr_ret5": 0.0181,
+        "corr_vol10": -0.0809,
+        "corr_low_turn60": 0.0783,
+        "corr_mom_230_20": -0.0745,
+        "corr_log_float_mv": -0.058,
+        "corr_rolling_beta60": 0.0411
+      },
+      "challenge_result": {
+        "status": "ok",
+        "eval_start": "2010-01-04",
+        "eval_end": "2019-12-23",
+        "days": 2300,
+        "coverage": 0.6841,
+        "mean_ic": -0.01304,
+        "nw_t10": -3.8463,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2010_2014": {
+            "mean_ic": -0.0152,
+            "nw_t10": -3.247,
+            "days": 1087
+          },
+          "2015_2019": {
+            "mean_ic": -0.01109,
+            "nw_t10": -2.281,
+            "days": 1213
+          }
+        },
+        "causal_high_vol_ic": -0.02258,
+        "causal_low_vol_ic": -0.00791,
+        "daily_rank_autocorr": 0.9939,
+        "implied_turnover": 7.0,
+        "corr_ret5": -0.0169,
+        "corr_vol10": 0.0812,
+        "corr_low_turn60": -0.0819,
+        "corr_mom_230_20": 0.0677,
+        "corr_log_float_mv": 0.0484,
+        "corr_rolling_beta60": -0.0387
+      },
+      "backtest_result": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2015_2019",
+        "test_years": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "excess_0x": 0.0232,
+        "excess_1x": -0.0099,
+        "excess_2x": -0.0419,
+        "ann_return": -0.0061,
+        "ir": -0.1421,
+        "sharpe": -0.0209,
+        "max_drawdown": null,
+        "turnover": 10.9358,
+        "beta": 0.9901,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2019-12-31",
+          "first_signal_date": "2015-01-09",
+          "first_exec_date": "2015-01-12",
+          "last_signal_date": "2019-12-27",
+          "last_exec_date": "2019-12-30",
+          "last_nav_date": "2019-12-31",
+          "rebalance_count": 128,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "oracle_status": "VERIFIED",
+      "failure_reason": null,
+      "new_information": "node-03 在 20 日平滑后 full_IC=0.01037 (t=2.97)、0x=+5.31%、1x=+2.08%、换手 10.4x，已通过成本覆盖但 full_IC 衰减明显且最大风格相关 corr_vol10=-0.121；node-02 的行业中性化虽方向反转为负，但其结构为 log 比值再滚动均值，与 node-03 的比值再平滑不同，需在 node-03 的稳定结构上单独检验行业中性化能否剥离 corr_vol10 风格暴露并保留残差预测力。",
+      "next_action": "",
+      "evidence_trigger": "node-03 在 20 日平滑后 full_IC=0.01037 (t=2.97)、0x=+5.31%、1x=+2.08%、换手 10.4x，已通过成本覆盖但 full_IC 衰减明显且最大风格相关 corr_vol10=-0.121；node-02 的行业中性化虽方向反转为负，但其结构为 log 比值再滚动均值，与 node-03 的比值再平滑不同，需在 node-03 的稳定结构上单独检验行业中性化能否剥离 corr_vol10 风格暴露并保留残差预测力。",
+      "calls": 0,
+      "cost_cny": 0.0,
+      "seconds": 0.0,
+      "status": "active",
+      "exact_sig": "885e2f6906c9c065",
+      "skeleton_sig": "38ceafab867ebca3",
+      "created_utc": "2026-12-24T02:24:41Z"
+    }
+  ],
+  "memory": {
+    "verified_facts": [
+      {
+        "experiment_id": "node-01",
+        "split": "exploration",
+        "mean_ic": 0.03001,
+        "nw_t10": 6.846,
+        "full_ic": 0.02355,
+        "full_ctrl_t10": 7.935,
+        "excess_0x": 0.0454,
+        "excess_1x": 0.0045,
+        "turnover": 13.2486,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-02",
+        "split": "exploration",
+        "mean_ic": -0.01792,
+        "nw_t10": -5.5495,
+        "full_ic": -0.01638,
+        "full_ctrl_t10": -5.491,
+        "excess_0x": -0.0638,
+        "excess_1x": -0.0959,
+        "turnover": 11.5633,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-03",
+        "split": "exploration",
+        "mean_ic": 0.0191,
+        "nw_t10": 3.7364,
+        "full_ic": 0.01037,
+        "full_ctrl_t10": 2.968,
+        "excess_0x": 0.0531,
+        "excess_1x": 0.0208,
+        "turnover": 10.4444,
+        "oracle_status": "VERIFIED"
+      },
+      {
+        "experiment_id": "node-04",
+        "split": "exploration",
+        "mean_ic": 0.01431,
+        "nw_t10": 4.112,
+        "full_ic": 0.01104,
+        "full_ctrl_t10": 3.539,
+        "excess_0x": 0.0232,
+        "excess_1x": -0.0099,
+        "turnover": 10.9358,
+        "oracle_status": "VERIFIED"
+      }
+    ],
+    "refuted_hypotheses": [
+      {
+        "experiment_id": "node-02",
+        "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发更大价格波动）反映流动性恶化与信息不对称加剧，未来五日超额收益更低；经行业中性化与 10 日平滑后，该信号在控制规模、换手与波动率风格后仍具独立负向预测力，且换手显著低于 node-01，使 1x 费后超额转正。",
+        "why_refuted": "node-01 主因子 RankIC=0.03001、全控制残差 IC=0.02355(t=7.93)，但 0x 毛超额 4.54% 被 1x 成本拖累 4.09% 吞噬至 0.45%，换手 13.25x，且 AST 深度 10、算子数 13 触发高复杂度警告；风格暴露 corr_vol10=-0.107 且低/高波状态 IC 不对称(0.0206/0.0478)。"
+      },
+      {
+        "experiment_id": "node-04",
+        "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来五日超额收益应更高；在行业内做中性化可剥离规模与行业层面的成交金额差异，降低对 corr_vol10 波动率风格的暴露并压降换手，从而提升全控制残差 IC 与 1x 费后可实施性。",
+        "why_refuted": "node-03 在 20 日平滑后 full_IC=0.01037 (t=2.97)、0x=+5.31%、1x=+2.08%、换手 10.4x，已通过成本覆盖但 full_IC 衰减明显且最大风格相关 corr_vol10=-0.121；node-02 的行业中性化虽方向反转为负，但其结构为 log 比值再滚动均值，与 node-03 的比值再平滑不同，需在 node-03 的稳定结构上单独检验行业中性化能否剥离 corr_vol10 风格暴露并保留残差预测力。"
+      }
+    ],
+    "unverified_speculations": []
+  },
+  "sealed_holdout_record": {
+    "evaluator_version": "E_R-1.0",
+    "lock": {
+      "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+      "selected_experiment_id": "node-03",
+      "question": "在动态中证500成分股中，个股单位成交金额引发的价格波动幅度（|日收益率|/成交金额，Amihud 非流动性代理）相对自身中长期水平的变化趋势，是否对未来五日超额收益具有独立预测能力？请明确控制规模、换手率与波动率风格，设计有辨别力的反证，并评估真实交易成本下的可实施性。",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来 5 日超额收益应更低；对 20 日平滑后的趋势做横截面排序可保留该负向预测力，同时显著降低换手，使 1x 成本后仍具可实施性。",
+      "main_expr": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))",
+      "challenge_expr": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 60))",
+      "history": "current",
+      "min_names": 40,
+      "direction": 1,
+      "universe": "dynamic_csi500_active_tradable",
+      "trading_rule": "biweekly_top50_equal_weight_open_exec_1x_2x_stamp_duty",
+      "selection_rationale": "Unified E_S validation selection across 4 nodes.",
+      "acceptance_criteria": {
+        "mean_ic_min": 0.01,
+        "nw_t10_min": 2.0,
+        "partial_ic_pos_t2": true,
+        "full_ic_pos_t2": true,
+        "excess_1x_and_2x_pos": true
+      },
+      "total_exploration_trials": 4,
+      "locked_utc": "2026-12-24T02:25:12Z",
+      "lock_sha256": "7eadd1ae633084758f8e0c00"
+    },
+    "opened_utc": "2026-12-24T02:25:46Z",
+    "historical_exposure_disclosure": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "result": {
+      "evaluator_version": "E_S-1.0",
+      "sample_split": "sealed_holdout",
+      "panel_sha256": "0d7ffdede60c5530",
+      "physical_slice_max_date": "2025-12-31",
+      "eval_window": [
+        "2023-01-09",
+        "2025-12-23"
+      ],
+      "purge_gap_trading_days": 10,
+      "lookback_main": 79,
+      "lookback_challenge": 119,
+      "lookback": 119,
+      "fields": [
+        "amount",
+        "hfq_close",
+        "hfq_open"
+      ],
+      "oracle": {
+        "verdict": "VERIFIED",
+        "oracle_scope": "full_universe_verified",
+        "verified_rows": 847,
+        "verified_cols": 822,
+        "dual_engine_main_max_diff": 0.0,
+        "dual_engine_main_na_mismatch": 0,
+        "dual_engine_chal_max_diff": 0.0,
+        "dual_engine_chal_na_mismatch": 0,
+        "intent_checked": true
+      },
+      "prefix_causality": {
+        "main": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "challenge": {
+          "cut_date": "2020-11-24",
+          "na_mismatch_cells": 0,
+          "max_abs_diff": 0.0,
+          "passed": true
+        },
+        "passed": true
+      },
+      "main": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9868,
+        "mean_ic": 0.02005,
+        "nw_t10": 2.0045,
+        "partial_ic": 0.01109,
+        "partial_t": 2.263,
+        "full_ic": 0.00739,
+        "full_ctrl_t10": 1.5,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.02244,
+            "nw_t10": 1.821,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.01523,
+            "nw_t10": 0.892,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.02444,
+        "causal_low_vol_ic": 0.01862,
+        "daily_rank_autocorr": 0.9964,
+        "implied_turnover": 6.65,
+        "corr_ret5": 0.0182,
+        "corr_vol10": -0.0551,
+        "corr_low_turn60": 0.0768,
+        "corr_mom_230_20": -0.1,
+        "corr_log_float_mv": -0.0769,
+        "corr_rolling_beta60": 0.0193
+      },
+      "challenge": {
+        "status": "ok",
+        "eval_start": "2023-01-09",
+        "eval_end": "2025-12-23",
+        "days": 717,
+        "coverage": 0.9868,
+        "mean_ic": 0.01186,
+        "nw_t10": 1.0373,
+        "partial_ic": null,
+        "partial_t": null,
+        "full_ic": null,
+        "full_ctrl_t10": null,
+        "subperiods": {
+          "2023_2024": {
+            "mean_ic": 0.01282,
+            "nw_t10": 0.835,
+            "days": 480
+          },
+          "2025": {
+            "mean_ic": 0.00991,
+            "nw_t10": 0.61,
+            "days": 237
+          }
+        },
+        "causal_high_vol_ic": 0.00678,
+        "causal_low_vol_ic": 0.01352,
+        "daily_rank_autocorr": 0.9986,
+        "implied_turnover": 2.7,
+        "corr_ret5": 0.0152,
+        "corr_vol10": -0.0691,
+        "corr_low_turn60": 0.1755,
+        "corr_mom_230_20": -0.1756,
+        "corr_log_float_mv": -0.1071,
+        "corr_rolling_beta60": 0.0381
+      },
+      "backtest": {
+        "engine": "TS-CSNet_V2_PurgeSafe_biweekly_Top50_2023_2025",
+        "test_years": [
+          2023,
+          2024,
+          2025
+        ],
+        "excess_0x": 0.0565,
+        "excess_1x": 0.0231,
+        "excess_2x": -0.0093,
+        "ann_return": 0.1175,
+        "ir": 0.2824,
+        "sharpe": 0.5188,
+        "max_drawdown": null,
+        "turnover": 12.4132,
+        "beta": 0.9715,
+        "boundary_audit": {
+          "physically_truncated_v2_max_date": "2025-12-31",
+          "first_signal_date": "2023-01-13",
+          "first_exec_date": "2023-01-16",
+          "last_signal_date": "2025-12-19",
+          "last_exec_date": "2025-12-22",
+          "last_nav_date": "2025-12-31",
+          "rebalance_count": 76,
+          "purge_gap_respected": true,
+          "zero_future_v2_rows": true
+        }
+      },
+      "countertest_semantics": {
+        "purpose": "robustness",
+        "expected_sign": "positive",
+        "observed_mean_ic": 0.01186,
+        "observed_nw_t10": 1.0373,
+        "semantic_verdict": "unknown",
+        "note": "Independent countertest semantic verdict (robustness/competition/direction/negative_control/placebo/incremental); kept strictly separate from legacy 7-gate positive-challenge reference."
+      },
+      "gates": [
+        {
+          "label": "主项平均秩相关 >= 0.01",
+          "passed": true
+        },
+        {
+          "label": "主项 NW t(10) >= 2.0",
+          "passed": true
+        },
+        {
+          "label": "分期方向一致为正",
+          "passed": true
+        },
+        {
+          "label": "部分控制残差 IC > 0 且 t >= 2",
+          "passed": true
+        },
+        {
+          "label": "完整控制残差 IC > 0 且 t >= 2",
+          "passed": false
+        },
+        {
+          "label": "1x 与 2x 交易成本下超额均为正",
+          "passed": false
+        },
+        {
+          "label": "历史第7项对照参考(反证显著为正，不替代反证语义)",
+          "passed": false,
+          "legacy_only": true
+        }
+      ],
+      "primary_6_gates_passed": false,
+      "verdict": "rejects",
+      "evaluated_utc": "2026-12-24T02:25:46Z",
+      "receipt_fingerprint": "ec1dc0b597121f1af741"
+    }
+  },
+  "harness_id": "S1-cand-AB-parsimony-recovery",
+  "attempts": [
+    {
+      "attempt_id": "att-r01-shared",
+      "round_index": 1,
+      "retry_index": 0,
+      "parent_id": null,
+      "action_kind": "shared_initial",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": null, \"action_kind\": \"amihud_trend_init\", \"evidence_trigger\": \"首轮无历史探索集回执，依据任务给定的流动性与价格冲击机制设定初始可证伪假设\", \"diff_from_parent\": \"首轮根节点，无父节点差异\", \"hypothesis\": \"Amihud非流动性代理（|日内收益|/成交金额）相对自身60日水平的上升，反映单位成交金额引发的价格冲击加剧、流动性恶化，未来5日应伴随更高的流动性溢价补偿；但需排除纯成交金额萎缩与纯高波动风格的竞争解释，因此以Amihud相对自身中长期水平的趋势作为主因子，并用纯成交金额变化与纯绝对收益水平作反证。\", \"method\": \"以同日hfq_close/hfq_open-1的绝对值为日内价格波动，除以当日成交金额得到逐日Amihud代理；用其20日均值相对60日均值的比值（再减1）刻画相对自身中长期水平的变化趋势；最外层横截面rank标准化；反证因子分别用纯成交金额20日变化率与纯20日平均绝对日内收益水平，同样横截面rank。\", \"formula_main\": \"rank(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)) - 1)\", \"formula_challenge\": \"rank(safe_div(rolling_mean(amount, 20), rolling_mean(amount, 60)) - 1)\", \"countertest_purpose\": \"competition\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"主因子仅用两个滚动均值比值加横截面rank，参数为20/60日窗口，复杂度低；反证因子同结构但替换为纯成交金额变化，用于检验主因子是否只是成交金额萎缩的代理。\"}",
+      "formula_main": "rank(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)) - 1)",
+      "formula_challenge": "rank(safe_div(rolling_mean(amount, 20), rolling_mean(amount, 60)) - 1)",
+      "hypothesis": "Amihud非流动性代理（|日内收益|/成交金额）相对自身60日水平的上升，反映单位成交金额引发的价格冲击加剧、流动性恶化，未来5日应伴随更高的流动性溢价补偿；但需排除纯成交金额萎缩与纯高波动风格的竞争解释，因此以Amihud相对自身中长期水平的趋势作为主因子，并用纯成交金额变化与纯绝对收益水平作反证。",
+      "countertest_purpose": "competition",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 30,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 2,
+        "nested_rolling_depth": 1,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 947,
+      "completion_tokens": 433,
+      "cost_cny": 0.005358,
+      "elapsed_s": 4.17,
+      "linked_experiment_id": "node-01",
+      "created_utc": "2026-12-24T02:22:36Z"
+    },
+    {
+      "attempt_id": "att-r02-0",
+      "round_index": 2,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "amihud_trend_smooth_industry_neutral",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"amihud_trend_smooth_industry_neutral\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.03001、全控制残差 IC=0.02355(t=7.93)，但 0x 毛超额 4.54% 被 1x 成本拖累 4.09% 吞噬至 0.45%，换手 13.25x，且 AST 深度 10、算子数 13 触发高复杂度警告；风格暴露 corr_vol10=-0.107 且低/高波状态 IC 不对称(0.0206/0.0478)。\", \"diff_from_parent\": \"将 20/60 日 Amihud 比值改为 20/60 日 Amihud 均值的对数差并叠加 10 日滚动平滑以压低日度抖动与换手；最外层由 rank 改为 neutral 做行业中性化以剥离行业与规模/波动风格；AST 深度由 10 降至约 6、算子数由 13 降至约 9。\", \"hypothesis\": \"Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发更大价格波动）反映流动性恶化与信息不对称加剧，未来五日超额收益更低；经行业中性化与 10 日平滑后，该信号在控制规模、换手与波动率风格后仍具独立负向预测力，且换手显著低于 node-01，使 1x 费后超额转正。\", \"method\": \"以日内收益绝对值/成交金额构造日度 Amihud 代理，取 20 日与 60 日滚动均值之比的对数作为趋势，再对 10 日滚动均值平滑；最外层行业中性化后取负向（低流动性恶化得分高）。挑战式用 5 日短窗比值并保留 rank 最外层，检验平滑与行业中性化是否为收益来源。\", \"formula_main\": \"neutral(-rolling_mean(log(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60))), 10))\", \"formula_challenge\": \"rank(-safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 5), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"相对 node-01 实际降低复杂度（AST 深度约 6、算子数约 9、无新增条件分支）；新增的 10 日滚动平滑与行业中性化直接针对 node-01 的 excessive_turnover 与风格暴露诊断，预期将换手由 13.2x 压降至个位数并使 1x 费后超额转正，若换手未降或 full_IC 衰减过半则证伪该简约化路径。\"}",
+      "formula_main": "neutral(-rolling_mean(log(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60))), 10))",
+      "formula_challenge": "rank(-safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 5), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)))",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发更大价格波动）反映流动性恶化与信息不对称加剧，未来五日超额收益更低；经行业中性化与 10 日平滑后，该信号在控制规模、换手与波动率风格后仍具独立负向预测力，且换手显著低于 node-01，使 1x 费后超额转正。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 12,
+        "ast_nodes": 32,
+        "operator_count": 15,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 1871,
+      "completion_tokens": 706,
+      "cost_cny": 0.00939,
+      "elapsed_s": 6.59,
+      "linked_experiment_id": "node-02",
+      "created_utc": "2026-12-24T02:23:19Z"
+    },
+    {
+      "attempt_id": "att-r03-0",
+      "round_index": 3,
+      "retry_index": 0,
+      "parent_id": "node-01",
+      "action_kind": "amihud_trend_medium_smooth_rank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-01\", \"action_kind\": \"amihud_trend_medium_smooth_rank\", \"evidence_trigger\": \"node-01 主因子 RankIC=0.03001、full_IC=0.02355(t=7.93) 显示 Amihud 相对趋势有独立预测力，但换手 13.25x、1x 费后仅 +0.45%，且 AST 深度 10 过高；node-02 的 10 日平滑+行业中性化把 IC 翻负，说明过度平滑/中性化破坏了信号方向，不能沿用。\", \"diff_from_parent\": \"保留 node-01 的 20/60 日 Amihud 相对趋势核心，去掉 log 与行业中性化，改为 20 日滚动均值平滑以压低换手，并仅在最外层用 rank；AST 深度由 10 降至约 6。\", \"hypothesis\": \"Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来 5 日超额收益应更低；对 20 日平滑后的趋势做横截面排序可保留该负向预测力，同时显著降低换手，使 1x 成本后仍具可实施性。\", \"method\": \"以 |hfq_close/hfq_open-1|/amount 构造日度 Amihud 非流动性，计算 20 日均值相对 60 日均值的比值，取 20 日滚动均值平滑后横截面 rank；方向为负（rank 越高预测未来 5 日收益越低），仅用最外层一次 rank。\", \"formula_main\": \"rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))\", \"formula_challenge\": \"rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 60))\", \"countertest_purpose\": \"robustness\", \"countertest_expected\": \"positive\", \"complexity_justification\": \"相对 node-01 反而简化：移除 log 与多层嵌套，仅增加一层 20 日滚动均值平滑（AST 深度约 6、算子数约 10、无条件分支），经济目的是压低日度抖动导致的 13x 换手，检验 1x 成本后毛超额能否保留；挑战式用 60 日平滑作为半衰期敏感性对照，若 20 日平滑后 IC 消失则说明信号仅存于高频噪声。\"}",
+      "formula_main": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))",
+      "formula_challenge": "rank(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 60))",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来 5 日超额收益应更低；对 20 日平滑后的趋势做横截面排序可保留该负向预测力，同时显著降低换手，使 1x 成本后仍具可实施性。",
+      "countertest_purpose": "robustness",
+      "countertest_expected": "positive",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 30,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2292,
+      "completion_tokens": 643,
+      "cost_cny": 0.009728,
+      "elapsed_s": 5.45,
+      "linked_experiment_id": "node-03",
+      "created_utc": "2026-12-24T02:24:01Z"
+    },
+    {
+      "attempt_id": "att-r04-0",
+      "round_index": 4,
+      "retry_index": 0,
+      "parent_id": "node-03",
+      "action_kind": "amihud_trend_industry_neutral_rank",
+      "raw_proposal": "{\"stop\": false, \"stop_reason\": \"\", \"parent_id\": \"node-03\", \"action_kind\": \"amihud_trend_industry_neutral_rank\", \"evidence_trigger\": \"node-03 在 20 日平滑后 full_IC=0.01037 (t=2.97)、0x=+5.31%、1x=+2.08%、换手 10.4x，已通过成本覆盖但 full_IC 衰减明显且最大风格相关 corr_vol10=-0.121；node-02 的行业中性化虽方向反转为负，但其结构为 log 比值再滚动均值，与 node-03 的比值再平滑不同，需在 node-03 的稳定结构上单独检验行业中性化能否剥离 corr_vol10 风格暴露并保留残差预测力。\", \"diff_from_parent\": \"保留 node-03 的 20/60 日 Amihud 比值与 20 日平滑核心，仅将最外层 rank 替换为 neutral 做行业去均值，去掉 log 与额外滚动层，AST 深度由 10 降至约 8，自由参数保持 2，用于检验行业中性化对 corr_vol10 风格吸收与换手的净效应。\", \"hypothesis\": \"Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来五日超额收益应更高；在行业内做中性化可剥离规模与行业层面的成交金额差异，降低对 corr_vol10 波动率风格的暴露并压降换手，从而提升全控制残差 IC 与 1x 费后可实施性。\", \"method\": \"以同日 |hfq_close/hfq_open-1|/amount 构造 Amihud 非流动性日度代理，取 20 日与 60 日滚动均值之比作为相对自身中长期水平的变化趋势，再对 20 日滚动平滑以降低日度抖动，最后在行业内去均值（neutral）输出横截面信号；反证用同结构但以 60/20 反向比值（趋势反转）检验方向性。\", \"formula_main\": \"neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))\", \"formula_challenge\": \"neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20)), 20))\", \"countertest_purpose\": \"direction\", \"countertest_expected\": \"negative\", \"complexity_justification\": \"相对 node-03 未增加条件分支或自由参数（仍为 20/60/20 三个窗口），仅将最外层 rank 换为 neutral 以剥离行业与规模成交金额差异；预期可降低 corr_vol10 风格相关并压降换手，若中性化后 full_IC 不衰减则支持独立预测力，若衰",
+      "formula_main": "neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60)), 20))",
+      "formula_challenge": "neutral(rolling_mean(safe_div(rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 60), rolling_mean(safe_div(abs(hfq_close / hfq_open - 1), amount), 20)), 20))",
+      "hypothesis": "Amihud 非流动性相对自身中长期水平的上升（单位成交金额引发的价格波动放大）反映流动性恶化与信息不对称加剧，未来五日超额收益应更高；在行业内做中性化可剥离规模与行业层面的成交金额差异，降低对 corr_vol10 波动率风格的暴露并压降换手，从而提升全控制残差 IC 与 1x 费后可实施性。",
+      "countertest_purpose": "direction",
+      "countertest_expected": "negative",
+      "ast_complexity": {
+        "valid_syntax": true,
+        "ast_depth": 10,
+        "ast_nodes": 30,
+        "operator_count": 13,
+        "conditional_branches": 0,
+        "free_numeric_params": 3,
+        "nested_rolling_depth": 2,
+        "redundant_zero_mult": false,
+        "cross_section_ops": 1
+      },
+      "status": "accepted",
+      "rejection_reason": "",
+      "feedback_given": "",
+      "prompt_tokens": 2686,
+      "completion_tokens": 726,
+      "cost_cny": 0.01118,
+      "elapsed_s": 4.78,
+      "linked_experiment_id": "node-04",
+      "created_utc": "2026-12-24T02:24:41Z"
+    }
+  ],
+  "node_complexity": {
+    "node-01": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 30,
+      "operator_count": 13,
+      "conditional_branches": 0,
+      "free_numeric_params": 2,
+      "nested_rolling_depth": 1,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-02": {
+      "valid_syntax": true,
+      "ast_depth": 12,
+      "ast_nodes": 32,
+      "operator_count": 15,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-03": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 30,
+      "operator_count": 13,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    },
+    "node-04": {
+      "valid_syntax": true,
+      "ast_depth": 10,
+      "ast_nodes": 30,
+      "operator_count": 13,
+      "conditional_branches": 0,
+      "free_numeric_params": 3,
+      "nested_rolling_depth": 2,
+      "redundant_zero_mult": false,
+      "cross_section_ops": 1
+    }
+  },
+  "node_countertest_meta": {
+    "node-01": {
+      "purpose": "competition",
+      "expected": "positive"
+    },
+    "node-02": {
+      "purpose": "robustness",
+      "expected": "positive"
+    },
+    "node-03": {
+      "purpose": "robustness",
+      "expected": "positive"
+    },
+    "node-04": {
+      "purpose": "direction",
+      "expected": "negative"
+    }
+  },
+  "trajectory_summary": {
+    "research_id": "eval_s01_amihud_illiquidity_trend_A3AB_ParsimonyRecovery",
+    "harness_id": "S1-cand-AB-parsimony-recovery",
+    "mode": "A3AB_ParsimonyRecovery",
+    "total_model_attempts": 4,
+    "accepted_attempts": 4,
+    "rejected_attempts": 0,
+    "early_stop_attempts": 0,
+    "valid_experiments": 4,
+    "distinct_mechanisms": 4,
+    "evidence_based_followups": 3,
+    "rounds_with_rejection": 0,
+    "rounds_recovered_after_rejection": 0,
+    "recovery_success_rate": null,
+    "invalid_complexification_count": 1,
+    "total_attempt_cost_cny": 0.035656,
+    "total_prompt_tokens": 7796,
+    "total_completion_tokens": 2508,
+    "rejection_breakdown": {}
+  }
+}

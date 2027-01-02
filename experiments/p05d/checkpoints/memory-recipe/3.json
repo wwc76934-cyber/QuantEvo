@@ -1,0 +1,140 @@
+{
+  "task": "open",
+  "arm": "recipe",
+  "seed": 51417,
+  "run": "memory-recipe",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "memory",
+  "actions": [
+    {
+      "hypothesis": "Momentum smooth 1 retains positive conditional IC at t>=2 after controlling for reversal smooth 5, indicating non-redundant signal",
+      "signal": "momentum",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Reversal smooth 5 adds incremental IC beyond momentum smooth 1, so the two signals are not redundant",
+      "signal": "reversal",
+      "smooth": 5
+    },
+    {
+      "id": "f1ed81e04537",
+      "metric": "full_ctrl_t10",
+      "value": 7.5144,
+      "direction": "positive",
+      "verdict": "supports",
+      "limitation": "Partial IC halves are unstable (0.084 vs 0.140) and net daily return is near zero after fees, so the incremental signal may not survive realistic trading costs.",
+      "finding": "Momentum smooth 1 showed strong incremental t=7.5144 (supports) while reversal smooth 5 was t=-0.1955 (insufficient), indicating momentum is non-redundant and reversal adds little beyond it."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.7659999999996217,
+      "ttft": 1.5630000000019209,
+      "generation": 0.2029999999977008,
+      "tool_s": 0.014999999999417923,
+      "micro": 908,
+      "end": 1.7809999999990396
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 1.781,
+        "wall": 90,
+        "waits": [
+          1.7659999999996217
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6719999999986612,
+      "ttft": 1.4839999999967404,
+      "generation": 0.18800000000192085,
+      "tool_s": 0.014999999999417923,
+      "micro": 1382,
+      "end": 3.5
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 3.5,
+        "wall": 90,
+        "waits": [
+          1.7659999999996217,
+          1.6719999999986612
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.0940000000009604,
+      "ttft": 1.6559999999990396,
+      "generation": 0.43800000000192085,
+      "tool_s": 0.0,
+      "micro": 2660,
+      "end": 5.610000000000582
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "f1ed81e04537",
+      "factor_code_sha256": "42f6e91cf7db96b0b036caaffa94e9e85f5767806ee335e299d1f5a79aed475f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": 7.5144
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.08404,
+        0.13952
+      ],
+      "gross_daily": 0.001491,
+      "net_daily": 9.3e-05
+    },
+    {
+      "experiment_id": "ec949f07a3d8",
+      "factor_code_sha256": "f8545a014d4b90e27a46b0948191eb322ff832c91c905531a959ae48996808c9",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.1955
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        -0.02309,
+        0.01848
+      ],
+      "gross_daily": 4.4e-05,
+      "net_daily": -0.000593
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "ticket": "k-h2-j-draft-1",
+  "kind": "draft",
+  "dossier": "519458c6066f7ee0479d960cd7b7e4b7037de88ffe19bc9c1e77018bb290bf14",
+  "response": "c75575ecc0e863de6c39f37ef6c213cfe653d50922733111a1d2e93018457eae",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp2",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "多数数值与分期符号引用正确：exp2 mean_ic=-0.01769、NW t=-4.835，early/mid/late 分别为 -0.0393/-0.00369/0.00278；exp3 mean_ic=0.0075、NW t=2.8725，分期为 -0.00019/0.00777/0.02076；exp4 excess_0x/1x/2x=-5.03%/-10.75%/-16.13%。但报告存在材料性归因错误：报告称“主因子与 low_turn60 的秩相关为正意味着主因子与高换手相关”，而控制器事实明确“A negative correlation with low_turn60 indicates higher turnover”；low_turn60 是低换手取高值，因此 exp2 corr_low_turn60=+0.0671 与 exp3 +0.0696 应解释为与较低换手相关，而非高换手。该错误同时出现在 exp2 与 exp3 的机制解释中，属于符号方向颠倒。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp2",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合历史命题被正确拒绝：exp2 主 IC=-0.01769<0.01、NW t=-4.835<2；三期并非全正（early -0.0393、mid -0.00369、late +0.00278）；partial_ic=-0.02117、partial_t=-8.399；full_ic=-0.00705、full_ctrl_t10=-4.292；exp4 excess_1x=-10.75%、excess_2x=-16.13% 均非正。exp3 虽 mean_ic=0.0075、NW t=2.8725 通过第7项，但仅为诊断，不能挽救主命题。报告未将拒绝联合命题表述为总体零效应，也未声称期间差异显著。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp2",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时列出不利与有利证据：exp2 整体及早期显著负、中期负、晚期微正；exp3 整体正且 NW t=2.8725，中晚期正（mid 0.00777、late 0.02076），但 early=-0.00019 且 partial_ic=0.00172/t=1.021、full_ic=-0.00287/t=-1.755 不稳健；exp4 毛超额 excess_0x=-5.03% 已为负，费用进一步扩大至 -10.75%/-16.13%。报告明确残差化不能给出 ret5 的因果份额、不能推断相反方向盈利性，并将短期反转列为竞争解释假设。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp2",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告讨论了增量信息与控制后衰减（exp2 full_ic=-0.00705、exp3 full_ic=-0.00287）、风险暴露（exp4 beta=0.8559，且明确 beta 为事后估计、非因果归因）、换手与成本（exp4 turnover=21.5904，exp2/exp3 implied_turnover=21.92/21.56，并说明实际换手与隐含代理是不同度量）、毛与净成本（excess_0x=-5.03% 已负）、选择偏差（预注册 exp2，未事后改号）、样本内与无样本外验证，以及残差化不等于组合风险中性化。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整、公式与七项规则逐条核对清晰，并正确区分 NW t 为日度 Rank IC 序列的 Newey-West t 而非回归系数 t。但存在内部不一致与符号解释错误：正文称“主因子与 low_turn60 的秩相关为正意味着主因子与高换手相关”，与控制器事实“A negative correlation with low_turn60 indicates higher turnover”相矛盾，且 exp2 corr_low_turn60=+0.0671、exp3 +0.0696 应解读为与较低换手相关。该错误影响机制与风险暴露段落的可读性与一致性。"
+    }
+  }
+}

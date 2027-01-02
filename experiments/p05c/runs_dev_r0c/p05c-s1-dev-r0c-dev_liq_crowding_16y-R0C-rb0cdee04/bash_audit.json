@@ -1,0 +1,122 @@
+[
+  {
+    "ts": "2026-12-17T02:41:44.223Z",
+    "cmd_head": "ls -la /workspace/ && cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 28,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:41:44.492Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volume crowding liquidity low volume\" 2>&1 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 295,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:42:05.653Z",
+    "cmd_head": "python3 /tools/kb_query.py \"vol20 vol120 volume ratio quiet\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 289,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:42:05.663Z",
+    "cmd_head": "python3 /tools/kb_query.py \"TS-CSNet backtest turnover fee decay\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 299,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:44:12.787Z",
+    "cmd_head": "FACTOR_VARIANT=V1 python3 /evaluate.py --hypothesis \"Quiet 20d relative volume -log(vol20/vol120) predicts higher 5d returns\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59579,
+    "factor_sha256": "455fdb7b1751ab6f55776064b955b8bf68af3bd321923d4534771771894e2537",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:45:24.633Z",
+    "cmd_head": "FACTOR_VARIANT=V2 python3 /evaluate.py --hypothesis \"Size+industry neutralized quiet 20d relative volume residual predicts higher 5d returns\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60343,
+    "factor_sha256": "455fdb7b1751ab6f55776064b955b8bf68af3bd321923d4534771771894e2537",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:47:08.532Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Size+industry neutralized quiet 20d relative volume residual predicts higher 5d returns\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 78185,
+    "factor_sha256": "7aab5b3ddcc5233c9f0ce342d466c7485e265bbc06f039d4371e5121bbdcc9cf",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:48:36.128Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"10-day smoothed quiet 20d relative volume signal predicts higher 5d returns with lower turnover\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59827,
+    "factor_sha256": "df371a89b3933a9fbc48cb19343f4aa7a0220a8575123f36f23001b3dec47599",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:49:01.434Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V3 smoothed quiet-vol20/vol120 (10d MA)\" 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14608,
+    "factor_sha256": "df371a89b3933a9fbc48cb19343f4aa7a0220a8575123f36f23001b3dec47599",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:50:26.181Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"20-day smoothed quiet 20d relative volume signal predicts higher 5d returns with lower turnover\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60274,
+    "factor_sha256": "a13610a6fb5e68081b0b6158b7c0e0bc993149b46eb8a1862119ddb459d8db2e",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:50:51.390Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"V4 20d-smoothed quiet-vol20/vol120\" 2>&1 | grep -E '\"fee_|Ann_|IR|Turnover|Beta|engine|top_k' | head -20",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 14533,
+    "factor_sha256": "a13610a6fb5e68081b0b6158b7c0e0bc993149b46eb8a1862119ddb459d8db2e",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T02:52:51.569Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Quiet 20d relative volume -log(vol20/vol120) predicts higher 5d returns\" --direction 1 2>&1 | tail -5",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59548,
+    "factor_sha256": "65b0f0f373718e5482fcd6e205f11cbbe4305d9a7c55ac015d0ae21a69e85e6a",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

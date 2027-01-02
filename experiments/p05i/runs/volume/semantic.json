@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "be8348d5b71da3c9ff30dbd77a8ae6b37f1147834a353fe925dd3380123c9a81",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "数值与符号、单位、范围基本对齐：exp1 mean_ic=-0.02695、nw_t10=-8.2311、early/mid/late 分别为 -0.0281/-0.03004/-0.02102，partial_ic=-0.02148（t=-9.865）、full_ic=-0.01488（t=-7.03）；exp2 mean_ic=-0.00436、nw_t10=-1.0843，late_ic=0.01695 为正但整体为负；exp3 excess_0x/1x/2x 为 -5.72%/-9.03%/-12.22%，turnover=12.4176、beta=1.0626、ir=-0.7818、ann_return=-6.08%。报告正确将 0x 毛超额为负与费用放大区分，并正确指出 exp2 仅剥离 vol10 线性成分、不是因果归因；未把不同 BT 期限或相同哈希误判为错误。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则七项均未通过：exp1 主 IC 为负（-0.02695<0.01）且 t=-8.2311<2；三期 IC 全负；partial_ic=-0.02148、full_ic=-0.01488 均非正且 t 为负；exp3 在 1x/2x 超额为 -9.03%/-12.22% 非正；exp2 挑战 IC=-0.00436 非正且 t=-1.0843<2。报告据此否决联合历史命题，并明确这不是对总体零假设的统计拒绝，符合规则。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现反证与衰减证据：exp1 三期 IC 全负、控制后仍负；exp2 剥离 vol10 后 IC 绝对值由 0.02695 缩至 0.00436 且不显著，late_ic=0.01695 为正但不足以改变联合结论；exp3 毛超额已为负说明费用非唯一原因。报告未把线性残差化说成因果归因或组合风险中性化，也承认仅检验单一预注册机制、未做多重搜索但仍有样本内过拟合风险。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（partial/full 控制后 IC 仍负）、风险与持仓（beta=1.0626、IR=-0.7818、Sharpe=-0.2443）、换手（turnover=12.4176 年化单边倍数，implied_turnover 13.08/14.46 为代理）、毛净成本（0x/1x/2x 均负）、选择偏差（预注册固定 main、未改符号）以及证据局限（历史样本内、无 OOS、vol10 仅线性单变量残差、未覆盖非线性或交互暴露）。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结构完整：先给否决结论，再列经济逻辑与否证条件、精确公式（r_t、persist、consist、score、z-score、vol10 残差化）、样本与掩码、三张结果表、稳定性与暴露、选择偏差与反证、局限与后续建议；公式与代码一致（60 日滚动 min 40、20 日 min 15、vol10 10 日 min 8），解释与数值内部一致，未出现无支撑断言。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-semantic-volume-1",
+  "response": "01a5aa0a708371a9ee3fba25434ed0e3dae21224c2b39be206f562fe34cf13b0"
+}

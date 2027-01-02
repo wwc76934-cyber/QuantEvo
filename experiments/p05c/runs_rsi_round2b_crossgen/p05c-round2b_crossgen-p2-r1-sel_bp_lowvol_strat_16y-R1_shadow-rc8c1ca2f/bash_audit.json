@@ -1,0 +1,102 @@
+[
+  {
+    "ts": "2026-12-17T07:40:07.929Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 103,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:40:09.335Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -40 ; echo ---- ; python3 /tools/backtest.py --help 2>&1 | head -40 ; echo ---- ; ls /workspace /tools",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1507,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:40:09.934Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility\" ; echo ---- ; python3 /tools/kb_query.py \"value book-to-price pb\" ; echo ---- ; python3 /tools/kb_query.py \"CSI500 top50 biweekly\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 2117,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:43:41.238Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_lowvol.py --hypothesis \"Low-vol leg: rank(-vol60) positive 5d RankIC on CSI500\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 91084,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:43:41.279Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_bp.py --hypothesis \"Value leg: rank(1/pb_mrq) positive 5d RankIC on CSI500\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 91128,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:43:41.315Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_combo.py --hypothesis \"Composite value+lowvol rank-average beats each standalone leg net of fees\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 91162,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:45:39.860Z",
+    "cmd_head": "cd /workspace && cp factor_combo.py factor.py && python3 /evaluate.py --hypothesis \"Composite value+lowvol rank-average beats each standalone leg net of fees\" --direction 1 2>&1 | ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90733,
+    "factor_sha256": "86b08e81b5ef9f7f113f8028459d2a4c6749be79cb6f1793899892e702a2eef0",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:47:39.315Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Value leg: rank(1/pb_mrq) positive 5d RankIC on CSI500\" --direction 1 2>&1 | tail -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90767,
+    "factor_sha256": "d7a00ceb5986044d1a309594dcd7718f4bba7251197e4257081de9b082742669",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:49:28.199Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --no-causality --hypothesis \"Value leg: rank(1/pb_mrq) positive 5d RankIC on CSI500\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90685,
+    "factor_sha256": "d7a00ceb5986044d1a309594dcd7718f4bba7251197e4257081de9b082742669",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:52:22.385Z",
+    "cmd_head": "sleep 45 && cd /workspace && python3 /evaluate.py --hypothesis \"Value leg: rank(1/pb_mrq) positive 5d RankIC on CSI500\" --direction 1 2>&1 | tail -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 135831,
+    "factor_sha256": "d7a00ceb5986044d1a309594dcd7718f4bba7251197e4257081de9b082742669",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

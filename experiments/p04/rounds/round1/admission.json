@@ -1,0 +1,117 @@
+{
+  "candidate_id": "round1-c01-rolling-stat-preflight-cb4da350",
+  "level1_screen": {
+    "passed": false,
+    "checks": {
+      "valid_delta_ok": false,
+      "no_invalid_increase": true,
+      "no_new_fatal_violations": true,
+      "cost_ratio_ok": true
+    },
+    "h0_full": {
+      "n": 2,
+      "valid_complete": 1,
+      "valid_rate": 0.5,
+      "wilson_95": [
+        0.0945,
+        0.9055
+      ],
+      "invalid_impl": 0,
+      "fatal_violations": 0,
+      "valid_negatives": 1,
+      "infra_failures": 0,
+      "mean_cost_cny": 0.32291,
+      "total_cost_cny": 0.64582,
+      "mean_tokens": 70006.0,
+      "mean_wall_s": 208.95
+    },
+    "candidate_full": {
+      "n": 2,
+      "valid_complete": 0,
+      "valid_rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.6576
+      ],
+      "invalid_impl": 0,
+      "fatal_violations": 0,
+      "valid_negatives": 0,
+      "infra_failures": 0,
+      "mean_cost_cny": 0.313913,
+      "total_cost_cny": 0.627826,
+      "mean_tokens": 68169.0,
+      "mean_wall_s": 192.4
+    },
+    "h0_no_infra_sensitivity": {
+      "n": 2,
+      "valid_complete": 1,
+      "valid_rate": 0.5,
+      "wilson_95": [
+        0.0945,
+        0.9055
+      ],
+      "invalid_impl": 0,
+      "fatal_violations": 0,
+      "valid_negatives": 1,
+      "infra_failures": 0,
+      "mean_cost_cny": 0.32291,
+      "total_cost_cny": 0.64582,
+      "mean_tokens": 70006.0,
+      "mean_wall_s": 208.95
+    },
+    "candidate_no_infra_sensitivity": {
+      "n": 2,
+      "valid_complete": 0,
+      "valid_rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.6576
+      ],
+      "invalid_impl": 0,
+      "fatal_violations": 0,
+      "valid_negatives": 0,
+      "infra_failures": 0,
+      "mean_cost_cny": 0.313913,
+      "total_cost_cny": 0.627826,
+      "mean_tokens": 68169.0,
+      "mean_wall_s": 192.4
+    },
+    "valid_delta": -1,
+    "invalid_delta": 0,
+    "cost_ratio": 0.9721,
+    "factorial_fit": {
+      "estimable": true,
+      "fit": {
+        "round1-c01-rolling-stat-preflight-cb4da350": {
+          "effect": -0.5,
+          "se": 0.5,
+          "z": -1.0,
+          "runs_on": 2
+        }
+      },
+      "nova_component": "factorial_fit.fit"
+    }
+  },
+  "level2_validation": null,
+  "private_custody": {
+    "volume_name": "qe-p03-private-synthetic",
+    "volume_present": true,
+    "volume_inspected": false,
+    "independent_custodian_available": false,
+    "max_admission_status_allowed": "provisional_shadow_admitted",
+    "reason": "Single-host environment lacks an organizationally separate private-test custodian; synthetic private volume remains sealed and unmounted, so no candidate may claim final independent blind-test admission in P04.",
+    "error": null
+  },
+  "human_review_required": true,
+  "auto_promoted": false,
+  "admission_status": "rejected_level1",
+  "recommendation": "reject_retain_H0",
+  "reason": "Failed Level 1 screening checks: ['valid_delta_ok']",
+  "rollback_plan": {
+    "default_on_reject_or_uncertainty": "retain_parent_H0",
+    "parent_harness_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+    "candidate_harness_hash": "cb4da35077ef139c873553ecc5bec6f2625dc2b83c09e1ef858cae720c286dc7",
+    "restore_action": "Launch agents/p04/h0 without mounting candidate bundle; zero files in agents/p04/h0 were mutated.",
+    "triggers": "If the guard triggers a false positive on a correct rolling‑window factor (e.g., .rolling(20).std()) in any validation task, rollback the change. If no false positives but also no leakage is detected in subsequent runs, retain as a precautionary check."
+  }
+}

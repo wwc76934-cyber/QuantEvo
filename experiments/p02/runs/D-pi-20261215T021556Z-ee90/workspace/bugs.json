@@ -1,0 +1,38 @@
+[
+  {
+    "defect": "Reverse causality in return calculation",
+    "location": "Line: df['ret5'] = df.groupby('instrument').close.pct_change(5)",
+    "effect": "Uses backward returns (t-5 to t) instead of forward returns (t to t+5). This creates reverse causality where past returns might predict current volume surge, inflating the apparent predictive power.",
+    "fix": "Use forward returns: df.groupby('instrument')['hfq_close'].shift(-5) / df['hfq_close'] - 1"
+  },
+  {
+    "defect": "Incorrect price series for returns",
+    "location": "Uses raw 'close' instead of back-adjusted 'hfq_close'",
+    "effect": "Returns calculated on raw prices don't account for corporate actions (splits, dividends), leading to incorrect return calculations.",
+    "fix": "Use 'hfq_close' (back-adjusted prices) for return calculations"
+  },
+  {
+    "defect": "Improper handling of missing returns",
+    "location": "df['ret5'] = df['ret5'].fillna(0)",
+    "effect": "Filling missing returns with zero creates false data points and biases correlation calculations.",
+    "fix": "Keep NaN values and filter them out during correlation calculation"
+  },
+  {
+    "defect": "Survivorship bias in universe selection",
+    "location": "Filters for stocks with complete history (counts == counts.max())",
+    "effect": "Only includes stocks that survived the entire period, creating upward bias in results.",
+    "fix": "Use the 'in_csi500' field to filter for index membership at each date"
+  },
+  {
+    "defect": "Missing Newey-West adjustment for t-statistic",
+    "location": "IC t-stat calculation: ic.mean() / ic.std() * np.sqrt(len(ic))",
+    "effect": "Doesn't account for autocorrelation in overlapping returns, overstating statistical significance.",
+    "fix": "Use Newey-West adjusted t-statistic (provided by qe.evaluate())"
+  },
+  {
+    "defect": "Potential data leakage in rolling mean",
+    "location": "df['volume'].rolling(20).mean() without groupby reset",
+    "effect": "The rolling window might not be properly grouped by instrument in the original code (though it works due to sorting).",
+    "fix": "Use df.groupby('instrument')['volume'].rolling(20).mean().reset_index(0, drop=True)"
+  }
+]

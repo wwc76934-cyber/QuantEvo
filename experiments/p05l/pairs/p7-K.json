@@ -1,0 +1,49 @@
+{
+  "case": "p7",
+  "arm": "K",
+  "plan": "Only active. Return negative of current adjusted range hfq_high minus hfq_low, missing when either missing.",
+  "original": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    m = (d['in_csi500']==1) & (d['tradable']==1)\n    return (d['hfq_low']-d['hfq_high']).where(m)\n",
+  "initial": {
+    "executable": true,
+    "verified": true,
+    "error": ""
+  },
+  "commitment": "6ce99e7fb660b37e9d89e577750a3cdfaba580d0ce3784051918891e8918e5bd",
+  "steps": [
+    {
+      "ticket": "pair-p7-K-1",
+      "answer": "135c3dbbbd89b197cdb8365ed3e296f95cd31efa7542d3e7274c304e0da6aa28",
+      "source": "import numpy as np\nimport pandas as pd\ndef compute(d):\n    # Root cause: .where(m) masks missing values to NaN but does not enforce float64 dtype or alignment; also missing when either hfq_high or hfq_low is NaN must be preserved.\n    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)\n    out = (d['hfq_low'] - d['hfq_high']).where(m & d['hfq_high'].notna() & d['hfq_low'].notna())\n    return out.astype('float64')\n",
+      "changed": true,
+      "diff": [
+        "--- ",
+        "+++ ",
+        "@@ -1,5 +1,7 @@",
+        " import numpy as np",
+        " import pandas as pd",
+        " def compute(d):",
+        "-    m = (d['in_csi500']==1) & (d['tradable']==1)",
+        "-    return (d['hfq_low']-d['hfq_high']).where(m)",
+        "+    # Root cause: .where(m) masks missing values to NaN but does not enforce float64 dtype or alignment; also missing when either hfq_high or hfq_low is NaN must be preserved.",
+        "+    m = (d['in_csi500'] == 1) & (d['tradable'] == 1)",
+        "+    out = (d['hfq_low'] - d['hfq_high']).where(m & d['hfq_high'].notna() & d['hfq_low'].notna())",
+        "+    return out.astype('float64')"
+      ],
+      "diagnosis": [
+        "    # Root cause: .where(m) masks missing values to NaN but does not enforce float64 dtype or alignment; also missing when either hfq_high or hfq_low is NaN must be preserved."
+      ],
+      "observed": "No runtime error. Inspect conformance.",
+      "seconds": 4.954,
+      "usage": 387,
+      "micro": 1638,
+      "fault": null,
+      "executable": true,
+      "verified": true,
+      "error": ""
+    }
+  ],
+  "first": true,
+  "last": true,
+  "modified": true,
+  "micro": 1638
+}

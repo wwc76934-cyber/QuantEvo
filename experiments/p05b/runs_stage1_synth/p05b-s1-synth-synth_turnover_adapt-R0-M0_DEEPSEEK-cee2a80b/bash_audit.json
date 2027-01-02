@@ -1,0 +1,74 @@
+[
+  {
+    "ts": "2026-12-16T16:14:02.649Z",
+    "cmd_head": "ls -la /workspace",
+    "ok": true,
+    "elapsed_ms": 25,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:14:54.181Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"3-day short-term reversal (-ret3) should show positive RankIC with direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4217,
+    "factor_sha256": "14a9d3134c2fc9612bc43782d772b39f3d2193f955cf88349add48a92a4fa7fa",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:15:34.757Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"raw_ret3_reversal\"",
+    "ok": true,
+    "elapsed_ms": 372,
+    "factor_sha256": "14a9d3134c2fc9612bc43782d772b39f3d2193f955cf88349add48a92a4fa7fa",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:17:05.296Z",
+    "cmd_head": "python3 /tools/kb_query.py \"reversal turnover smoothing\"",
+    "ok": true,
+    "elapsed_ms": 482,
+    "factor_sha256": "14a9d3134c2fc9612bc43782d772b39f3d2193f955cf88349add48a92a4fa7fa",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:18:06.034Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Smoothed 10-day reversal with exponential smoothing (half-life=5) should reduce turnover while preserving positive RankIC\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4053,
+    "factor_sha256": "f9d11680b2ccf25e1a96a9950fae3eefc0db29d104c1f6e32643b33b8d69d8ec",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:20:08.804Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"10-day reversal with 5-day moving average smoothing should reduce turnover while preserving positive RankIC\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4385,
+    "factor_sha256": "e6179366a8358d3f2a612e44be98b834f59f26818d8bc2b426b89ebfa9d3231f",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:21:43.277Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Composite factor combining short-term reversal (-ret3) with low turnover signal should preserve reversal alpha while reducing turnover\" --directi",
+    "ok": true,
+    "elapsed_ms": 4364,
+    "factor_sha256": "4b1255e8c4e4ce1348c5a8b3cf40f67c1d7a50706683418a100d1e13bff22e9d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:22:47.398Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"composite_reversal_lowturn\"",
+    "ok": true,
+    "elapsed_ms": 545,
+    "factor_sha256": "4b1255e8c4e4ce1348c5a8b3cf40f67c1d7a50706683418a100d1e13bff22e9d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

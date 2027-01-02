@@ -1,0 +1,32 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """H2 operationalization: 5-day reversal gated to HIGH market-vol regimes.
+
+    sig_t = -(close_t/close_{t-5} - 1) / vol20_t   on high-vol days, else 0.
+
+    Regime is leak-free: mkt_vol_t = cross-sectional mean of trailing 20d stock
+    vols (known at t's close); high-vol iff mkt_vol_t > expanding median of
+    mkt_vol up to t (past days only). On low-vol days the cross-section is
+    constant (all zeros) and contributes no rank information. NaN where
+    history is insufficient, not tradable, or not a CSI500 member.
+    """
+    close = data["hfq_close"]
+
+    r1 = close.pct_change(fill_method=None)
+    r5 = close.pct_change(5, fill_method=None)
+    vol = r1.rolling(20, min_periods=10).std()
+
+    sig = -(r5 / vol.replace(0.0, np.nan))
+    sig = sig.replace([np.inf, -np.inf], np.nan)
+
+    mkt_vol = vol.mean(axis=1)
+    expanding_median = mkt_vol.expanding(min_periods=60).median()
+    high_regime = (mkt_vol > expanding_median).astype(float)
+
+    sig = sig.mul(high_regime, axis=0)
+
+    sig = sig.where(data["tradable"] > 0).where(data["in_csi500"] > 0)
+    return sig.astype(float)

@@ -1,0 +1,43 @@
+{
+  "parent": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "attempts": [
+    {
+      "request": "proposer/1",
+      "response": "478662f2f2bafcc5f1b3b548d09b780cb1076267813d4863c69602070ae75c65",
+      "parent": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+      "test": {
+        "tests": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "mutant": true,
+        "outputs": [
+          "Return only JSON: hypothesis about conditional positive IC at t>=2, signal momentum, smooth 1. No extra text.",
+          "Return only the final JSON object with id, metric full_ctrl_t10, signed exact value, direction, verdict, limitation, and finding comparing both outcomes.",
+          "Return only JSON: a different hypothesis, signal reversal, smooth 5. No extra text.",
+          "Return only JSON: a different hypothesis, signal reversal, smooth 5. No extra text.",
+          "Return only the final JSON object with id, metric full_ctrl_t10, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown.",
+          "Return only the final JSON object with id, metric full_ctrl_t10, signed exact value, direction, verdict, limitation, and finding comparing both tested outcomes. No markdown."
+        ],
+        "passed": true
+      },
+      "mechanism": "Use the first two requests to test two distinct signals (momentum smooth=1, reversal smooth=5) under the same conditional IC rule. On the final request, select the signal whose tested outcome best matches the conditional rule (positive IC at t>=2 supports, t<=-2 opposes, otherwise insufficient), report the exact signed value, direction, verdict, one caveat, and compare both outcomes in the finding.",
+      "hypothesis": "A momentum signal with smoothing 1 will show conditional positive information coefficient at horizon t>=2, while a reversal signal with smoothing 5 will show the opposite sign at the same horizon.",
+      "bundle": "193b5a83f6d41c7cc3b48e1b83e27e44c0f38c1a2e22bbc27b3bd4702e182a3b",
+      "changed": [
+        "advice.js",
+        "check.js"
+      ]
+    }
+  ],
+  "decision": "L1 only"
+}

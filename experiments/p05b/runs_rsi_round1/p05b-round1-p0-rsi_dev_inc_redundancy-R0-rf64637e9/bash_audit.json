@@ -1,0 +1,146 @@
+[
+  {
+    "ts": "2026-12-16T19:50:25.298Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 36,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:50:25.312Z",
+    "cmd_head": "ls -la /workspace/ 2>/dev/null; ls /tools/ /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 49,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:50:25.652Z",
+    "cmd_head": "python3 /tools/kb_query.py \"intraday range amplitude high-low volatility\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 388,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:50:50.221Z",
+    "cmd_head": "head -80 /tools/backtest.py; echo ===; python3 /tools/backtest.py --help 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 282,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:50:50.232Z",
+    "cmd_head": "head -120 /evaluate.py; echo ===; python3 /evaluate.py --help 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 295,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:52:35.701Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_amp_raw.py --hypothesis \"H1 raw negated intraday amplitude predicts 5d returns\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 60637,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:53:45.157Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_amp10.py --hypothesis \"H2 10d smoothed negated amplitude: higher IC, lower turnover than raw\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 60263,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:54:34.158Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_resid.py --hypothesis \"H3 amplitude residualized vs vol10/turn60/size/industry retains incremental IC\" --direction 1 2>&1 | tail",
+    "ok": true,
+    "elapsed_ms": 14523,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:54:54.181Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 974,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T19:56:29.580Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 74859,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:58:10.435Z",
+    "cmd_head": "cd /workspace && cat > factor_resid5.py << 'EOF'",
+    "ok": true,
+    "elapsed_ms": 73402,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:58:56.491Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_amp10.py --direction 1 --label \"amp10_smoothed_raw\" 2>&1 | tail -25 && echo \"=====\" && python3 /tools/backtest.py --file f",
+    "ok": true,
+    "elapsed_ms": 30038,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:59:23.312Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_resid.py --direction 1 --label \"amp10_residualized\" 2>&1 | python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 14923,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T19:59:33.641Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 98,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T20:01:01.363Z",
+    "cmd_head": "cd /workspace && cp factor_amp10.py factor.py && python3 /evaluate.py --file factor.py --hypothesis \"Final: negated 10d intraday amplitude - standalone + incremental value vs vol10",
+    "ok": true,
+    "elapsed_ms": 59681,
+    "factor_sha256": "c989fe83eadbc62ebc01ca49d6750680470d12c38108524f340e97c6d21a7207",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T20:01:09.882Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 104,
+    "factor_sha256": "c989fe83eadbc62ebc01ca49d6750680470d12c38108524f340e97c6d21a7207",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

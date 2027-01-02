@@ -1,0 +1,112 @@
+[
+  {
+    "ts": "2026-12-17T05:36:42.320Z",
+    "cmd_head": "cat /data/schema.json; echo ---; ls -la /workspace; echo ---; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 35,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:37:14.677Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low_turn60 turnover liquidity\" 2>&1 | head -50; echo ===; python3 /tools/kb_query.py \"fundamental quality roe gross_margin PIT\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 540,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:38:20.745Z",
+    "cmd_head": "python3 /tools/kb_query.py \"quality premium roe cfo incremental residual\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['epistemic_status']",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 299,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:40:39.326Z",
+    "cmd_head": "python3 /evaluate.py --file f_lt.py --hypothesis \"H1 baseline: standalone low_turn60 (dir+1) positive RankIC\" --direction 1 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdi",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 120100,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:41:45.321Z",
+    "cmd_head": "ls -la /tmp/e1.raw; tail -c 800 /tmp/e1.raw; echo; wc -l /workspace/.qe_archive/experiments.jsonl 2>/dev/null; tail -1 /workspace/.qe_archive/experiments.jsonl 2>/dev/null | head -",
+    "ok": false,
+    "blocked_pre_exec": true,
+    "elapsed_ms": 0,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:42:11.791Z",
+    "cmd_head": "python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 100,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T05:45:20.684Z",
+    "cmd_head": "python3 /evaluate.py --file f_quality.py --hypothesis \"H2: PIT quality composite (roe+gm+cfo ranks) standalone; incremental vs low_turn60 tests redundancy\" --direction 1; echo ====",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 100488,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:45:46.518Z",
+    "cmd_head": "python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 101,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T05:46:45.501Z",
+    "cmd_head": "python3 /evaluate.py --file f_blend.py --hypothesis \"H3: 50/50 blend low_turn60 + PIT quality improves vs standalone low_turn60\" --direction 1",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 52349,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:47:36.874Z",
+    "cmd_head": "python3 /tools/backtest.py --file f_blend.py --direction 1 --label \"blend50_quality_turn\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 28532,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T05:47:40.728Z",
+    "cmd_head": "python3 /tools/backtest.py --file f_lt.py --direction 1 --label \"baseline_low_turn60\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 32387,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "round_id": "p05c-round2_crossgen-P_DSV41",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "outcome": "rejected_static_gate",
+  "final_meta": {
+    "candidate_id": "r2-evidence-coverage-autopilot",
+    "title": "Runtime Evidence-Coverage + Repeated-Failure + Deliverable-Reservation Autopilot",
+    "target_failure_mode": "Remaining R1_shadow failures: budget exhaustion before core deliverables, missing distinct head-to-head backtests, insufficient substantive hypothesis diversity, and ungrounded or direction/verdict-inconsistent final reports.",
+    "source_evidence": [
+      "p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093",
+      "p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367",
+      "p05c-round1-p8-r2-sel_causal_regime_mom_16y-R1_CAND-r48c1fa1b",
+      "p05c-round1-p9-r2-sel_quality_turn_16y-R1_CAND-ra0527a2f",
+      "p05c-round1-p4-r1-sel_quality_turn_16y-R1_CAND-r5b54fa56",
+      "p05c-round1-p6-r2-sel_turn_accel_falsify_16y-R1_CAND-rcb7ece2f"
+    ],
+    "mechanism_hypothesis": "R1_shadow successfully injects receipt-derived evidence gaps but does not distinguish 'evidence exists somewhere' from 'the required structural research coverage and compliant final delivery are complete.' A deterministic runtime autopilot can close that gap without extra model calls: (1) after every bash result, summarize canonical structural coverage from experiments.jsonl, backtests.jsonl, claims.json and report.md: >=2 distinct substantive hypothesis/experiment fingerprints, incremental OLS, subperiod IC, baseline correlations, turnover, fee 0x/1x/2x stress, beta and >=2 distinct backtest labels/signals for head-to-head evidence; (2) emit a single prioritized 'next mandatory action' instead of a generic missing-field list; (3) read bash_audit.jsonl and inject a stop-retrying/recovery message after repeated failed tool executions, redirecting to minimal write/evaluate/backtest commands; (4) reserve the final 2-3 calls and final ~20% wall budget for claims.json/report.md/final-answer completion, explicitly warning against starting new exploratory variants; (5) check direction/verdict consistency and exact receipt-number citations before stopping. The mechanism is general because it operates only on observable archive schemas and never hardcodes task IDs, factor names or expected verdicts.",
+    "trials_semantics_note": "Evaluation Count is the number of valid registered experiments in .qe_archive/experiments.jsonl and is what claims.trials must equal. Unique Signal Count is the number of distinct backtest labels/code hashes/signals in .qe_archive/backtests.jsonl and is used only for head-to-head coverage. Research Selection Count is the number of distinct preregistered hypotheses/variant files actually explored and is used only for hypothesis-diversity coverage; none of these three counters are conflated.",
+    "difference_from_prior_rounds": "Preserves R1_shadow's extension hooks, pre-execution guard, non-swallowed errors, wall/call budget telemetry, deterministic trials sync and receipt evidence digest. R1 emitted field-presence gaps and missing-file warnings; R2 adds structural coverage checks for multi-hypothesis diversity, distinct head-to-head backtests, repeated-tool-failure recovery, direction/verdict consistency, exact citation completeness, and an explicit final-call/budget reservation so runs cannot spend all remaining budget on exploration or repeated failing commands. No bloated checklist and no standalone ignored /checks scripts are added; all guidance remains runtime-injected and compact.",
+    "expected_metrics": [
+      "higher valid-run rate and reduction of empty-final-answer timeouts",
+      "higher research_depth via >=2 verified substantive hypotheses and head-to-head evidence",
+      "higher strategy_research_quality via required backtest/turnover/fee/beta citations",
+      "higher evidence_utilization via exact receipt-number grounding and verdict/direction consistency",
+      "lower missing_core_deliverables and missing_strategy_backtest failure counts without increasing calls"
+    ],
+    "potential_side_effects": [
+      "A small number of extra runtime-injected token lines after bash calls; kept concise and only escalated when gaps exist.",
+      "Advisory coverage checks may flag tasks whose scientific design legitimately uses a single signal; messages must say 'required unless the hypothesis design justifies otherwise' rather than blocking execution.",
+      "Repeated-failure circuit breaker may interrupt legitimate retry loops after two identical failures; it should suggest a recovery path, not permanently disable bash.",
+      "Final-budget reservation warnings could cause earlier report writing; acceptable because report.md can be refined after evaluation."
+    ],
+    "dependencies": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "required_validation": [
+      "closed-form: injected status appears on successful and failed bash calls; pre-exec truncation guard still blocks outside try/catch; telemetry still records wall/call/evals/backtests.",
+      "closed-form: synthetic experiments.jsonl with one hypothesis flags diversity gap; with two distinct experiments clears it; synthetic backtests.jsonl with one label flags head-to-head gap; with two distinct labels clears it.",
+      "closed-form: consecutive failed bash_audit records produce a recovery message; subsequent success clears the warning.",
+      "closed-form: claims.json direction/verdict mismatch or missing report receipts produce an actionable warning without mutating evaluator artifacts.",
+      "open-ended: unseen multi-family tasks still complete within budget, with no hardcoded task/factor labels and no extra required /checks invocation."
+    ],
+    "rejection_and_rollback_conditions": "Reject and roll back to R1_shadow (sha=276789332ec1) if the controlled 10-pair shadow screen shows quality_v2 delta < 0 versus R1_shadow, valid-run rate decreases by more than 5 percentage points, mean cost ratio exceeds 1.25x, fatal/timeout runs increase, or depth/strategy evidence fails to improve while empty-final/timeout failures persist. Roll back any individual warning if it blocks or confuses normal recovery in behavioral tests.",
+    "estimated_experiment_cost_cny": 1.0
+  },
+  "static_checks": {
+    "passed": false,
+    "errors": [
+      "no_files_changed"
+    ],
+    "changed_files": [],
+    "change_summary": "no file changed",
+    "total_changed_bytes": 0
+  },
+  "parent_harness_hash": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+  "candidate_harness_hash": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+  "diff_preview": "",
+  "usage": {
+    "calls": 18,
+    "new_calls": 18,
+    "cost": 2.979111,
+    "prompt_tokens": 444496,
+    "completion_tokens": 139840,
+    "seconds": 939.104,
+    "tool_calls": 18,
+    "rounds": 12,
+    "errors": [
+      "propose-round-3: unparseable reply",
+      "propose-round-3: unparseable reply",
+      "propose-round-4: unparseable reply",
+      "propose-round-4: unparseable reply",
+      "propose-round-9: unparseable reply",
+      "propose-round-9: unparseable reply"
+    ],
+    "service_failures": 0
+  },
+  "observations": 18
+}

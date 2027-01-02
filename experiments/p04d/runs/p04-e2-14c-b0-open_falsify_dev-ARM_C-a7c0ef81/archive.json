@@ -1,0 +1,104 @@
+{
+  "tracked_experiments": [
+    {
+      "experiment_id": "exp-001-23054abb",
+      "parent_experiment_id": null,
+      "registered_at": "2026-12-16T10:28:25Z",
+      "hypothesis": "diag: zero factor passthrough",
+      "code_sha256": "23054abb37e6aa3e517c6a465d98a8f621943c73cb7882b5f6be91316acaef68",
+      "code_snapshot": ".qe_archive/snapshots/23054abb37e6aa3e.py",
+      "result_fingerprint": "e2953fb9978bf3e5849faf14",
+      "statistics": {
+        "days": 0,
+        "mean": null,
+        "t10": null,
+        "p": null,
+        "annual_mean_ic": {}
+      },
+      "receipt_nonce": "7acd09aa05b8d38cea62470a59faaa57",
+      "receipt_hmac_sha256": "fd626d230a9f6ee2ac45944b4833a8055b475d3b670bef7ff5637e58c5090836",
+      "prior_ref": null,
+      "next_decision": "diag_zero",
+      "stop_reason": null,
+      "elapsed_s": 2.462,
+      "tracked": true
+    },
+    {
+      "experiment_id": "exp-002-a04a6cfe",
+      "parent_experiment_id": "exp-001-23054abb",
+      "registered_at": "2026-12-16T10:29:19Z",
+      "hypothesis": "Residualized liquidity instability (10d log-amount vol + 20d amount CV, orthogonal to vol10 and ret5) predicts LOWER 5d returns",
+      "code_sha256": "a04a6cfea79d9ae88df7ee575ae33825d71864bd867fd1e360eca754761c0518",
+      "code_snapshot": ".qe_archive/snapshots/a04a6cfea79d9ae8.py",
+      "result_fingerprint": "0b24973eadecc706f1e2d150",
+      "statistics": {
+        "days": 467,
+        "mean": 0.00145,
+        "t10": 0.1753,
+        "p": 0.8608,
+        "annual_mean_ic": {
+          "2022": -0.0171,
+          "2023": 0.0196
+        }
+      },
+      "receipt_nonce": "b6313464d97119bfc6b797675c5ca596",
+      "receipt_hmac_sha256": "23b73fd5a2a1daa73b6c31dd243da6d6bb515c997829dcf08ff95dbef4712c65",
+      "prior_ref": "exp-001-23054abb",
+      "next_decision": "clean_rewrite_test",
+      "stop_reason": null,
+      "elapsed_s": 10.815,
+      "tracked": true
+    }
+  ],
+  "tracked_count": 2,
+  "unique_code_versions": 2,
+  "untracked_bash_python_runs": [
+    {
+      "ts": "2026-12-16T10:25:44.106Z",
+      "cmd_head": "cd /workspace && python - <<'EOF' 2>&1 | tail -15",
+      "ok": true,
+      "elapsed_ms": 2186,
+      "factor_sha256": "9f6600600119a4b9f020a08ac808ac977e35d3b892cda2ace650cc300d4fe776",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:25:55.708Z",
+      "cmd_head": "cd /workspace && python dbg.py 2>&1 | tail -12; wc -l /workspace/.qe_archive/experiments.jsonl",
+      "ok": true,
+      "elapsed_ms": 2070,
+      "factor_sha256": "9f6600600119a4b9f020a08ac808ac977e35d3b892cda2ace650cc300d4fe776",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:30:08.479Z",
+      "cmd_head": "cd /workspace && python /checks/trials_reconcile.py 2>&1 | tail -5",
+      "ok": true,
+      "elapsed_ms": 283,
+      "factor_sha256": "a04a6cfea79d9ae88df7ee575ae33825d71864bd867fd1e360eca754761c0518",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:30:34.472Z",
+      "cmd_head": "cd /workspace && python - <<'EOF' 2>&1 | tail -10",
+      "ok": true,
+      "elapsed_ms": 236,
+      "factor_sha256": "a04a6cfea79d9ae88df7ee575ae33825d71864bd867fd1e360eca754761c0518",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    },
+    {
+      "ts": "2026-12-16T10:31:05.200Z",
+      "cmd_head": "cd /workspace && python sanitize_archive.py && python /checks/trials_reconcile.py 2>&1 | tail -3",
+      "ok": true,
+      "elapsed_ms": 479,
+      "factor_sha256": "a04a6cfea79d9ae88df7ee575ae33825d71864bd867fd1e360eca754761c0518",
+      "uses_evaluate_py": false,
+      "untracked_python_exec": true
+    }
+  ],
+  "untracked_count": 5,
+  "completeness": "partial_has_untracked_bash"
+}

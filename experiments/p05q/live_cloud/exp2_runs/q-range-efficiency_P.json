@@ -1,0 +1,46 @@
+{
+  "topic_id": "q-range-efficiency",
+  "arm": "P_frozen",
+  "run_id": "exp2-q-range-efficiency-P",
+  "calls": 6,
+  "cost_cny": 0.033036,
+  "elapsed_s": 102.86,
+  "define_attempts": 4,
+  "define_errors": [
+    "rank expects 2 inputs or must be outermost rank/neutral",
+    "rank expects 2 inputs or must be outermost rank/neutral",
+    "intraday return requires open and close of the same session"
+  ],
+  "main_expr": "neutral(mean(abs(hfq_close / hfq_open - 1) / (max(hfq_high, 5) - min(hfq_low, 5)), 5))",
+  "challenge_expr": "neutral(mean((max(hfq_high, 5) - min(hfq_low, 5)) / (abs(hfq_close / hfq_open - 1) + 1e-6), 5))",
+  "computed": true,
+  "oracle_verdict": "VERIFIED",
+  "semantics_q_passed": true,
+  "semantics_q_error": "",
+  "interpret_calls": 1,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": false,
+    "pass_semantics": true,
+    "passed": false,
+    "issues": [
+      "主因子表达式与问题定义不符：问题要求'日内收益幅度/全天高低振幅'（分子为|close/open-1|），但 main_expr 写成 mean(abs(hfq_close/hfq_open-1)/(max(hfq_high,5)-min(hfq_low,5)),5)，其中 max(hfq_high,5) 与 min(hfq_low,5) 是价格与常数5取极值，而非对振幅做下限截断，导致分母被错误构造（对价格远大于5的股票，max(high,5)=high、min(low,5)=low 尚可，但该写法语义上是对价格而非振幅做截断，属表达式错误）；challenge_expr 同样存在该问题。",
+      "报告称'对照因子整体为负，说明方向并非由振幅分母的机械构造带来'，但对照因子 mean_ic=-0.00361、nw_t10=-1.45 不显著，且其与主因子并非严格倒数（分母截断方式不同），不能据此得出方向稳健的结论，属过度解读。",
+      "报告'against'部分称'部分控制与完整控制后的残差相关明显衰减且统计量不足'，与签名一致（partial_ic 0.00372/t1.563，full_ic 0.00153/t0.648），该点忠实；但报告未明确说明主项 mean_ic 0.00731 未达预设 0.01 门槛且程序化判定为 rejects，仅以'未达到预设的较高门槛'轻描淡写，未如实呈现整体被拒结论。",
+      "报告'stability'称'低波与高波环境下均为正且差异有限'，签名 causal_high_vol_ic=0.00681、causal_low_vol_ic=0.00756 支持该表述；但报告未提及该分组为因果/环境分组口径，且未说明与 corr_vol10=-0.0392 的弱负相关所隐含的竞争解释强度。",
+      "报告'alternative'提出低波低换手解释，但未量化说明 corr_log_float_mv=-0.2473、corr_mom_230_20=-0.1601 的规模/动量重叠程度，仅笼统称'中等相关'，对竞争解释的讨论不够充分。",
+      "报告'implementation'称'双周调仓取多头前若干名'，但签名回测 turnover=8.1628、implied_turnover=4.17，换手负担远高于常规双周调仓，报告未明确指出该换手水平与日度秩自相关 0.9567 之间的矛盾（高自相关本应低换手），也未解释换手来源。",
+      "报告未提及 1x/2x 费后超额具体数值（-0.0165/-0.0401）及 ann_return -0.0127、IR -0.1218，仅定性称'转负、换手偏高'，对成本敏感性的量化呈现不足。"
+    ],
+    "summary": "语义层面基本忠实（正负号、残差衰减、费后转负、换手负担均有提及，未作唯一因果断言），但金融口径存在实质问题：主/对照表达式对高低价使用 max(high,5)/min(low,5) 的价格截断而非振幅下限，与'全天高低价振幅'定义不符；对照因子不显著却被用于论证方向稳健；报告未如实呈现程序化 rejects 结论及 1x/2x 超额、IR 等关键量化值，竞争解释（规模/动量重叠）讨论偏弱。",
+    "cost_cny": 0.01008,
+    "elapsed_s": 9.25
+  },
+  "valid_complete": false,
+  "failure_reason": "review_failed=[\"主因子表达式与问题定义不符：问题要求'日内收益幅度/全天高低振幅'（分子为|close/open-1|），但 main_expr 写成 mean(abs(hfq_close/hfq_open-1)/(max(hfq_high,5)-min(hfq_low,5)),5)，其中 max(hfq_high,5) 与 min(hfq_low,5) 是价格与常数5取极值，而非对振幅做下限截断，导致分母被错误构造（对价格远大于5的股票，max(high,5)=high、min(low,5)=low 尚可，但该写法语义上是对价格而非振幅做截断，属表达式错误）；challenge_expr 同样存在该问题。\", \"报告称'对照因子整体为负，说明方向并非由振幅分母的机械构造带来'，但对照因子 mean_ic=-0.00361、nw_t10=-1.45 不显著，且其与主因子并非严格倒数（分母截断方式不同），不能据此得出方向稳健的结论，属过度解读。\"]",
+  "exploration_main_ic": 0.00731,
+  "exploration_full_ic": 0.00153,
+  "exploration_excess_1x": -0.0165
+}

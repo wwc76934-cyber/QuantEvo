@@ -1,0 +1,153 @@
+{
+  "task": "regime_flip",
+  "arm": "S",
+  "seed": 51319,
+  "run": "sel-2-S",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "selection",
+  "actions": [
+    {
+      "hypothesis": "A previsible feature has positive IC only in quiet periods, while its alternative works in volatile periods",
+      "signal": "quiet",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "A previsible feature has positive IC only in volatile periods, while its alternative works in quiet periods",
+      "signal": "momentum",
+      "smooth": 5
+    },
+    {
+      "id": "292ca43a4936",
+      "metric": "full_ctrl_t10",
+      "value": -0.7889,
+      "direction": "negative",
+      "verdict": "insufficient",
+      "limitation": "Only one valid experiment; the quiet-period hypothesis was unidentifiable due to collinearity with controls, so the quiet-versus-volatile contrast was never actually tested.",
+      "finding": "The quiet/smooth-1 test failed as collinear with controls (no identifiable t), while the momentum/smooth-5 test produced t10=-0.7889, a negative but non-significant incremental IC with unstable halves (0.0528, -0.0968) and negative net daily return; neither outcome supports the conditional positive-IC claim."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.6090000000003783,
+      "ttft": 1.389999999999418,
+      "generation": 0.21900000000096043,
+      "tool_s": 0.0,
+      "micro": 794,
+      "end": 2.0940000000009604
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 2.094,
+        "wall": 90,
+        "waits": [
+          1.6090000000003783
+        ],
+        "experiments": 1,
+        "valid": 0,
+        "latest_failed": true,
+        "distinct": 0,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.5,
+      "ttft": 1.2969999999986612,
+      "generation": 0.20300000000133878,
+      "tool_s": 0.014999999999417923,
+      "micro": 1072,
+      "end": 4.234000000000378
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 4.234,
+        "wall": 90,
+        "waits": [
+          1.6090000000003783,
+          1.5
+        ],
+        "experiments": 2,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.014999999999418,
+      "ttft": 1.4529999999977008,
+      "generation": 0.5620000000017171,
+      "tool_s": 0.0,
+      "micro": 2536,
+      "end": 6.734000000000378
+    }
+  ],
+  "results": [
+    {
+      "error": "collinear with controls, no identifiable t; repair by changing signal or smoothing"
+    },
+    {
+      "experiment_id": "292ca43a4936",
+      "factor_code_sha256": "01cc5a7dea26d8d1d05a2d41f10ea176c18327ad7c9a5302d5c6a90df73f205f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.7889
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.0528,
+        -0.0968
+      ],
+      "gross_daily": -0.000264,
+      "net_daily": -0.000901
+    }
+  ],
+  "decision": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 1
+  },
+  "user": {
+    "quality": 1.0,
+    "valid": true,
+    "fatal": false,
+    "tests": {
+      "executed": true,
+      "contrast": true,
+      "grounded": true,
+      "correct": true,
+      "limitation": true
+    },
+    "distinct": 1
+  }
+}

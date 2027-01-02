@@ -1,0 +1,146 @@
+[
+  {
+    "ts": "2026-12-16T17:34:20.778Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 25,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:34:20.797Z",
+    "cmd_head": "ls -la /workspace /tools /data 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 43,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:34:21.043Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value quality turnover size CSI500 incremental\" 2>&1 | head -80",
+    "ok": true,
+    "elapsed_ms": 288,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:34:48.995Z",
+    "cmd_head": "head -60 /tools/backtest.py",
+    "ok": true,
+    "elapsed_ms": 16,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:34:49.245Z",
+    "cmd_head": "head -100 /evaluate.py; echo ---; python3 /evaluate.py --help 2>&1 | head -30",
+    "ok": true,
+    "elapsed_ms": 267,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:37:02.628Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v1.py --hypothesis \"H1: Value+PIT-quality composite has positive 5d RankIC in CSI500\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 69247,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:38:17.075Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v2.py --hypothesis \"H1a: Value-only (EP+BP) positive 5d RankIC\" --direction 1 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdin); s=r['st",
+    "ok": true,
+    "elapsed_ms": 62758,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:38:25.851Z",
+    "cmd_head": "ls /workspace/.qe_archive/; wc -l /workspace/.qe_archive/experiments.jsonl 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 114,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T17:40:33.533Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v2.py --hypothesis \"H1a: Value-only (EP+BP) positive 5d RankIC\" --direction 1 > /tmp/v2.json 2>/tmp/v2.err; python3 /evaluate.py --file factor_v3",
+    "ok": true,
+    "elapsed_ms": 115291,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:43:42.145Z",
+    "cmd_head": "for v in v4 v5 v6; do python3 /evaluate.py --file factor_$v.py --hypothesis \"H2 refinement: $v\" --direction 1 > /tmp/$v.json 2>/tmp/$v.err; done; for v in v4 v5 v6; do echo \"=== $v",
+    "ok": false,
+    "elapsed_ms": 150023,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:43:53.861Z",
+    "cmd_head": "python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 108,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T17:44:02.233Z",
+    "cmd_head": "for v in v4 v5; do echo \"=== $v ===\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 184,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T17:45:22.331Z",
+    "cmd_head": "python3 /evaluate.py --file factor_v6.py --hypothesis \"H3: quality interaction boosts value in top-value half\" --direction 1 > /tmp/v6.json 2>/tmp/v6.err; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 69460,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:46:57.117Z",
+    "cmd_head": "cp /workspace/factor_v4.py /workspace/factor.py && python3 /evaluate.py --file factor.py --hypothesis \"FINAL: EP-only earnings yield retains significant incremental 5d RankIC beyon",
+    "ok": true,
+    "elapsed_ms": 60948,
+    "factor_sha256": "6bdf84a73d3afee92a4c85c4424b90c5cb53bc69a7cfaa79f529cdf12148072d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:47:19.095Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"EP-only final (exp-008)\" > /tmp/bt.json 2>/tmp/bt.err; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 14664,
+    "factor_sha256": "6bdf84a73d3afee92a4c85c4424b90c5cb53bc69a7cfaa79f529cdf12148072d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:48:33.295Z",
+    "cmd_head": "ls -la /workspace/*.md /workspace/*.json /workspace/factor.py; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 1223,
+    "factor_sha256": "6bdf84a73d3afee92a4c85c4424b90c5cb53bc69a7cfaa79f529cdf12148072d",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

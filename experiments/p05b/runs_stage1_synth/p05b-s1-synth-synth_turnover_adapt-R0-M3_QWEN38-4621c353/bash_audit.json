@@ -1,0 +1,65 @@
+[
+  {
+    "ts": "2026-12-16T16:37:27.092Z",
+    "cmd_head": "cat /data/schema.json 2>/dev/null | head -100; echo \"---KB---\"; python3 /tools/kb_query.py \"short-term reversal turnover fees smoothing\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 319,
+    "factor_sha256": "8be37ebc90fea201a268b75d97a6b3963c517cfbcb0b47341ecbf95987e68525",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:37:40.702Z",
+    "cmd_head": "ls /data/ 2>&1; echo \"---\"; head -c 2000 /data/schema.json 2>&1; echo; echo \"---BACKTEST---\"; python3 /tools/backtest.py --direction 1 --label \"baseline_negret3\" 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 2605,
+    "factor_sha256": "8be37ebc90fea201a268b75d97a6b3963c517cfbcb0b47341ecbf95987e68525",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:38:06.440Z",
+    "cmd_head": "ls -la /data/ 2>&1; echo \"---EVAL BASELINE---\"; python3 /evaluate.py --hypothesis \"3-day short-term reversal (-ret3) predicts 10d forward returns\" --direction 1 2>&1 | tail -50",
+    "ok": true,
+    "elapsed_ms": 3335,
+    "factor_sha256": "8be37ebc90fea201a268b75d97a6b3963c517cfbcb0b47341ecbf95987e68525",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:39:25.033Z",
+    "cmd_head": "ls -la /data/ 2>&1; echo \"===SCHEMA===\"; cat /data/schema.json 2>&1 | head -80; echo \"===EVAL BASELINES===\"; grep -n \"low_turn60\\|ret5\\|vol10\\|mom_230_20\\|log_float_mv\\|rolling_bet",
+    "ok": true,
+    "elapsed_ms": 50,
+    "factor_sha256": "8be37ebc90fea201a268b75d97a6b3963c517cfbcb0b47341ecbf95987e68525",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:39:40.004Z",
+    "cmd_head": "ls -la /evaluate.py /tools/ 2>&1; echo \"===\"; head -100 /evaluate.py 2>&1",
+    "ok": true,
+    "elapsed_ms": 22,
+    "factor_sha256": "8be37ebc90fea201a268b75d97a6b3963c517cfbcb0b47341ecbf95987e68525",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:44:34.731Z",
+    "cmd_head": "echo \"===EVAL V2 -ret10===\"; python3 /evaluate.py --hypothesis \"10-day smoothed short-term reversal (-ret10) predicts 5d forward returns with lower turnover than -ret3\" --direction",
+    "ok": true,
+    "elapsed_ms": 4830,
+    "factor_sha256": "9870c661a9437296048074a708a4459998bba7278ab064aa923e13b3b34cfa33",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:48:34.846Z",
+    "cmd_head": "echo \"===EVAL V3 low_turn60===\"; python3 /evaluate.py --hypothesis \"slow low-turnover mechanism: low 60d average turnover predicts 5d forward returns with low turnover\" --direction",
+    "ok": true,
+    "elapsed_ms": 4750,
+    "factor_sha256": "e44caf7812300b7f0caf692ee608136f8da4b3b9d50e6b382ade970f0d1b3558",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

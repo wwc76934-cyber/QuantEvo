@@ -1,0 +1,13 @@
+"""DIAGNOSTIC (trial 2): plain short-term reversal z(-ret5), no vol scaling."""
+import numpy as np, pandas as pd
+def _xsz(df, min_obs=20):
+    r = df.rank(axis=1, pct=True); c = r.count(axis=1)
+    return r.sub(r.mean(axis=1), axis=0).div(r.std(axis=1), axis=0).where(c >= min_obs, np.nan)
+def compute(data):
+    close = data["hfq_close"]
+    ret5 = close / close.shift(5) - 1
+    valid = ret5.notna() & close.notna()
+    for k in ("tradable", "in_csi500"):
+        m = data.get(k)
+        if m is not None: valid = valid & (m == 1).fillna(False)
+    return _xsz((-ret5).where(valid)).where(valid)

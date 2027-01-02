@@ -1,0 +1,39 @@
+{
+  "topic_id": "q-overnight-gap-v2",
+  "arm": "P_frozen",
+  "run_id": "exp2-q-overnight-gap-v2-P",
+  "calls": 3,
+  "cost_cny": 0.014462,
+  "elapsed_s": 65.08,
+  "define_attempts": 1,
+  "define_errors": [],
+  "main_expr": "rank(mean(ret(hfq_open, 1) - ret(hfq_close, 1), 10))",
+  "challenge_expr": "rank(mean(ret(hfq_close, 1) - ret(hfq_open, 1), 10))",
+  "computed": true,
+  "oracle_verdict": "METHOD_MISMATCH",
+  "semantics_q_passed": false,
+  "semantics_q_error": "Temporal semantics violation (overnight): expression must explicitly compare hfq_open(t) against lag(hfq_close, 1) (e.g. hfq_open / lag(hfq_close, 1) - 1), not same-day open/close or ret(open)-ret(close).",
+  "interpret_calls": 1,
+  "noop_interpret_calls": 0,
+  "submitted": true,
+  "independent_review": {
+    "status": "ok",
+    "pass_finance": true,
+    "pass_semantics": true,
+    "passed": true,
+    "issues": [
+      "报告未明确披露零成本超额本身已为负（-1.74%），仅强调成本后为负，对零成本即失效这一事实的表述略显弱化",
+      "报告未提及签名中的 oracle_verdict=METHOD_MISMATCH，方法学不匹配这一元信息未在局限中反映",
+      "报告未讨论 implied_turnover=36.54 与回测 turnover=21.51 的口径差异，换手负担的量化描述可更精确",
+      "报告未提及 corr_ret5=-0.2573 这一与短期反转的较强相关，竞争解释中虽提及短期反转但未给出该量化证据"
+    ],
+    "summary": "因子表达式正确对应隔夜跳空收益（开盘相对前收盘）的十日均值，对照项为日内收益，符号相反与签名一致；报告对主项正IC、分期一致、全控制残差仍显著为正、1x/2x费后超额转负、换手偏高及程序化拒绝的表述均忠实于签名指标，未出现越界因果断言，竞争解释与局限讨论较充分。主要不足是未点明零成本超额已为负、未反映METHOD_MISMATCH元信息、未量化换手口径差异及短期反转相关性证据，属表述完整性问题而非事实性错误。",
+    "cost_cny": 0.005476,
+    "elapsed_s": 3.75
+  },
+  "valid_complete": false,
+  "failure_reason": "oracle=METHOD_MISMATCH; semantics_violation=Temporal semantics violation (overnight): expression must explicitly compare hfq_open(t) against lag(hfq_close, 1) (e.g.",
+  "exploration_main_ic": 0.0252,
+  "exploration_full_ic": 0.01373,
+  "exploration_excess_1x": -0.0786
+}

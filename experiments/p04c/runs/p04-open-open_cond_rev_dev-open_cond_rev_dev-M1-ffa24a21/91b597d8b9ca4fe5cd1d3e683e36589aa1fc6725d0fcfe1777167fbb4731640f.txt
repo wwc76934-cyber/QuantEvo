@@ -1,0 +1,30 @@
+import pandas as pd
+
+
+def compute(data):
+    """Trial 2 (H2): reversal conditional on volatility regime.
+
+    signal_t = rank_x(-ret5_t) * rank_x(vol20_t)
+    where ret5 = close/close.shift(5)-1 and vol20 = std of daily returns over
+    20 days. Higher signal = past loser AND high idiosyncratic volatility.
+    Under H2, 5-day reversal is concentrated in high-volatility regimes, so
+    this interaction should predict HIGHER 5-day forward returns (direction +1)
+    more strongly than plain -ret5 (Trial 1: mean IC 0.0109, p 0.37).
+    """
+    close = data["hfq_close"]
+    ret1 = close.pct_change(fill_method=None)
+    ret5 = close / close.shift(5) - 1.0
+    vol20 = ret1.rolling(20, min_periods=10).std()
+
+    rev_rank = (-ret5).rank(axis=1, pct=True)
+    vol_rank = vol20.rank(axis=1, pct=True)
+    sig = rev_rank * vol_rank
+
+    tradable = data.get("tradable")
+    if tradable is not None:
+        sig = sig.where(tradable.fillna(0) > 0)
+
+    sig = sig.astype(float)
+    assert list(sig.index) == list(close.index)
+    assert list(sig.columns) == list(close.columns)
+    return sig

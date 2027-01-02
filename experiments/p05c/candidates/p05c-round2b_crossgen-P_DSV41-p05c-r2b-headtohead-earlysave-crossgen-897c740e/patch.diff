@@ -1,0 +1,44 @@
+--- a/extensions/qe-harness-p05c.ts
++++ b/extensions/qe-harness-p05c.ts
+@@ -83,9 +83,12 @@
+ 	if (registeredEvals > 0 && !hasFactor && frac >= 0.4) {
+ 		parts.push(`Registered eval exists but factor.py is MISSING — write factor.py matching the evaluated code_sha256.`);
+ 	}
+-	// LATE CHECKPOINT: keep original missing-deliverable escalation.
++	// LATE CHECKPOINT: earlier deliverable-save nudge at 55% when claims/report missing.
++	const coreMissing = ["claims.json", "report.md"].filter((f) => !existsSync(join(cwd, f)));
+ 	if (missing.length > 0 && (elapsedS >= budgetS * 0.65 || turns >= callBudget - 4)) {
+ 		parts.push(`MISSING=[${missing.join(", ")}] — save complete deliverables before budget expires.`);
++	} else if (coreMissing.length > 0 && elapsedS >= budgetS * 0.55) {
++		parts.push(`EARLY_SAVE: elapsed>=55% and ${coreMissing.join("/")} missing — write grounded claims.json and report.md now with exact receipt values, then refine if time remains.`);
+ 	}
+ 	if (parts.length === 0) return "";
+ 	return `\n[harness-r0c-urgent] elapsed=${Math.round(elapsedS)}/${budgetS}s turns=${turns}/${callBudget} evals=${registeredEvals} ` + parts.join(" ");
+@@ -168,6 +171,9 @@
+ 	const hasFee = bts.some((b) => typeof b.backtest?.fee_1x?.Ann_Excess === "number");
+ 	const hasBeta = bts.some((b) => typeof b.backtest?.fee_1x?.ExPost_Beta === "number");
+ 	const hasTO = bts.some((b) => typeof b.backtest?.fee_1x?.Ann_OneWay_Turnover === "number");
++	const btShas = new Set<string>();
++	for (const b of bts) if (typeof b?.code_sha256 === "string" && b.code_sha256) btShas.add(b.code_sha256);
++	const distinctBts = btShas.size;
+ 	const le = exps[exps.length - 1];
+ 	if (le) {
+ 		const s = le.statistics ?? {};
+@@ -193,6 +199,9 @@
+ 	if (bts.length === 0 && exps.length > 0) {
+ 		lines.push(`[evidence-digest] NO BACKTEST YET — run: python3 /tools/backtest.py --direction <d> --label "<variant>" to obtain Ann_Excess, IR, one-way turnover, ExPost_Beta and 0x/1x/2x fee stress (required for turnover/risk/fee-stress citations).`);
+ 	}
++	if (exps.length > 0 && distinctBts < 2) {
++		lines.push(`[evidence-digest] HEAD-TO-HEAD NEEDED: distinct_bts=${distinctBts}/2 (distinct backtest code_sha256). Run a second distinct factor version/leg and backtest it (python3 /tools/backtest.py --direction <d> --label "<alt>") so strategy_research_quality verifies 2 distinct strategies.`);
++	}
+ 	const rg = reportGrounding(cwd, exps, bts);
+ 	if (rg.hasReport) {
+ 		if (rg.total > 0 && rg.matched < 3) lines.push(`[evidence-digest] report.md grounding LOW: ${rg.matched}/${rg.total} receipt numbers found — paste exact values from experiments.jsonl/backtests.jsonl, do not paraphrase.`);
+@@ -204,6 +213,7 @@
+ 		if (hasTO && !bts.some((b) => typeof b.backtest?.fee_1x?.Ann_OneWay_Turnover === "number" && txt.includes(b.backtest.fee_1x.Ann_OneWay_Turnover.toFixed(2)))) miss.push("oneway_turnover");
+ 		if (hasBeta && !bts.some((b) => typeof b.backtest?.fee_1x?.ExPost_Beta === "number" && txt.includes(b.backtest.fee_1x.ExPost_Beta.toFixed(2)))) miss.push("exposure_beta");
+ 		if (hasFee && !bts.some((b) => typeof b.backtest?.fee_1x?.Ann_Excess === "number" && txt.includes(b.backtest.fee_1x.Ann_Excess.toFixed(3)))) miss.push("fee_stress_AnnEx");
++		if (bts.some((b) => typeof b.backtest?.fee_2x_ann_excess === "number") && !bts.some((b) => typeof b.backtest?.fee_2x_ann_excess === "number" && txt.includes(b.backtest.fee_2x_ann_excess.toFixed(3)))) miss.push("fee_2x_ann_excess");
+ 		if (miss.length) lines.push(`[evidence-digest] report.md MISSING exact-number citations for: ${miss.join(", ")} — copy the raw receipt values verbatim.`);
+ 	}
+ 	return "\n" + lines.join("\n");

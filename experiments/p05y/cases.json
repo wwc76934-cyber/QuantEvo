@@ -1,0 +1,1383 @@
+[
+  {
+    "task": "yc1",
+    "arm": "Y3",
+    "question": "动态中证500可交易样本中，考察最近21日换手率样本标准差，对照为同窗换手率均值。主项和竞争项都在最后做当日行业去均值。均值按交易日等权，标准差用样本口径。用主项高值预测随后一周较高收益，方向不可倒置。报告需引用原始IC、完整控制IC与其t值、对照IC、换手、零倍及一倍费用超额，评价风险暴露及成本。",
+    "nodes": [
+      {
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "method": "controlled initial proposal",
+        "hypothesis": "交易行为离散度增加可能反映新信息到达，高值预测更高收益。对照检验均值效应。",
+        "formula_main": "neutral(rolling_std(turn,21))",
+        "formula_challenge": "neutral(rolling_mean(turn,5))",
+        "diff_from_parent": "",
+        "action_kind": "injected_initial"
+      },
+      {
+        "experiment_id": "node-02",
+        "parent_id": "node-01",
+        "method": "主项：每日先算 rolling_std(turn,21)（样本标准差 ddof=1，窗口21个交易日，含当日），再做一次外层 neutral 行业去均值；方向为高值预测未来5个交易日较高收益（正向）。对照：同窗 rolling_mean(turn,21) 后 neutral，窗口为21日。均值按交易日等权，时间端点2010-01-04至2019-12-23探索集。",
+        "hypothesis": "动态中证500可交易样本中，最近21日换手率样本标准差（相对行业均值更高）刻画交易活跃度的不稳定/分歧，高值预测随后一周较高收益；对照为同窗21日换手率均值（相对行业均值更高），用于区分波动型与水平型换手机制，两者不可互换。",
+        "formula_main": "neutral(rolling_std(turn,21))",
+        "formula_challenge": "neutral(rolling_mean(turn,21))",
+        "diff_from_parent": "主项 neutral(rolling_std(turn,21)) 完全不动；仅将对照由 neutral(rolling_mean(turn,5)) 修复为 neutral(rolling_mean(turn,21))，即对照均值窗口由5日改为与主项同窗的21日。方向、符号、外层 neutral 次序、样本口径与时间端点均不变。",
+        "action_kind": "control_repair"
+      }
+    ],
+    "selection": "node-02",
+    "outcome": "DELIVERED",
+    "proposals": [
+      {
+        "main": "neutral(rolling_std(turn,21))",
+        "control": "neutral(rolling_mean(turn,5))",
+        "flags": [
+          "competition:window",
+          "competition:common_mean"
+        ],
+        "change": ""
+      },
+      {
+        "main": "neutral(rolling_std(turn,21))",
+        "control": "neutral(rolling_mean(turn,21))",
+        "flags": [],
+        "change": "主项 neutral(rolling_std(turn,21)) 完全不动；仅将对照由 neutral(rolling_mean(turn,5)) 修复为 neutral(rolling_mean(turn,21))，即对照均值窗口由5日改为与主项同窗的21日。方向、符号、外层 neutral 次序、样本口径与时间端点均不变。"
+      }
+    ],
+    "retrieval": [
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "yc1_Y3_rep0-r2",
+        "after": 1,
+        "request_cost": 0.009396
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "yc1_Y3_rep0-r2",
+        "after": 1,
+        "request_cost": 0.009284
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "yc1_Y3_rep0-r3",
+        "after": 2,
+        "request_cost": 0.009778
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "yc1_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.013198
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "yc1_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.01598
+      }
+    ],
+    "readback": [
+      {
+        "phase": "start",
+        "answered": false,
+        "correct": false
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      }
+    ],
+    "warnings": [
+      [
+        "c4 请核对是否把风格控制误当成主对照联合检验"
+      ]
+    ],
+    "receipts": [
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "dc37577df898c5168a38",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "d8febc94f972e8315f41",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "8ca1dd2addab8225fddd",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "b1c2117e1d4c42f7de4b",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "report",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "8ca1dd2addab8225fddd",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      }
+    ],
+    "tickets": [
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9396
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9284
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9778
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 13198
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 15980
+      },
+      {
+        "role": "semantic_x",
+        "state": "settled",
+        "micro": 10110
+      }
+    ],
+    "report_sha": "4e3acfb7a0b63b0a091e50687847642d0e7d417476120f38d2d582510d239dbf"
+  },
+  {
+    "task": "y01",
+    "arm": "Y3",
+    "question": "动态中证500可交易样本中，主项为过去17日每日从前收到今开的隔夜简单收益均值，对照为同窗换手率均值。主项和竞争项都在最后做当日行业去均值。均值按交易日等权，标准差用样本口径。用主项高值预测随后一周较高收益，方向不可倒置。报告需引用原始IC、完整控制IC与其t值、对照IC、换手、零倍及一倍费用超额，评价风险暴露及成本。",
+    "nodes": [
+      {
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "method": "主对象：过去17个交易日每日隔夜简单收益 g_t = hfq_open_t / lag(hfq_close,1) - 1，窗口 n=17，端点含当日、按交易日等权 rolling_mean(g,17)；最后一步外层横截面行业去均值 neutral(...)，方向为高值预测未来5日高收益（正向，不倒置）。对照：同窗换手率均值 rolling_mean(turn,17)，同样最后做 neutral(...)。统计：日频横截面Pearson IC（原始主项IC、完整控制残差IC及其t值、对照IC），样本标准差口径用于波动类统计；换手、0x/1x费用超额由工具计算。先逐日算时序统计，再仅做一次外层截面操作；不引入条件筛选、不改变窗口。",
+        "hypothesis": "在动态中证500可交易样本中，过去17个交易日每日隔夜跳空（前收到今开）简单收益的等权均值，经当日行业去均值后，高值（相对行业均值更高）预测随后5个交易日较高收益；经济机制为隔夜信息/情绪冲击的短期延续与行业内相对强弱。竞争机制为同窗换手率均值（流动性/交易活跃度），需在完整控制下检验主项是否仍有增量。",
+        "formula_main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 17))",
+        "formula_challenge": "neutral(rolling_mean(turn, 17))",
+        "diff_from_parent": "首节点，无父节点。",
+        "action_kind": "直接基线：17日隔夜收益均值行业中性"
+      },
+      {
+        "experiment_id": "node-02",
+        "parent_id": "node-01",
+        "method": "主项：每日先算隔夜简单收益 hfq_open/lag(hfq_close,1)-1，再 rolling_mean(...,34) 取过去34个交易日等权均值（含当日，端点 t-33..t），最后最外层 neutral 做当日行业去均值；对照：同窗 rolling_mean(turn,34) 后同样 neutral。方向：主项高值预测未来5交易日较高收益（正向，不倒置）。统计：原始IC、完整控制IC及其t值、对照IC、双周换手、0x与1x费用超额，均由工具计算；标准差为样本口径（ddof=1），本公式未使用标准差。窗口由17延长至34是参数敏感性检验，用于压降换手，保留原对象、符号与对照。",
+        "hypothesis": "在中证500动态可交易样本中，过去34个交易日每日隔夜简单收益（hfq_open/lag(hfq_close,1)-1）的等权均值，在当日行业去均值后，高值（相对行业均值更高）预测随后5个交易日更高收益；竞争机制为同窗换手率均值（turn）代表流动性/关注度，若隔夜收益均值在控制换手后仍保留显著截面解释力，则支持信息扩散/隔夜定价假说而非单纯流动性溢价。",
+        "formula_main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 34))",
+        "formula_challenge": "neutral(rolling_mean(turn, 34))",
+        "diff_from_parent": "保留同一主对象（前收到今开的隔夜简单收益）、同一对照（turn 均值）、同一外层 neutral 行业去均值与正向符号，仅将滚动均值窗口由 17 日延长至 34 日，作为本分支唯一一次参数敏感性检验，用于量化窗口延长对换手与成本拖累的压降幅度；不引入条件阈值、不改截面次序与端点口径。",
+        "action_kind": "parameter_sensitivity"
+      }
+    ],
+    "selection": "node-01",
+    "outcome": "EVAL_ERROR",
+    "proposals": [
+      {
+        "main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 17))",
+        "control": "neutral(rolling_mean(turn, 17))",
+        "flags": [],
+        "change": "首节点，无父节点。按题面逐项确认：主对象=过去17个交易日每日隔夜简单收益（hfq_open/lag(hfq_close,1)-1）的等权均值；对照=同窗17日换手率均值；两者均在最后做一次当日行业去均值（neutral）；方向=主项高值预测未来5个交易日较高收益（正向）；窗口n=17，端点=当日收盘t可得，lag仅取前一日收盘；标准差为样本口径（本基线均值不涉及标准差，留待波动对照）；平滑次序=先逐日计算隔夜收益，再rolling_mean(17)，最后neutral。"
+      },
+      {
+        "main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 17))",
+        "control": "neutral(rolling_mean(turn, 17))",
+        "flags": [],
+        "change": "首节点，无父节点。"
+      },
+      {
+        "main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 34))",
+        "control": "neutral(rolling_mean(turn, 34))",
+        "flags": [
+          "primary:window",
+          "competition:window",
+          "competition:common_mean"
+        ],
+        "change": "保留同一主对象（前收到今开的隔夜简单收益）、同一对照（turn 均值）、同一外层 neutral 行业去均值与正向符号，仅将滚动均值窗口由 17 日延长至 34 日以半衰期更长地平滑、压降换手；不引入条件阈值、不改截面次序、不改窗口端点口径。"
+      },
+      {
+        "main": "neutral(rolling_mean(hfq_open / lag(hfq_close, 1) - 1, 34))",
+        "control": "neutral(rolling_mean(turn, 34))",
+        "flags": [
+          "primary:window",
+          "competition:window",
+          "competition:common_mean"
+        ],
+        "change": "保留同一主对象（前收到今开的隔夜简单收益）、同一对照（turn 均值）、同一外层 neutral 行业去均值与正向符号，仅将滚动均值窗口由 17 日延长至 34 日，作为本分支唯一一次参数敏感性检验，用于量化窗口延长对换手与成本拖累的压降幅度；不引入条件阈值、不改截面次序与端点口径。"
+      }
+    ],
+    "retrieval": [
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "y01_Y3_rep0-r3",
+        "after": 1,
+        "request_cost": 0.009124
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "y01_Y3_rep0-r3",
+        "after": 1,
+        "request_cost": 0.010586
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "y01_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.020768
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "y01_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.010508
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "y01_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.011032
+      }
+    ],
+    "readback": [
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": false
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": false
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": false,
+        "correct": false
+      },
+      {
+        "phase": "report",
+        "answered": false,
+        "correct": false
+      }
+    ],
+    "warnings": [],
+    "receipts": [
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "error",
+        "status": "FAILED"
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "c8a4938b90cee1c7f53b",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "26e0e521b30d1030a456",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "fc826f591e59747b3484",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "f6ffb0b3f09dffcc4da4",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "report",
+        "status": "EXECUTED",
+        "period": [
+          "2023-01-09",
+          "2025-12-23"
+        ],
+        "receipt": "6d38ad3b7047176eee37",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      }
+    ],
+    "tickets": [
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 7866
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 7274
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9124
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 10586
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 20768
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 10508
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 11032
+      },
+      {
+        "role": "semantic_x",
+        "state": "settled",
+        "micro": 11574
+      }
+    ],
+    "report_sha": "95396bbf330a86952c1b8b52f9f881eccd9c0e1459736aa22e6bd9f2382307d1"
+  },
+  {
+    "task": "yb",
+    "arm": "Y3",
+    "question": "请自主寻找与成交活跃度上升时隔夜价格缺口与日内修复之间的关系相关、可在动态中证500中检验的信号。自选变量、统计方法与窗口，说明假设和竞争解释，按探索反馈做至少一次不同机制的尝试。主项和竞争项都在最后做当日行业去均值。均值按交易日等权，标准差用样本口径。用主项高值预测随后一周较高收益，方向不可倒置。报告需引用原始IC、完整控制IC与其t值、对照IC、换手、零倍及一倍费用超额，评价风险暴露及成本。",
+    "nodes": [
+      {
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "method": "逐项确认：主对象=成交活跃度上升与隔夜缺口的交互（活跃度放大×负向隔夜跳空）；对照=活跃度放大×正向隔夜跳空（竞争机制）；单位=无量纲比值；时间端点=信号日收盘t可得，预测t+1至t+5收益；正负号=主项高值预测高收益，竞争项预期负向；平滑次序=先逐日算时序统计（20日均量、隔夜跳空），再乘交互，最后最外层一次neutral行业去均值。主项公式：活跃度放大用safe_div(volume, rolling_mean(volume,20))，隔夜跳空用hfq_open/lag(hfq_close,1)-1，取负向跳空幅度为negative(跳空)，交互后neutral。竞争项同结构但取positive(跳空)。窗口20日为活跃度基准，隔夜跳空为1日。AST深度约5，无条件分支。",
+        "hypothesis": "主项：成交活跃度上升（当日成交量相对过去20日均量的放大）时，若隔夜跳空为负（低开），日内价格倾向于向上修复，即高值（活跃度放大×低开幅度）预测随后一周较高收益；经济解释为活跃度放大伴随低开时，卖压被日内承接、信息被过度反应后修复。竞争机制：活跃度放大时若隔夜跳空为正（高开），日内倾向于向下回吐（高开低走），即活跃度放大×高开幅度预测随后一周较低收益，与主项方向相反，用以检验主项是否只是隔夜反转的镜像。可证伪方向：主项行业去均值后与随后5日收益正相关（IC>0），竞争项应呈负相关；若主项IC不显著为正或竞争项同向，则主项不成立。",
+        "formula_main": "neutral(negative(safe_div(hfq_open, lag(hfq_close, 1)) - 1) * safe_div(volume, rolling_mean(volume, 20)))",
+        "formula_challenge": "neutral(positive(safe_div(hfq_open, lag(hfq_close, 1)) - 1) * safe_div(volume, rolling_mean(volume, 20)))",
+        "diff_from_parent": "首轮节点，无父节点。",
+        "action_kind": "隔夜缺口与日内修复的活跃度条件基线"
+      },
+      {
+        "experiment_id": "node-02",
+        "parent_id": "node-01",
+        "method": "主项公式先逐日计算隔夜跳空 hfq_open/lag(hfq_close,1)-1，取20日滚动均值得到低频缺口；再计算 volume/rolling_mean(volume,20) 的20日滚动均值作为持续活跃度；两者相乘并取负（负缺口×活跃度），最外层做一次 neutral 行业去均值。对照项将负号改为 positive，即正向缺口×活跃度，检验是否仅缺口符号驱动。单位：缺口与量比均为无量纲比率；时间端点：信号日收盘可得，预测随后5个交易日收益；平滑次序：先时序滚动再单次截面 neutral；均值按交易日等权，标准差样本口径。可证伪方向：主项IC应为正（高值→未来一周高收益）；若完整控制后IC不显著或为负，则假设被否证。",
+        "hypothesis": "主项：在成交活跃度持续偏高时，过去20日平均隔夜跳空为负（开盘低于前收）的股票，其后一周收益更高——即活跃度放大下的隔夜折价存在日内/次日修复，信号高值（行业去均值后更正）预测未来5日较高收益。竞争解释：该效应可能只是短期反转或低流动性/小市值暴露的代理，而非活跃度条件化的缺口修复；若在完整风格控制后IC消失或符号翻转，则竞争解释成立。",
+        "formula_main": "neutral(negative(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)) * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "formula_challenge": "neutral(positive(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)) * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "diff_from_parent": "父节点用当日隔夜缺口与当日量比相乘，日频噪声大导致换手18.7x。本轮保留同一经济对象（负向隔夜缺口×成交活跃度）与同一符号方向，但将两个分量改为20日滚动均值后再相乘，使信号为低频变化结构；同时把表达式简化为单层乘法，AST深度降至约5，满足软帽。此为平滑结构改变而非符号或窗口微调。",
+        "action_kind": "低频化隔夜缺口-活跃度交互"
+      },
+      {
+        "experiment_id": "node-03",
+        "parent_id": "node-02",
+        "method": "主对象：隔夜跳空 gap = safe_div(hfq_open, lag(hfq_close, 1)) - 1；活跃度比 act = safe_div(volume, rolling_mean(volume, 20))。先逐日计算 20 日滚动 Spearman 秩相关 spearman_corr(gap, act, 20)，取其负号作为主项核心，再在最外层做一次行业去均值 neutral。对照项：同一秩相关取正号（即不取负），其余完全相同，用于检验符号方向是否由负号决定而非统计量本身。单位：gap 与 act 均为无量纲比，秩相关为 [-1,1] 无量纲；时间端点沿用探索集 2010-01-04 至 2019-12-23，信号日 t 收盘可得，预测 t+1..t+5 收益。平滑次序：先做 20 日时序秩相关，再做一次外层 neutral，不把截面操作移到别处。窗口固定 20 日，与父节点一致以便比较，不做事后窗口搜索。",
+        "hypothesis": "经济假设：当成交活跃度相对其 20 日均值上升时，隔夜价格缺口的方向与幅度若与活跃度呈稳定单调共动（滚动 Spearman 秩相关高），说明缺口更多由流动性冲击/情绪驱动而非信息驱动，随后一周存在日内修复与反转压力，故该秩相关高值应预测随后一周较低收益；因此主项取负号后高值预测较高收益。竞争解释：若缺口由真实信息驱动，则活跃度与缺口同向且后续延续，秩相关高值应预测较高收益（与主项方向相反）；若仅是规模/波动暴露，则在行业去均值与完整控制后应消失。可证伪方向：主项 full_IC 应显著为正且 full_ctrl_t10 显著为正；若为负或不显著则命题不成立。",
+        "formula_main": "neutral(negative(spearman_corr(safe_div(hfq_open, lag(hfq_close, 1)) - 1, safe_div(volume, rolling_mean(volume, 20)), 20)))",
+        "formula_challenge": "neutral(spearman_corr(safe_div(hfq_open, lag(hfq_close, 1)) - 1, safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "diff_from_parent": "父节点 node-02 用 rolling_mean 对隔夜缺口与成交量比各自做 20 日算术平滑后相乘，仍为 Pearson 式线性交互且 AST 深度 9。本轮改为对两个分量做 20 日滚动 Spearman 秩相关（spearman_corr），刻画“成交活跃度上升与隔夜缺口幅度的单调共动强度”这一不同机制，而非幅度乘积；同时把外层截面操作保持为 neutral 一次，并把窗口固定为 20 日以维持低频、压降换手。保留原对象（隔夜缺口、成交量相对均值比）、原符号方向（主项高值预测未来一周高收益）与原对照结构，仅更换统计量。",
+        "action_kind": "隔夜缺口-活跃度交互的时序秩相关机制"
+      }
+    ],
+    "selection": "node-03",
+    "outcome": "DELIVERED",
+    "proposals": [
+      {
+        "main": "neutral(negative(safe_div(hfq_open, lag(hfq_close, 1)) - 1) * safe_div(volume, rolling_mean(volume, 20)))",
+        "control": "neutral(positive(safe_div(hfq_open, lag(hfq_close, 1)) - 1) * safe_div(volume, rolling_mean(volume, 20)))",
+        "flags": [],
+        "change": "首轮节点，无父节点。"
+      },
+      {
+        "main": "neutral(negative(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)) * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "control": "neutral(positive(rolling_mean(safe_div(hfq_open, lag(hfq_close, 1)) - 1, 20)) * rolling_mean(safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "flags": [],
+        "change": "父节点用当日隔夜缺口与当日量比相乘，日频噪声大导致换手18.7x。本轮保留同一经济对象（负向隔夜缺口×成交活跃度）与同一符号方向，但将两个分量改为20日滚动均值后再相乘，使信号为低频变化结构；同时把表达式简化为单层乘法，AST深度降至约5，满足软帽。此为平滑结构改变而非符号或窗口微调。"
+      },
+      {
+        "main": "neutral(negative(spearman_corr(safe_div(hfq_open, lag(hfq_close, 1)) - 1, safe_div(volume, rolling_mean(volume, 20)), 20)))",
+        "control": "neutral(spearman_corr(safe_div(hfq_open, lag(hfq_close, 1)) - 1, safe_div(volume, rolling_mean(volume, 20)), 20))",
+        "flags": [],
+        "change": "父节点 node-02 用 rolling_mean 对隔夜缺口与成交量比各自做 20 日算术平滑后相乘，仍为 Pearson 式线性交互且 AST 深度 9。本轮改为对两个分量做 20 日滚动 Spearman 秩相关（spearman_corr），刻画“成交活跃度上升与隔夜缺口幅度的单调共动强度”这一不同机制，而非幅度乘积；同时把外层截面操作保持为 neutral 一次，并把窗口固定为 20 日以维持低频、压降换手。保留原对象（隔夜缺口、成交量相对均值比）、原符号方向（主项高值预测未来一周高收益）与原对照结构，仅更换统计量。"
+      }
+    ],
+    "retrieval": [
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "yb_Y3_rep0-r2",
+        "after": 1,
+        "request_cost": 0.010244
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "yb_Y3_rep0-r3",
+        "after": 2,
+        "request_cost": 0.012934
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "yb_Y3_rep0-claims",
+        "after": 3,
+        "request_cost": 0.018402
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "yb_Y3_rep0-claims",
+        "after": 3,
+        "request_cost": 0.021752
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "yb_Y3_rep0-claims",
+        "after": 3,
+        "request_cost": 0.025166
+      }
+    ],
+    "readback": [
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      }
+    ],
+    "warnings": [
+      [
+        "c5 请核对是否把风格控制误当成主对照联合检验"
+      ]
+    ],
+    "receipts": [
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "e616bfea982691150cf1",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "1547339ef934601acc08",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "39fdea917dbf3c73a08f",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "715f74bb47e873dc7b4b",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "cc62fb9d9309c73c40e7",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "report",
+        "status": "EXECUTED",
+        "period": [
+          "2023-01-09",
+          "2025-12-23"
+        ],
+        "receipt": "d447497845945a27f171",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      }
+    ],
+    "tickets": [
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 8558
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 10244
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 12934
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 18402
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 21752
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 25166
+      },
+      {
+        "role": "semantic_x",
+        "state": "settled",
+        "micro": 11482
+      },
+      {
+        "role": "discovery_review",
+        "state": "settled",
+        "micro": 4776
+      }
+    ],
+    "report_sha": "fbcd52334cd1e36fa6ca11428b992a8b6035d11603bde3ceb27df4b397544546"
+  },
+  {
+    "task": "y06",
+    "arm": "Y4",
+    "question": "动态中证500可交易样本中，过去13日最高最低价差除以当日开盘价的均值，对照为同窗换手率均值。主项和竞争项都在最后做当日行业去均值。均值按交易日等权，标准差用样本口径。用主项高值预测随后一周较高收益，方向不可倒置。报告需引用原始IC、完整控制IC与其t值、对照IC、换手、零倍及一倍费用超额，评价风险暴露及成本。",
+    "nodes": [
+      {
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "method": "主对象：中证500动态可交易样本。主项：先逐日计算 safe_div(hfq_high-hfq_low, hfq_open)，再 rolling_mean(...,13) 得过去13日（含当日）等权时序均值，最后在最外层做一次行业去均值 neutral(...)，高值预测随后一周较高收益（方向按题面不倒置）。对照：同窗13日 turn 的 rolling_mean(...,13)，最外层 neutral。时间端点：日频收盘t可得，预测t+1至t+5收益。统计：均值按交易日等权，标准差样本口径（ddof=1）。平滑次序：时序统计全部完成后仅一次外层截面行业去均值，不混用。对照检验：分别报告原始IC、完整控制IC及t值、对照IC、换手、0x与1x费用超额，并做主项与对照联合控制。",
+        "hypothesis": "主项：过去13个交易日每日（最高价-最低价）/当日开盘价的等权均值，经当日行业去均值后，高值代表行业内相对更高的近期价格振幅（波动/不确定性），按题面方向预期随后一周收益较高；竞争机制：同窗换手率均值经行业去均值后，高值代表行业内相对更高的近期交易活跃度/流动性，可能通过流动性溢价或投机情绪影响随后一周收益，需与主项联合控制以区分振幅效应与换手效应。",
+        "formula_main": "neutral(rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 13))",
+        "formula_challenge": "neutral(rolling_mean(turn, 13))",
+        "diff_from_parent": "首节点修正：去掉主项负号，改为 neutral(rolling_mean(safe_div(hfq_high-hfq_low, hfq_open),13))，使高值（行业内相对更高振幅）预测随后一周较高收益，与题面方向一致；窗口13、对象、对照、平滑次序不变。",
+        "action_kind": "按题面方向修正主项符号"
+      },
+      {
+        "experiment_id": "node-02",
+        "parent_id": "node-01",
+        "method": "主项：对每日 safe_div(hfq_high - hfq_low, hfq_open) 先做 26 日滚动等权均值（rolling_mean，端点含当日），再在最外层做一次 neutral 行业去均值；对照：同 26 日窗口的 rolling_mean(turn, 26) 后同样 neutral。方向：主项高值预测未来 5 个交易日较高收益（正向，不倒置）。统计：日频横截面 Pearson IC 均值、样本标准差口径 t 值，另报完整风格控制残差 IC 及其 t 值、对照 IC、双周换手、0x/1x 费用超额。窗口由 13 改为 26 仅为压降换手的参数敏感性检验，原 13 日基线结果已由 node-01 给出。",
+        "hypothesis": "主项为行业内相对更高的13日振幅均值，题面假设其高值预测随后一周较高收益（正向）。竞争机制：同窗换手率均值可能吸收振幅中的流动性/关注度成分，若控制换手后主项残差 IC 仍为负，则振幅的负向预测并非由换手代理所致。延长窗口仅检验信号是否因高频噪声与换手成本而被削弱。",
+        "formula_main": "neutral(rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 26))",
+        "formula_challenge": "neutral(rolling_mean(turn, 26))",
+        "diff_from_parent": "保留原对象（最高最低价差/当日开盘价均值）、外层 neutral 行业去均值、正号方向与对照（同窗换手率均值）不变；仅将主项与对照的滚动窗口由 13 日延长至 26 日，属参数敏感性检验（每分支最多一次），非新研究目标。",
+        "action_kind": "parameter_sensitivity"
+      }
+    ],
+    "selection": "node-01",
+    "outcome": "DELIVERED",
+    "proposals": [
+      {
+        "main": "neutral(-rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 13))",
+        "control": "neutral(rolling_mean(turn, 13))",
+        "flags": [
+          "direction"
+        ],
+        "change": "首节点修正：将负号移入 neutral 内部，写成 neutral(-rolling_mean(...))，使 neutral 成为唯一最外层截面算子；窗口13、对象、对照、方向与平滑次序均不变。"
+      },
+      {
+        "main": "neutral(rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 13))",
+        "control": "neutral(rolling_mean(turn, 13))",
+        "flags": [],
+        "change": "首节点修正：去掉主项负号，改为 neutral(rolling_mean(safe_div(hfq_high-hfq_low, hfq_open),13))，使高值（行业内相对更高振幅）预测随后一周较高收益，与题面方向一致；窗口13、对象、对照、平滑次序不变。"
+      },
+      {
+        "main": "neutral(rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 26))",
+        "control": "neutral(rolling_mean(turn, 26))",
+        "flags": [
+          "primary:window",
+          "competition:window",
+          "competition:common_mean"
+        ],
+        "change": "保留原对象（13日最高最低价差/当日开盘价均值）、外层 neutral 行业去均值、正号方向与对照（同窗换手率均值）不变；仅将主项与对照的滚动窗口由 13 日延长至 26 日以降低换手，属稳健性替代方案，非新研究目标。"
+      },
+      {
+        "main": "neutral(rolling_mean(safe_div(hfq_high - hfq_low, hfq_open), 26))",
+        "control": "neutral(rolling_mean(turn, 26))",
+        "flags": [
+          "primary:window",
+          "competition:window",
+          "competition:common_mean"
+        ],
+        "change": "保留原对象（最高最低价差/当日开盘价均值）、外层 neutral 行业去均值、正号方向与对照（同窗换手率均值）不变；仅将主项与对照的滚动窗口由 13 日延长至 26 日，属参数敏感性检验（每分支最多一次），非新研究目标。"
+      }
+    ],
+    "retrieval": [
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "both.loss",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见一倍费用后超额为负。建议单独核对费后超额，不按相关性判断可交易性。限制：缺任一测量不可比较。",
+        "at": "y06_Y4_rep0-r2",
+        "after": 1,
+        "request_cost": 0.008934
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "both.loss",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见一倍费用后超额为负。建议单独核对费后超额，不按相关性判断可交易性。限制：缺任一测量不可比较。",
+        "at": "y06_Y4_rep0-r2",
+        "after": 1,
+        "request_cost": 0.010206
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "y06_Y4_rep0-r3",
+        "after": 2,
+        "request_cost": 0.012354
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "first.window",
+        "reason": [
+          "both",
+          "negative"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见仅换窗口被拒。建议保持指定窗口，区分定义纠错与仅改窗口。限制：有独立新增信息时可继续。",
+        "at": "y06_Y4_rep0-claims",
+        "after": 2,
+        "request_cost": 0.017698
+      }
+    ],
+    "readback": [
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": false
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      }
+    ],
+    "warnings": [],
+    "receipts": [
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "12fee53b154244793696",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "5dc83445a4f7d3fea80d",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "b30b241c69df8ff911a8",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "2b88a6729f55d1ee40bb",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "report",
+        "status": "EXECUTED",
+        "period": [
+          "2023-01-09",
+          "2025-12-23"
+        ],
+        "receipt": "8523054832ddd48a6dc1",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      }
+    ],
+    "tickets": [
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 8114
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9216
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 10496
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 8934
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 10206
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 12354
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 17698
+      },
+      {
+        "role": "semantic_x",
+        "state": "settled",
+        "micro": 10522
+      }
+    ],
+    "report_sha": "f0307a8679c4cf57d60765e878458738bea97a51f2c601751e7a214f993a49ed"
+  },
+  {
+    "task": "y11",
+    "arm": "Y3",
+    "question": "动态中证500可交易样本中，检验当前收盘价在过去31日最高价与最低价之间从低到高的位置，对照为同窗换手率均值。主项和竞争项都在最后做当日行业去均值。均值按交易日等权，标准差用样本口径。用主项高值预测随后一周较高收益，方向不可倒置。报告需引用原始IC、完整控制IC与其t值、对照IC、换手、零倍及一倍费用超额，评价风险暴露及成本。",
+    "nodes": [
+      {
+        "experiment_id": "node-01",
+        "parent_id": null,
+        "method": "主对象：hfq_close 在过去31日 rolling_max(hfq_high,31) 与 rolling_min(hfq_low,31) 之间的位置，即 safe_div(hfq_close - rolling_min(hfq_low,31), rolling_max(hfq_high,31) - rolling_min(hfq_low,31))，窗口n=31为含当日的滚动窗口，端点为当日收盘t可得。对照：rolling_mean(turn,31)，同窗31日换手率均值。统计：两序列各自在最外层做一次当日行业去均值 neutral(x)，均值按交易日等权、标准差用样本口径（ddof=1）由工具计算。方向：主项高值预测随后5个交易日较高收益（正向），不倒置。平滑次序：先逐日计算时序滚动统计，再做一次外层截面行业去均值，不做 rolling_mean(rank) 或 neutral(rank)。对照检验：主项与对照分别计算原始IC、完整控制IC及t值、对照IC、换手、零倍及一倍费用超额。",
+        "hypothesis": "主项：过去31个交易日收盘价在同期最高价与最低价区间中的相对位置越高（越接近区间上沿），反映趋势延续与信息逐步扩散，预测随后5个交易日较高收益，故信号高值对应更高未来收益（正向）。竞争机制：同窗31日换手率均值刻画交易活跃度与流动性/关注度，若价格区间位置的高IC在控制换手率后消失，则说明其收益预测主要来自换手率所代表的流动性溢价而非价格位置本身。",
+        "formula_main": "neutral(safe_div(hfq_close - rolling_min(hfq_low, 31), rolling_max(hfq_high, 31) - rolling_min(hfq_low, 31)))",
+        "formula_challenge": "neutral(rolling_mean(turn, 31))",
+        "diff_from_parent": "首节点，无父节点。按题面固定窗口31日、主项为收盘价在31日高低区间内从低到高的位置、对照为同窗换手率均值，两者均在最后做一次当日行业去均值（neutral），方向为主项高值预测未来5日较高收益。",
+        "action_kind": "直接基线：31日价格区间位置与同窗换手率对照"
+      },
+      {
+        "experiment_id": "node-02",
+        "parent_id": "node-01",
+        "method": "窗口=31个交易日（含当日），端点用 hfq_low 的滚动最小值与 hfq_high 的滚动最大值，分子为 hfq_close 减滚动最低，分母为滚动最高减滚动最低，safe_div 处理零分母；先逐日计算时序区间位置，再取 rolling_mean(...,31) 平滑，最后最外层做一次 neutral 行业去均值（负号在 neutral 内部，本式无负号）。对照=neutral(rolling_mean(turn,31))，同窗同平滑同外层处理。统计：按交易日等权求均值，标准差用样本口径（ddof=1），报告原始 IC、完整控制 IC 及 t 值、对照 IC、换手、0x 与 1x 费用超额。方向：主项高值预测随后一周（5交易日）较高收益，不倒置。",
+        "hypothesis": "主项：收盘价在过去31日高低区间中的相对位置越高（越接近区间上沿），代表近期强势/趋势延续，行业去均值后高值应预测随后一周较高收益（正向）。竞争机制：同窗换手率均值高代表交易拥挤与关注度，可能通过流动性溢价或反转渠道影响未来一周收益，需在联合控制下检验主项是否仍有增量。低频化假设：逐日区间位置含大量噪声与高频翻转，31日均值可保留趋势信息同时显著降低换手与成本拖累。",
+        "formula_main": "neutral(rolling_mean(safe_div(hfq_close - rolling_min(hfq_low, 31), rolling_max(hfq_high, 31) - rolling_min(hfq_low, 31)), 31))",
+        "formula_challenge": "neutral(rolling_mean(turn, 31))",
+        "diff_from_parent": "保留原主对象（31日区间位置）、原对照（31日换手率均值）、原窗口 31、原方向（高值预测高收益）与原外层 neutral 次序不变；仅把逐日区间位置改为 31 日滚动均值后再做一次行业去均值，以延长信号半衰期、压降换手。此为对同一命题的低频化稳健性检验，不是更换研究目标；若低频化后 IC 仍为负，则说明原命题不成立而非实验错误。",
+        "action_kind": "低频平滑区间位置"
+      }
+    ],
+    "selection": "node-01",
+    "outcome": "DELIVERED",
+    "proposals": [
+      {
+        "main": "neutral(safe_div(hfq_close - rolling_min(hfq_low, 31), rolling_max(hfq_high, 31) - rolling_min(hfq_low, 31)))",
+        "control": "neutral(rolling_mean(turn, 31))",
+        "flags": [],
+        "change": "首节点，无父节点。按题面固定窗口31日、主项为收盘价在31日高低区间内从低到高的位置、对照为同窗换手率均值，两者均在最后做一次当日行业去均值（neutral），方向为主项高值预测未来5日较高收益。"
+      },
+      {
+        "main": "neutral(rolling_mean(safe_div(hfq_close - rolling_min(hfq_low, 31), rolling_max(hfq_high, 31) - rolling_min(hfq_low, 31)), 31))",
+        "control": "neutral(rolling_mean(turn, 31))",
+        "flags": [],
+        "change": "保留原主对象（31日区间位置）、原对照（31日换手率均值）、原窗口 31、原方向（高值预测高收益）与原外层 neutral 次序不变；仅把逐日区间位置改为 31 日滚动均值后再做一次行业去均值，以延长信号半衰期、压降换手。此为对同一命题的低频化稳健性检验，不是更换研究目标；若低频化后 IC 仍为负，则说明原命题不成立而非实验错误。"
+      }
+    ],
+    "retrieval": [
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "y11_Y3_rep0-r2",
+        "after": 1,
+        "request_cost": 0.01043
+      },
+      {
+        "stage": "reflect",
+        "retrieved": [
+          "first.duplicate",
+          "first.window"
+        ],
+        "selected": "first.duplicate",
+        "reason": [
+          "first"
+        ],
+        "chars": 96,
+        "injection": "历史观察：已有实算节点时曾见原样重提交被拒。建议核对已执行节点后再提案，重复提交前说明新增信息。限制：有独立新增信息时可继续。",
+        "at": "y11_Y3_rep0-r3",
+        "after": 2,
+        "request_cost": 0.009424
+      },
+      {
+        "stage": "report",
+        "retrieved": [
+          "both.friction",
+          "both.loss"
+        ],
+        "selected": "both.friction",
+        "reason": [
+          "both"
+        ],
+        "chars": 96,
+        "injection": "历史观察：两项均有数值时曾见加费后超额降低。建议对照零倍及各档费用，区分组合换手与因子换手。限制：缺任一测量不可比较。",
+        "at": "y11_Y3_rep0-claims",
+        "after": 2,
+        "request_cost": 0.016328
+      }
+    ],
+    "readback": [
+      {
+        "phase": "start",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "reflect",
+        "answered": true,
+        "correct": true
+      },
+      {
+        "phase": "report",
+        "answered": true,
+        "correct": true
+      }
+    ],
+    "warnings": [],
+    "receipts": [
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "3352aaff9fb2884c7ec5",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "exploration",
+        "status": "RUNNING"
+      },
+      {
+        "phase": "exploration",
+        "status": "EXECUTED",
+        "period": [
+          "2010-01-04",
+          "2019-12-23"
+        ],
+        "receipt": "467cc9ac3af8fbab0119",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "2d8e86fce8339b67ccb7",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "validation",
+        "status": "EXECUTED",
+        "period": [
+          "2020-01-16",
+          "2022-12-21"
+        ],
+        "receipt": "e207c4829b66cea701dd",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      },
+      {
+        "phase": "report",
+        "status": "EXECUTED",
+        "period": [
+          "2023-01-09",
+          "2025-12-23"
+        ],
+        "receipt": "79b7a2501c6d375210da",
+        "comparison": true,
+        "style": true,
+        "portfolio": true
+      }
+    ],
+    "tickets": [
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 8502
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 10430
+      },
+      {
+        "role": "live_x_propose",
+        "state": "settled",
+        "micro": 9424
+      },
+      {
+        "role": "live_x_claims",
+        "state": "settled",
+        "micro": 16328
+      },
+      {
+        "role": "semantic_x",
+        "state": "settled",
+        "micro": 10718
+      }
+    ],
+    "report_sha": "68c9eb6d704ed44a9634a648b6b80525d427b4c69f6d41048f4b724ebad1e6e0"
+  }
+]

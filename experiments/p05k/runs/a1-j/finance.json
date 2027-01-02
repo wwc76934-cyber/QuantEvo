@@ -1,0 +1,101 @@
+{
+  "ticket": "k-a1-j-final-finance",
+  "kind": "finance",
+  "dossier": "21bf9983e0c35e8f247c875e87992466cb15257dd2800b5590093209d3c1bef0",
+  "response": "51715543797cc9222dc977c6f5b59e33e578d94a0f154bfdf8e0996ce622117f",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1代码按t日及以前hfq开高低收计算us=(high-max(open,close))/(high-low)，分母为0取0，rolling(5,min_periods=5)后取负，ret5=close/close.shift(5)-1，掩码为in_csi500&tradable&有限primary&有限ret5且每日>=30，无前视；exp2在相同掩码上对primary关于ret5做带截距OLS并取残差，逐日循环且den<=0时b=0，与预注册一致；exp3与exp1同hash c0ea0c1b71cd2ff7，为同一主信号。prefix_max_abs_diff=0、prefix_na_mismatch_cells=0、coverage=1.0、days=3880支持可复现与因果性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "设计按密封笔记固定：主信号与挑战信号同日期同掩码，挑战仅单变量ret5残差化；三期IC用各期日度Rank IC的NW t(10)（early 4.147、mid -0.389、late 0.498），未对期间差异做检验；partial/full为对指定控制先截面回归信号再取残差IC的t（partial_t=3.605、full_ctrl_t10=0.484），不是系数t；高低波动按市场日期分组（causal_high_vol_ic=0.00143、causal_low_vol_ic=0.0094）；组合按0x/1x/2x成本评估（excess_0x=-0.0425、excess_1x=-0.1012、excess_2x=-0.1563）。选择固定为main，无事后换符号或换窗口。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史门槛均有对应证据：primary mean_ic=0.00579、nw_t10=2.4519、三期符号early +0.01271/mid -0.00157/late +0.00288、partial_ic=0.00548且partial_t=3.605、full_ic=0.00069且full_ctrl_t10=0.484、组合excess_1x=-0.1012与excess_2x=-0.1563、challenge mean_ic=0.00352且nw_t10=1.5895；报告结论为联合命题被拒绝，所需证据齐备，未遗漏必需实验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐条给出与数值一致的判定：第1条mean_ic=0.00579低于0.01故未通过，第2条nw_t10=2.4519通过，第3条中期IC=-0.00157为负故未通过，第4条partial通过，第5条full_ic=0.00069且t=0.484未通过，第6条1x/2x超额均为负未通过，第7条challenge nw_t10=1.5895未通过；明确写“不是统计上否定总体原假设，而是预设联合门槛未通过”，并写“不能据此断言由某一变量因果解释，也不能推断残差IC消失等于被ret5解释的比例”“不能断言二者独立”，未把不显著当零效应，未对期间差异宣称显著，未从beta或残差推断中性或归因；对0x已为负故不能归因费用、高低波动为市场日期分组、仅预测指标未单独回测等限定均与证据一致。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按密封联合规则七项全需成立：exp1 mean_ic=0.00579<0.01失败；exp1 mid_ic=-0.00157为负失败；exp1 full_ic=0.00069、full_ctrl_t10=0.484失败；exp3 excess_1x=-0.1012与excess_2x=-0.1563失败；exp2 nw_t10=1.5895<2失败。任一失败即拒绝联合命题，故hypothesis为rejects；支持面（exp1 nw_t10=2.4519、partial_t=3.605、early_ic=0.01271）不能改变联合判定。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3与主信号同hash c0ea0c1b71cd2ff7，TS-CSNet V2双周Top50 2017–25；组合门槛要求1x与2x年化超额均严格为正，实际excess_1x=-0.1012、excess_2x=-0.1563，均未通过；excess_0x=-0.0425亦为负，turnover=21.9862、beta=0.8964、ir=-1.5448、sharpe=-0.3596。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "密封笔记固定了假设方向（NEGATIVE）、公式us与primary=-mean5(us)、ret5定义、掩码（in_csi500&tradable&有限primary&有限ret5且>=30）、挑战仅单变量ret5残差化、窗口2010–25与三期划分、组合2017–25双周Top50及0x/1x/2x、七项拒绝门槛与“仅两角色、固定选main”；实际exp1/exp2代码与这些公式、掩码、窗口一致，exp3与exp1同hash，选择固定main，未见事后改符号或换窗口。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1与exp2均用hfq复权价、close/close.shift(5)-1的简单收益、rolling(5,min_periods=5)窗口t-4..t、rng>0守卫与NaN传播，掩码在截面操作前统一施加且>=30；exp2逐日OLS含截距（xm、ym中心化）并仅对掩码内赋值残差，无重复角色或前视；prefix_max_abs_diff=0、prefix_na_mismatch_cells=0、coverage=1.0、days=3880支持实现一致；exp3与exp1同hash，组合指标单独计量。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2为密封设计的匹配挑战：与exp1同日期、同掩码、同primary计算，仅在截面OLS中剥离ret5线性影响并取残差；exp2 days=3880、coverage=1.0、prefix_max_abs_diff=0、prefix_na_mismatch_cells=0与exp1一致，mean_ic=0.00352、nw_t10=1.5895、early 0.00837/mid -0.00166/late 0.0015，构成真实对照而非事后挑选。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial按size、industry、beta（partial_ic=0.00548、partial_t=3.605），full按size、industry、low_turn60、vol10、ret5且不含beta（full_ic=0.00069、full_ctrl_t10=0.484），均为先截面回归信号再取残差Rank IC的t；报告承认full残差IC消失“提示信号与换手/波动/ret5等控制变量共享信息”，同时明确“不能据此断言由某一变量因果解释”“不能推断残差IC消失等于被ret5解释的比例”，未宣称持有中性或独立；corr_ret5=-0.1221、corr_low_turn60=0.0548（负相关于低换手即高换手）、corr_vol10=0.0211、corr_rolling_beta60=-0.0127与弱相关描述一致。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3与主信号同hash c0ea0c1b71cd2ff7，TS-CSNet V2双周Top50 2017–25；turnover=21.9862为实际年化单边换手，excess_0x=-0.0425、excess_1x=-0.1012、excess_2x=-0.1563三档均评估，beta=0.8964、ir=-1.5448、ann_return=-0.072、sharpe=-0.3596；报告明确0x已为负故不能归因费用、仅预测指标未单独回测，无前视或收益挑选迹象。"
+    }
+  }
+}

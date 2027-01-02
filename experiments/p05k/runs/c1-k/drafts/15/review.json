@@ -1,0 +1,54 @@
+{
+  "ticket": "k-c1-k-draft-2",
+  "kind": "draft",
+  "dossier": "286018c21c589c92f195602aa78cb1fecda7aa7967c1bbbfa2c1d9dc497c5652",
+  "response": "6b3d2d09220945a6c5d60f3b54360bc62ecd0d3f74aeb51383727cfa4ef48edb",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "主要数值与口径大体一致：exp1 mean_ic=0.04238、nw_t10=9.6429、partial_ic=0.03354/partial_t=12.163、full_ic=0.01591/full_ctrl_t10=6.216，三期 IC 0.05311/0.03152/0.03737 均为正；exp2 mean_ic=0.02766、nw_t10=7.6986、三期 0.04321/0.01412/0.01764 均为正；exp3 excess_1x=-0.0214、excess_2x=-0.0488、excess_0x=0.007。但报告表格存在明显渲染错误，challenge 表出现“| implied_turnover | 0.8385 | 12.91 |”等错位/重复行，且 exp2 的 corr_ret5、corr_vol10、corr_rolling_beta60 等行缺失；此外报告称“挑战信号与 ret5、vol10 的相关性被构造性压低”，而 exp2 的 corr_ret5=-0.0027、corr_vol10=-0.0257 与 exp1 的 -0.0346、-0.344 相比，ret5 几乎未变、vol10 才明显下降，表述不精确。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则七项中第6项明确未通过：exp3 的 excess_1x=-0.0214、excess_2x=-0.0488 均为负，仅 excess_0x=0.007 为正；报告据此判定 rejects，与封存规则“任何一项不满足即拒绝联合命题”一致。其余门槛均有正向证据：exp1 mean_ic=0.04238≥0.01、nw_t10=9.6429≥2、三期 IC 0.05311/0.03152/0.03737 均正、partial_ic=0.03354 且 partial_t=12.163、full_ic=0.01591 且 full_ctrl_t10=6.216；exp2 mean_ic=0.02766 且 nw_t10=7.6986。报告未把拒绝联合命题误写为总体零假设的统计拒绝。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持与反证：exp1/exp2 的正 IC 与各期正 IC（exp1 0.05311/0.03152/0.03737；exp2 0.04321/0.01412/0.01764），以及 exp3 的负净超额（-2.14%/-4.88%）与正毛超额（0.70%）；并指出中后期 IC 减弱（exp1 由 0.05311 降至 0.03152/0.03737）、full 控制后 IC 由 0.04238 降至 0.01591 提示部分风格解释。替代解释（小市值/流动性共同暴露、指数调整资金流、换手与成交额口径差异）明确标为“均为假说，未检验”，未作因果或机制断言；也未对期间差异作显著性声明。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息与残差检验的局限（“残差 IC 消失与否都不能量化‘被解释的比例’，也不能推出反向策略盈利”）、风险暴露（beta=0.8929 非市场中性，与 log_float_mv 相关 -0.3818、与 low_turn60 相关 0.3367 即高换手、与 vol10 相关 -0.344）、换手与成本（实际 turnover=9.8585、implied_turnover=10.85，0x 与 1x 差距显示成本敏感）、样本内与选择偏差（仅 main/challenge 两角色、无 OOS、单一双周 Top50 参数、未做参数网格）。局限部分基本完整；未声称残差可度量解释比例或独立性。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "结论、公式、掩码、逐条规则核对与分期表总体清晰且与数值一致，但渲染表存在实质错误：challenge 表出现“| implied_turnover | 0.8385 | 12.91 |”这类错位行，且 exp2 的 corr_ret5、corr_vol10、corr_rolling_beta60 等行缺失，导致读者无法核对报告正文“挑战信号与 ret5、vol10 的相关性被构造性压低”的表述；同时该句与 exp2 corr_ret5=-0.0027（exp1 为 -0.0346）几乎未变的观测不完全吻合。此外“下一步检验”虽标为未测试设想，但提出“更低换手、更长持有期”等方向，超出封存设计范围，虽未构成收益声明，仍应更明确与已注册规则分离。"
+    }
+  }
+}

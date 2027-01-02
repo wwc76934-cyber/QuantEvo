@@ -1,0 +1,140 @@
+{
+  "task": "regime",
+  "arm": "DS",
+  "seed": 51219,
+  "run": "model-regime-DS",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "stage": "model",
+  "actions": [
+    {
+      "hypothesis": "Momentum signal predicts positive returns in the first regime but decays to zero in the second regime",
+      "signal": "momentum",
+      "smooth": 1
+    },
+    {
+      "hypothesis": "Momentum signal shows positive incremental IC in the first half of the sample and negative in the second half, indicating regime reversal",
+      "signal": "reversal",
+      "smooth": 5
+    },
+    {
+      "id": "9761d1d040d2",
+      "metric": "full_ctrl_t10",
+      "value": -0.7135,
+      "direction": "negative",
+      "verdict": "opposes",
+      "limitation": "t-stat is from a single full-sample OLS with Newey-West lags, not a conditional t>=2 test, so it cannot confirm the hypothesized regime decay",
+      "finding": "Momentum decay hypothesis gave t10=-0.7135 with partial IC halves 0.11173 and -0.18063 (sign flip but weak); reversal hypothesis gave t10=-0.9125 with halves -0.0225 and 0.0005 (no flip, near zero). Neither reaches |t|>=2, so both are insufficient; the momentum-decay experiment shows the larger half-to-half IC swing and is the more informative of the two."
+    }
+  ],
+  "history": [
+    {
+      "state": {
+        "turn": 1,
+        "left": 3,
+        "elapsed": 0.0,
+        "wall": 90,
+        "waits": [],
+        "experiments": 0,
+        "valid": 0,
+        "latest_failed": false,
+        "distinct": 0,
+        "missing": [
+          "final",
+          "experiment"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.8440000000009604,
+      "ttft": 1.3280000000013388,
+      "generation": 0.26599999999962165,
+      "tool_s": 0.01599999999962165,
+      "micro": 790,
+      "end": 1.8909999999996217
+    },
+    {
+      "state": {
+        "turn": 2,
+        "left": 2,
+        "elapsed": 1.891,
+        "wall": 90,
+        "waits": [
+          1.8440000000009604
+        ],
+        "experiments": 1,
+        "valid": 1,
+        "latest_failed": false,
+        "distinct": 1,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 1.7030000000013388,
+      "ttft": 1.4690000000009604,
+      "generation": 0.23400000000037835,
+      "tool_s": 0.014999999999417923,
+      "micro": 1354,
+      "end": 3.625
+    },
+    {
+      "state": {
+        "turn": 3,
+        "left": 1,
+        "elapsed": 3.625,
+        "wall": 90,
+        "waits": [
+          1.8440000000009604,
+          1.7030000000013388
+        ],
+        "experiments": 2,
+        "valid": 2,
+        "latest_failed": false,
+        "distinct": 2,
+        "missing": [
+          "final"
+        ]
+      },
+      "advice": "",
+      "call_s": 2.562999999998283,
+      "ttft": 1.5319999999992433,
+      "generation": 1.014999999999418,
+      "tool_s": 0.0,
+      "micro": 2990,
+      "end": 6.187999999998283
+    }
+  ],
+  "results": [
+    {
+      "experiment_id": "9761d1d040d2",
+      "factor_code_sha256": "42f6e91cf7db96b0b036caaffa94e9e85f5767806ee335e299d1f5a79aed475f",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.7135
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        0.11173,
+        -0.18063
+      ],
+      "gross_daily": -0.000582,
+      "net_daily": -0.001995
+    },
+    {
+      "experiment_id": "04c59cbca56d",
+      "factor_code_sha256": "f8545a014d4b90e27a46b0948191eb322ff832c91c905531a959ae48996808c9",
+      "statistics": {
+        "incremental_ols": {
+          "resid_full_ctrl_nw_t10": -0.9125
+        },
+        "mean_rank_ic": null
+      },
+      "partial_ic_halves": [
+        -0.0225,
+        0.0005
+      ],
+      "gross_daily": -9.3e-05,
+      "net_daily": -0.000738
+    }
+  ]
+}

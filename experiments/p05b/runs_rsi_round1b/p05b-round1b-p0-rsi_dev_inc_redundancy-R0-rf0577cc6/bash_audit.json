@@ -1,0 +1,83 @@
+[
+  {
+    "ts": "2026-12-16T22:08:29.025Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 45,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:08:29.279Z",
+    "cmd_head": "python3 /tools/kb_query.py \"high low amplitude range volatility intraday\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 296,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:10:03.323Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"raw negated intraday high-low amplitude predicts 5d return\" --direction 1 2>&1 | tail -60",
+    "ok": true,
+    "elapsed_ms": 58983,
+    "factor_sha256": "b78e9c3a2d3f9fb308d7f6e7add6beb589d16f765c0af89f342ffaf0f1a6db29",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:11:29.745Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"10d smoothed negated intraday amplitude predicts 5d return\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 60438,
+    "factor_sha256": "616667dacaaf954dc1d945c095ba23dc6310303495bf36692ead6d81e25a40d8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:13:13.019Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"smoothed negated amplitude residualized vs vol10 low_turn60 size industry\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 76230,
+    "factor_sha256": "614231039fcf9144525f3355d304f6240d29faf7ff9f91c4d58155fa30195c47",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:15:00.418Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"20d smoothed negated amplitude residualized vs vol10 low_turn60 size industry\" --direction 1 2>&1 | tail -40",
+    "ok": true,
+    "elapsed_ms": 75400,
+    "factor_sha256": "758026298ea516191cbea920db6acb2695ff6ae4145143833d34ce94204d6efa",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:16:01.219Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"amp10_resid_controlled\" 2>&1 | tail -30",
+    "ok": true,
+    "elapsed_ms": 35093,
+    "factor_sha256": "dd9e58721c33043b23359ca09c0306727afb3b8555dd505a95602b0326cca010",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:16:47.451Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"amp10_smoothed_raw\" 2>&1 | head -8",
+    "ok": true,
+    "elapsed_ms": 25363,
+    "factor_sha256": "61ddbcd8f10cb9a45ce5fbd858e8ca046ab97ec5546abb071111f96b81264f26",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:19:18.886Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"FINAL: 10d smoothed negated amplitude residualized vs vol10 low_turn60 size industry\" --direction 1 2>&1 | python3 -c \"import js",
+    "ok": true,
+    "elapsed_ms": 74527,
+    "factor_sha256": "dd9e58721c33043b23359ca09c0306727afb3b8555dd505a95602b0326cca010",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

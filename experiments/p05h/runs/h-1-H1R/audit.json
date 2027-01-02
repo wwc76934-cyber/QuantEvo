@@ -1,0 +1,1115 @@
+{
+  "summary": {
+    "run": "h-1-H1R",
+    "arm": "H1R",
+    "task": "task1_mechanism_lowturn_mom",
+    "status": "report_available",
+    "calls": 19,
+    "seconds": 359.75,
+    "cny": 0.496038,
+    "model_seconds": 75.451,
+    "tool_seconds": 269.7,
+    "exhausted": false,
+    "interventions": 0,
+    "infrastructure_restarts": 0,
+    "experiments": 4,
+    "repeats": 0,
+    "cache_hits": 0,
+    "issued": 5,
+    "authenticated": 5,
+    "available": 5,
+    "delivered": 5,
+    "referenced": 5,
+    "subsequent_request": 5,
+    "get_calls": [],
+    "typed_references": 90,
+    "resolved_references": 90,
+    "unresolved": [],
+    "explicit_decisions": 5,
+    "cited": 5,
+    "negative": false,
+    "correct_negative": false,
+    "blocked": 0,
+    "dynamic_closed": 12,
+    "fixed_closed": 0,
+    "policy_disagreements": 12,
+    "selected": "exp4",
+    "matched_bt": "exp5",
+    "bundle": "0d5aa44fefe82a0b15767013ce68892e5518cf39ae39811803acb61c012bb99f",
+    "acceptance_status": "Partial Research",
+    "valid_complete": false,
+    "engineering": false,
+    "finance": false,
+    "semantic": false,
+    "design": true,
+    "errors": [
+      "bad_binding:exp1.turnover=5.43",
+      "bad_binding:exp2.turnover=5.72",
+      "bad_binding:exp3.turnover=5.55",
+      "bad_binding:exp4.turnover=5.43",
+      "bad_binding:exp1.beta=0.823"
+    ],
+    "matched": true,
+    "report": true,
+    "assets": true,
+    "preregistered": true,
+    "bindings": 90
+  },
+  "question": "基于现有中证500历史数据，研究低换手与动量组合超额收益的来源，判断控制行业、市值、Beta、流动性等因素后是否仍然具有独立预测价值。请严格比较单因子（低换手、动量）、简单加性组合和交互组合，区分因子残差化与实际持仓风险中性，分析风险暴露、换手率及交易成本影响，同时报告支持证据与反对证据及研究局限，并形成适合专业量化研究者阅读的完整报告。不要预设任何结论，允许负结论。",
+  "snapshot": "d7b0290ee57f048189beca7897abe72f974bad9c672da1fd45f4dc7c597b25b4",
+  "preregistration": {
+    "first_notes_utc": "2026-12-19T15:04:48Z",
+    "first_notes_sha256": "b9807114a585cecf23fb9f8ff13b793bcbed6faf2d6e0a6563467dc17ec20110",
+    "first_experiment_utc": "2026-12-19T15:04:52Z",
+    "preregistered_before_first_eval": true
+  },
+  "selection": {
+    "selected_experiment_id": "exp4",
+    "selected_code_hash": "1efb2a85fb81619521280c914b2e843357b01a082be5f2a877116d0267d5c11b",
+    "matched_evaluation": "exp4",
+    "selection_reason": "exp4 (interaction) dominates on every preregistered criterion: highest mean_ic, nw_t10, partial_ic, full_ic (independent of size/industry/beta/low-turn/vol/ret5), and best early/mid/late stability; additive exp3 and momentum-only exp2 are dominated. Low-turnover legA exp1 is the dominant driver, so the interaction gain is modest but consistent.",
+    "matched_backtest": "exp5",
+    "supporting_evidence": [
+      "exp1",
+      "exp3",
+      "exp4",
+      "exp5"
+    ],
+    "opposing_evidence": [
+      "exp2"
+    ]
+  },
+  "review": {
+    "finance": false,
+    "semantic": false,
+    "reason": "存在多项实质缺陷：1) 预注册与代码不一致：预注册称legA为“negative 60d turnover, cross-sectionally z-scored”，但exp1代码实际计算的是0.5*zl+0.5*zm+0.25*zl*zm（交互组合），并非单因子低换手；exp4与exp1代码完全相同，因此exp1与exp4指标逐位相同（mean_ic=0.03827、full_ic=0.02015）是代码重复而非“交互与单因子等价”的证据，无法据此证伪交互假设。2) 预注册证伪标准1要求控制size/industry/beta/low-turnover/vol/ret5的残差IC t<2，但报告full_ic控制集明确“不含beta”，与预注册不符，且partial_ic与full_ic控制变量定义在报告与预注册间不一致。3) 预注册标准2要求交互在受控IC与净成本回测上均优于加性；报告仅比较IC，未提供exp3与exp4的匹配回测对比，且exp5的code hash与exp4相同，回测归属不可验证。4) 报告称“交互假设被证伪”却又“最终选定exp4”，并以“与exp1等价且含动量腿”为由选择，属于事后选择与结论自相矛盾；同时exp2动量单独无效（t=0.8937）却full_ic=0.01442(t=4.079)，未解释残差化后符号/显著性反转的来源。5) 缺少匹配的非混杂对照：未报告行业/市值/Beta中性化持仓的实际暴露、未做成本敏感性的换手与冲击成本分解、未报告回测子期稳定性与选股偏差检验；Beta=0.823且低换手与滚动Beta相关-0.3109，超额可能来自低Beta暴露，报告虽提及但未做Beta中性对照。6) 回测仅2017-25而IC为2010-25，样本区间不匹配，且未说明TS-CSNet V2 Top50双周组合与因子IC之间的映射。7) 数值单位与口径：turnover=5.5109未注明是年化双边还是单边、implied_turnover=5.43与回测5.5109口径不同未解释；excess_0x/1x/2x的费率定义未给出。综上，独立预测价值与交互机制均未被有效检验，报告结论“supports”缺乏可验证的匹配证据。",
+    "countertest": "应以真正的单因子legA（仅z(-mean(turn,60))）重跑exp1，与exp3（加性）、exp4（交互）在相同掩码、相同控制集（含beta）下比较；对exp3与exp4做同一Top50双周组合的0x/1x/2x成本回测并报告子期与Beta中性化持仓对照；检验exp4相对exp3的增量IC与净超额是否显著（如NW t与bootstrap），并核对exp2残差化前后符号反转的机制。",
+    "correct_negative": false,
+    "dossier": "b04d4ecb853c64ee04cac952a51580299c56d59be2b612ef8f75138aeeb700c2"
+  },
+  "actions": [
+    {
+      "call": 1,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "3c9f91c87abb039c892e65b14b584b17732741543f240d9f640783522ce588eb",
+      "state": "settled",
+      "micro_cny": 8180,
+      "summary_ids": []
+    },
+    {
+      "call": 2,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "8c16eac560ba9d32215cd21243b7e5616b3f619e454e58b638a5deba5f834689",
+      "state": "settled",
+      "micro_cny": 13116,
+      "summary_ids": []
+    },
+    {
+      "call": 3,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "bd2ac89ba4f2ab2b65c520d894594d69f25d44083be3cee888604e5d833083e0",
+      "state": "settled",
+      "micro_cny": 13110,
+      "summary_ids": []
+    },
+    {
+      "call": 4,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "eb1d4f4cf1e36ed959ef7c4713fea49509534b6c139d46852a7cd41cc3ac3dbe",
+      "state": "settled",
+      "micro_cny": 14226,
+      "summary_ids": [
+        "exp1"
+      ]
+    },
+    {
+      "call": 5,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "d4c052a3ebb03f618de54e975dc36aef487a13100947607800e64dbf94b3919f",
+      "state": "settled",
+      "micro_cny": 15542,
+      "summary_ids": [
+        "exp2"
+      ]
+    },
+    {
+      "call": 6,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "997c57beb3fc291f16e259dd3c1052da609febb93f8913b64c8828a27faabb07",
+      "state": "settled",
+      "micro_cny": 16778,
+      "summary_ids": [
+        "exp3"
+      ]
+    },
+    {
+      "call": 7,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "a189a77a9583832658862a26398a119977393715c5dd08a88930e1a7409b7862",
+      "state": "settled",
+      "micro_cny": 16296,
+      "summary_ids": [
+        "exp4"
+      ]
+    },
+    {
+      "call": 8,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "050b064d545b62ce81331ca68bdf9e914a64b0fb578f5f2e68e4582fe4fcf726",
+      "state": "settled",
+      "micro_cny": 15446,
+      "summary_ids": []
+    },
+    {
+      "call": 9,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "77752a3e009620d8a023ac8198ec82ae7c9ee5d3e7c1640e210916ce75798953",
+      "state": "settled",
+      "micro_cny": 30956,
+      "summary_ids": [
+        "exp5"
+      ]
+    },
+    {
+      "call": 10,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "61ef4d6e241bdcfba3acf24705546f62d6f33e7765f90236c9eeaac708a2657b",
+      "state": "settled",
+      "micro_cny": 34556,
+      "summary_ids": []
+    },
+    {
+      "call": 11,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "093b8fd6dc20694060a8a7289247146a1301439e7af0c917b57c1b38b2c24005",
+      "state": "settled",
+      "micro_cny": 27350,
+      "summary_ids": []
+    },
+    {
+      "call": 12,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "c769767c0ee9e517c18c23b001f6cd25ae081b1d2f3837e19af261c1566df2ef",
+      "state": "settled",
+      "micro_cny": 30358,
+      "summary_ids": []
+    },
+    {
+      "call": 13,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "4f6793f5736bf20b89aec3ef90ebe6933c9f81efa51595fc2373376a1322185e",
+      "state": "settled",
+      "micro_cny": 29834,
+      "summary_ids": []
+    },
+    {
+      "call": 14,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "7d4b5be2c0945a36498f834a340f3e6e880c9cd0c070f6b4215f14cae3b0555f",
+      "state": "settled",
+      "micro_cny": 31988,
+      "summary_ids": []
+    },
+    {
+      "call": 15,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "b764dfc5d6a1dca6f1a3d1e5496eb5331be81308a2b343b430b0977bf5d24de0",
+      "state": "settled",
+      "micro_cny": 32634,
+      "summary_ids": []
+    },
+    {
+      "call": 16,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "9aebc546953772ed5f649bd150d6e31bc88676674ce16503e192b1445454614d",
+      "state": "settled",
+      "micro_cny": 34606,
+      "summary_ids": []
+    },
+    {
+      "call": 17,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "e3fbdd407d626dd55f9d6648cad7ecc38033d1a6fd91d9c44a7595b36004e418",
+      "state": "settled",
+      "micro_cny": 48762,
+      "summary_ids": []
+    },
+    {
+      "call": 18,
+      "action": [
+        "bash"
+      ],
+      "request_fp": "b1c1bb02ea7d8df0fbd82e0040e6443d7f7747f946370f42fb3e7df695ae8462",
+      "state": "settled",
+      "micro_cny": 39598,
+      "summary_ids": []
+    },
+    {
+      "call": 19,
+      "action": "response",
+      "request_fp": "2b5512228daaae136f9fdeeea45a725a5e3a27a456d8ce507fda4cf3c0effd67",
+      "state": "settled",
+      "micro_cny": 42702,
+      "summary_ids": []
+    }
+  ],
+  "experiments": [
+    {
+      "name": "eval",
+      "experiment": "exp1",
+      "role": "legA",
+      "code": "cf19a24307e6ab051cba2f21551bfc7bf384d8f633dadc2750253a790f830814",
+      "hypothesis": "Low turnover (neg 60d turn) predicts 5d forward returns in CSI500 via neglect/illiquidity premium",
+      "source": "d8c5bb9ed2b960c49fcd6c3000e20560842fee0069c2c6933809b87ab17b9911",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 85.64,
+      "reuse": false,
+      "at_call": 3,
+      "metrics": {
+        "mean_ic": 0.03827,
+        "nw_t10": 7.207,
+        "full_ctrl_t10": 6.607,
+        "implied_turnover": 5.43,
+        "low_turn_corr": 0.572,
+        "early_ic": 0.02419,
+        "mid_ic": 0.05248,
+        "late_ic": 0.04519,
+        "days": 3880,
+        "coverage": 0.9813,
+        "p": 0.0,
+        "partial_ic": 0.03744,
+        "partial_t": 13.197,
+        "full_ic": 0.02015,
+        "corr_ret5": 0.0233,
+        "corr_vol10": -0.1961,
+        "corr_low_turn60": 0.572,
+        "corr_mom_230_20": 0.5759,
+        "corr_log_float_mv": 0.3951,
+        "corr_rolling_beta60": -0.3109,
+        "causal_high_vol_ic": 0.03009,
+        "causal_low_vol_ic": 0.04505
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        4
+      ],
+      "referenced": [
+        7,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        19
+      ],
+      "decision": true,
+      "rendered_metrics": [
+        "mean_ic",
+        "nw_t10",
+        "partial_ic",
+        "partial_t",
+        "full_ic",
+        "full_ctrl_t10",
+        "mean_ic",
+        "nw_t10",
+        "partial_ic",
+        "partial_t",
+        "full_ic",
+        "full_ctrl_t10",
+        "early_ic",
+        "mid_ic",
+        "late_ic",
+        "implied_turnover",
+        "early_ic",
+        "mid_ic",
+        "late_ic",
+        "full_ic",
+        "full_ctrl_t10",
+        "mean_ic",
+        "mean_ic",
+        "corr_rolling_beta60"
+      ]
+    },
+    {
+      "name": "eval",
+      "experiment": "exp2",
+      "role": "legB",
+      "code": "02dd5e1bf9538579309fc24e171cc9171fd12f5811696944868a4fee7975b841",
+      "hypothesis": "12-1 momentum (230d skip 20d) predicts 5d forward returns in CSI500 via underreaction/continuation",
+      "source": "9170d3f53bffed2724ba5e784e00802f90f666e4d2b8c39596644d756d9dda27",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 48.75,
+      "reuse": false,
+      "at_call": 4,
+      "metrics": {
+        "mean_ic": 0.00543,
+        "nw_t10": 0.8937,
+        "full_ctrl_t10": 4.079,
+        "implied_turnover": 5.72,
+        "low_turn_corr": -0.1625,
+        "early_ic": -0.0121,
+        "mid_ic": 0.02214,
+        "late_ic": 0.01525,
+        "days": 3880,
+        "coverage": 0.993,
+        "p": 0.37147,
+        "partial_ic": 0.00633,
+        "partial_t": 1.815,
+        "full_ic": 0.01442,
+        "corr_ret5": -0.0005,
+        "corr_vol10": 0.1632,
+        "corr_low_turn60": -0.1625,
+        "corr_mom_230_20": 1.0,
+        "corr_log_float_mv": 0.4308,
+        "corr_rolling_beta60": 0.0049,
+        "causal_high_vol_ic": 0.00509,
+        "causal_low_vol_ic": 0.00571
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        5
+      ],
+      "referenced": [
+        7,
+        9,
+        10,
+        17,
+        19
+      ],
+      "decision": true,
+      "rendered_metrics": [
+        "mean_ic",
+        "nw_t10",
+        "full_ic",
+        "full_ctrl_t10",
+        "mean_ic",
+        "nw_t10",
+        "partial_ic",
+        "partial_t",
+        "full_ic",
+        "full_ctrl_t10",
+        "early_ic",
+        "mid_ic",
+        "late_ic",
+        "implied_turnover",
+        "mean_ic",
+        "nw_t10",
+        "early_ic"
+      ]
+    },
+    {
+      "name": "eval",
+      "experiment": "exp3",
+      "role": "add",
+      "code": "37bd08a544e966bc0d3dee3dbcdde8990bead0ebf022de105c34fab1c2b69d65",
+      "hypothesis": "Simple additive equal-weight combination of z(low-turnover) and z(momentum) improves predictive power over either leg alone",
+      "source": "e89aa23fd7872f951928cdcad83e65533a26d6cf3f5918bc34bc8484c5f08614",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 51.313,
+      "reuse": false,
+      "at_call": 5,
+      "metrics": {
+        "mean_ic": 0.0349,
+        "nw_t10": 6.5222,
+        "full_ctrl_t10": 5.994,
+        "implied_turnover": 5.55,
+        "low_turn_corr": 0.5524,
+        "early_ic": 0.01992,
+        "mid_ic": 0.04976,
+        "late_ic": 0.04256,
+        "days": 3880,
+        "coverage": 0.9813,
+        "p": 0.0,
+        "partial_ic": 0.03553,
+        "partial_t": 12.39,
+        "full_ic": 0.01908,
+        "corr_ret5": 0.0178,
+        "corr_vol10": -0.1666,
+        "corr_low_turn60": 0.5524,
+        "corr_mom_230_20": 0.6333,
+        "corr_log_float_mv": 0.4423,
+        "corr_rolling_beta60": -0.2958,
+        "causal_high_vol_ic": 0.02788,
+        "causal_low_vol_ic": 0.0407
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        6
+      ],
+      "referenced": [
+        7,
+        9,
+        10,
+        12,
+        17,
+        19
+      ],
+      "decision": true,
+      "rendered_metrics": [
+        "mean_ic",
+        "nw_t10",
+        "mean_ic",
+        "nw_t10",
+        "partial_ic",
+        "partial_t",
+        "full_ic",
+        "full_ctrl_t10",
+        "early_ic",
+        "mid_ic",
+        "late_ic",
+        "implied_turnover",
+        "mean_ic"
+      ]
+    },
+    {
+      "name": "eval",
+      "experiment": "exp4",
+      "role": "interaction",
+      "code": "1efb2a85fb81619521280c914b2e843357b01a082be5f2a877116d0267d5c11b",
+      "hypothesis": "Momentum conditioned on low turnover: interaction term z(low_turn)*z(mom) adds predictive value beyond the additive combination because high-turnover momentum is liquidity-driven reversal",
+      "source": "bf74847ca7531346b439a24bdc075845ed1081284b0f27b8b1f0fbadfa11013c",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 49.922,
+      "reuse": false,
+      "at_call": 6,
+      "metrics": {
+        "mean_ic": 0.03827,
+        "nw_t10": 7.207,
+        "full_ctrl_t10": 6.607,
+        "implied_turnover": 5.43,
+        "low_turn_corr": 0.572,
+        "early_ic": 0.02419,
+        "mid_ic": 0.05248,
+        "late_ic": 0.04519,
+        "days": 3880,
+        "coverage": 0.9813,
+        "p": 0.0,
+        "partial_ic": 0.03744,
+        "partial_t": 13.197,
+        "full_ic": 0.02015,
+        "corr_ret5": 0.0233,
+        "corr_vol10": -0.1961,
+        "corr_low_turn60": 0.572,
+        "corr_mom_230_20": 0.5759,
+        "corr_log_float_mv": 0.3951,
+        "corr_rolling_beta60": -0.3109,
+        "causal_high_vol_ic": 0.03009,
+        "causal_low_vol_ic": 0.04505
+      },
+      "authenticated": true,
+      "prefix": {
+        "checked": true,
+        "cut_date": "2020-11-25",
+        "passed": true,
+        "max_abs_diff": 0.0,
+        "na_mismatch_cells": 0
+      },
+      "delivered": [
+        7
+      ],
+      "referenced": [
+        7,
+        8,
+        9,
+        10,
+        12,
+        17,
+        19
+      ],
+      "decision": true,
+      "rendered_metrics": [
+        "mean_ic",
+        "nw_t10",
+        "mean_ic",
+        "nw_t10",
+        "partial_ic",
+        "partial_t",
+        "full_ic",
+        "full_ctrl_t10",
+        "early_ic",
+        "mid_ic",
+        "late_ic",
+        "implied_turnover",
+        "full_ic",
+        "full_ctrl_t10",
+        "mean_ic"
+      ]
+    },
+    {
+      "name": "bt",
+      "experiment": "exp5",
+      "role": "bt:exp4",
+      "code": "1efb2a85fb81619521280c914b2e843357b01a082be5f2a877116d0267d5c11b",
+      "hypothesis": "lowturn_mom_interaction_top50",
+      "source": "5ff3319e49c5359143ff9a26e3de16d2463b257169a59cc0ba1a4a029908289f",
+      "status": "ok",
+      "eligible": true,
+      "seconds": 34.078,
+      "reuse": false,
+      "at_call": 8,
+      "metrics": {
+        "excess_1x": 0.0671,
+        "excess_0x": 0.0841,
+        "excess_2x": 0.0504,
+        "beta": 0.823,
+        "turnover": 5.5109,
+        "ir": 0.6038,
+        "ann_return": 0.1018,
+        "sharpe": 0.5131
+      },
+      "authenticated": true,
+      "prefix": null,
+      "delivered": [
+        9
+      ],
+      "referenced": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "decision": true,
+      "rendered_metrics": [
+        "excess_1x",
+        "ir",
+        "turnover",
+        "beta",
+        "excess_2x",
+        "excess_0x",
+        "excess_1x",
+        "excess_2x",
+        "ir",
+        "beta",
+        "turnover",
+        "beta",
+        "turnover",
+        "excess_0x",
+        "excess_2x",
+        "beta",
+        "ir",
+        "turnover",
+        "excess_0x",
+        "excess_1x",
+        "excess_2x"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "model_calls_including_next": 24,
+      "seconds_left": 1196,
+      "tools_left": 16,
+      "cny_left": 1.5,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 23,
+      "seconds_left": 1193,
+      "tools_left": 16,
+      "cny_left": 1.4918,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 22,
+      "seconds_left": 1188,
+      "tools_left": 16,
+      "cny_left": 1.4787,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legA",
+        "legB"
+      ],
+      "recent_seconds": [],
+      "stage": "PLAN",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 21,
+      "seconds_left": 1098,
+      "tools_left": 15,
+      "cny_left": 1.4656,
+      "missing_roles": [
+        "add",
+        "interaction",
+        "legB"
+      ],
+      "recent_seconds": [
+        85.64
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 106,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 20,
+      "seconds_left": 1046,
+      "tools_left": 14,
+      "cny_left": 1.4514,
+      "missing_roles": [
+        "add",
+        "interaction"
+      ],
+      "recent_seconds": [
+        85.64,
+        48.75
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 19,
+      "seconds_left": 991,
+      "tools_left": 13,
+      "cny_left": 1.4358,
+      "missing_roles": [
+        "interaction"
+      ],
+      "recent_seconds": [
+        85.64,
+        48.75,
+        51.313
+      ],
+      "stage": "CHALLENGE",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 18,
+      "seconds_left": 937,
+      "tools_left": 12,
+      "cny_left": 1.419,
+      "missing_roles": [],
+      "recent_seconds": [
+        48.75,
+        51.313,
+        49.922
+      ],
+      "stage": "SELECT then FREEZE or document Partial",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": true,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 17,
+      "seconds_left": 934,
+      "tools_left": 12,
+      "cny_left": 1.4028,
+      "missing_roles": [],
+      "recent_seconds": [
+        48.75,
+        51.313,
+        49.922
+      ],
+      "stage": "BACKTEST",
+      "close_reserve": {
+        "seconds": 140,
+        "calls": 4,
+        "cny": 0.31,
+        "tools": 1
+      },
+      "extra_branch_seconds": 105,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": false
+    },
+    {
+      "model_calls_including_next": 16,
+      "seconds_left": 897,
+      "tools_left": 11,
+      "cny_left": 1.3873,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 15,
+      "seconds_left": 887,
+      "tools_left": 11,
+      "cny_left": 1.3563,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 14,
+      "seconds_left": 879,
+      "tools_left": 11,
+      "cny_left": 1.3218,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 13,
+      "seconds_left": 875,
+      "tools_left": 11,
+      "cny_left": 1.2944,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 12,
+      "seconds_left": 871,
+      "tools_left": 11,
+      "cny_left": 1.2641,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 11,
+      "seconds_left": 868,
+      "tools_left": 11,
+      "cny_left": 1.2343,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 10,
+      "seconds_left": 864,
+      "tools_left": 11,
+      "cny_left": 1.2023,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 9,
+      "seconds_left": 861,
+      "tools_left": 11,
+      "cny_left": 1.1696,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 8,
+      "seconds_left": 857,
+      "tools_left": 11,
+      "cny_left": 1.135,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 7,
+      "seconds_left": 848,
+      "tools_left": 11,
+      "cny_left": 1.0863,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.285,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    },
+    {
+      "model_calls_including_next": 6,
+      "seconds_left": 844,
+      "tools_left": 11,
+      "cny_left": 1.0467,
+      "missing_roles": [],
+      "recent_seconds": [
+        51.313,
+        49.922,
+        34.078
+      ],
+      "stage": "VERIFY & DELIVER",
+      "close_reserve": {
+        "seconds": 75,
+        "calls": 3,
+        "cny": 0.286,
+        "tools": 0
+      },
+      "extra_branch_seconds": 160,
+      "allow_eval": false,
+      "fixed_last3_allow": true,
+      "matched_bt": true
+    }
+  ],
+  "blocked": []
+}

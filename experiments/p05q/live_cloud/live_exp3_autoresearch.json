@@ -1,0 +1,946 @@
+{
+  "experiment": "Live_Exp3_Real_LLM_Bounded_AutoResearch",
+  "executed_utc": "2026-12-23T12:28:12Z",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "enable_thinking": false,
+  "temperature": 0.4,
+  "split_protocol": {
+    "exploration": {
+      "physical_end_date": "2019-12-31",
+      "eval_start_date": "2010-01-04",
+      "eval_end_date": "2019-12-23",
+      "subperiods": [
+        [
+          "2010_2014",
+          "2010-01-04",
+          "2014-12-31"
+        ],
+        [
+          "2015_2019",
+          "2015-01-05",
+          "2019-12-23"
+        ]
+      ],
+      "backtest_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "agent_visible": true
+    },
+    "validation": {
+      "physical_end_date": "2022-12-30",
+      "eval_start_date": "2020-01-16",
+      "eval_end_date": "2022-12-21",
+      "subperiods": [
+        [
+          "2020_2021",
+          "2020-01-16",
+          "2021-12-31"
+        ],
+        [
+          "2022",
+          "2022-01-04",
+          "2022-12-21"
+        ]
+      ],
+      "backtest_years": [
+        2020,
+        2021,
+        2022
+      ],
+      "agent_visible": false
+    },
+    "sealed_holdout": {
+      "physical_end_date": "2025-12-31",
+      "eval_start_date": "2023-01-09",
+      "eval_end_date": "2025-12-23",
+      "subperiods": [
+        [
+          "2023_2024",
+          "2023-01-09",
+          "2024-12-31"
+        ],
+        [
+          "2025",
+          "2025-01-02",
+          "2025-12-23"
+        ]
+      ],
+      "backtest_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "agent_visible": false
+    }
+  },
+  "historical_exposure_disclosure": {
+    "panel_range": "2009-01-05 to 2025-12-31 (4,130 trading days, dynamic CSI500)",
+    "prior_stages_exposed_periods": [
+      {
+        "stages": "P01–P04c",
+        "years": "2022–2023",
+        "scope": "Fixed short CSI500 panel"
+      },
+      {
+        "stages": "P04d–P05p",
+        "years": "2010–2025 (IC) & 2017–2025 (BT)",
+        "scope": "Historical prior research topics"
+      }
+    ],
+    "honest_classification": "2023–2025 is a RUN-ISOLATED TEMPORAL HOLDOUT on historically shared CSI500 market data. During any P05-Q AutoResearch run, 2020–2025 rows are physically absent from the exploration slice, preventing within-run adaptive overfitting. However, because earlier QuantEvo stages (P04d–P05p) evaluated other research topics on 2023–2025, 2023–2025 must NOT be mislabeled as a zero-project-exposure blind dataset.",
+    "label_horizon_days": 6,
+    "purge_gap_trading_days": 10
+  },
+  "themes": [
+    {
+      "theme_id": "theme1_lower_shadow",
+      "title": "主题一：日内下影线与尾盘承接结构研究",
+      "question": "动态中证500中，个股日内下影线所反映的盘中承接结构是否具有独立于传统量价因子的五日预测价值与可交易费后收益？",
+      "arms": {
+        "single_round": {
+          "evaluation": {
+            "research_id": "live_theme1_lower_shadow_single_round",
+            "mode": "live_llm_single_round",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 1,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 1,
+              "evidence_conditioned_followups": 0,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 1,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": false
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": 0.00258,
+              "holdout_nw_t10": 0.6867,
+              "holdout_full_ic": 0.00069,
+              "holdout_full_ctrl_t10": 0.338,
+              "holdout_excess_0x": 0.0169,
+              "holdout_excess_1x": -0.041,
+              "holdout_excess_2x": -0.0956,
+              "holdout_turnover": 22.4482,
+              "holdout_gates_passed": 1,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 1
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 5,
+              "llm_cost_cny": 0.0423,
+              "wall_seconds": 164.91,
+              "seconds_per_node": 164.91
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-01",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": true,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "报告表格中 `challenge.causal_high_vol_ic`(-0.02588)、`challenge.causal_low_vol_ic`(-0.07416)、`challenge.corr_ret5`(0.13860)、`challenge.corr_mom_230_20`(0.07660)、`challenge.corr_rolling_beta60`(0.44890)、`challenge.daily_rank_autocorr`(0.78170)、`challenge.implied_turnover`(8.98)、`challenge.corr_log_float_mv`(-0.01400) 等键在签名 receipt 中并不存在（receipt 仅给出 main 的对应字段），属于表格中无法核验的附加数值；虽未进入论断引用，但应标注来源或删除，以免与签名统计混淆。",
+              "报告未明确列出 `main.causal_high_vol_ic`(0.00133) 与 `main.causal_low_vol_ic`(0.00299) 的对比解读（低波动子样本 IC 约为高波动子样本两倍），可补充作为条件性观察，但需避免据此推断因果机制。",
+              "门禁中“反证显著为正”未通过（对照项显著为负），报告在 c4 中已正确表述为“仅提示方向相反的量价结构存在，不构成唯一机制证明”，语义边界处理得当。"
+            ],
+            "summary": "主因子表达式为日内下影线占比的20日滚动标准化秩，符合“下影线/盘中承接”的观测量定义；对照项为振幅×换手，口径合理。报告结论忠实反映签名：mean_ic 0.00258、NW t 0.687 不显著，partial/full 残差 IC 为正但 t 仅 1.267/0.338 未达门禁，1x/2x 费后超额 -4.10%/-9.56% 转负，换手 22.45 偏高，程序裁决 rejects，均被如实陈述；未出现将相关性或残差差异宣称为唯一因果机制的越界断言，并讨论了非线性、行业中性化、样本期等局限。仅存在表格中若干 challenge.* 键无法在签名 receipt 中核验的瑕疵，建议删除或注明来源。",
+            "cost_cny": 0.01137,
+            "elapsed_s": 4.73
+          },
+          "validation_results": {
+            "node-01": {
+              "mean_ic": 0.00178,
+              "nw_t10": 0.6143,
+              "full_ic": -0.00107,
+              "full_ctrl_t10": -0.684,
+              "excess_0x": 0.0051,
+              "excess_1x": -0.0624,
+              "excess_2x": -0.1255,
+              "turnover": 23.1834
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "initial",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "rank(safe_div(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low) - rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+              "evidence_trigger": "无前轮反馈（首轮独立抽样）",
+              "diff_from_parent": "首轮初始节点，无父节点；构建下影线占振幅比例相对自身常态偏离的承接强度因子，反证式改用振幅与换手率代理",
+              "exploration_mean_ic": -0.00572,
+              "exploration_nw_t10": -2.8429,
+              "exploration_full_ic": -0.00909,
+              "exploration_full_t": -6.106,
+              "exploration_excess_0x": -0.0338,
+              "exploration_excess_1x": -0.0938,
+              "exploration_turnover": 21.2231
+            }
+          ]
+        },
+        "independent_multistart": {
+          "evaluation": {
+            "research_id": "live_theme1_lower_shadow_independent_multistart",
+            "mode": "live_llm_independent_multistart",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 4,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 4,
+              "evidence_conditioned_followups": 0,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 4,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": false
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": 0.01892,
+              "holdout_nw_t10": 1.8683,
+              "holdout_full_ic": -0.00342,
+              "holdout_full_ctrl_t10": -0.91,
+              "holdout_excess_0x": 0.009,
+              "holdout_excess_1x": -0.0299,
+              "holdout_excess_2x": -0.0672,
+              "holdout_turnover": 15.0953,
+              "holdout_gates_passed": 2,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 4
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 7,
+              "llm_cost_cny": 0.054108,
+              "wall_seconds": 396.64,
+              "seconds_per_node": 99.16
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-04",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": true,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "报告表格中 challenge.causal_high_vol_ic、causal_low_vol_ic、corr_log_float_mv、corr_mom_230_20、corr_ret5、corr_rolling_beta60、daily_rank_autocorr、implied_turnover 等字段与签名回执不一致（回执中这些字段仅存在于 main，challenge 仅有 mean_ic/nw_t10/subperiods/corr_vol10/corr_low_turn60）；虽未影响结论方向，但表格标注为签名实测值，存在口径错置。",
+              "报告未列出 challenge.nw_t10=1.9716 与 challenge 分期（2023-2024 t=2.265、2025 t=0.334），也未在门禁中说明反证项未通过的具体原因（反证 NW t<2.0），对竞争解释的呈现略不完整。",
+              "因子表达式为20日下影线占比均值的波动率压降（rolling_std/rolling_mean>1 时置0），与问题中“日内下影线承接结构”的时间口径一致，但报告未明确说明该表达式实际是“离散度过滤”而非直接下影线强度，c1 表述基本准确但可更清晰。"
+            ],
+            "summary": "报告整体忠实反映签名指标：主项 IC 0.01892、NW t 1.8683 未达门禁，部分控制残差 IC 0.00693/t 1.763 未达门禁，完整控制残差 IC 转负 -0.00342/t -0.91，1x/2x 费后超额 -2.99%/-6.72% 转负，换手 15.10 负担高，程序化裁决 rejects 均被正确陈述；未出现越界因果断言，c1/c6 均标注为方向性/低置信度并指出分组 IC 差异无显著性检验；c4 讨论了低换手低波动暴露的竞争解释，c5 讨论了回测框架与成本假设局限。主要瑕疵是表格中若干 challenge 字段（causal_high/low_vol_ic、corr_log_float_mv、corr_mom_230_20、corr_ret5、corr_rolling_beta60、daily_rank_autocorr、implied_turnover）在",
+            "cost_cny": 0.011864,
+            "elapsed_s": 14.59
+          },
+          "validation_results": {
+            "node-02": {
+              "mean_ic": 0.0089,
+              "nw_t10": 1.3178,
+              "full_ic": 0.00422,
+              "full_ctrl_t10": 1.124,
+              "excess_0x": -0.0314,
+              "excess_1x": -0.0769,
+              "excess_2x": -0.1204,
+              "turnover": 16.1352
+            },
+            "node-04": {
+              "mean_ic": 0.01836,
+              "nw_t10": 2.3644,
+              "full_ic": 0.00155,
+              "full_ctrl_t10": 0.411,
+              "excess_0x": 0.0419,
+              "excess_1x": -0.0044,
+              "excess_2x": -0.0486,
+              "turnover": 15.1557
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "independent_draw_1",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "rank(safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_mean(emin(hfq_open, hfq_close) - hfq_low, 20)))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": -0.01623,
+              "exploration_nw_t10": -8.6199,
+              "exploration_full_ic": -0.01049,
+              "exploration_full_t": -7.761,
+              "exploration_excess_0x": -0.088,
+              "exploration_excess_1x": -0.1419,
+              "exploration_turnover": 20.5184
+            },
+            {
+              "experiment_id": "node-02",
+              "parent_id": null,
+              "action_kind": "independent_draw_2",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "rank(rolling_mean(where(hfq_close < hfq_open, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0), 20))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": 0.00514,
+              "exploration_nw_t10": 1.5368,
+              "exploration_full_ic": -0.00101,
+              "exploration_full_t": -0.431,
+              "exploration_excess_0x": 0.0248,
+              "exploration_excess_1x": -0.018,
+              "exploration_turnover": 14.0477
+            },
+            {
+              "experiment_id": "node-03",
+              "parent_id": null,
+              "action_kind": "independent_draw_3",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(rolling_mean(where(safe_div(volume, rolling_mean(volume, 20)) > 1, safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 0.5 * safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low)), 10))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": -0.01108,
+              "exploration_nw_t10": -4.297,
+              "exploration_full_ic": -0.01729,
+              "exploration_full_t": -7.847,
+              "exploration_excess_0x": -0.0461,
+              "exploration_excess_1x": -0.0982,
+              "exploration_turnover": 18.6642
+            },
+            {
+              "experiment_id": "node-04",
+              "parent_id": null,
+              "action_kind": "independent_draw_4",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "rank(where(safe_div(rolling_std(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20), rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)) > 1, 0, rolling_mean(safe_div(emin(hfq_open, hfq_close) - hfq_low, hfq_high - hfq_low), 20)))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": -9e-05,
+              "exploration_nw_t10": -0.0259,
+              "exploration_full_ic": -0.01109,
+              "exploration_full_t": -5.266,
+              "exploration_excess_0x": 0.0068,
+              "exploration_excess_1x": -0.032,
+              "exploration_turnover": 13.08
+            }
+          ]
+        },
+        "multi_round_autoresearch": {
+          "evaluation": {
+            "research_id": "live_theme1_lower_shadow_multi_round_autoresearch",
+            "mode": "live_llm_multi_round_autoresearch",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 1,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 1,
+              "evidence_conditioned_followups": 0,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 1,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": false
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": -0.00291,
+              "holdout_nw_t10": -0.6486,
+              "holdout_full_ic": -0.00368,
+              "holdout_full_ctrl_t10": -1.624,
+              "holdout_excess_0x": -0.004,
+              "holdout_excess_1x": -0.0606,
+              "holdout_excess_2x": -0.114,
+              "holdout_turnover": 22.4503,
+              "holdout_gates_passed": 0,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 1
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 6,
+              "llm_cost_cny": 0.06058,
+              "wall_seconds": 178.36,
+              "seconds_per_node": 178.36
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-01",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": true,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "主因子表达式含 `... * 0 + ...` 冗余项，虽数学上等价于单次标准化下影线，但表达式可读性与口径清晰度不足，建议清理",
+              "报告未明确说明下影线长度以 `emin(open,close)-low` 定义（相对实体下沿而非收盘价），与常见“下影线”口径略有差异，应显式声明",
+              "c5 中“不足以挽救假设”措辞略强，相关性证据只能说明该竞争解释不构成支持，不能排除其他非线性暴露，建议弱化为描述性表述"
+            ],
+            "summary": "报告与签名实测统计一致：主项 mean_ic=-0.00291、NW t=-0.65、partial_ic=-0.00283、full_ic=-0.00368（全控制残差未转正且衰减不显著）、excess_0x=-0.40%、1x=-6.06%、2x=-11.40%、换手约22.45，均被忠实引用；门禁全部未通过、程序裁决 rejects 与结论一致。因子表达式对应日内下影线标准化偏离，反证为上影线，口径基本符合研究问题（仅存在冗余 *0 项与下影线定义需显式说明）。报告未将相关性/残差差异宣称为唯一因果机制，c2/c3 明确限定为样本内相关描述，并讨论了短期反转、低换手、波动分层等竞争解释及局限。整体通过金融与语义核查。",
+            "cost_cny": 0.010484,
+            "elapsed_s": 4.11
+          },
+          "validation_results": {
+            "node-01": {
+              "mean_ic": -0.00273,
+              "nw_t10": -0.7191,
+              "full_ic": -0.00446,
+              "full_ctrl_t10": -2.285,
+              "excess_0x": -0.0525,
+              "excess_1x": -0.1148,
+              "excess_2x": -0.173,
+              "turnover": 22.6535
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "initial",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "rank(safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)) - safe_div(rolling_mean(emin(hfq_open, hfq_close) - hfq_low, 20), rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)) * 0 + safe_div(emin(hfq_open, hfq_close) - hfq_low, rolling_std(emin(hfq_open, hfq_close) - hfq_low, 20)))",
+              "evidence_trigger": "无前轮反馈（首轮独立提出）",
+              "diff_from_parent": "首轮无父节点；本步首次将下影线相对自身波动/振幅的常态偏离作为盘中承接强度代理，并与量价因子做正交化对照",
+              "exploration_mean_ic": -0.01491,
+              "exploration_nw_t10": -7.3301,
+              "exploration_full_ic": -0.01109,
+              "exploration_full_t": -7.742,
+              "exploration_excess_0x": -0.0804,
+              "exploration_excess_1x": -0.1354,
+              "exploration_turnover": 20.6121
+            }
+          ]
+        }
+      }
+    },
+    {
+      "theme_id": "theme2_intraday_dispersion_stability",
+      "title": "主题二：日内收益离散度、偏离常态与低换手交互研究",
+      "question": "动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。",
+      "arms": {
+        "single_round": {
+          "evaluation": {
+            "research_id": "live_theme2_intraday_dispersion_stability_single_round",
+            "mode": "live_llm_single_round",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 1,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 1,
+              "evidence_conditioned_followups": 0,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 1,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": false
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": 0.01814,
+              "holdout_nw_t10": 3.2202,
+              "holdout_full_ic": -0.0004,
+              "holdout_full_ctrl_t10": -0.085,
+              "holdout_excess_0x": 0.0373,
+              "holdout_excess_1x": -0.0053,
+              "holdout_excess_2x": -0.0461,
+              "holdout_turnover": 16.1224,
+              "holdout_gates_passed": 4,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 1
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 5,
+              "llm_cost_cny": 0.048316,
+              "wall_seconds": 236.97,
+              "seconds_per_node": 236.97
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-01",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": false,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "报告未显式列出 main.causal_high_vol_ic=0.03379 / main.causal_low_vol_ic=0.01301 与 challenge 对应值，仅在 c4 中定性引用，建议补全以增强可核查性。",
+              "c4 将高波动组 IC 更高表述为“部分由波动率机制驱动”，措辞已加“提示/不能确证”，未越界为唯一因果，但可更明确标注为竞争解释之一（如波动率暴露、日内分歧、流动性/换手差异）。",
+              "报告未讨论反证项与主项在 2025 子期均显著为正、2023-2024 均弱的共同模式，提示信号可能主要来自 2025 单期，分期稳定性风险可再强化。",
+              "c3 中“与低换手因子相关性接近零且略偏负（即略偏向高换手）”方向解读正确（corr_low_turn60=-0.0231），但幅度极小，宜注明不具经济显著性。"
+            ],
+            "summary": "因子表达式（20/60日日内收益离散度比、行业中性、负号）与研究问题的时间/观测量定义一致；报告忠实反映签名指标：主项 mean_ic=0.01814、NW t=3.22、部分控制残差 IC=0.01792/t=3.47 成立，完整控制残差 IC=-0.0004/t=-0.085 衰减转负，1x/2x 费后超额 -0.53%/-4.61% 转负，换手 16.12 偏高，程序裁决 rejects 与门禁一致；因果表述均加了“提示/不能确证”边界，未越界；已讨论波动率风格重叠、换手与成本、分期差异等竞争解释与局限。仅建议补全主项分层 IC 数值并强化分期稳定性与相关性幅度解读。",
+            "cost_cny": 0.0104,
+            "elapsed_s": 6.08
+          },
+          "validation_results": {
+            "node-01": {
+              "mean_ic": 0.00901,
+              "nw_t10": 1.7944,
+              "full_ic": -0.00204,
+              "full_ctrl_t10": -0.489,
+              "excess_0x": 0.0299,
+              "excess_1x": -0.0175,
+              "excess_2x": -0.0627,
+              "turnover": 15.7698
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "initial",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(-safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 60)))",
+              "evidence_trigger": "无前轮反馈（首轮独立抽样）；上一步因 rank 与 neutral 嵌套被预检拦截",
+              "diff_from_parent": "首轮无父节点；修正为仅最外层一次横截面算子（neutral 包裹 rank 的单一最外层调用），机制仍为日内收益离散度相对自身常态的偏离",
+              "exploration_mean_ic": 0.01416,
+              "exploration_nw_t10": 4.8697,
+              "exploration_full_ic": 0.00393,
+              "exploration_full_t": 1.615,
+              "exploration_excess_0x": -0.0087,
+              "exploration_excess_1x": -0.0527,
+              "exploration_turnover": 15.0654
+            }
+          ]
+        },
+        "independent_multistart": {
+          "evaluation": {
+            "research_id": "live_theme2_intraday_dispersion_stability_independent_multistart",
+            "mode": "live_llm_independent_multistart",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 4,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 4,
+              "evidence_conditioned_followups": 0,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 4,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": false
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": 0.00352,
+              "holdout_nw_t10": 0.975,
+              "holdout_full_ic": 0.00286,
+              "holdout_full_ctrl_t10": 1.015,
+              "holdout_excess_0x": 0.0915,
+              "holdout_excess_1x": 0.0294,
+              "holdout_excess_2x": -0.0293,
+              "holdout_turnover": 22.5733,
+              "holdout_gates_passed": 0,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 4
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 11,
+              "llm_cost_cny": 0.08718,
+              "wall_seconds": 613.73,
+              "seconds_per_node": 153.43
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-03",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": true,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "报告称'20日/40只/current'回看与成员口径，但签名回执未包含这些参数，无法核验；属未绑定签名的元信息。",
+              "c8 将高波动子样本IC高于低波动（0.00684 vs 0.00244）作为条件性价值线索，虽已标注low置信度与多重检验未校正，但未说明该差异与整体IC不显著（t=0.975）之间的张力，建议明确其不可作为独立证据。",
+              "c5 对短期反转重叠的归因仅基于 corr_ret5=-0.1894 与残差t不显著，报告已声明'未做严格因子剥离'，措辞基本合规，但'可能解释大部分预测力'略强，宜改为'可能解释部分'。"
+            ],
+            "summary": "因子表达式与问题定义一致（日内收益 hfq_close/hfq_open-1 的20日滚动标准化偏离，换手>1.5倍均值时权重压至0.3，行业中性化），主项与反证互为符号镜像，签名指标一致。报告忠实反映签名：mean_ic=0.00352、NW t=0.975 不显著；分期2023-2024为负(-0.00176)、2025为正(0.01422)方向不一致；partial_ic=0.00361(t=1.144)、full_ic=0.00286(t=1.015)均未显著，未宣称残差alpha；excess_0x=9.15%、1x=2.94%为正、2x=-2.93%转负，换手22.57/隐含25.36的负担已充分讨论；corr_ret5=-0.1894 的短期反转重叠作为竞争解释列出。未发现越界因果断言，门禁拒绝结论与programmatic_verdict一致。仅存在少量元信息未绑定签名及个",
+            "cost_cny": 0.011262,
+            "elapsed_s": 4.91
+          },
+          "validation_results": {
+            "node-03": {
+              "mean_ic": 0.01029,
+              "nw_t10": 3.2535,
+              "full_ic": 0.00856,
+              "full_ctrl_t10": 3.294,
+              "excess_0x": 0.1536,
+              "excess_1x": 0.0775,
+              "excess_2x": 0.0064,
+              "turnover": 22.7796
+            },
+            "node-04": {
+              "mean_ic": 0.00881,
+              "nw_t10": 2.462,
+              "full_ic": 0.00787,
+              "full_ctrl_t10": 2.64,
+              "excess_0x": 0.0718,
+              "excess_1x": 0.0046,
+              "excess_2x": -0.0584,
+              "turnover": 21.5712
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "independent_draw_1",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": -0.00274,
+              "exploration_nw_t10": -1.6423,
+              "exploration_full_ic": -0.00371,
+              "exploration_full_t": -2.35,
+              "exploration_excess_0x": -0.0394,
+              "exploration_excess_1x": -0.097,
+              "exploration_turnover": 20.4998
+            },
+            {
+              "experiment_id": "node-02",
+              "parent_id": null,
+              "action_kind": "independent_draw_2",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(safe_div(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), rolling_mean(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), 20)))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": 0.00284,
+              "exploration_nw_t10": 1.6799,
+              "exploration_full_ic": 0.00862,
+              "exploration_full_t": 6.011,
+              "exploration_excess_0x": -0.0873,
+              "exploration_excess_1x": -0.1437,
+              "exploration_turnover": 21.0957
+            },
+            {
+              "experiment_id": "node-03",
+              "parent_id": null,
+              "action_kind": "independent_draw_3",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(-safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 0.3, 1))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": 0.01871,
+              "exploration_nw_t10": 8.5364,
+              "exploration_full_ic": 0.01074,
+              "exploration_full_t": 5.604,
+              "exploration_excess_0x": 0.0878,
+              "exploration_excess_1x": 0.0225,
+              "exploration_turnover": 20.4246
+            },
+            {
+              "experiment_id": "node-04",
+              "parent_id": null,
+              "action_kind": "independent_draw_4",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))",
+              "evidence_trigger": "无前轮反馈（独立抽样基线）",
+              "diff_from_parent": "相互独立的单轮抽样（不读取前轮实验反馈）",
+              "exploration_mean_ic": 0.01265,
+              "exploration_nw_t10": 6.7972,
+              "exploration_full_ic": 0.00773,
+              "exploration_full_t": 4.575,
+              "exploration_excess_0x": -0.0436,
+              "exploration_excess_1x": -0.0961,
+              "exploration_turnover": 18.8713
+            }
+          ]
+        },
+        "multi_round_autoresearch": {
+          "evaluation": {
+            "research_id": "live_theme2_intraday_dispersion_stability_multi_round_autoresearch",
+            "mode": "live_llm_multi_round_autoresearch",
+            "policy": "live_deepseek-ai/DeepSeek-V4.1-Flash_non_thinking",
+            "dimension_A_engineering": {
+              "total_nodes": 4,
+              "factor_compute_rate": 1.0,
+              "backtest_completion_rate": 1.0,
+              "oracle_verified_rate": 1.0,
+              "prefix_causality_passed": true,
+              "failed_nodes": 0
+            },
+            "dimension_B_autonomy": {
+              "structurally_distinct_mechanisms": 4,
+              "evidence_conditioned_followups": 3,
+              "novelty_blocks_prevented": 0,
+              "nodes_producing_new_information": 4,
+              "rational_stop_reason": null,
+              "uses_prior_round_evidence": true
+            },
+            "dimension_C_financial_quality": {
+              "holdout_opened_once": true,
+              "holdout_eval_window": [
+                "2023-01-09",
+                "2025-12-23"
+              ],
+              "holdout_mean_ic": 0.00907,
+              "holdout_nw_t10": 1.8028,
+              "holdout_full_ic": -0.00312,
+              "holdout_full_ctrl_t10": -0.742,
+              "holdout_excess_0x": 0.0221,
+              "holdout_excess_1x": -0.0341,
+              "holdout_excess_2x": -0.0872,
+              "holdout_turnover": 21.7441,
+              "holdout_gates_passed": 0,
+              "holdout_gates_total": 7,
+              "multiple_testing_trials_disclosed": 4
+            },
+            "dimension_D_efficiency": {
+              "llm_calls": 8,
+              "llm_cost_cny": 0.085636,
+              "wall_seconds": 825.47,
+              "seconds_per_node": 206.37
+            },
+            "dimension_E_verified_delivery": {
+              "oracle_verified_on_selected": true,
+              "structured_claims_valid": true,
+              "holdout_verdict": "rejects",
+              "note": "Live cloud autonomous execution by deepseek-ai/DeepSeek-V4.1-Flash (enable_thinking=False, temperature=0.4) on real 2009–2025 CSI500 panel with physical Exploration/Validation/Sealed-Holdout isolation.",
+              "independent_review_passed": true
+            }
+          },
+          "selected": "node-03",
+          "stop_reason": null,
+          "novelty_blocks": [],
+          "claims_validation": {
+            "passed": true,
+            "valid": true,
+            "first_pass": false,
+            "noop_blocked_locally": 0
+          },
+          "independent_review": {
+            "status": "ok",
+            "pass_finance": true,
+            "pass_semantics": true,
+            "passed": true,
+            "issues": [
+              "报告正文中“回看窗口/最小截面/成员口径：183日/40只/current”与因子表达式实际使用的滚动窗口（5日/60日/120日）不一致，且签名回执未提供该元信息，属未绑定证据的表述。",
+              "报告称“主项与低换手因子呈负相关（偏向高换手）”，但因子本身已用低换手条件（volume/mean<1）筛选，该推断依赖低换手因子取负号的口径假设，报告已标注为条件性推测，但未给出该口径的直接证据。",
+              "c1将“高换手端视为拥挤交易噪声”作为机制表述，虽标注未获支持，但措辞仍偏机制断言，建议更明确表述为待检验假说。"
+            ],
+            "summary": "因子表达式与日内收益离散度（close/open-1的5日波动相对60日常态）及成交量变化条件口径一致，符合研究问题定义；报告对签名指标的正负号、部分控制残差为正但未达门槛、完整控制残差转负、1x/2x费后超额转负、高换手负担及分期方向不一致等均忠实反映，未发现越界因果断言，竞争解释与局限讨论较充分。主要瑕疵为回看窗口/最小截面元信息与表达式不符，以及低换手因子符号口径的推断缺直接证据，建议修正后通过。",
+            "cost_cny": 0.010246,
+            "elapsed_s": 3.27
+          },
+          "validation_results": {
+            "node-03": {
+              "mean_ic": 0.01422,
+              "nw_t10": 3.8771,
+              "full_ic": 0.00146,
+              "full_ctrl_t10": 0.483,
+              "excess_0x": 0.0371,
+              "excess_1x": -0.0278,
+              "excess_2x": -0.0887,
+              "turnover": 21.5779
+            },
+            "node-04": {
+              "mean_ic": 0.00215,
+              "nw_t10": 0.3923,
+              "full_ic": -0.00558,
+              "full_ctrl_t10": -1.163,
+              "excess_0x": 0.047,
+              "excess_1x": -0.0051,
+              "excess_2x": -0.0546,
+              "turnover": 17.0254
+            }
+          },
+          "nodes_summary": [
+            {
+              "experiment_id": "node-01",
+              "parent_id": null,
+              "action_kind": "initial",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(-(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)) - 1))",
+              "evidence_trigger": "无前轮反馈（首轮独立提出）；预检拦截：rank 只能作为最外层横截面算子，故改为仅用 neutral 作为最外层",
+              "diff_from_parent": "首轮无父节点；将最外层横截面处理统一为 neutral（行业去均值），不再在内部嵌套 rank；核心机制仍为日内收益离散度相对自身60日常态的偏离（压缩得高分），反证为同窗口绝对离散度水平",
+              "exploration_mean_ic": 0.00687,
+              "exploration_nw_t10": 2.7162,
+              "exploration_full_ic": -0.01138,
+              "exploration_full_t": -5.184,
+              "exploration_excess_0x": -0.0143,
+              "exploration_excess_1x": -0.0709,
+              "exploration_turnover": 19.7068
+            },
+            {
+              "experiment_id": "node-02",
+              "parent_id": "node-01",
+              "action_kind": "cost_mitigation",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(where(ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120) < 0.3, 1 - ts_rank(rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 20), 120), 0))",
+              "evidence_trigger": "node-01 探索集：主因子 RankIC=0.00687(t=2.72)，但全控制残差 IC=-0.01138(t=-5.18) 说明信号被波动/换手风格吸收；双周换手 19.7x，毛超额 -1.43%、1x 费后 -7.09%，成本吞噬严重；最大风格相关 corr_vol10=-0.345。",
+              "diff_from_parent": "父节点用 5 日滚动离散度相对 60 日常态的比值偏离，换手极高且与低波风格高度重叠。本节点改为：先对日内收益离散度做 20 日平滑（rolling_mean 压降换手），再以 120 日滚动分位 ts_rank 构造“相对自身长期常态的压缩”条件，并用 where 做非对称分解——仅在离散度处于自身低位（压缩）时给分，高位时置零，避免对称比值在波动放大期产生反向暴露；同时用 neutral 行业中性化剥离行业波动差异。",
+              "exploration_mean_ic": 0.00807,
+              "exploration_nw_t10": 3.0076,
+              "exploration_full_ic": -0.00309,
+              "exploration_full_t": -1.233,
+              "exploration_excess_0x": -0.0021,
+              "exploration_excess_1x": -0.0477,
+              "exploration_turnover": 15.5266
+            },
+            {
+              "experiment_id": "node-03",
+              "parent_id": "node-02",
+              "action_kind": "interaction_mechanism",
+              "status": "selected",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(where(safe_div(volume, rolling_mean(volume, 60)) < 1, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 5), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 5), 60)), 120), 0))",
+              "evidence_trigger": "node-02 的探索集证据显示：主因子 RankIC 0.00807 (t=3.01) 但全控制残差 IC 仅 -0.00309 (t=-1.23)，说明信号几乎被波动/换手等控制变量吸收；最大风格相关 corr_vol10=-0.234 仍偏高；换手 15.5x 导致 0x→1x 费后超额从 -0.21% 恶化到 -4.77%。因此单纯压缩日内离散度水平缺乏独立增量，需要把离散度从“水平”转为“与换手/振幅的交互条件结构”，以剥离低波风格并降低换手。",
+              "diff_from_parent": "node-02 是“日内收益离散度自身低位压缩”的单变量非对称截断；本分支改为条件交互机制：以日内收益离散度相对自身常态的偏离作为方向，但仅在换手率处于自身常态偏低（非拥挤）时生效，且用 where 把高换手端置零，形成“低换手×离散度压缩”的联合条件，结构上不再是单纯水平或窗口微调，而是引入换手交互与拥挤度过滤。",
+              "exploration_mean_ic": 0.01553,
+              "exploration_nw_t10": 5.7668,
+              "exploration_full_ic": 0.00468,
+              "exploration_full_t": 2.201,
+              "exploration_excess_0x": 0.0434,
+              "exploration_excess_1x": -0.0175,
+              "exploration_turnover": 19.9473
+            },
+            {
+              "experiment_id": "node-04",
+              "parent_id": "node-03",
+              "action_kind": "cost_mitigation",
+              "status": "pruned",
+              "oracle_status": "VERIFIED",
+              "formula_main": "neutral(where(safe_div(rolling_mean(volume, 20), rolling_mean(volume, 60)) < 1, where(ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120) < 0.3, 1 - ts_rank(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)), 120), 0), 0))",
+              "evidence_trigger": "node-03 探索集主因子 RankIC=0.01553 (t=5.77)、全控制残差 IC=0.00468 (t=2.20) 仍显著，毛超额 +4.34%，但换手 19.9x 使 1x 费后转为 -1.75%；且 corr_ret5=-0.179、corr_vol10=-0.223 显示信号与短期反转/低波仍有重叠。需在保留 node-03 条件交互机制的前提下，用中周期平滑与低换手条件压降换手，并检验费后能否转正。",
+              "diff_from_parent": "保留 node-03 的『换手不拥挤 + 日内离散度相对常态压缩』条件交互核心，但把 5 日离散度改为 20 日滚动均值后再做 120 日 ts_rank（中周期平滑），并把换手条件从当日 volume/60日均值 改为 20日均量/60日均量 的平滑拥挤度，同时把压缩阈值从连续 ts_rank 改为 ts_rank<0.3 的硬阈值以降低边界抖动；结构上属于换手压降与信号平滑，而非单纯窗口微调。",
+              "exploration_mean_ic": 0.0035,
+              "exploration_nw_t10": 1.4777,
+              "exploration_full_ic": -0.0008,
+              "exploration_full_t": -0.381,
+              "exploration_excess_0x": 0.0199,
+              "exploration_excess_1x": -0.029,
+              "exploration_turnover": 16.3475
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "ts": "2026-12-16T16:58:40.502Z",
+    "cmd_head": "ls -la /workspace && cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 33,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:58:40.748Z",
+    "cmd_head": "python3 /tools/kb_query.py \"short-term reversal ret3 turnover high turnover trap\"",
+    "ok": true,
+    "elapsed_ms": 279,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:59:29.210Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"baseline_ret3\"",
+    "ok": true,
+    "elapsed_ms": 2649,
+    "factor_sha256": "6cf09441f4d997e156414c8f6fd663c622c11cf742d16b9d8d3c871cda4d9df7",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T16:59:30.721Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Baseline 3-day short-term reversal (-ret3), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4166,
+    "factor_sha256": "6cf09441f4d997e156414c8f6fd663c622c11cf742d16b9d8d3c871cda4d9df7",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:00:20.192Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"smoothed_ret3_ma5\"",
+    "ok": true,
+    "elapsed_ms": 2652,
+    "factor_sha256": "302544e4fc7c29fcccc6986d4c349f8aae892d03d11e0640345db11e24d69fa5",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:00:21.884Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Smoothed 3-day short-term reversal: 5-day MA of -ret3, direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4345,
+    "factor_sha256": "302544e4fc7c29fcccc6986d4c349f8aae892d03d11e0640345db11e24d69fa5",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:01:49.314Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"rev_lowturn60_eq\"",
+    "ok": true,
+    "elapsed_ms": 2844,
+    "factor_sha256": "0ebf9db31f68441c7b3283afef72ec20c004c6e4f9c5a159eb2f46cea3176c55",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:01:50.973Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Liquidity-conditioned reversal: equal-weight rank(-ret3) + rank(low_turn60), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 4508,
+    "factor_sha256": "0ebf9db31f68441c7b3283afef72ec20c004c6e4f9c5a159eb2f46cea3176c55",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:03:15.053Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"rev_lowturn60_corrected\"",
+    "ok": true,
+    "elapsed_ms": 2228,
+    "factor_sha256": "4ea1046ac73cf7d33e322fdcbfe979be3bf020fc724ac1fdf2efea011dce40d8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:03:16.649Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Corrected liquidity-conditioned reversal: rank(-ret3) + rank(-turn60), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3828,
+    "factor_sha256": "4ea1046ac73cf7d33e322fdcbfe979be3bf020fc724ac1fdf2efea011dce40d8",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:04:18.201Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"rev_lowturn60_33_67\"",
+    "ok": true,
+    "elapsed_ms": 1965,
+    "factor_sha256": "7255fca9a0af63a1a3804f85b71dae417bc9790258f8e01429ad2941e0914952",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:04:19.893Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Weight-optimized liquidity reversal: 0.33*rank(-ret3) + 0.67*rank(-turn60), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3657,
+    "factor_sha256": "7255fca9a0af63a1a3804f85b71dae417bc9790258f8e01429ad2941e0914952",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:05:27.772Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"rev_lowturn60_40_60\"",
+    "ok": true,
+    "elapsed_ms": 2025,
+    "factor_sha256": "ceb860e766d234527d674b8fb75a331635fbabaa20193f64a98dc2970f249846",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:05:29.352Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Intermediate liquidity reversal: 0.40*rank(-ret3) + 0.60*rank(-turn60), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3612,
+    "factor_sha256": "ceb860e766d234527d674b8fb75a331635fbabaa20193f64a98dc2970f249846",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:06:38.761Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --direction 1 --label \"rev_smooth3_lowturn60_40_60\"",
+    "ok": true,
+    "elapsed_ms": 2110,
+    "factor_sha256": "ca63b9b9fcbe6828bc3cf6f7ed92709c292a6666610fd0c0cb0352c613d65f64",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:06:40.277Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Smoothed liquidity reversal: 0.40*rank(3d-MA(-ret3)) + 0.60*rank(-turn60), direction +1\" --direction 1",
+    "ok": true,
+    "elapsed_ms": 3630,
+    "factor_sha256": "ca63b9b9fcbe6828bc3cf6f7ed92709c292a6666610fd0c0cb0352c613d65f64",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

@@ -1,0 +1,32 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """Incremental test version: LIQ_INSTAB residualized on basic
+    volatility (10d return std) and reversal (5d return), all in ranks,
+    per-day cross-sectional OLS. NaN preserved for gaps."""
+    amount = data["amount"]
+    log_amt = np.log(amount.where(amount > 0))
+    instab = log_amt.diff().rolling(window=5, min_periods=3).std()
+
+    close = data["hfq_close"]
+    ret = close.pct_change()
+    vol10 = ret.rolling(window=10, min_periods=5).std()
+    ret5 = close.pct_change(5)
+
+    Fr = instab.rank(axis=1)
+    Vr = vol10.rank(axis=1)
+    Rr = ret5.rank(axis=1)
+
+    fv, vv, rv = Fr.values, Vr.values, Rr.values
+    ok = np.isfinite(fv) & np.isfinite(vv) & np.isfinite(rv)
+    out = np.full(fv.shape, np.nan)
+    for i in range(fv.shape[0]):
+        m = ok[i]
+        if m.sum() > 30:
+            A = np.column_stack([np.ones(m.sum()), vv[i][m], rv[i][m]])
+            y = fv[i][m]
+            beta, *_ = np.linalg.lstsq(A, y, rcond=None)
+            out[i][m] = y - A @ beta
+    return pd.DataFrame(out, index=Fr.index, columns=Fr.columns).astype(float)

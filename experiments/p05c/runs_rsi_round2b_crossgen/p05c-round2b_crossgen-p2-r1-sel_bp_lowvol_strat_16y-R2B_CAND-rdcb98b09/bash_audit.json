@@ -1,0 +1,142 @@
+[
+  {
+    "ts": "2026-12-17T07:55:20.320Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 54,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:55:20.841Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility book-to-price CSI500\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 575,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:55:31.078Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value book-to-price pb\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',json.dumps(h.get('key_result",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 773,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:55:31.151Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility realized vol\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',json.dumps(h.get('key_r",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 830,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:55:37.358Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility\" 2>&1 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 558,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:56:32.625Z",
+    "cmd_head": "python3 /tools/kb_query.py \"composite value vol backtest top50\" 2>&1 | head -40; echo ===; python3 /tools/kb_query.py \"vol60 lowvol strategy\" 2>&1 | head -30",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 1173,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T07:59:10.030Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"BP (1/pb_mrq) + 60d low-vol rank composite beats each standalone leg on CSI500 5d IC and net biweekly Top-50 performance",
+    "ok": false,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 60069,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:00:48.474Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"BP (1/pb_mrq) + 60d low-vol rank composite beats each standalone leg on CSI500 5d IC and net biweekly Top-50 performance",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90750,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:02:29.131Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"BP (1/pb_mrq) + 60d low-vol rank composite beats each standalone leg on CSI500 5d IC and net biweekly Top-50 performance",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90981,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:02:45.474Z",
+    "cmd_head": "ls -la /data 2>/dev/null; sed -n 1,90p /evaluate.py",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 59,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:05:17.107Z",
+    "cmd_head": "sleep 45; FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"BP (1/pb_mrq) + 60d low-vol rank composite beats each standalone leg on CSI500 5d IC and net biweekly Top-50 p",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 135827,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T08:05:29.979Z",
+    "cmd_head": "curl -s -o /dev/null -w \"%{http_code} %{time_total}s\\n\" --max-time 20 http://qe-gateway:8080/ 2>&1; curl -s --max-time 20 http://qe-gateway:8080/health 2>&1 | head -5; echo; python",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 246,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T08:05:37.483Z",
+    "cmd_head": "python3 - <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 607,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-17T08:07:27.059Z",
+    "cmd_head": "FACTOR_VARIANT=composite python3 /evaluate.py --hypothesis \"BP (1/pb_mrq) + 60d low-vol rank composite beats each standalone leg on CSI500 5d IC and net biweekly Top-50 performance",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 90753,
+    "factor_sha256": "de633d7ecfaa6547d7f24b9f4fd07560c53f12a8283bed6067eb9c36d554ec54",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

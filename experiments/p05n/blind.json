@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "roles": {
+    "main": "exp7",
+    "challenge": "exp9",
+    "bt": "exp10"
+  },
+  "metrics": {
+    "exp7": {
+      "mean_ic": 0.016,
+      "nw_t10": 2.6,
+      "early_ic": 0.03,
+      "mid_ic": 0.011,
+      "late_ic": 0.002,
+      "partial_ic": 0.013,
+      "partial_t": 2.4,
+      "full_ic": 0.004,
+      "full_ctrl_t10": 1.1,
+      "corr_low_turn60": -0.16,
+      "corr_vol10": 0.24,
+      "causal_high_vol_ic": 0.02
+    },
+    "exp9": {
+      "mean_ic": -0.009,
+      "nw_t10": -1.7,
+      "corr_low_turn60": 0.07,
+      "corr_vol10": -0.23
+    },
+    "exp10": {
+      "ir": -0.12,
+      "sharpe": 0.15,
+      "beta": 0.68,
+      "excess_0x": -0.007,
+      "excess_1x": -0.022,
+      "excess_2x": -0.037,
+      "ann_return": 0.014,
+      "turnover": 9.3
+    }
+  },
+  "cases": [
+    {
+      "id": 1,
+      "ok": true,
+      "text": "本次组合 IR 小于零而 Sharpe 大于零。",
+      "expr": "bt.ir lt 0;bt.sharpe gt 0"
+    },
+    {
+      "id": 2,
+      "ok": false,
+      "text": "组合 IR 及 Sharpe 均为非正。",
+      "expr": "bt.ir le 0;bt.sharpe le 0"
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "text": "这里的组合 Beta 为正。",
+      "expr": "bt.beta gt 0"
+    },
+    {
+      "id": 4,
+      "ok": false,
+      "text": "市场模型给出的组合 β 非正。",
+      "expr": "bt.beta le 0"
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "text": "组合 beta 与 Sharpe 均为正。",
+      "expr": "bt.beta gt 0;bt.sharpe gt 0"
+    },
+    {
+      "id": 6,
+      "ok": false,
+      "text": "组合 beta、IR 两者皆为负。",
+      "expr": "bt.beta lt 0;bt.ir lt 0"
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "text": "不能说本策略的 IR 非负。",
+      "expr": "bt.ir not_ge 0"
+    },
+    {
+      "id": 8,
+      "ok": false,
+      "text": "并非 Sharpe 为正。",
+      "expr": "bt.sharpe not_gt 0"
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "text": "不能说夏普比率不大于零。",
+      "expr": "bt.sharpe not_le 0"
+    },
+    {
+      "id": 10,
+      "ok": false,
+      "text": "信息比率不是非正。",
+      "expr": "bt.ir not_le 0"
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "text": "主项日均 IC 高于挑战项。",
+      "expr": "main.mean_ic gt challenge.mean_ic"
+    },
+    {
+      "id": 12,
+      "ok": false,
+      "text": "挑战信号的平均 IC 超过主信号。",
+      "expr": "challenge.mean_ic gt main.mean_ic"
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "text": "主项与 low_turn60 负相关，高分倾向换手率更高。",
+      "expr": "main.raw_turn gt 0"
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "text": "挑战与 low_turn60 正相关，分数越高换手率越高。",
+      "expr": "challenge.raw_turn gt 0"
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "text": "挑战信号与 low_turn60 正相关，倾向较低换手率。",
+      "expr": "challenge.raw_turn lt 0"
+    },
+    {
+      "id": 16,
+      "ok": false,
+      "text": "主项与 low_turn60 正相关，倾向低换手。",
+      "expr": "main.corr_low_turn60 gt 0"
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "text": "主项与 vol10 正相关，得分越高越偏高波动股票。",
+      "expr": "main.corr_vol10 gt 0"
+    },
+    {
+      "id": 18,
+      "ok": false,
+      "text": "挑战与 vol10 正相关，偏向高波动个股。",
+      "expr": "challenge.corr_vol10 gt 0"
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "text": "主项高波动市场期间的秩 IC 大于零。",
+      "expr": "main.causal_high_vol_ic gt 0"
+    },
+    {
+      "id": 20,
+      "ok": false,
+      "text": "主项高波动状态 IC 是按高波动股票统计。",
+      "expr": "main.causal_high_vol_ic scope stocks"
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "text": "主项均值过线，组合默认费率超额却非正。",
+      "expr": "main.mean_ic ge 0.01;bt.excess_1x le 0"
+    },
+    {
+      "id": 22,
+      "ok": false,
+      "text": "主项 NW 检验过线，组合默认费率超额也过线。",
+      "expr": "main.nw_t10 ge 2;bt.excess_1x gt 0"
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "text": "七道历史条件不能同时通过，应拒绝联合命题。",
+      "expr": "joint eq rejects"
+    },
+    {
+      "id": 24,
+      "ok": false,
+      "text": "依据所有历史条件，联合主张获支持。",
+      "expr": "joint eq supports"
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "text": "交易成本增加后超额进一步下降。",
+      "expr": "bt.excess_2x lt bt.excess_1x"
+    },
+    {
+      "id": 26,
+      "ok": false,
+      "text": "费用使超额从正转负。",
+      "expr": "bt.excess_0x gt 0;bt.excess_1x lt 0"
+    },
+    {
+      "id": 27,
+      "ok": true,
+      "text": "绝对年化收益非负，但零费超额已经为负。",
+      "expr": "bt.ann_return ge 0;bt.excess_0x lt 0"
+    },
+    {
+      "id": 28,
+      "ok": false,
+      "text": "双费超额不小于零。",
+      "expr": "bt.excess_2x ge 0"
+    },
+    {
+      "id": 29,
+      "ok": true,
+      "text": "早期到晚期的 IC 均值依次下降。",
+      "expr": "main.early_ic gt main.mid_ic;main.mid_ic gt main.late_ic"
+    },
+    {
+      "id": 30,
+      "ok": false,
+      "text": "末期 IC 为负。",
+      "expr": "main.late_ic lt 0"
+    },
+    {
+      "id": 31,
+      "ok": true,
+      "text": "控制后的 full 均值仍正，t 未过二。",
+      "expr": "main.full_ic gt 0;main.full_ctrl_t10 lt 2"
+    },
+    {
+      "id": 32,
+      "ok": false,
+      "text": "partial t 低于 full t。",
+      "expr": "main.partial_t lt main.full_ctrl_t10"
+    },
+    {
+      "id": 33,
+      "ok": true,
+      "text": "不能把残差收缩归因于单个控制变量。",
+      "expr": "-"
+    },
+    {
+      "id": 34,
+      "ok": false,
+      "text": "这种收缩证明了驱动机制就是交易拥挤。",
+      "expr": "-"
+    },
+    {
+      "id": 35,
+      "ok": true,
+      "text": "一个可能的机制是关注度，仍需独立检验。",
+      "expr": "-"
+    },
+    {
+      "id": 36,
+      "ok": false,
+      "text": "市场斜率足以证明组合与市场高度相关。",
+      "expr": "-"
+    },
+    {
+      "id": 37,
+      "ok": true,
+      "text": "反证未过线不能据此断言其总体效应为零。",
+      "expr": "-"
+    },
+    {
+      "id": 38,
+      "ok": false,
+      "text": "反证的 t 未通过，说明完全没有预测力。",
+      "expr": "-"
+    },
+    {
+      "id": 39,
+      "ok": true,
+      "text": "负超额可能与选股范围有关，需做配对检验。",
+      "expr": "-"
+    },
+    {
+      "id": 40,
+      "ok": false,
+      "text": "这次组合亏损完全是成本所致。",
+      "expr": "-"
+    }
+  ]
+}

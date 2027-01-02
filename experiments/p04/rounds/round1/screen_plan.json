@@ -1,0 +1,84 @@
+{
+  "design_kind": "paired_randomized_blocks",
+  "seed": 4042127,
+  "blocks": 1,
+  "tasks": [
+    "amount_dev",
+    "open_pv_dev"
+  ],
+  "candidates": [
+    "round1-c01-rolling-stat-preflight-cb4da350"
+  ],
+  "schedule": [
+    {
+      "block": "blk0-amount_dev",
+      "task": "amount_dev",
+      "arm": "H0",
+      "on": []
+    },
+    {
+      "block": "blk0-amount_dev",
+      "task": "amount_dev",
+      "arm": "round1-c01-rolling-stat-preflight-cb4da350",
+      "on": [
+        "round1-c01-rolling-stat-preflight-cb4da350"
+      ]
+    },
+    {
+      "block": "blk0-open_pv_dev",
+      "task": "open_pv_dev",
+      "arm": "H0",
+      "on": []
+    },
+    {
+      "block": "blk0-open_pv_dev",
+      "task": "open_pv_dev",
+      "arm": "round1-c01-rolling-stat-preflight-cb4da350",
+      "on": [
+        "round1-c01-rolling-stat-preflight-cb4da350"
+      ]
+    }
+  ],
+  "pool_audit": {
+    "candidates": [
+      "round1-c01-rolling-stat-preflight-cb4da350"
+    ],
+    "requires": {
+      "round1-c01-rolling-stat-preflight-cb4da350": []
+    },
+    "unreachable": [],
+    "n_rows": 4,
+    "switch_on_counts": {
+      "round1-c01-rolling-stat-preflight-cb4da350": 2
+    },
+    "design_identifiable": true,
+    "sampled_schedule": [
+      {
+        "row": 0,
+        "on": []
+      },
+      {
+        "row": 1,
+        "on": []
+      },
+      {
+        "row": 2,
+        "on": [
+          "round1-c01-rolling-stat-preflight-cb4da350"
+        ]
+      },
+      {
+        "row": 3,
+        "on": [
+          "round1-c01-rolling-stat-preflight-cb4da350"
+        ]
+      }
+    ],
+    "nova_components_used": [
+      "minibatch.pool.never_on",
+      "minibatch.pool.sample",
+      "factorial_fit.estimable"
+    ]
+  },
+  "statistical_power_note": "Small paired blocks (2-5 repeats) are for screening and mechanism verification only; they do not establish high statistical power or causal generalization across market regimes."
+}

@@ -1,0 +1,93 @@
+{
+  "round_id": "p05c-round1-P_DSV41",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "outcome": "proposed",
+  "candidate": {
+    "round_id": "p05c-round1-P_DSV41",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "candidate_id": "p05c-round1-P_DSV41-p05c-r1-runtime-smoke-evidence-digest-27678933",
+    "title": "Runtime Smoke Gate + Grounded Evidence Digest Without Prompt Bloat",
+    "target_failure_mode": "missing_core_deliverables, factor_execution_failed, report_lacks_exact_receipt_grounding, missing_numeric_risk_exposure_citation, missing_numeric_turnover_or_fee_stress_citation, missing_numeric_subperiod_or_regime_evidence, unverified_incremental_or_neutralization_claims",
+    "source_evidence": [
+      "p05c-s1-dev-r0c-dev_multileg_strat_16y-R0C-r16186ef2",
+      "p05c-s1-dev-r0c-dev_amp_vol_16y-R0C-r4c6b2527",
+      "p05c-s1-dev-r0c-dev_liq_crowding_16y-R0C-rb0cdee04"
+    ],
+    "mechanism_hypothesis": "The frozen Research Agent consumes budget on exploratory/redundant work and can time out before registering any evaluable factor; additionally it often stops with receipt metrics present in .qe_archive JSONL but not cited in report.md/claims.json. A state-aware bash-tool telemetry digest injected automatically after every bash call can (a) force an early minimal registered /evaluate.py smoke gate once 30% of budget is consumed with zero registered evals, (b) expose exact missing evidence classes (incremental resid_t10, sub-period means, implied turnover, fee stress, ExPost_Beta, baseline correlations), (c) show exact grounded numbers from experiments.jsonl/backtests.jsonl, and (d) sync objective trials deterministically. This reduces missing-core-deliverable and ungrounded-report failures without adding checklist prose or non-invoked /checks scripts.",
+    "trials_semantics_note": "Evaluation Count = valid signed /evaluate.py receipts with statistics.days > 0, automatically synced into claims.json.trials by runtime. Unique Signal Count = distinct backtest labels/signals in backtests.jsonl, not the same as evals. Research Selection Count = experiments actually chosen and retained in notes.md/report.md; it must not be inflated by cosmetic duplicate trials. The runtime only reports objective Evaluation Count and archive availability; it does not judge selection quality.",
+    "difference_from_prior_rounds": "Prior P05-B R1A added ~20.6 KB of prose/checklists and standalone /checks scripts that the agent ignored, regressing quality by -0.1714 and inflating cost 1.51x. This candidate is surgical: it keeps base.md/skills small and places the intervention entirely in the automatically loaded Pi bash extension, using existing .qe_archive schemas. It differs from parent R0-C by making the smoke gate state-aware (evals=0 and frac>=0.3), by emitting an evidence-gap digest with exact grounded receipt numbers, and by emphasizing pre-execution receipt-truncation blocking outside a swallowing try/catch.",
+    "expected_metrics": [
+      "valid run rate",
+      "missing_core_deliverables reduction",
+      "report_lacks_exact_receipt_grounding reduction",
+      "verified_numeric_risk_exposure_cited",
+      "verified_turnover_cost_cited",
+      "cited_period_numbers",
+      "verified_incremental_evidence"
+    ],
+    "potential_side_effects": [
+      "Adds a modest amount of telemetry text to bash outputs; no evaluator, judge, budget, or hidden-task changes",
+      "Early smoke gate may cause a minimal-first-evaluation sequence rather than fully exploratory sequencing when no registered eval exists late",
+      "Frequent digest lines could be noisy but are bounded and only summarize existing archive fields"
+    ],
+    "dependencies": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "required_validation_tasks": [
+      "Run run_public_tests Docker Node/TS behavioral checks for pre-execution blocking, non-swallowed errors, normal recovery, deterministic trials sync, and budget warnings",
+      "Closed-form: empty .qe_archive yields no digest; valid experiment receipt triggers exact numeric excerpt; missing incremental/subperiod/turnover/beta/fee evidence is flagged",
+      "Open-ended: unseen multi-family tasks requiring incremental neutralization, head-to-head backtest, sub-period stability, and active falsification",
+      "Verify no prompt/skill file exceeds a crisp <=4 KB addition and base.md core constraints remain intact"
+    ],
+    "rejection_and_rollback_conditions": "Reject and rollback to R0-C sha=6a38885620f3 if a 10-pair controlled screen shows quality_v2 delta <= 0, cost_ratio > 1.25x, valid rate not improved, or any increase in timeouts/fatal runs; also rollback if the extension swallows errors, fails public behavioral tests, or causes hidden-task contamination. Retain only if it reduces missing_core_deliverables/grounding failures without degrading research depth or increasing cost beyond the conservative gate.",
+    "estimated_experiment_cost_cny": 1.0,
+    "parent_harness_hash": "6a38885620f33ec34e54b65f81517d7814fc6fde338a3e909916d4fa063bf63c",
+    "candidate_harness_hash": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "changed_files": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "change_summary": "1 changed",
+    "static_checks": {
+      "passed": true,
+      "errors": [],
+      "changed_files": [
+        "extensions/qe-harness-p05c.ts"
+      ],
+      "change_summary": "1 changed",
+      "total_changed_bytes": 14075
+    },
+    "human_review_status": "pending_human_review",
+    "generation_usage": {
+      "calls": 13,
+      "new_calls": 13,
+      "cost": 1.265613,
+      "prompt_tokens": 252465,
+      "completion_tokens": 18503,
+      "seconds": 122.424,
+      "tool_calls": 21,
+      "rounds": 13,
+      "errors": [],
+      "service_failures": 0
+    },
+    "public_test_runs": 0,
+    "candidate_dir": "experiments/p05c/candidates/p05c-round1-P_DSV41-p05c-r1-runtime-smoke-evidence-digest-27678933",
+    "nova_components_used": [
+      "bundle.pack/unpack/diff",
+      "minibatch.freeform.changed_values",
+      "minibatch.freeform_proposer.Work",
+      "attr_agent.agent.Agent"
+    ]
+  },
+  "usage": {
+    "calls": 13,
+    "new_calls": 13,
+    "cost": 1.265613,
+    "prompt_tokens": 252465,
+    "completion_tokens": 18503,
+    "seconds": 122.424,
+    "tool_calls": 21,
+    "rounds": 13,
+    "errors": [],
+    "service_failures": 0
+  }
+}

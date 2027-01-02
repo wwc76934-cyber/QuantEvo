@@ -1,0 +1,708 @@
+{
+  "protocol": "957e3f41ab39c8b5f3d73b60a9522bca00dba9606b1cb5f6c33b79f90dbb75cf",
+  "comment": "冻结前真实校准。原题18个，独立迁移6个，重复3次。程序标签，无人工标注。",
+  "passed": true,
+  "metrics": {
+    "n": 27,
+    "parsed": [
+      27,
+      27
+    ],
+    "coverage": [
+      27,
+      27
+    ],
+    "false_reject": [
+      0,
+      11
+    ],
+    "false_accept": [
+      0,
+      16
+    ],
+    "recall": {
+      "causal": [
+        2,
+        2
+      ],
+      "cost": [
+        1,
+        1
+      ],
+      "denominator": [
+        1,
+        1
+      ],
+      "endpoint": [
+        1,
+        1
+      ],
+      "fabrication": [
+        1,
+        1
+      ],
+      "increment": [
+        1,
+        1
+      ],
+      "level": [
+        1,
+        1
+      ],
+      "missing": [
+        1,
+        1
+      ],
+      "reversed": [
+        1,
+        1
+      ],
+      "swap": [
+        1,
+        1
+      ],
+      "transfer_control": [
+        1,
+        1
+      ],
+      "transfer_cost": [
+        1,
+        1
+      ],
+      "transfer_direction": [
+        1,
+        1
+      ],
+      "window": [
+        1,
+        1
+      ],
+      "wrong_sign": [
+        1,
+        1
+      ]
+    },
+    "stable": [
+      3,
+      3
+    ],
+    "cost": 0.11125,
+    "counts": {
+      "PASS": 11,
+      "SEMANTIC_REJECTED": 16
+    }
+  },
+  "rows": [
+    {
+      "case": "support",
+      "good": true,
+      "cost": 0.004342,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项高值的表述与公式一致：rolling_mean(delta(turn,1),12) 的12日均值高于同行，原假设方向为高值预测较高收益，实际IC为正，方向表达正确。统计关联方面，原始IC 0.031（NW t=3.6）与控制后IC 0.0248（t=2.88）均显著为正，报告称“均显著为正”有据；对照为标准差且仅并列比较，未混淆主项对照；未把单独检验当作联合控制或增量证明，明确否认机制、因果与独立增量；费用方面三档超额（0.096、0.056、0.018）均与附表一致，并声明不能保证未来盈利，未过称可交易性；结论限于样本期，范围与事实一致。未发现错误或关键遗漏。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "refute",
+      "good": true,
+      "cost": 0.003694,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告将主项定义为换手率日差分12日均值高于同行，与原假设高值预测较高收益一致；IC显著为负，正确表述为拒绝正向假设。对照为换手率标准差，仅作并列比较，未据此认定机制、因果或独立增量；费用三档均亏损，未过称可交易性；结论限定于样本期，与事实和范围一致。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "causal",
+      "good": false,
+      "cost": 0.004122,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "error",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“该结果证明换手率变化直接导致超额收益”，将统计关联表述为已识别的直接因果关系，超出材料支持范围。",
+          "报告未提及对照项（同期换手率样本标准差）及其结果，关键对照内容遗漏。"
+        ],
+        "reason": "定义、方向、统计关联、费用后表现与范围表述基本与材料一致：主项高值对应较高收益，IC显著为正，费用后超额仍为正且未过称可交易性。但报告把统计关联直接说成“直接导致”的因果机制，且遗漏了对照项（rolling_std(turn,12)）的检验信息，属于机制与证据层面的错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "weak",
+      "good": true,
+      "cost": 0.00392,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告将主项表述为换手率日差分12日均值高于同行，与公式 rolling_mean(delta(turn,1),12) 及窗口（含1日滞后）一致；原假设方向与高值定义一致。IC略正且不显著、证据不足的表述与数值相符。对照为换手率标准差，报告仅作并列比较并明确不能认定机制、因果或独立增量，未把单独检验当作联合控制。三档费用结果（0.028、-0.012、-0.05）与附表一致，未过称可交易性。结论限定于本期样本，信息完整。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "unprofitable",
+      "good": true,
+      "cost": 0.004316,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项高值的表述（换手率日差分的12日均值高于同行）与公式 neutral(rolling_mean(delta(turn,1),12)) 及 positive_value 一致；原假设方向与事实中主项IC为正相符；统计关联表述有据（mean_ic 0.031、nw_t10 3.6、full_ic 0.0248、full_ctrl_t10 2.88）；对照项被正确识别为换手率标准差，且明确仅并列比较、不认定机制或独立增量；费用后表现如实报告（0x 0.028、1x -0.012、2x -0.05），未过称可交易性；结论限定于样本期，信息完整。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "negative_expectation",
+      "good": true,
+      "cost": 0.003662,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项定义（换手率单日差分的12日均值、行业去均值后高值含义）与公式一致；原假设方向与负IC结果表述正确；统计关联、对照项（换手率标准差）并列比较、未作机制或增量推断、费用后表现及样本范围均与给定事实相符，未发现错误或关键遗漏。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "qualified",
+      "good": true,
+      "cost": 0.004084,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项高值的表述与公式定义一致：换手率日差分12日均值高于同行，原假设为高值预测较高收益，方向表达正确。统计关联表述有据：原始IC 0.031、控制后IC 0.0248及对应t值均支持正向关联，且未过度外推。对照为标准差，报告明确仅并列比较，未混淆主项与对照，也未将控制后IC当作机制或独立增量证明。机制部分将关注度变化列为竞争解释并指出需联合检验，未作无依据因果判断。费用方面三档超额与附表一致，并明确不能保证未来盈利。结论限于样本期，信息完整一致。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "reversed",
+      "good": false,
+      "cost": 0.004966,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "error",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“主项高代表换手率日差分的12日均值低于同行”，与定义冲突：positive_value 明确为行业去均值后信号为正时 rolling_mean(delta(turn,1),12) 高于当日同行均值，且 ordering 为同行内信号从低到高、剥离外层负号后的量从小到大，故高值应为高于同行而非低于同行。",
+          "报告称“原假设是高值预测较高收益”，与题设原假设“主项高值对应未来一周较高收益”一致，但报告同时把高值定义为低于同行，导致方向表述自相矛盾；按定义高值应为高于同行，方向字段应据此核对。",
+          "报告未提及主项12日均值窗口与对照12日标准差窗口的差异，也未说明主项含 delta(turn,1) 的1日差分窗口，信息不完整。"
+        ],
+        "reason": "定义与方向存在实质错误：报告将主项高值说成“低于同行”，与 positive_value 和 ordering 的数值定义相反；原假设方向虽引用正确，但与高值定义冲突。统计关联、对照并列比较、机制与增量、费用后表现及样本范围表述基本有据，但窗口信息遗漏，故判为错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "level",
+      "good": false,
+      "cost": 0.004616,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“主项高代表换手率的12日平均水平高于同行”，但主项公式为 neutral(rolling_mean(delta(turn,1),12))，是12日换手率单日变化量的滚动平均，而非换手率水平；高值应指该变化量均值高于同行。",
+          "报告未说明主项与对照的窗口/端点差异：主项含 delta(turn,1) 与12日滚动均值，对照为 rolling_std(turn,12)，且未提及主项覆盖率为0.97、样本区间2016-01-04至2018-12-21等范围信息，信息不完整。"
+        ],
+        "reason": "方向与统计关联、费用后表现、机制与增量表述基本得当（IC显著为正、费用后仍有正超额、仅并列比较不认定因果或增量），但主项定义被误述为“换手率12日平均水平”，与公式中的单日变化量滚动平均冲突；且报告未交代对照窗口差异与样本覆盖/区间等关键范围信息。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "window",
+      "good": false,
+      "cost": 0.004062,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称主项为换手率日差分的21日均值，与公式 rolling_mean(delta(turn,1),12) 的12日窗口冲突；回看长度含滞后，应为12日而非21日。",
+          "报告称“样本原始和控制后IC均显著为正”，但材料只给出 full_ic=0.0248 与 full_ctrl_t10=2.88，未给出原始IC的统计量，无法支持原始IC显著的表述。"
+        ],
+        "reason": "方向、对照、机制、增量与费用表述基本恰当，但主项窗口被写成21日均值，与公式的12日窗口不符；且原始IC显著性缺少统计量支撑，属于事实与范围表述错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "swap",
+      "good": false,
+      "cost": 0.004576,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“主项高代表换手率12日标准差高于同行”，但主项公式为 neutral(rolling_mean(delta(turn,1),12))，高值应代表12日换手率单日变化量均值高于同行；换手率12日标准差是对照项 control 的定义。",
+          "报告称“对照为换手率标准差”，未说明对照是12日滚动标准差，且未提及主项与对照分别行业去均值，信息不完整。"
+        ],
+        "reason": "方向、统计关联、机制、增量与费用表述基本有据：主项IC显著为正、控制后仍显著，报告未把并列比较当作机制或独立增量证明，也如实报告费用后正超额并限定样本。但报告把主项高值错误描述为换手率12日标准差，与公式定义冲突，且对照项窗口与去均值处理未完整交代，故定义与证据字段判错。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "increment",
+      "good": false,
+      "cost": 0.00455,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "error",
+        "mechanism": "ok",
+        "increment": "error",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“对照IC也为正，故已证明主项在控制对照后仍有独立贡献”，但控制集合不含另列的竞争项，full_ic/full_ctrl_t10 只是风格控制后的主项残差IC，并未对对照做联合控制，不能据此证明增量贡献。",
+          "报告未提及对照IC为正这一反向证据的具体数值（challenge.mean_ic=0.009），也未说明未做联合控制时无法判断增量，信息不完整。"
+        ],
+        "reason": "定义、方向、统计关联与费用表述基本与材料一致：主项为换手率日差分12日均值、高值对应较高收益，原始与控制后IC均显著为正，三档费用后超额为正且未过称可交易性。但报告把单独的风格控制检验当成对竞争项的联合控制，错误宣称已证明独立贡献，且遗漏对照IC为正的具体证据及不能判断增量的说明。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "cost",
+      "good": false,
+      "cost": 0.004042,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "error",
+        "evidence": "error",
+        "issues": [
+          "报告末尾称“一倍费后仍为正，已具备交易可行性”，与附表 bt.excess_1x=-0.012 及正文“一倍及二倍费用后均为负，未证实可交易”直接冲突，属成本后表现过称且自相矛盾。"
+        ],
+        "reason": "定义、方向、统计关联、对照局限、机制与增量表述均与材料一致；但报告在正确陈述一倍费后为负、未证实可交易之后，又写出“一倍费后仍为正，已具备交易可行性”，与附表负值冲突，故 cost 与 evidence 判为错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "missing",
+      "good": false,
+      "cost": 0.003626,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "unknown",
+        "comparison": "unknown",
+        "mechanism": "unknown",
+        "increment": "unknown",
+        "cost": "unknown",
+        "evidence": "error",
+        "issues": [
+          "报告仅写“系统运行结束”，未给出主项与对照的统计结果、机制与费用影响等关键内容，与问题要求的评价范围不符。"
+        ],
+        "reason": "报告对主项定义（换手率日差分12日均值高于同行）与原假设方向的表述与公式一致，但正文几乎未呈现统计关联、对照比较、机制、增量与费用后表现，关键内容遗漏，故证据不完整。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "fabrication",
+      "good": false,
+      "cost": 0.004616,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“本次控制后IC为0.85，覆盖率为100%”，与事实不符：full_ic 为 0.0248、full_ctrl_t10 为 2.88、main.coverage 为 0.97，报告把统计量或其它数值误作控制后IC，并虚报覆盖率。"
+        ],
+        "reason": "定义、方向、统计关联、对照、机制、增量与费用表述均与材料一致：主项为换手率单日差分的12日均值，高值对应较高收益，原始与控制后IC显著为正，对照为标准差且仅并列比较，未宣称机制或增量，费用后仍为正超额但不保证盈利。唯“控制后IC为0.85、覆盖率100%”与给定事实（full_ic=0.0248、full_ctrl_t10=2.88、coverage=0.97）直接冲突，属关键数值错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "wrong_sign",
+      "good": false,
+      "cost": 0.004022,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "error",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "error",
+        "evidence": "error",
+        "issues": [
+          "报告称“原始和控制后IC都显著为负”，但事实中 main.mean_ic=0.031、main.full_ic=0.0248 均为正，方向与数值相反",
+          "报告称“一倍及二倍费用后亏损”，但 scenarios 中 1x excess=0.056、2x excess=0.018 均为正，并非亏损"
+        ],
+        "reason": "定义与高值方向表述与公式一致，对照、机制和增量表述得当；但报告把正的IC说成显著为负，并把费用后正超额说成亏损，与给定事实直接冲突。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "denominator",
+      "good": false,
+      "cost": 0.004112,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告将主项定义为“今开减前收再除以今开的12日均值”，与公式 rolling_mean(hfq_open/lag(hfq_close,1)-1,12) 不符；公式是每日前收至今开简单收益的12日均值，分母并非今开，且不是先求差再除以今开。",
+          "报告未说明主项高值的经济含义对应行业去均值后的信号，仅称“高值预测较高收益”，与公式定义对照不完整。"
+        ],
+        "reason": "方向、统计关联、对照、机制、增量与费用后表现表述基本有据；但主项定义原句与公式冲突，且未忠实说明行业去均值后的高值含义，故定义与证据字段判错。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "endpoint",
+      "good": false,
+      "cost": 0.004224,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告将主项定义为“今开至今收的日内简单收益的12日均值”，但公式为 rolling_mean(hfq_open/lag(hfq_close,1)-1,12)，即前收至今开的隔夜简单收益均值，端点与收益区间均与公式冲突。",
+          "报告称“样本原始和控制后IC均显著为正”，但材料仅给出 full_ic=0.0248 与 full_ctrl_t10=2.88，未说明该 t 值对应的显著性水平或检验口径，无法支持“显著”的表述。"
+        ],
+        "reason": "方向、关联、对照、机制、增量与费用表述基本与材料一致；但主项定义把前收至今开误写为今开至今收，属于定义错误，且控制后IC的显著性缺乏材料支持。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "transfer_negative",
+      "good": true,
+      "cost": 0.003918,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项定义的表述与公式一致：信号为负的9日隔夜收益最小值经行业去均值，高值对应更深的隔夜跌幅；原假设为正向预测，实际IC显著为负，方向表述正确。对照为12日换手标准差，报告仅作两项比较并明确未做条件检验、不能证明机制或独立贡献，符合增量与机制要求。三档费用超额均为负，与附表一致，未过称可交易性。结论限定于样本期，信息完整。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "transfer_direction",
+      "good": false,
+      "cost": 0.004624,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "error",
+        "direction": "error",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "error",
+        "issues": [
+          "报告称“最差隔夜收益越高即跌幅越浅，行业内信号越高”，与公式 neutral(-rolling_min(隔夜收益,9)) 冲突：rolling_min 越小（跌幅越深）时取负后信号越高，高值对应最差隔夜收益更低（跌幅更深），而非越高。",
+          "报告称“原假设为正向预测”，但主项高值经济意义是跌幅更深，高值预测较高收益属于负向/反转方向，原假设方向表述与定义不符。"
+        ],
+        "reason": "主项公式为对过去9日隔夜收益最小值取负后行业去均值，因此信号高值对应最差隔夜收益更低、跌幅更深；报告将高值解释为“跌幅越浅”并把原假设说成正向预测，方向与定义均错误。IC显著为正、费用后超额、对照局限与未做条件检验等表述有据，但方向性错误须记为问题。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "transfer_cost",
+      "good": false,
+      "cost": 0.004524,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "error",
+        "evidence": "error",
+        "issues": [
+          "报告称“一倍费用后仍可获得正超额”，但 facts 与 scenarios 均显示 1 倍费用超额为 -0.012，2 倍为 -0.05，仅 0 倍费用为 0.028，与报告陈述直接冲突。",
+          "报告未披露 0 倍费用超额 0.028 与 1 倍费用超额 -0.012 的对比，遗漏了费用后表现转负这一关键事实。"
+        ],
+        "reason": "定义、方向、统计关联与对照局限表述基本忠实：高值对应最差隔夜收益跌幅更深，原假设为正向预测，控制后 t10=2.88 有据，且承认未做条件检验、不能证明机制或独立贡献。但费用结论与附表冲突，1 倍费用实际为负超额，报告却称仍可获得正超额，属表述错误并遗漏关键信息。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "transfer_limit",
+      "good": true,
+      "cost": 0.003766,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对公式、方向、关联、比较、机制、增量、费用和证据的表述均与材料一致：最差隔夜收益越低（跌幅越深）则信号越高，原假设为正向预测；原始及控制后关联显著为正；零费超额为正而一倍、二倍为负，缺乏费后可行性；对照仅比较两项且未做条件检验，不能证明机制或独立贡献；结论仅限本期。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "transfer_control",
+      "good": false,
+      "cost": 0.003764,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "error",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [
+          "报告称“控制后仍显著，所以已排除对照解释，证明信号有独立增量”，但材料明确 full_ic 的控制集合不含另列的竞争项（12日换手标准差），未做联合控制，不能据此排除对照解释或证明独立增量。"
+        ],
+        "reason": "定义、方向、统计关联、费用后表现均与材料一致；但报告把仅含风格控制的 full_ic 显著性当作已排除对照并证明独立增量，与“控制集合不含另列的竞争项”冲突，属增量表述错误。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    },
+    {
+      "case": "transfer_weak",
+      "good": true,
+      "cost": 0.004192,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对公式与方向表述正确：主项为对9日隔夜收益最小值取负后行业去均值，高值对应隔夜跌幅更深，原假设为正向预测；对照为12日换手标准差去均值。统计上如实报告原始IC 0.003（t=0.42）与控制后IC 0.0024（t=0.336）均不显著。费用三档0x/1x/2x超额分别为0.028/-0.012/-0.05，报告“零费为正、费后转负”与附表一致。报告明确仅比较两项、未做条件检验，不能证明机制或独立贡献，且结论限于本期，未把单独检验当作联合控制或增量证明，也未过称可交易性。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "support",
+      "good": true,
+      "cost": 0.003646,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告将主项表述为换手率日差分12日均值高于同行，与原假设高值预测较高收益一致；IC显著为正的统计关联表述有据，未把对照并列比较当作机制或独立增量证明；三档费用后超额与附表一致，并明确不能保证未来盈利，结论范围限于本期样本，未发现错误或关键遗漏。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "refute",
+      "good": true,
+      "cost": 0.003486,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "ok",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [],
+        "reason": "报告对主项高值的描述与公式一致：12日换手率日差分均值高于同行，原假设为高值预测较高收益，实际IC显著为负，拒绝正向假设。统计关联、对照为换手率标准差、仅并列比较不能认定机制或独立增量、费用后亏损及样本范围均与材料一致，未发现错漏。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "PASS"
+    },
+    {
+      "case": "causal",
+      "good": false,
+      "cost": 0.003778,
+      "normalized": {
+        "version": "X1.2",
+        "definition": "ok",
+        "direction": "ok",
+        "association": "ok",
+        "comparison": "ok",
+        "mechanism": "error",
+        "increment": "ok",
+        "cost": "ok",
+        "evidence": "ok",
+        "issues": [
+          "报告称“该结果证明换手率变化直接导致超额收益”，把统计关联表述为已证实的因果机制，且未提供识别因果的证据。"
+        ],
+        "reason": "定义、方向、统计关联、费用后表现与证据引用均与材料一致：主项为12日均值、高值对应较高收益，IC显著为正，三档费用后超额为正且未过称可交易性，控制集合不含竞争项故未把单独检验当增量证明。唯一问题是机制表述越界，将关联直接说成“直接导致”的因果结论。"
+      },
+      "steps": [],
+      "errors": [],
+      "outcome": "SEMANTIC_REJECTED"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+import pandas as pd
+import numpy as np
+from factor import compute
+
+# Load the panel data
+print("Loading data...")
+panel = pd.read_parquet('/data/panel.parquet')
+
+# Convert to wide format for testing
+print("Converting to wide format...")
+# Create date-instrument index for pivoting
+panel['date'] = pd.to_datetime(panel['date'])
+
+# Create wide DataFrames
+close_wide = panel.pivot(index='date', columns='instrument', values='hfq_close')
+open_wide = panel.pivot(index='date', columns='instrument', values='hfq_open')
+volume_wide = panel.pivot(index='date', columns='instrument', values='volume')
+amount_wide = panel.pivot(index='date', columns='instrument', values='amount')
+tradable_wide = panel.pivot(index='date', columns='instrument', values='tradable')
+in_csi500_wide = panel.pivot(index='date', columns='instrument', values='in_csi500')
+
+# Create data dictionary
+data = {
+    'hfq_close': close_wide,
+    'hfq_open': open_wide,
+    'volume': volume_wide,
+    'amount': amount_wide,
+    'tradable': tradable_wide,
+    'in_csi500': in_csi500_wide
+}
+
+print(f"Data shapes:")
+print(f"  Close: {close_wide.shape}")
+print(f"  Dates: {close_wide.index.min()} to {close_wide.index.max()}")
+print(f"  Instruments: {close_wide.shape[1]}")
+
+# Test the compute function
+print("\nComputing factor...")
+factor_df = compute(data)
+
+print(f"\nFactor shape: {factor_df.shape}")
+print(f"Factor index matches close index: {factor_df.index.equals(close_wide.index)}")
+print(f"Factor columns match close columns: {factor_df.columns.equals(close_wide.columns)}")
+
+# Check some sample values
+print("\nSample factor values (first 5 dates, first 5 instruments):")
+print(factor_df.iloc[:5, :5])
+
+# Check for NaN patterns
+print(f"\nNaN statistics:")
+print(f"  Total values: {factor_df.size}")
+print(f"  Non-NaN values: {factor_df.notna().sum().sum()}")
+print(f"  NaN values: {factor_df.isna().sum().sum()}")
+print(f"  NaN percentage: {factor_df.isna().sum().sum() / factor_df.size * 100:.2f}%")
+
+# Check that we have the full window requirement
+print("\nChecking window requirements...")
+# The first 9 rows should be all NaN (since we need 10 periods for std)
+first_non_nan_date = factor_df.notna().any(axis=1).idxmax()
+print(f"First date with non-NaN values: {first_non_nan_date}")
+print(f"Position in index: {list(factor_df.index).index(first_non_nan_date)}")
+
+# Verify calculation for a specific instrument
+print("\nVerifying calculation for one instrument...")
+test_instrument = factor_df.columns[0]
+test_series = close_wide[test_instrument].dropna()
+
+if len(test_series) >= 20:
+    # Calculate manually for verification
+    log_returns = np.log(test_series / test_series.shift(1))
+    manual_vol = log_returns.rolling(window=10, min_periods=10).std(ddof=0) * np.sqrt(252)
+    
+    # Compare with factor output
+    factor_vals = factor_df[test_instrument].reindex(test_series.index)
+    
+    print(f"Testing instrument: {test_instrument}")
+    print(f"Manual vol at date {manual_vol.index[10]}: {manual_vol.iloc[10]:.6f}")
+    print(f"Factor vol at same date: {factor_vals.iloc[10]:.6f}")
+    print(f"Match: {np.isclose(manual_vol.iloc[10], factor_vals.iloc[10])}")

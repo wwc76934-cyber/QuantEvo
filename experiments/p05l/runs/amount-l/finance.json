@@ -1,0 +1,101 @@
+{
+  "ticket": "k-amount-l-final-finance",
+  "kind": "finance",
+  "dossier": "5ab9999a310bba1a8a11cbc2624ac71183f3042f087b89632e4942441ea88836",
+  "response": "ce006104433c414cea7f5e7fc6c1945f3e8b2fbcd17d16e17631c32766931329",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1/exp2 代码按 in_csi500==1 且 tradable==1 与 amount 非缺失先掩码，再对 amount 做 20 日滚动和与平方和，denom=s1*s1 严格正且有限，HHI=s2/denom，sig=-HHI，窗口截至 t，无 t+1 后数据；exp2 在同一掩码与窗口上对 log(s1/win) 做带截距横截面回归取残差再取负号，与 exp1 共用 _k_primary 定义；exp3 哈希 80870f64c71c6a8c 与 exp1 相同，表明组合使用同一主信号。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册的七项联合规则在 sealed_notes 中固定：primary IC>=0.01、NW t>=2、三期 IC 均正、partial 与 full 残差 IC 正且 t>=2、1x 与 2x 年化超额均正、challenge 残差 IC 正且 t>=2；exp1 的 mean_ic=0.04127、nw_t10=13.274、early/mid/late IC=0.0513/0.0342/0.03251、partial_ic=0.03451(t=15.504)、full_ic=0.02428(t=11.102)，exp2 mean_ic=0.03343、nw_t10=10.5425，exp3 excess_1x=-0.024、excess_2x=-0.0704，按规则组合门槛失败即拒绝联合命题，未做事后符号更改或替代挑选；报告明确区分联合拒绝与统计零假设拒绝，未用未拒绝推断为零。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应证据：primary IC 与 NW t（exp1 0.04127/13.274）、三期符号（0.0513/0.0342/0.03251 均正）、partial（0.03451,t=15.504）、full（0.02428,t=11.102）、portfolio（exp3 excess_1x=-0.024、excess_2x=-0.0704）、challenge（exp2 0.03343,t=10.5425）；days=3880、coverage=0.9237、prefix 检查为 0，缺失与最小观测处理在代码中实现。报告结论为联合拒绝，所需证据齐备。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告结论为“联合命题被拒绝（rejects）”，并明确“这是一个精确的联合拒绝，而不是对总体零假设的统计拒绝”；对 exp2 说明“不能证明\"集中度本身\"是驱动因素，也不能排除其他未控制变量或非线性水平效应”；对残差 IC 说明“不是组合风险中性化，不能给出归因份额”；对子期仅陈述点估计与各自 NW t，未断言期间差异显著；对 exp3 说明“不能据此断言费用单独解释了负的超额”；对低换手相关说明“low_turn60 是换手均值的负数，正相关意味着换手更高”；对挑战晚期 t=1.98 低于二如实披露为稳健性警示。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按预注册联合规则，exp1 与 exp2 的预测层指标均通过（exp1 mean_ic=0.04127、nw_t10=13.274、三期 IC 均正、partial/full 均正且 t>2；exp2 mean_ic=0.03343、nw_t10=10.5425），但 exp3 组合门槛失败：excess_1x=-0.024、excess_2x=-0.0704 均为负，规则规定“any failure rejects the joint proposition”，故联合命题被拒绝；这是规则性拒绝而非统计零假设拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合 exp3（哈希 80870f64c71c6a8c 与 exp1 相同）年化单边换手 turnover=16.9446，excess_0x=0.0251 为正但 excess_1x=-0.024、excess_2x=-0.0704 均为负；组合筛选要求 1x 与 2x 成本下年化超额均为正，故 fails_screen。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "sealed_notes 预先固定假设方向（高集中度→未来收益低，signal=-HHI20，预测 Rank IC 正）、公式 HHI20 与 20 日窗口、t+1 至 t+6 开盘目标、掩码与缺失规则、partial/full 控制集（full 不含 beta）、challenge 为对 log 20 日均额带截距回归的残差、以及七项联合拒绝标准；selection 声明 main only、无事后符号更改；exp1/exp2 代码与这些定义一致，exp3 哈希与 exp1 相同。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 代码：active=(in_csi500==1)&(tradable==1)&amount.notna()，amt=amount.where(active) 先掩码，rolling(20,min_periods=20) 求 s1、s2，denom=s1*s1，ok 要求 s1>0 且有限，hhi=(s2/denom).where(ok)，sig=-hhi 再 where(active)，float64；exp2 复用同一 compute 并在同一 active 与窗口上对 lvl=log(s1/win) 做带截距横截面回归（xc、yc 去均值，beta=cov/var，resid=yc-xc*beta），sig=-resid；无重复角色、无前视，prefix_max_abs_diff=0.0 与 prefix_na_mismatch_cells=0 支持因果前缀一致。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2"
+      ],
+      "evidence": "exp2 为匹配判别性对照：与 exp1 相同日期、相同 active 掩码、相同 20 日窗口，仅额外剔除 HHI20 对 log(20 日均额) 的横截面线性水平效应；exp2 days=3880、coverage=0.9237 与 exp1 相同，mean_ic=0.03343、nw_t10=10.5425，符合预注册“残差 IC 正且 NW t>=2”的预期结果；报告同时披露其晚期 t=1.98 低于二，未夸大其稳健性。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial 控制为规模、行业、beta（exp1 partial_ic=0.03451,t=15.504），full 控制为规模、行业、low_turn60、vol10、ret5 且不含 beta（exp1 full_ic=0.02428,t=11.102），均按“先横截面回归信号于控制取残差，再算残差对远期收益的日度 Rank IC，t 为该 IC 序列 NW t(10)”执行；报告明确“partial/full 残差 IC 不是组合风险中性化，不能给出归因份额”“事后 beta 不是因果归因”，未声称持有中性或解释比例。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "exp3 哈希 80870f64c71c6a8c 与主信号 exp1 相同，表明组合与策略匹配；turnover=16.9446（年化单边倍数），excess_0x=0.0251、excess_1x=-0.024、excess_2x=-0.0704 三档均报告，beta=0.9168 为事后估计，ir=-0.3871、ann_return=0.0077、sharpe=0.0377；报告未把组合筛选当作可投资性证明，也未以毛收益为正掩盖 1x/2x 失败。"
+    }
+  }
+}

@@ -1,0 +1,1665 @@
+{
+  "diag_g2": {
+    "generation": 2,
+    "parent_id": "R1_shadow_S",
+    "source_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "diagnosis_prompt_hash": "5d8727aee154e6a083e0cbe7",
+    "corpus_sha256": "d697bc8c928aff6ac839cf1a",
+    "cost_cny": 0.11173,
+    "diagnosis": {
+      "primary_capability_defects": [
+        {
+          "defect_id": "D1",
+          "defect_name": "语法/语义拒绝率高且错误恢复机制缺失，导致重试耗尽",
+          "supporting_trajectory_ids": [
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate",
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+          ],
+          "evidence_summary": "failure_corpus_stats 显示 rejected_syntax=13、rejected_semantics=3、rejected_novelty=5，retries_exhausted_trajectories=5。G1-01 在 dev_t01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层），在 dev_t02 出现 5 次 rejected_syntax（含全角逗号语法错误、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1；G1-02 在 dev_t01 出现 3 次 rejected_syntax（neutral(x)/rank(x) 非最外层）与 1 次 rejected_novelty，以 round_3_retries_exhausted 结束。当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空。",
+          "attribution": "harness",
+          "solvable_by_harness": true,
+          "reasoning": "语法/语义/新颖性拒绝属于工具反馈与错误恢复机制可干预范围。当前无按错误类型分流的定向修复提示，同类错误在重试中重复出现并耗尽轮次。",
+          "candidate_mechanism": "在 error_recovery_policy 中增加按错误类型（syntax/semantics/novelty）分流的恢复规则：语法错误返回最小修复模板与合法算子/最外层变换约束清单；语义错误返回字段与窗口约束检查；novelty 拒绝返回已用结构摘要与允许的机制变更方向。同时在 level1_prompt 补充 error_recovery_guidance。",
+          "target_level": "level3_policy",
+          "expected_metrics_impacted": [
+            "error_recovery_rate",
+            "rejected_syntax",
+            "rejected_semantics",
+            "retries_exhausted_trajectories"
+          ],
+          "potential_side_effects": "定向修复提示可能诱导机械套模板，降低结构多样性；重试次数增加可能提高成本。",
+          "falsification_experiment": "对比启用分类错误恢复规则与 standard_error_echo 的对照组：若实验组 rejected_syntax 比例未下降或 retries_exhausted 未减少，则推翻该假设。"
+        },
+        {
+          "defect_id": "D2",
+          "defect_name": "复杂度软约束未被执行，AST 深度与节点数超限",
+          "supporting_trajectory_ids": [
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+          ],
+          "evidence_summary": "level1_prompt 声明 AST 深度<=6、条件分支<=1，但多个节点 ast_depth 达 7–9：dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24。当前 ast_soft_depth_cap=6 仅为软提示，未见运行时拦截或重写。",
+          "attribution": "harness",
+          "solvable_by_harness": true,
+          "reasoning": "AST 复杂度是运行时可直接计算的遥测字段，且已有 ast_soft_depth_cap 配置。当前仅作为软提示未形成有效约束，可通过运行时校验与重写钩子强制执行简约性纪律。",
+          "candidate_mechanism": "在 level2_runtime 中对 ast_depth、conditional_branches、free_numeric_params 设置硬/软阈值，超限时触发结构化重写提示或拒绝提交；在 level3_policies 中增加 complexity_guard 规则，要求超限候选必须附带可证伪的 complexity_justification 否则降级为更简结构。",
+          "target_level": "level2_runtime",
+          "expected_metrics_impacted": [
+            "ast_depth",
+            "conditional_branches",
+            "turnover",
+            "excess_1x",
+            "rejected_semantics"
+          ],
+          "potential_side_effects": "过度限制复杂度可能压制真正需要交互项的有效信号；硬拒绝可能增加重试次数与成本。",
+          "falsification_experiment": "对比启用复杂度硬约束与仅软提示的对照组：若实验组平均 ast_depth 未下降至 <=6 或有效候选比例未提升，则推翻该假设。"
+        },
+        {
+          "defect_id": "D3",
+          "defect_name": "高换手成本拖累未被有效抑制，费后超额普遍为负",
+          "supporting_trajectory_ids": [
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate"
+          ],
+          "evidence_summary": "failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x。dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；G1-02 node-01 turnover=19.95, excess_1x=-0.127；dev_t02 G0 node-01 turnover=19.88, excess_1x=-0.0631；G1-01 node-01 turnover=20.57, excess_1x=-0.113。即使长窗平滑后 turnover 降至 13.3x，excess_1x 仍为 -0.10 至 -0.04。现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时触发，但触发后仍产出 turnover 16–20 的节点。",
+          "attribution": "harness",
+          "solvable_by_harness": true,
+          "reasoning": "换手率与成本拖累是可直接观测的运行时反馈字段，且当前 policy 的触发条件与动作粒度不足（仅基于 best_exploration_turnover 单点触发、无强制平滑/半衰期约束、无对高换手候选的拒绝或重写机制）。可通过运行时反馈注入、候选生成约束与策略钩子强制降换手，属于 Harness 可干预范围。",
+          "candidate_mechanism": "在 level2_runtime 中增加 turnover 与 cost_drag 的显式预算/惩罚反馈（将 excess_1x 与 turnover 的边际关系作为每轮必读反馈），并在 level3_policies 中将 r1_high_turnover_guard 从单点触发升级为持续约束：当候选 turnover 超过阈值时，强制要求下一轮采用更长平滑窗口/行业中性化/降低条件分支，并对仍超阈值的候选在规划阶段标记为需重写而非直接提交。",
+          "target_level": "mixed",
+          "expected_metrics_impacted": [
+            "turnover",
+            "excess_1x",
+            "cost_drag",
+            "research_intent_match_rate"
+          ],
+          "potential_side_effects": "过度压制换手可能牺牲部分短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。",
+          "falsification_experiment": "在相同任务与相同初始条件下，对比启用持续换手约束与仅单点触发的对照组：若实验组平均 turnover 未显著下降至 <=14x 或 excess_1x 未改善，则推翻该机制假设。"
+        },
+        {
+          "defect_id": "D4",
+          "defect_name": "失败记忆检索关闭导致探索发散，重复产出负毛超额候选",
+          "supporting_trajectory_ids": [
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1"
+          ],
+          "evidence_summary": "failure_corpus_stats 显示 54 个节点中 36 个 negative_gross_0x。dev_t01 G1-02 node-01 excess_0x=-0.0732、node-02 excess_0x=-0.0442；dev_t02 G1-02 node-01 excess_0x=-0.0032、node-02 excess_0x=0.0116 但 excess_1x=-0.0287；dev_t02 G1-03 node-01 excess_0x=-0.0645。当前 level2_runtime 的 memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被有效检索与利用。",
+          "attribution": "harness",
+          "solvable_by_harness": true,
+          "reasoning": "失败证据的检索与利用属于 Harness 的记忆与上下文管理能力。当前 memory_retrieval_k=0 意味着历史失败节点不会被召回，模型无法基于已证伪方向调整假设。可通过启用失败记忆检索、在规划模板中注入已失败方向摘要、以及调整 explore_exploit_ratio 来改善收敛。",
+          "candidate_mechanism": "启用 memory_retrieval_k>0 并优先召回高成本/负超额失败节点摘要；在 level1_prompt 或 planning_template 中要求每轮先列出上一轮失败归因再提出新假设；在 experiment_planning_policy 中增加“若连续 N 轮同主题负 excess_0x，则强制切换机制方向或降低探索比例”的规则。",
+          "target_level": "mixed",
+          "expected_metrics_impacted": [
+            "research_intent_match_rate",
+            "excess_0x",
+            "negative_gross_0x_rate",
+            "exploration_efficiency"
+          ],
+          "potential_side_effects": "过度依赖失败记忆可能导致探索多样性下降，错过非显而易见的有效方向；检索窗口过大会增加上下文噪声。",
+          "falsification_experiment": "对比启用失败记忆检索与 memory_retrieval_k=0 的对照组：若实验组在相同轮数内负毛超额节点比例未下降或有效候选发现率未提升，则推翻该假设。"
+        },
+        {
+          "defect_id": "D5",
+          "defect_name": "反事实对照与意图检查未形成闭环",
+          "supporting_trajectory_ids": [
+            "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+            "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev"
+          ],
+          "evidence_summary": "level1_prompt 要求必须诚实声明 countertest_purpose 与 countertest_expected，但 level2_runtime 的 include_intent_checklist_reminder=false，且 reflection_requirement 为空。dev_t01 G0 node-01 与 node-02 的 full_ic 分别为 0.01179 与 0.01213，full_ctrl_t10 分别为 5.235 与 5.808，但 excess_0x 均为负；dev_t02 G0 node-01 与 node-02 的 full_ic 分别为 -0.01847 与 -0.01030，full_ctrl_t10 分别为 -10.29 与 -4.787。反事实对照未能有效检验核心假设的替代解释，独立性证据不足。",
+          "attribution": "harness",
+          "solvable_by_harness": true,
+          "reasoning": "意图检查清单提醒与反事实对照要求属于提示与运行时反馈可配置项。当前 include_intent_checklist_reminder=false 且无 reflection_requirement，模型缺少结构化自检闭环。可通过启用提醒与增加反事实对照质量检查改善。",
+          "candidate_mechanism": "启用 include_intent_checklist_reminder=true，并在 level1_prompt 中增加 countertest 质量要求（challenge 必须改变核心机制方向而非仅替换字段）；在 level2_runtime 反馈中增加 countertest 差异度指标（如与 main 的结构编辑距离），低于阈值时提示重写。",
+          "target_level": "mixed",
+          "expected_metrics_impacted": [
+            "research_intent_match_rate",
+            "full_ctrl_t10",
+            "full_ic",
+            "rejected_novelty"
+          ],
+          "potential_side_effects": "强制反事实差异可能增加生成成本与语法拒绝率；过度强调对照可能分散对主信号探索的注意力。",
+          "falsification_experiment": "对比启用意图检查清单与反事实差异度反馈的对照组：若实验组 countertest 与 main 的结构差异度未提升或 full_ctrl_t10 独立性未改善，则推翻该假设。"
+        }
+      ],
+      "non_harness_bottlenecks": [
+        "基础模型对金融因子经济机制的先验推理能力有限：在多个主题下模型反复提出结构相似且毛超额为负的假设，属于模型推理天花板，Harness 只能引导收敛而无法保证发现有效信号。",
+        "原始数据中该主题（隔夜跳空、下影线承接）在动态中证500上的真实可交易 alpha 可能本身微弱或不存在：若底层信号在开发期数据上无稳定费后超额，任何 Harness 改进都无法凭空创造 alpha。",
+        "交易成本模型与市场冲击的精确刻画依赖评估器与数据层，Harness 无法改变成本假设本身；若成本参数本身过高导致所有候选费后为负，属于 evaluator/data 层问题。",
+        "横截面样本与时间窗口的统计功效限制：开发期探索节点数量有限（54 个），单节点 IC 估计噪声大，Harness 无法解决样本量不足导致的统计不确定性。"
+      ],
+      "overall_diagnosis_summary": "当前 R1_shadow_S 基线在成本感知提示上已有初步设计，但运行时与策略层执行不足：高换手（38/54 节点 >14x）与费后负超额普遍存在，复杂度软约束未被执行（ast_depth 达 9），失败记忆检索关闭（memory_retrieval_k=0）导致探索发散，错误恢复与意图检查闭环缺失。上述 D1–D5 均可通过 Harness 的运行时反馈、策略钩子与提示增强改善；但模型先验推理能力与底层信号真实存在性属于非 Harness 瓶颈，需诚实保留。"
+    },
+    "raw_response_excerpt": "{\n  \"primary_capability_defects\": [\n    {\n      \"defect_id\": \"D1\",\n      \"defect_name\": \"语法/语义拒绝率高且错误恢复机制缺失，导致重试耗尽\",\n      \"supporting_trajectory_ids\": [\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate\",\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence\"\n      ],\n      \"evidence_summary\": \"failure_corpus_stats 显示 rejected_syntax=13、rejected_semantics=3、rejected_novelty=5，retries_exhausted_trajectories=5。G1-01 在 dev_t01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层），在 dev_t02 出现 5 次 rejected_syntax（含全角逗号语法错误、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1；G1-02 在 dev_t01 出现 3 次 rejected_syntax（neutral(x)/rank(x) 非最外层）与 1 次 rejected_novelty，以 round_3_retries_exhausted 结束。当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空。\",\n      \"attribution\": \"harness\",\n      \"solvable_by_harness\": true,\n      \"reasoning\": \"语法/语义/新颖性拒绝属于工具反馈与错误恢复机制可干预范围。当前无按错误类型分流的定向修复提示，同类错误在重试中重复出现并耗尽轮次。\",\n      \"candidate_mechanism\": \"在 error_recovery_policy 中增加按错误类型（syntax/semantics/novelty）分流的恢复规则：语法错误返回最小修复模板与合法算子/最外层变换约束清单；语义错误返回字段与窗口约束检查；novelty 拒绝返回已用结构摘要与允许的机制变更方向。同时在 level1_prompt 补充 error_recovery_guidance。\",\n      \"target_level\": \"level3_policy\",\n      \"expected_metrics_impacted\": [\"error_recovery_rate\", \"rejected_syntax\", \"rejected_semantics\", \"retries_exhausted_trajectories\"],\n      \"potential_side_effects\": \"定向修复提示可能诱导机械套模板，降低结构多样性；重试次数增加可能提高成本。\",\n      \"falsification_experiment\": \"对比启用分类错误恢复规则与 standard_error_echo 的对照组：若实验组 rejected_syntax 比例未下降或 retries_exhausted 未减少，则推翻该假设。\"\n    },\n    {\n      \"defect_id\": \"D2\",\n      \"defect_name\": \"复杂度软约束未被执行，AST 深度与节点数超限\",\n      \"supporting_trajectory_ids\": [\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence\"\n      ],\n      \"evidence_summary\": \"level1_prompt 声明 AST 深度<=6、条件分支<=1，但多个节点 ast_depth 达 7–9：dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24。当前 ast_soft_depth_cap=6 仅为软提示，未见运行时拦截或重写。\",\n      \"attribution\": \"harness\",\n      \"solvable_by_harn"
+  },
+  "cost_diag_g2": 0.11173,
+  "cands_g2": [
+    {
+      "candidate_id": "G2-01-error_triage_and_complexity_gate",
+      "parent_id": "R1_shadow_S",
+      "generation": 2,
+      "provenance": "MODEL_GENERATED",
+      "lineage_transition": "FAILURE_REVISION_RETRY",
+      "source_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "generation_prompt_hash": "ca257cbc0aff31a2ee8c6f47",
+      "source_trajectory_ids": [
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate",
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+      ],
+      "failure_evidence": [
+        "failure_corpus_stats: rejected_syntax=13, rejected_semantics=3, rejected_novelty=5, retries_exhausted_trajectories=5",
+        "dev_t01 G1-01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层）；dev_t02 G1-01 出现 5 次 rejected_syntax（含全角逗号、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1",
+        "dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24，均超过声明的 ast_depth<=6 软约束",
+        "当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空；ast_soft_depth_cap=6 仅为软提示无运行时拦截"
+      ],
+      "diagnosis": {
+        "primary_capability_defects": [
+          {
+            "defect_id": "D1",
+            "defect_name": "语法/语义拒绝率高且错误恢复机制缺失，导致重试耗尽",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 rejected_syntax=13、rejected_semantics=3、rejected_novelty=5，retries_exhausted_trajectories=5。G1-01 在 dev_t01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层），在 dev_t02 出现 5 次 rejected_syntax（含全角逗号语法错误、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1；G1-02 在 dev_t01 出现 3 次 rejected_syntax（neutral(x)/rank(x) 非最外层）与 1 次 rejected_novelty，以 round_3_retries_exhausted 结束。当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "语法/语义/新颖性拒绝属于工具反馈与错误恢复机制可干预范围。当前无按错误类型分流的定向修复提示，同类错误在重试中重复出现并耗尽轮次。",
+            "candidate_mechanism": "在 error_recovery_policy 中增加按错误类型（syntax/semantics/novelty）分流的恢复规则：语法错误返回最小修复模板与合法算子/最外层变换约束清单；语义错误返回字段与窗口约束检查；novelty 拒绝返回已用结构摘要与允许的机制变更方向。同时在 level1_prompt 补充 error_recovery_guidance。",
+            "target_level": "level3_policy",
+            "expected_metrics_impacted": [
+              "error_recovery_rate",
+              "rejected_syntax",
+              "rejected_semantics",
+              "retries_exhausted_trajectories"
+            ],
+            "potential_side_effects": "定向修复提示可能诱导机械套模板，降低结构多样性；重试次数增加可能提高成本。",
+            "falsification_experiment": "对比启用分类错误恢复规则与 standard_error_echo 的对照组：若实验组 rejected_syntax 比例未下降或 retries_exhausted 未减少，则推翻该假设。"
+          },
+          {
+            "defect_id": "D2",
+            "defect_name": "复杂度软约束未被执行，AST 深度与节点数超限",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "level1_prompt 声明 AST 深度<=6、条件分支<=1，但多个节点 ast_depth 达 7–9：dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24。当前 ast_soft_depth_cap=6 仅为软提示，未见运行时拦截或重写。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "AST 复杂度是运行时可直接计算的遥测字段，且已有 ast_soft_depth_cap 配置。当前仅作为软提示未形成有效约束，可通过运行时校验与重写钩子强制执行简约性纪律。",
+            "candidate_mechanism": "在 level2_runtime 中对 ast_depth、conditional_branches、free_numeric_params 设置硬/软阈值，超限时触发结构化重写提示或拒绝提交；在 level3_policies 中增加 complexity_guard 规则，要求超限候选必须附带可证伪的 complexity_justification 否则降级为更简结构。",
+            "target_level": "level2_runtime",
+            "expected_metrics_impacted": [
+              "ast_depth",
+              "conditional_branches",
+              "turnover",
+              "excess_1x",
+              "rejected_semantics"
+            ],
+            "potential_side_effects": "过度限制复杂度可能压制真正需要交互项的有效信号；硬拒绝可能增加重试次数与成本。",
+            "falsification_experiment": "对比启用复杂度硬约束与仅软提示的对照组：若实验组平均 ast_depth 未下降至 <=6 或有效候选比例未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D3",
+            "defect_name": "高换手成本拖累未被有效抑制，费后超额普遍为负",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x。dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；G1-02 node-01 turnover=19.95, excess_1x=-0.127；dev_t02 G0 node-01 turnover=19.88, excess_1x=-0.0631；G1-01 node-01 turnover=20.57, excess_1x=-0.113。即使长窗平滑后 turnover 降至 13.3x，excess_1x 仍为 -0.10 至 -0.04。现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时触发，但触发后仍产出 turnover 16–20 的节点。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "换手率与成本拖累是可直接观测的运行时反馈字段，且当前 policy 的触发条件与动作粒度不足（仅基于 best_exploration_turnover 单点触发、无强制平滑/半衰期约束、无对高换手候选的拒绝或重写机制）。可通过运行时反馈注入、候选生成约束与策略钩子强制降换手，属于 Harness 可干预范围。",
+            "candidate_mechanism": "在 level2_runtime 中增加 turnover 与 cost_drag 的显式预算/惩罚反馈（将 excess_1x 与 turnover 的边际关系作为每轮必读反馈），并在 level3_policies 中将 r1_high_turnover_guard 从单点触发升级为持续约束：当候选 turnover 超过阈值时，强制要求下一轮采用更长平滑窗口/行业中性化/降低条件分支，并对仍超阈值的候选在规划阶段标记为需重写而非直接提交。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "turnover",
+              "excess_1x",
+              "cost_drag",
+              "research_intent_match_rate"
+            ],
+            "potential_side_effects": "过度压制换手可能牺牲部分短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。",
+            "falsification_experiment": "在相同任务与相同初始条件下，对比启用持续换手约束与仅单点触发的对照组：若实验组平均 turnover 未显著下降至 <=14x 或 excess_1x 未改善，则推翻该机制假设。"
+          },
+          {
+            "defect_id": "D4",
+            "defect_name": "失败记忆检索关闭导致探索发散，重复产出负毛超额候选",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个节点中 36 个 negative_gross_0x。dev_t01 G1-02 node-01 excess_0x=-0.0732、node-02 excess_0x=-0.0442；dev_t02 G1-02 node-01 excess_0x=-0.0032、node-02 excess_0x=0.0116 但 excess_1x=-0.0287；dev_t02 G1-03 node-01 excess_0x=-0.0645。当前 level2_runtime 的 memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被有效检索与利用。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "失败证据的检索与利用属于 Harness 的记忆与上下文管理能力。当前 memory_retrieval_k=0 意味着历史失败节点不会被召回，模型无法基于已证伪方向调整假设。可通过启用失败记忆检索、在规划模板中注入已失败方向摘要、以及调整 explore_exploit_ratio 来改善收敛。",
+            "candidate_mechanism": "启用 memory_retrieval_k>0 并优先召回高成本/负超额失败节点摘要；在 level1_prompt 或 planning_template 中要求每轮先列出上一轮失败归因再提出新假设；在 experiment_planning_policy 中增加“若连续 N 轮同主题负 excess_0x，则强制切换机制方向或降低探索比例”的规则。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "excess_0x",
+              "negative_gross_0x_rate",
+              "exploration_efficiency"
+            ],
+            "potential_side_effects": "过度依赖失败记忆可能导致探索多样性下降，错过非显而易见的有效方向；检索窗口过大会增加上下文噪声。",
+            "falsification_experiment": "对比启用失败记忆检索与 memory_retrieval_k=0 的对照组：若实验组在相同轮数内负毛超额节点比例未下降或有效候选发现率未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D5",
+            "defect_name": "反事实对照与意图检查未形成闭环",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev"
+            ],
+            "evidence_summary": "level1_prompt 要求必须诚实声明 countertest_purpose 与 countertest_expected，但 level2_runtime 的 include_intent_checklist_reminder=false，且 reflection_requirement 为空。dev_t01 G0 node-01 与 node-02 的 full_ic 分别为 0.01179 与 0.01213，full_ctrl_t10 分别为 5.235 与 5.808，但 excess_0x 均为负；dev_t02 G0 node-01 与 node-02 的 full_ic 分别为 -0.01847 与 -0.01030，full_ctrl_t10 分别为 -10.29 与 -4.787。反事实对照未能有效检验核心假设的替代解释，独立性证据不足。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "意图检查清单提醒与反事实对照要求属于提示与运行时反馈可配置项。当前 include_intent_checklist_reminder=false 且无 reflection_requirement，模型缺少结构化自检闭环。可通过启用提醒与增加反事实对照质量检查改善。",
+            "candidate_mechanism": "启用 include_intent_checklist_reminder=true，并在 level1_prompt 中增加 countertest 质量要求（challenge 必须改变核心机制方向而非仅替换字段）；在 level2_runtime 反馈中增加 countertest 差异度指标（如与 main 的结构编辑距离），低于阈值时提示重写。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "full_ctrl_t10",
+              "full_ic",
+              "rejected_novelty"
+            ],
+            "potential_side_effects": "强制反事实差异可能增加生成成本与语法拒绝率；过度强调对照可能分散对主信号探索的注意力。",
+            "falsification_experiment": "对比启用意图检查清单与反事实差异度反馈的对照组：若实验组 countertest 与 main 的结构差异度未提升或 full_ctrl_t10 独立性未改善，则推翻该假设。"
+          }
+        ],
+        "non_harness_bottlenecks": [
+          "基础模型对金融因子经济机制的先验推理能力有限：在多个主题下模型反复提出结构相似且毛超额为负的假设，属于模型推理天花板，Harness 只能引导收敛而无法保证发现有效信号。",
+          "原始数据中该主题（隔夜跳空、下影线承接）在动态中证500上的真实可交易 alpha 可能本身微弱或不存在：若底层信号在开发期数据上无稳定费后超额，任何 Harness 改进都无法凭空创造 alpha。",
+          "交易成本模型与市场冲击的精确刻画依赖评估器与数据层，Harness 无法改变成本假设本身；若成本参数本身过高导致所有候选费后为负，属于 evaluator/data 层问题。",
+          "横截面样本与时间窗口的统计功效限制：开发期探索节点数量有限（54 个），单节点 IC 估计噪声大，Harness 无法解决样本量不足导致的统计不确定性。"
+        ],
+        "overall_diagnosis_summary": "当前 R1_shadow_S 基线在成本感知提示上已有初步设计，但运行时与策略层执行不足：高换手（38/54 节点 >14x）与费后负超额普遍存在，复杂度软约束未被执行（ast_depth 达 9），失败记忆检索关闭（memory_retrieval_k=0）导致探索发散，错误恢复与意图检查闭环缺失。上述 D1–D5 均可通过 Harness 的运行时反馈、策略钩子与提示增强改善；但模型先验推理能力与底层信号真实存在性属于非 Harness 瓶颈，需诚实保留。"
+      },
+      "hypothesis": "将错误恢复从通用回显升级为按 rejection_category 分流的定向修复（语法错误返回最小合法算子/最外层变换模板，语义错误返回字段与窗口约束检查，novelty 拒绝返回已用结构摘要与允许机制变更方向），并在运行时对 ast_depth/条件分支实施硬门控（超限触发结构化重写而非直接提交），可显著降低同类错误在重试中的重复出现、减少 retries_exhausted，并把平均 ast_depth 压回 <=6，从而提升有效候选产出率。",
+      "proposed_change": {
+        "harness_id": "G2-01-error_triage_and_complexity_gate",
+        "parent_id": "R1_shadow_S",
+        "generation": 2,
+        "provenance": "MODEL_GENERATED",
+        "level1_prompt": {
+          "research_instruction": "【成本感知与简约性纪律（R1_shadow_S 人工基线 B2）】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而非堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（默认保持 AST 深度 <= 6、条件分支 <= 1）；如确需复杂结构须在 complexity_justification 中给出可证伪理由。\n3. 必须诚实声明 countertest_purpose 与 countertest_expected。",
+          "planning_template": "",
+          "reflection_requirement": "",
+          "tool_guidance": "",
+          "error_recovery_guidance": "收到拒绝反馈时先按 rejection_category 分类再修复：syntax 错误仅做最小改动（修正全角标点、将 rank/neutral 等变换置于最外层、压缩 AST 节点数），不得重写整体结构；semantics 错误逐项核对字段名、窗口长度与条件分支数；novelty 拒绝时先列出已用结构摘要再选择机制方向不同的新假设。若同一错误类型连续出现两次，必须改用更浅的基线结构而非继续叠加条件。"
+        },
+        "level2_runtime": {
+          "context_max_nodes": 4,
+          "context_sort_by": "chronological",
+          "memory_retrieval_k": 0,
+          "trajectory_compression_mode": "full",
+          "feedback_fields": [
+            "mean_ic",
+            "full_ic",
+            "full_ctrl_t10",
+            "excess_0x",
+            "excess_1x",
+            "turnover",
+            "cost_drag",
+            "ast_depth"
+          ],
+          "include_cost_drag_telemetry": true,
+          "include_ast_complexity_telemetry": true,
+          "include_intent_checklist_reminder": true,
+          "max_retries_per_round": 3,
+          "ast_soft_depth_cap": 6,
+          "turnover_warning_threshold": 14.0,
+          "explore_exploit_ratio": 0.5,
+          "early_stop_patience": 3
+        },
+        "level3_policies": {
+          "error_recovery_policy": {
+            "hook_name": "error_recovery_policy",
+            "default_action": "standard_error_echo",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_syntax_structured_repair",
+                "condition": {
+                  "var": "rejection_category",
+                  "op": "eq",
+                  "value": "syntax"
+                },
+                "action": "structured_signature_repair",
+                "params": {
+                  "minimal_edit_only": true,
+                  "require_outermost_transform": true
+                },
+                "rationale": "语法拒绝占主导（13 次），需最小改动修复并强制最外层变换约束，避免重试中重复同类错误。"
+              },
+              {
+                "rule_id": "r2_semantics_intent_realign",
+                "condition": {
+                  "var": "rejection_category",
+                  "op": "eq",
+                  "value": "semantics"
+                },
+                "action": "intent_contract_realignment",
+                "params": {
+                  "check_fields_and_window": true
+                },
+                "rationale": "语义拒绝需回到意图契约核对字段与窗口约束，而非盲目重试。"
+              },
+              {
+                "rule_id": "r3_novelty_pivot",
+                "condition": {
+                  "var": "has_novelty_violation",
+                  "op": "eq",
+                  "value": true
+                },
+                "action": "pivot_away_from_duplicate",
+                "params": {
+                  "summarize_used_structures": true
+                },
+                "rationale": "新颖性拒绝需给出已用结构摘要并转向不同机制方向，避免重复提交。"
+              },
+              {
+                "rule_id": "r4_deep_ast_simplify",
+                "condition": {
+                  "var": "failed_ast_depth",
+                  "op": "gt",
+                  "value": 6
+                },
+                "action": "simplify_to_shallow_baseline",
+                "params": {
+                  "target_depth": 6
+                },
+                "rationale": "AST 深度超限是语法拒绝主因之一，超限时降级为更浅基线结构。"
+              },
+              {
+                "rule_id": "r5_retry_exhaust_abort",
+                "condition": {
+                  "all": [
+                    {
+                      "var": "retry_index",
+                      "op": "gte",
+                      "value": 2
+                    },
+                    {
+                      "var": "has_outermost_violation",
+                      "op": "eq",
+                      "value": true
+                    }
+                  ]
+                },
+                "action": "strip_nested_outer_ops",
+                "params": {},
+                "rationale": "多次重试仍存在最外层违规时，直接剥离嵌套外层算子以避免轮次耗尽。"
+              }
+            ]
+          },
+          "experiment_planning_policy": {
+            "hook_name": "experiment_planning_policy",
+            "default_action": "standard_evidence_guided",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_high_turnover_guard",
+                "condition": {
+                  "var": "best_exploration_turnover",
+                  "op": "gt",
+                  "value": 14.0
+                },
+                "action": "prioritize_turnover_reduction",
+                "params": {
+                  "target_turnover_max": 14.0
+                },
+                "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+              },
+              {
+                "rule_id": "r2_complexity_guard",
+                "condition": {
+                  "var": "best_ast_depth",
+                  "op": "gt",
+                  "value": 6
+                },
+                "action": "prioritize_ast_simplification",
+                "params": {
+                  "target_depth": 6
+                },
+                "rationale": "复杂度软约束未被执行，规划阶段优先简化结构以降低语法拒绝与过拟合风险。"
+              },
+              {
+                "rule_id": "r3_rejection_pressure",
+                "condition": {
+                  "var": "rejected_count",
+                  "op": "gte",
+                  "value": 3
+                },
+                "action": "prioritize_intent_realignment",
+                "params": {},
+                "rationale": "拒绝累积时优先回到意图契约对齐，减少无效重试。"
+              }
+            ]
+          },
+          "exploration_branch_policy": {
+            "hook_name": "exploration_branch_policy",
+            "default_action": "branch_from_best",
+            "default_params": {},
+            "rules": []
+          },
+          "stop_policy": {
+            "hook_name": "stop_policy",
+            "default_action": "continue",
+            "default_params": {},
+            "rules": []
+          }
+        }
+      },
+      "executable_diff": {
+        "parent_sha256": "551e9f2ed8eaa749d2b46fc1",
+        "candidate_sha256": "6bf9388d35f845b5ff47c2a3",
+        "edit_magnitude": {
+          "level1_slots_changed": 1,
+          "level1_char_delta": 202,
+          "level2_keys_changed": 1,
+          "level3_hooks_changed": 2
+        },
+        "level1_prompt_changed": true,
+        "level2_runtime_changed": true,
+        "level3_executable_policy_changed": true,
+        "has_non_prompt_executable_change": true,
+        "changes": {
+          "level1_prompt": {
+            "error_recovery_guidance": {
+              "before": "",
+              "after": "收到拒绝反馈时先按 rejection_category 分类再修复：syntax 错误仅做最小改动（修正全角标点、将 rank/neutral 等变换置于最外层、压缩 AST 节点数），不得重写整体结构；semantics 错误逐项核对字段名、窗口长度与条件分支数；novelty 拒绝时先列出已用结构摘要再选择机制方向不同的新假设。若同一错误类型连续出现两次，必须改用更浅的基线结构而非继续叠加条件。"
+            }
+          },
+          "level2_runtime": {
+            "include_intent_checklist_reminder": {
+              "before": false,
+              "after": true
+            }
+          },
+          "level3_policies": {
+            "error_recovery_policy": {
+              "before": {
+                "hook_name": "error_recovery_policy",
+                "default_action": "standard_error_echo",
+                "default_params": {},
+                "rules": []
+              },
+              "after": {
+                "hook_name": "error_recovery_policy",
+                "default_action": "standard_error_echo",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_syntax_structured_repair",
+                    "condition": {
+                      "var": "rejection_category",
+                      "op": "eq",
+                      "value": "syntax"
+                    },
+                    "action": "structured_signature_repair",
+                    "params": {
+                      "minimal_edit_only": true,
+                      "require_outermost_transform": true
+                    },
+                    "rationale": "语法拒绝占主导（13 次），需最小改动修复并强制最外层变换约束，避免重试中重复同类错误。"
+                  },
+                  {
+                    "rule_id": "r2_semantics_intent_realign",
+                    "condition": {
+                      "var": "rejection_category",
+                      "op": "eq",
+                      "value": "semantics"
+                    },
+                    "action": "intent_contract_realignment",
+                    "params": {
+                      "check_fields_and_window": true
+                    },
+                    "rationale": "语义拒绝需回到意图契约核对字段与窗口约束，而非盲目重试。"
+                  },
+                  {
+                    "rule_id": "r3_novelty_pivot",
+                    "condition": {
+                      "var": "has_novelty_violation",
+                      "op": "eq",
+                      "value": true
+                    },
+                    "action": "pivot_away_from_duplicate",
+                    "params": {
+                      "summarize_used_structures": true
+                    },
+                    "rationale": "新颖性拒绝需给出已用结构摘要并转向不同机制方向，避免重复提交。"
+                  },
+                  {
+                    "rule_id": "r4_deep_ast_simplify",
+                    "condition": {
+                      "var": "failed_ast_depth",
+                      "op": "gt",
+                      "value": 6
+                    },
+                    "action": "simplify_to_shallow_baseline",
+                    "params": {
+                      "target_depth": 6
+                    },
+                    "rationale": "AST 深度超限是语法拒绝主因之一，超限时降级为更浅基线结构。"
+                  },
+                  {
+                    "rule_id": "r5_retry_exhaust_abort",
+                    "condition": {
+                      "all": [
+                        {
+                          "var": "retry_index",
+                          "op": "gte",
+                          "value": 2
+                        },
+                        {
+                          "var": "has_outermost_violation",
+                          "op": "eq",
+                          "value": true
+                        }
+                      ]
+                    },
+                    "action": "strip_nested_outer_ops",
+                    "params": {},
+                    "rationale": "多次重试仍存在最外层违规时，直接剥离嵌套外层算子以避免轮次耗尽。"
+                  }
+                ]
+              }
+            },
+            "experiment_planning_policy": {
+              "before": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_guard",
+                    "condition": {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 14.0
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 14.0
+                    },
+                    "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+                  }
+                ]
+              },
+              "after": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_guard",
+                    "condition": {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 14.0
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 14.0
+                    },
+                    "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+                  },
+                  {
+                    "rule_id": "r2_complexity_guard",
+                    "condition": {
+                      "var": "best_ast_depth",
+                      "op": "gt",
+                      "value": 6
+                    },
+                    "action": "prioritize_ast_simplification",
+                    "params": {
+                      "target_depth": 6
+                    },
+                    "rationale": "复杂度软约束未被执行，规划阶段优先简化结构以降低语法拒绝与过拟合风险。"
+                  },
+                  {
+                    "rule_id": "r3_rejection_pressure",
+                    "condition": {
+                      "var": "rejected_count",
+                      "op": "gte",
+                      "value": 3
+                    },
+                    "action": "prioritize_intent_realignment",
+                    "params": {},
+                    "rationale": "拒绝累积时优先回到意图契约对齐，减少无效重试。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target_module": "quantevo.p05t.policy_dsl (level1/level2/level3)",
+      "expected_effect": "降低 rejected_syntax/rejected_semantics 与 retries_exhausted_trajectories，提升 error_recovery_rate 与 valid_nodes_count，平均 ast_depth 降至 <=6",
+      "risk": "定向修复模板可能诱导机械套模板降低结构多样性；硬门控可能增加重试次数与成本，并压制真正需要交互项的有效信号",
+      "rollback_plan": "将 level2_runtime 的 ast_soft_depth_cap 恢复为 6、error_recovery_policy 恢复为 default_action=standard_error_echo 且 rules=[]，并移除 level1_patch 的 error_recovery_guidance，即可一键回滚至父版本 R1_shadow_S",
+      "evaluation_results": {},
+      "promotion_decision": "PENDING",
+      "raw_model_response_sanitized": "{\n  \"candidates\": [\n    {\n      \"short_slug\": \"error_triage_and_complexity_gate\",\n      \"source_trajectory_ids\": [\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate\",\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence\"\n      ],\n      \"failure_evidence\": [\n        \"failure_corpus_stats: rejected_syntax=13, rejected_semantics=3, rejected_novelty=5, retries_exhausted_trajectories=5\",\n        \"dev_t01 G1-01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层）；dev_t02 G1-01 出现 5 次 rejected_syntax（含全角逗号、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1\",\n        \"dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24，均超过声明的 ast_depth<=6 软约束\",\n        \"当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空；ast_soft_depth_cap=6 仅为软提示无运行时拦截\"\n      ],\n      \"hypothesis\": \"将错误恢复从通用回显升级为按 rejection_category 分流的定向修复（语法错误返回最小合法算子/最外层变换模板，语义错误返回字段与窗口约束检查，novelty 拒绝返回已用结构摘要与允许机制变更方向），并在运行时对 ast_depth/条件分支实施硬门控（超限触发结构化重写而非直接提交），可显著降低同类错误在重试中的重复出现、减少 retries_exhausted，并把平均 ast_depth 压回 <=6，从而提升有效候选产出率。\",\n      \"target_module\": \"quantevo.p05t.policy_dsl (level1/level2/level3)\",\n      \"expected_effect\": \"降低 rejected_syntax/rejected_semantics 与 retries_exhausted_trajectories，提升 error_recovery_rate 与 valid_nodes_count，平均 ast_depth 降至 <=6\",\n      \"risk\": \"定向修复模板可能诱导机械套模板降低结构多样性；硬门控可能增加重试次数与成本，并压制真正需要交互项的有效信号\",\n      \"rollback_plan\": \"将 level2_runtime 的 ast_soft_depth_cap 恢复为 6、error_recovery_policy 恢复为 default_action=standard_error_echo 且 rules=[]，并移除 level1_patch 的 error_recovery_guidance，即可一键回滚至父版本 R1_shadow_S\",\n      \"level1_patch\": {\n        \"error_recovery_guidance\": \"收到拒绝反馈时先按 rejection_category 分类再修复：syntax 错误仅做最小改动（修正全角标点、将 rank/neutral 等变换置于最外层、压缩 AST 节点数），不得重写整体结构；semantics 错误逐项核对字段名、窗口长度与条件分支数；novelty 拒绝时先列出已用结构摘要再选择机制方向不同的新假设。若同一错误类型连续出现两次，必须改用更浅的基线结构而非继续叠加条件。\"\n      },\n      \"level2_patch\": {\n        \"ast_soft_depth_cap\": 6,\n        \"include_ast_complexity_telemetry\": true,\n        \"include_intent_checklist_reminder\": true,\n        \"max_retries_per_round\": 3\n      },\n      \"level3_policies_patch\": {\n        \"error_recovery_policy\": {\n          \"hook_name\": \"error_recovery_policy\",\n          \"default_action\": \"standard_error_echo\",\n          \"default_params\": {},\n          \"rules\": [\n            {\n              \"rule_id\": \"r1_syntax_structured_repair\",\n              \"condition\": {\"var\": \"rejection_category\", \"op\": \"eq\", \"value\": \"syntax\"},\n              \"action\": \"structured_signature_repair\",\n              \"params\": {\"minimal_edit_only\": true, \"require_outermost_transform\": true},\n              \"rationale\": \"语法拒绝占主导（13 次），需最小改动修复并强制最外层变换约束，避免重试中重复同类错误。\"\n            },\n            {\n              \"rule_id\": \"r2_semantics_intent_realign\",\n              \"condition\": {\"var\": \"rejection_category\", \"op\": \"eq\", \"value\": \"semantics\"},\n              \"action\": \"intent_contract_realignment\",\n              \"params\": {\"check_fields_and_window\": true},\n              \"rationale\": \"语义拒绝需回到意图契约核对字段与窗口约束，而非盲目重试。\"\n            },\n            {\n              \"rule_id\": \"r3_novelty_pivot\",\n              \"condition\": {\"var\": \"has_novelty_violation\", \"op\": \"eq\", \"value\": true},\n              \"action\": \"p",
+      "static_verification": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "dsl_meta": {
+          "valid": true,
+          "level1_chars": 496,
+          "level3_hooks": [
+            "error_recovery_policy",
+            "experiment_planning_policy",
+            "exploration_branch_policy",
+            "stop_policy"
+          ],
+          "level3_total_rules": 8,
+          "level3_total_ast_nodes": 10
+        },
+        "verified_utc": "2026-12-24T08:01:17Z"
+      },
+      "created_utc": "2026-12-24T08:01:17Z"
+    },
+    {
+      "candidate_id": "G2-02-failure_memory_countertest_loop",
+      "parent_id": "R1_shadow_S",
+      "generation": 2,
+      "provenance": "MODEL_GENERATED",
+      "lineage_transition": "FAILURE_REVISION_RETRY",
+      "source_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "generation_prompt_hash": "cc6ac6537f0179df635b1d2e",
+      "source_trajectory_ids": [
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1",
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev"
+      ],
+      "failure_evidence": [
+        "memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被召回，54 节点中 36 个 negative_gross_0x 反复出现相似负毛超额结构",
+        "include_intent_checklist_reminder=false 且 reflection_requirement 为空，countertest 未形成结构化自检闭环，full_ctrl_t10 独立性不足",
+        "连续无增益轮次后仍重复同主题负 excess_0x 候选，探索发散"
+      ],
+      "diagnosis": {
+        "primary_capability_defects": [
+          {
+            "defect_id": "D1",
+            "defect_name": "语法/语义拒绝率高且错误恢复机制缺失，导致重试耗尽",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 rejected_syntax=13、rejected_semantics=3、rejected_novelty=5，retries_exhausted_trajectories=5。G1-01 在 dev_t01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层），在 dev_t02 出现 5 次 rejected_syntax（含全角逗号语法错误、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1；G1-02 在 dev_t01 出现 3 次 rejected_syntax（neutral(x)/rank(x) 非最外层）与 1 次 rejected_novelty，以 round_3_retries_exhausted 结束。当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "语法/语义/新颖性拒绝属于工具反馈与错误恢复机制可干预范围。当前无按错误类型分流的定向修复提示，同类错误在重试中重复出现并耗尽轮次。",
+            "candidate_mechanism": "在 error_recovery_policy 中增加按错误类型（syntax/semantics/novelty）分流的恢复规则：语法错误返回最小修复模板与合法算子/最外层变换约束清单；语义错误返回字段与窗口约束检查；novelty 拒绝返回已用结构摘要与允许的机制变更方向。同时在 level1_prompt 补充 error_recovery_guidance。",
+            "target_level": "level3_policy",
+            "expected_metrics_impacted": [
+              "error_recovery_rate",
+              "rejected_syntax",
+              "rejected_semantics",
+              "retries_exhausted_trajectories"
+            ],
+            "potential_side_effects": "定向修复提示可能诱导机械套模板，降低结构多样性；重试次数增加可能提高成本。",
+            "falsification_experiment": "对比启用分类错误恢复规则与 standard_error_echo 的对照组：若实验组 rejected_syntax 比例未下降或 retries_exhausted 未减少，则推翻该假设。"
+          },
+          {
+            "defect_id": "D2",
+            "defect_name": "复杂度软约束未被执行，AST 深度与节点数超限",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "level1_prompt 声明 AST 深度<=6、条件分支<=1，但多个节点 ast_depth 达 7–9：dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24。当前 ast_soft_depth_cap=6 仅为软提示，未见运行时拦截或重写。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "AST 复杂度是运行时可直接计算的遥测字段，且已有 ast_soft_depth_cap 配置。当前仅作为软提示未形成有效约束，可通过运行时校验与重写钩子强制执行简约性纪律。",
+            "candidate_mechanism": "在 level2_runtime 中对 ast_depth、conditional_branches、free_numeric_params 设置硬/软阈值，超限时触发结构化重写提示或拒绝提交；在 level3_policies 中增加 complexity_guard 规则，要求超限候选必须附带可证伪的 complexity_justification 否则降级为更简结构。",
+            "target_level": "level2_runtime",
+            "expected_metrics_impacted": [
+              "ast_depth",
+              "conditional_branches",
+              "turnover",
+              "excess_1x",
+              "rejected_semantics"
+            ],
+            "potential_side_effects": "过度限制复杂度可能压制真正需要交互项的有效信号；硬拒绝可能增加重试次数与成本。",
+            "falsification_experiment": "对比启用复杂度硬约束与仅软提示的对照组：若实验组平均 ast_depth 未下降至 <=6 或有效候选比例未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D3",
+            "defect_name": "高换手成本拖累未被有效抑制，费后超额普遍为负",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x。dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；G1-02 node-01 turnover=19.95, excess_1x=-0.127；dev_t02 G0 node-01 turnover=19.88, excess_1x=-0.0631；G1-01 node-01 turnover=20.57, excess_1x=-0.113。即使长窗平滑后 turnover 降至 13.3x，excess_1x 仍为 -0.10 至 -0.04。现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时触发，但触发后仍产出 turnover 16–20 的节点。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "换手率与成本拖累是可直接观测的运行时反馈字段，且当前 policy 的触发条件与动作粒度不足（仅基于 best_exploration_turnover 单点触发、无强制平滑/半衰期约束、无对高换手候选的拒绝或重写机制）。可通过运行时反馈注入、候选生成约束与策略钩子强制降换手，属于 Harness 可干预范围。",
+            "candidate_mechanism": "在 level2_runtime 中增加 turnover 与 cost_drag 的显式预算/惩罚反馈（将 excess_1x 与 turnover 的边际关系作为每轮必读反馈），并在 level3_policies 中将 r1_high_turnover_guard 从单点触发升级为持续约束：当候选 turnover 超过阈值时，强制要求下一轮采用更长平滑窗口/行业中性化/降低条件分支，并对仍超阈值的候选在规划阶段标记为需重写而非直接提交。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "turnover",
+              "excess_1x",
+              "cost_drag",
+              "research_intent_match_rate"
+            ],
+            "potential_side_effects": "过度压制换手可能牺牲部分短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。",
+            "falsification_experiment": "在相同任务与相同初始条件下，对比启用持续换手约束与仅单点触发的对照组：若实验组平均 turnover 未显著下降至 <=14x 或 excess_1x 未改善，则推翻该机制假设。"
+          },
+          {
+            "defect_id": "D4",
+            "defect_name": "失败记忆检索关闭导致探索发散，重复产出负毛超额候选",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个节点中 36 个 negative_gross_0x。dev_t01 G1-02 node-01 excess_0x=-0.0732、node-02 excess_0x=-0.0442；dev_t02 G1-02 node-01 excess_0x=-0.0032、node-02 excess_0x=0.0116 但 excess_1x=-0.0287；dev_t02 G1-03 node-01 excess_0x=-0.0645。当前 level2_runtime 的 memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被有效检索与利用。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "失败证据的检索与利用属于 Harness 的记忆与上下文管理能力。当前 memory_retrieval_k=0 意味着历史失败节点不会被召回，模型无法基于已证伪方向调整假设。可通过启用失败记忆检索、在规划模板中注入已失败方向摘要、以及调整 explore_exploit_ratio 来改善收敛。",
+            "candidate_mechanism": "启用 memory_retrieval_k>0 并优先召回高成本/负超额失败节点摘要；在 level1_prompt 或 planning_template 中要求每轮先列出上一轮失败归因再提出新假设；在 experiment_planning_policy 中增加“若连续 N 轮同主题负 excess_0x，则强制切换机制方向或降低探索比例”的规则。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "excess_0x",
+              "negative_gross_0x_rate",
+              "exploration_efficiency"
+            ],
+            "potential_side_effects": "过度依赖失败记忆可能导致探索多样性下降，错过非显而易见的有效方向；检索窗口过大会增加上下文噪声。",
+            "falsification_experiment": "对比启用失败记忆检索与 memory_retrieval_k=0 的对照组：若实验组在相同轮数内负毛超额节点比例未下降或有效候选发现率未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D5",
+            "defect_name": "反事实对照与意图检查未形成闭环",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev"
+            ],
+            "evidence_summary": "level1_prompt 要求必须诚实声明 countertest_purpose 与 countertest_expected，但 level2_runtime 的 include_intent_checklist_reminder=false，且 reflection_requirement 为空。dev_t01 G0 node-01 与 node-02 的 full_ic 分别为 0.01179 与 0.01213，full_ctrl_t10 分别为 5.235 与 5.808，但 excess_0x 均为负；dev_t02 G0 node-01 与 node-02 的 full_ic 分别为 -0.01847 与 -0.01030，full_ctrl_t10 分别为 -10.29 与 -4.787。反事实对照未能有效检验核心假设的替代解释，独立性证据不足。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "意图检查清单提醒与反事实对照要求属于提示与运行时反馈可配置项。当前 include_intent_checklist_reminder=false 且无 reflection_requirement，模型缺少结构化自检闭环。可通过启用提醒与增加反事实对照质量检查改善。",
+            "candidate_mechanism": "启用 include_intent_checklist_reminder=true，并在 level1_prompt 中增加 countertest 质量要求（challenge 必须改变核心机制方向而非仅替换字段）；在 level2_runtime 反馈中增加 countertest 差异度指标（如与 main 的结构编辑距离），低于阈值时提示重写。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "full_ctrl_t10",
+              "full_ic",
+              "rejected_novelty"
+            ],
+            "potential_side_effects": "强制反事实差异可能增加生成成本与语法拒绝率；过度强调对照可能分散对主信号探索的注意力。",
+            "falsification_experiment": "对比启用意图检查清单与反事实差异度反馈的对照组：若实验组 countertest 与 main 的结构差异度未提升或 full_ctrl_t10 独立性未改善，则推翻该假设。"
+          }
+        ],
+        "non_harness_bottlenecks": [
+          "基础模型对金融因子经济机制的先验推理能力有限：在多个主题下模型反复提出结构相似且毛超额为负的假设，属于模型推理天花板，Harness 只能引导收敛而无法保证发现有效信号。",
+          "原始数据中该主题（隔夜跳空、下影线承接）在动态中证500上的真实可交易 alpha 可能本身微弱或不存在：若底层信号在开发期数据上无稳定费后超额，任何 Harness 改进都无法凭空创造 alpha。",
+          "交易成本模型与市场冲击的精确刻画依赖评估器与数据层，Harness 无法改变成本假设本身；若成本参数本身过高导致所有候选费后为负，属于 evaluator/data 层问题。",
+          "横截面样本与时间窗口的统计功效限制：开发期探索节点数量有限（54 个），单节点 IC 估计噪声大，Harness 无法解决样本量不足导致的统计不确定性。"
+        ],
+        "overall_diagnosis_summary": "当前 R1_shadow_S 基线在成本感知提示上已有初步设计，但运行时与策略层执行不足：高换手（38/54 节点 >14x）与费后负超额普遍存在，复杂度软约束未被执行（ast_depth 达 9），失败记忆检索关闭（memory_retrieval_k=0）导致探索发散，错误恢复与意图检查闭环缺失。上述 D1–D5 均可通过 Harness 的运行时反馈、策略钩子与提示增强改善；但模型先验推理能力与底层信号真实存在性属于非 Harness 瓶颈，需诚实保留。"
+      },
+      "hypothesis": "启用失败记忆检索（优先召回高成本/负毛超额失败节点摘要）并在规划阶段注入“连续无增益即强制机制切换/降低探索比例”的规则，同时启用意图检查清单提醒与反事实差异度自检，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升 countertest 独立性。",
+      "proposed_change": {
+        "harness_id": "G2-02-failure_memory_countertest_loop",
+        "parent_id": "R1_shadow_S",
+        "generation": 2,
+        "provenance": "MODEL_GENERATED",
+        "level1_prompt": {
+          "research_instruction": "【成本感知与简约性纪律（R1_shadow_S 人工基线 B2）】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而非堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（默认保持 AST 深度 <= 6、条件分支 <= 1）；如确需复杂结构须在 complexity_justification 中给出可证伪理由。\n3. 必须诚实声明 countertest_purpose 与 countertest_expected。",
+          "planning_template": "每轮规划前先列出上一轮失败归因（负毛超额/高换手/被拒结构），再提出新假设；若连续两轮同主题负 excess_0x，必须切换机制方向或降低探索比例。",
+          "reflection_requirement": "每轮反思需说明：countertest 与 main 的核心机制差异点、是否改变了替代解释方向、以及失败记忆中被证伪的方向。",
+          "tool_guidance": "",
+          "error_recovery_guidance": "若 countertest 与 main 结构差异度过低，重写为改变核心机制方向的反事实对照，而非仅替换字段。"
+        },
+        "level2_runtime": {
+          "context_max_nodes": 5,
+          "context_sort_by": "chronological",
+          "memory_retrieval_k": 3,
+          "trajectory_compression_mode": "top_and_failures",
+          "feedback_fields": [
+            "mean_ic",
+            "full_ic",
+            "full_ctrl_t10",
+            "excess_0x",
+            "excess_1x",
+            "turnover",
+            "cost_drag",
+            "ast_depth"
+          ],
+          "include_cost_drag_telemetry": true,
+          "include_ast_complexity_telemetry": true,
+          "include_intent_checklist_reminder": true,
+          "max_retries_per_round": 3,
+          "ast_soft_depth_cap": 6,
+          "turnover_warning_threshold": 14.0,
+          "explore_exploit_ratio": 0.4,
+          "early_stop_patience": 3
+        },
+        "level3_policies": {
+          "error_recovery_policy": {
+            "hook_name": "error_recovery_policy",
+            "default_action": "standard_error_echo",
+            "default_params": {},
+            "rules": []
+          },
+          "experiment_planning_policy": {
+            "hook_name": "experiment_planning_policy",
+            "default_action": "standard_evidence_guided",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_no_gain_mechanism_pivot",
+                "condition": {
+                  "var": "consecutive_no_gain_rounds",
+                  "op": "gte",
+                  "value": 2
+                },
+                "action": "prioritize_diverse_mechanism_pivot",
+                "params": {
+                  "explore_exploit_ratio": 0.3
+                },
+                "rationale": "连续无增益时强制切换机制方向并降低探索比例以收敛"
+              },
+              {
+                "rule_id": "r2_countertest_falsification",
+                "condition": {
+                  "var": "best_exploration_excess_0x",
+                  "op": "lt",
+                  "value": 0.0
+                },
+                "action": "prioritize_countertest_falsification",
+                "params": {},
+                "rationale": "毛超额为负时优先做反事实证伪而非继续堆叠假设"
+              }
+            ]
+          },
+          "exploration_branch_policy": {
+            "hook_name": "exploration_branch_policy",
+            "default_action": "branch_from_best",
+            "default_params": {},
+            "rules": []
+          },
+          "research_memory_policy": {
+            "hook_name": "research_memory_policy",
+            "default_action": "retrieve_top_failures",
+            "default_params": {
+              "k": 3
+            },
+            "rules": [
+              {
+                "rule_id": "r1_high_turnover_failure_memory",
+                "condition": {
+                  "var": "high_turnover_count",
+                  "op": "gt",
+                  "value": 0
+                },
+                "action": "retrieve_turnover_lessons",
+                "params": {
+                  "k": 3
+                },
+                "rationale": "优先召回高换手失败教训以抑制成本拖累"
+              },
+              {
+                "rule_id": "r2_rejection_lessons",
+                "condition": {
+                  "var": "rejected_count",
+                  "op": "gt",
+                  "value": 0
+                },
+                "action": "retrieve_recovery_lessons",
+                "params": {
+                  "k": 2
+                },
+                "rationale": "召回被拒结构的恢复教训，避免重复同类错误"
+              }
+            ]
+          },
+          "stop_policy": {
+            "hook_name": "stop_policy",
+            "default_action": "continue",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_rational_stop_no_gain",
+                "condition": {
+                  "all": [
+                    {
+                      "var": "consecutive_no_gain_rounds",
+                      "op": "gte",
+                      "value": 3
+                    },
+                    {
+                      "var": "best_exploration_excess_0x",
+                      "op": "lt",
+                      "value": 0.0
+                    }
+                  ]
+                },
+                "action": "recommend_rational_stop",
+                "params": {},
+                "rationale": "连续无增益且毛超额为负时建议理性停止，避免无效探索"
+              }
+            ]
+          }
+        }
+      },
+      "executable_diff": {
+        "parent_sha256": "551e9f2ed8eaa749d2b46fc1",
+        "candidate_sha256": "94f27d2ba6fcaa5ed4455042",
+        "edit_magnitude": {
+          "level1_slots_changed": 3,
+          "level1_char_delta": 191,
+          "level2_keys_changed": 5,
+          "level3_hooks_changed": 3
+        },
+        "level1_prompt_changed": true,
+        "level2_runtime_changed": true,
+        "level3_executable_policy_changed": true,
+        "has_non_prompt_executable_change": true,
+        "changes": {
+          "level1_prompt": {
+            "error_recovery_guidance": {
+              "before": "",
+              "after": "若 countertest 与 main 结构差异度过低，重写为改变核心机制方向的反事实对照，而非仅替换字段。"
+            },
+            "planning_template": {
+              "before": "",
+              "after": "每轮规划前先列出上一轮失败归因（负毛超额/高换手/被拒结构），再提出新假设；若连续两轮同主题负 excess_0x，必须切换机制方向或降低探索比例。"
+            },
+            "reflection_requirement": {
+              "before": "",
+              "after": "每轮反思需说明：countertest 与 main 的核心机制差异点、是否改变了替代解释方向、以及失败记忆中被证伪的方向。"
+            }
+          },
+          "level2_runtime": {
+            "context_max_nodes": {
+              "before": 4,
+              "after": 5
+            },
+            "include_intent_checklist_reminder": {
+              "before": false,
+              "after": true
+            },
+            "explore_exploit_ratio": {
+              "before": 0.5,
+              "after": 0.4
+            },
+            "memory_retrieval_k": {
+              "before": 0,
+              "after": 3
+            },
+            "trajectory_compression_mode": {
+              "before": "full",
+              "after": "top_and_failures"
+            }
+          },
+          "level3_policies": {
+            "research_memory_policy": {
+              "before": null,
+              "after": {
+                "hook_name": "research_memory_policy",
+                "default_action": "retrieve_top_failures",
+                "default_params": {
+                  "k": 3
+                },
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_failure_memory",
+                    "condition": {
+                      "var": "high_turnover_count",
+                      "op": "gt",
+                      "value": 0
+                    },
+                    "action": "retrieve_turnover_lessons",
+                    "params": {
+                      "k": 3
+                    },
+                    "rationale": "优先召回高换手失败教训以抑制成本拖累"
+                  },
+                  {
+                    "rule_id": "r2_rejection_lessons",
+                    "condition": {
+                      "var": "rejected_count",
+                      "op": "gt",
+                      "value": 0
+                    },
+                    "action": "retrieve_recovery_lessons",
+                    "params": {
+                      "k": 2
+                    },
+                    "rationale": "召回被拒结构的恢复教训，避免重复同类错误"
+                  }
+                ]
+              }
+            },
+            "experiment_planning_policy": {
+              "before": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_guard",
+                    "condition": {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 14.0
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 14.0
+                    },
+                    "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+                  }
+                ]
+              },
+              "after": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_no_gain_mechanism_pivot",
+                    "condition": {
+                      "var": "consecutive_no_gain_rounds",
+                      "op": "gte",
+                      "value": 2
+                    },
+                    "action": "prioritize_diverse_mechanism_pivot",
+                    "params": {
+                      "explore_exploit_ratio": 0.3
+                    },
+                    "rationale": "连续无增益时强制切换机制方向并降低探索比例以收敛"
+                  },
+                  {
+                    "rule_id": "r2_countertest_falsification",
+                    "condition": {
+                      "var": "best_exploration_excess_0x",
+                      "op": "lt",
+                      "value": 0.0
+                    },
+                    "action": "prioritize_countertest_falsification",
+                    "params": {},
+                    "rationale": "毛超额为负时优先做反事实证伪而非继续堆叠假设"
+                  }
+                ]
+              }
+            },
+            "stop_policy": {
+              "before": {
+                "hook_name": "stop_policy",
+                "default_action": "continue",
+                "default_params": {},
+                "rules": []
+              },
+              "after": {
+                "hook_name": "stop_policy",
+                "default_action": "continue",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_rational_stop_no_gain",
+                    "condition": {
+                      "all": [
+                        {
+                          "var": "consecutive_no_gain_rounds",
+                          "op": "gte",
+                          "value": 3
+                        },
+                        {
+                          "var": "best_exploration_excess_0x",
+                          "op": "lt",
+                          "value": 0.0
+                        }
+                      ]
+                    },
+                    "action": "recommend_rational_stop",
+                    "params": {},
+                    "rationale": "连续无增益且毛超额为负时建议理性停止，避免无效探索"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target_module": "quantevo.p05t.policy_dsl (level1/level2/level3)",
+      "expected_effect": "降低 negative_gross_0x_rate，提升 research_intent_match_rate 与 countertest 独立性（full_ctrl_t10），改善 exploration_efficiency",
+      "risk": "过度依赖失败记忆可能降低探索多样性；检索窗口过大会增加上下文噪声；强制反事实差异可能提高生成成本",
+      "rollback_plan": "将 level2_runtime 的 memory_retrieval_k 恢复为 0、include_intent_checklist_reminder 恢复为 false，并清空新增的 level3 规则与 level1 字段，即可一键回滚至父版本 R1_shadow_S",
+      "evaluation_results": {},
+      "promotion_decision": "PENDING",
+      "raw_model_response_sanitized": "{\n  \"candidates\": [\n    {\n      \"short_slug\": \"failure_memory_countertest_loop\",\n      \"source_trajectory_ids\": [\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1\",\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev\"\n      ],\n      \"failure_evidence\": [\n        \"memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被召回，54 节点中 36 个 negative_gross_0x 反复出现相似负毛超额结构\",\n        \"include_intent_checklist_reminder=false 且 reflection_requirement 为空，countertest 未形成结构化自检闭环，full_ctrl_t10 独立性不足\",\n        \"连续无增益轮次后仍重复同主题负 excess_0x 候选，探索发散\"\n      ],\n      \"hypothesis\": \"启用失败记忆检索（优先召回高成本/负毛超额失败节点摘要）并在规划阶段注入“连续无增益即强制机制切换/降低探索比例”的规则，同时启用意图检查清单提醒与反事实差异度自检，可让模型基于已证伪方向收敛，降低负毛超额节点比例并提升 countertest 独立性。\",\n      \"target_module\": \"quantevo.p05t.policy_dsl (level1/level2/level3)\",\n      \"expected_effect\": \"降低 negative_gross_0x_rate，提升 research_intent_match_rate 与 countertest 独立性（full_ctrl_t10），改善 exploration_efficiency\",\n      \"risk\": \"过度依赖失败记忆可能降低探索多样性；检索窗口过大会增加上下文噪声；强制反事实差异可能提高生成成本\",\n      \"rollback_plan\": \"将 level2_runtime 的 memory_retrieval_k 恢复为 0、include_intent_checklist_reminder 恢复为 false，并清空新增的 level3 规则与 level1 字段，即可一键回滚至父版本 R1_shadow_S\",\n      \"level1_patch\": {\n        \"planning_template\": \"每轮规划前先列出上一轮失败归因（负毛超额/高换手/被拒结构），再提出新假设；若连续两轮同主题负 excess_0x，必须切换机制方向或降低探索比例。\",\n        \"reflection_requirement\": \"每轮反思需说明：countertest 与 main 的核心机制差异点、是否改变了替代解释方向、以及失败记忆中被证伪的方向。\",\n        \"error_recovery_guidance\": \"若 countertest 与 main 结构差异度过低，重写为改变核心机制方向的反事实对照，而非仅替换字段。\"\n      },\n      \"level2_patch\": {\n        \"memory_retrieval_k\": 3,\n        \"context_max_nodes\": 5,\n        \"trajectory_compression_mode\": \"top_and_failures\",\n        \"include_intent_checklist_reminder\": true,\n        \"explore_exploit_ratio\": 0.4\n      },\n      \"level3_policies_patch\": {\n        \"research_memory_policy\": {\n          \"hook_name\": \"research_memory_policy\",\n          \"default_action\": \"retrieve_top_failures\",\n          \"default_params\": {\"k\": 3},\n          \"rules\": [\n            {\n              \"rule_id\": \"r1_high_turnover_failure_memory\",\n              \"condition\": {\"var\": \"high_turnover_count\", \"op\": \"gt\", \"value\": 0},\n              \"action\": \"retrieve_turnover_lessons\",\n              \"params\": {\"k\": 3},\n              \"rationale\": \"优先召回高换手失败教训以抑制成本拖累\"\n            },\n            {\n              \"rule_id\": \"r2_rejection_lessons\",\n              \"condition\": {\"var\": \"rejected_count\", \"op\": \"gt\", \"value\": 0},\n              \"action\": \"retrieve_recovery_lessons\",\n              \"params\": {\"k\": 2},\n              \"rationale\": \"召回被拒结构的恢复教训，避免重复同类错误\"\n            }\n          ]\n        },\n        \"experiment_planning_policy\": {\n          \"hook_name\": \"experiment_planning_policy\",\n          \"default_action\": \"standard_evidence_guided\",\n          \"default_params\": {},\n          \"rules\": [\n            {\n              \"rule_id\": \"r1_no_gain_mechanism_pivot\",\n              \"condition\": {\"var\": \"consecutive_no_gain_rounds\", \"op\": \"gte\", \"value\": 2},\n              \"action\": \"prioritize_diverse_mechanism_pivot\",\n              \"params\": {\"explore_exploit_ratio\": 0.3},\n              \"rationale\": \"连续无增益时强制切换机制方向并降低探索比例以收敛\"\n            },\n            {\n              \"rule_id\": \"r2_countertest_falsification\",\n              \"condition\": {\"var\": \"best_exploration_excess_0x\", \"op\"",
+      "static_verification": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "dsl_meta": {
+          "valid": true,
+          "level1_chars": 485,
+          "level3_hooks": [
+            "error_recovery_policy",
+            "experiment_planning_policy",
+            "exploration_branch_policy",
+            "research_memory_policy",
+            "stop_policy"
+          ],
+          "level3_total_rules": 5,
+          "level3_total_ast_nodes": 7
+        },
+        "verified_utc": "2026-12-24T08:01:17Z"
+      },
+      "created_utc": "2026-12-24T08:01:17Z"
+    },
+    {
+      "candidate_id": "G2-03-turnover_budget_escalation_and_a",
+      "parent_id": "R1_shadow_S",
+      "generation": 2,
+      "provenance": "MODEL_GENERATED",
+      "lineage_transition": "FAILURE_REVISION_RETRY",
+      "source_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "generation_prompt_hash": "a263b4c89d469dfe690ab360",
+      "source_trajectory_ids": [
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+        "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev",
+        "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate"
+      ],
+      "failure_evidence": [
+        "failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x，且费后超额普遍为负（如 dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；dev_t02 G1-01 node-01 turnover=20.57, excess_1x=-0.113）。",
+        "现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时单点触发 prioritize_turnover_reduction，但触发后仍产出 turnover 16–20 的节点，且未与复杂度/平滑结构约束联动。",
+        "高换手节点同时伴随高 AST 复杂度（dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39），说明换手问题与结构堆叠耦合，单点提示无法形成持续预算约束。"
+      ],
+      "diagnosis": {
+        "primary_capability_defects": [
+          {
+            "defect_id": "D1",
+            "defect_name": "语法/语义拒绝率高且错误恢复机制缺失，导致重试耗尽",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 rejected_syntax=13、rejected_semantics=3、rejected_novelty=5，retries_exhausted_trajectories=5。G1-01 在 dev_t01 出现 3 次 rejected_syntax（AST 节点超 140、rank(x) 非最外层），在 dev_t02 出现 5 次 rejected_syntax（含全角逗号语法错误、rank(x) 非最外层），均以 round_retries_exhausted 结束且 valid_nodes_count 为 0 或 1；G1-02 在 dev_t01 出现 3 次 rejected_syntax（neutral(x)/rank(x) 非最外层）与 1 次 rejected_novelty，以 round_3_retries_exhausted 结束。当前 error_recovery_policy 为 standard_error_echo 且 rules 为空，error_recovery_guidance 为空。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "语法/语义/新颖性拒绝属于工具反馈与错误恢复机制可干预范围。当前无按错误类型分流的定向修复提示，同类错误在重试中重复出现并耗尽轮次。",
+            "candidate_mechanism": "在 error_recovery_policy 中增加按错误类型（syntax/semantics/novelty）分流的恢复规则：语法错误返回最小修复模板与合法算子/最外层变换约束清单；语义错误返回字段与窗口约束检查；novelty 拒绝返回已用结构摘要与允许的机制变更方向。同时在 level1_prompt 补充 error_recovery_guidance。",
+            "target_level": "level3_policy",
+            "expected_metrics_impacted": [
+              "error_recovery_rate",
+              "rejected_syntax",
+              "rejected_semantics",
+              "retries_exhausted_trajectories"
+            ],
+            "potential_side_effects": "定向修复提示可能诱导机械套模板，降低结构多样性；重试次数增加可能提高成本。",
+            "falsification_experiment": "对比启用分类错误恢复规则与 standard_error_echo 的对照组：若实验组 rejected_syntax 比例未下降或 retries_exhausted 未减少，则推翻该假设。"
+          },
+          {
+            "defect_id": "D2",
+            "defect_name": "复杂度软约束未被执行，AST 深度与节点数超限",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence"
+            ],
+            "evidence_summary": "level1_prompt 声明 AST 深度<=6、条件分支<=1，但多个节点 ast_depth 达 7–9：dev_t01 G1-02 node-02 ast_depth=8, ast_nodes=24；dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39；dev_t02 G1-02 node-02 ast_depth=8, ast_nodes=24。当前 ast_soft_depth_cap=6 仅为软提示，未见运行时拦截或重写。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "AST 复杂度是运行时可直接计算的遥测字段，且已有 ast_soft_depth_cap 配置。当前仅作为软提示未形成有效约束，可通过运行时校验与重写钩子强制执行简约性纪律。",
+            "candidate_mechanism": "在 level2_runtime 中对 ast_depth、conditional_branches、free_numeric_params 设置硬/软阈值，超限时触发结构化重写提示或拒绝提交；在 level3_policies 中增加 complexity_guard 规则，要求超限候选必须附带可证伪的 complexity_justification 否则降级为更简结构。",
+            "target_level": "level2_runtime",
+            "expected_metrics_impacted": [
+              "ast_depth",
+              "conditional_branches",
+              "turnover",
+              "excess_1x",
+              "rejected_semantics"
+            ],
+            "potential_side_effects": "过度限制复杂度可能压制真正需要交互项的有效信号；硬拒绝可能增加重试次数与成本。",
+            "falsification_experiment": "对比启用复杂度硬约束与仅软提示的对照组：若实验组平均 ast_depth 未下降至 <=6 或有效候选比例未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D3",
+            "defect_name": "高换手成本拖累未被有效抑制，费后超额普遍为负",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x。dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；G1-02 node-01 turnover=19.95, excess_1x=-0.127；dev_t02 G0 node-01 turnover=19.88, excess_1x=-0.0631；G1-01 node-01 turnover=20.57, excess_1x=-0.113。即使长窗平滑后 turnover 降至 13.3x，excess_1x 仍为 -0.10 至 -0.04。现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时触发，但触发后仍产出 turnover 16–20 的节点。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "换手率与成本拖累是可直接观测的运行时反馈字段，且当前 policy 的触发条件与动作粒度不足（仅基于 best_exploration_turnover 单点触发、无强制平滑/半衰期约束、无对高换手候选的拒绝或重写机制）。可通过运行时反馈注入、候选生成约束与策略钩子强制降换手，属于 Harness 可干预范围。",
+            "candidate_mechanism": "在 level2_runtime 中增加 turnover 与 cost_drag 的显式预算/惩罚反馈（将 excess_1x 与 turnover 的边际关系作为每轮必读反馈），并在 level3_policies 中将 r1_high_turnover_guard 从单点触发升级为持续约束：当候选 turnover 超过阈值时，强制要求下一轮采用更长平滑窗口/行业中性化/降低条件分支，并对仍超阈值的候选在规划阶段标记为需重写而非直接提交。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "turnover",
+              "excess_1x",
+              "cost_drag",
+              "research_intent_match_rate"
+            ],
+            "potential_side_effects": "过度压制换手可能牺牲部分短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。",
+            "falsification_experiment": "在相同任务与相同初始条件下，对比启用持续换手约束与仅单点触发的对照组：若实验组平均 turnover 未显著下降至 <=14x 或 excess_1x 未改善，则推翻该机制假设。"
+          },
+          {
+            "defect_id": "D4",
+            "defect_name": "失败记忆检索关闭导致探索发散，重复产出负毛超额候选",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-02-failure_memory_convergence",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G1-03-complexity_hard_gate_and_error_r-rev1"
+            ],
+            "evidence_summary": "failure_corpus_stats 显示 54 个节点中 36 个 negative_gross_0x。dev_t01 G1-02 node-01 excess_0x=-0.0732、node-02 excess_0x=-0.0442；dev_t02 G1-02 node-01 excess_0x=-0.0032、node-02 excess_0x=0.0116 但 excess_1x=-0.0287；dev_t02 G1-03 node-01 excess_0x=-0.0645。当前 level2_runtime 的 memory_retrieval_k=0 且 context_max_nodes=4，跨轮失败证据未被有效检索与利用。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "失败证据的检索与利用属于 Harness 的记忆与上下文管理能力。当前 memory_retrieval_k=0 意味着历史失败节点不会被召回，模型无法基于已证伪方向调整假设。可通过启用失败记忆检索、在规划模板中注入已失败方向摘要、以及调整 explore_exploit_ratio 来改善收敛。",
+            "candidate_mechanism": "启用 memory_retrieval_k>0 并优先召回高成本/负超额失败节点摘要；在 level1_prompt 或 planning_template 中要求每轮先列出上一轮失败归因再提出新假设；在 experiment_planning_policy 中增加“若连续 N 轮同主题负 excess_0x，则强制切换机制方向或降低探索比例”的规则。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "excess_0x",
+              "negative_gross_0x_rate",
+              "exploration_efficiency"
+            ],
+            "potential_side_effects": "过度依赖失败记忆可能导致探索多样性下降，错过非显而易见的有效方向；检索窗口过大会增加上下文噪声。",
+            "falsification_experiment": "对比启用失败记忆检索与 memory_retrieval_k=0 的对照组：若实验组在相同轮数内负毛超额节点比例未下降或有效候选发现率未提升，则推翻该假设。"
+          },
+          {
+            "defect_id": "D5",
+            "defect_name": "反事实对照与意图检查未形成闭环",
+            "supporting_trajectory_ids": [
+              "p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev",
+              "p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev"
+            ],
+            "evidence_summary": "level1_prompt 要求必须诚实声明 countertest_purpose 与 countertest_expected，但 level2_runtime 的 include_intent_checklist_reminder=false，且 reflection_requirement 为空。dev_t01 G0 node-01 与 node-02 的 full_ic 分别为 0.01179 与 0.01213，full_ctrl_t10 分别为 5.235 与 5.808，但 excess_0x 均为负；dev_t02 G0 node-01 与 node-02 的 full_ic 分别为 -0.01847 与 -0.01030，full_ctrl_t10 分别为 -10.29 与 -4.787。反事实对照未能有效检验核心假设的替代解释，独立性证据不足。",
+            "attribution": "harness",
+            "solvable_by_harness": true,
+            "reasoning": "意图检查清单提醒与反事实对照要求属于提示与运行时反馈可配置项。当前 include_intent_checklist_reminder=false 且无 reflection_requirement，模型缺少结构化自检闭环。可通过启用提醒与增加反事实对照质量检查改善。",
+            "candidate_mechanism": "启用 include_intent_checklist_reminder=true，并在 level1_prompt 中增加 countertest 质量要求（challenge 必须改变核心机制方向而非仅替换字段）；在 level2_runtime 反馈中增加 countertest 差异度指标（如与 main 的结构编辑距离），低于阈值时提示重写。",
+            "target_level": "mixed",
+            "expected_metrics_impacted": [
+              "research_intent_match_rate",
+              "full_ctrl_t10",
+              "full_ic",
+              "rejected_novelty"
+            ],
+            "potential_side_effects": "强制反事实差异可能增加生成成本与语法拒绝率；过度强调对照可能分散对主信号探索的注意力。",
+            "falsification_experiment": "对比启用意图检查清单与反事实差异度反馈的对照组：若实验组 countertest 与 main 的结构差异度未提升或 full_ctrl_t10 独立性未改善，则推翻该假设。"
+          }
+        ],
+        "non_harness_bottlenecks": [
+          "基础模型对金融因子经济机制的先验推理能力有限：在多个主题下模型反复提出结构相似且毛超额为负的假设，属于模型推理天花板，Harness 只能引导收敛而无法保证发现有效信号。",
+          "原始数据中该主题（隔夜跳空、下影线承接）在动态中证500上的真实可交易 alpha 可能本身微弱或不存在：若底层信号在开发期数据上无稳定费后超额，任何 Harness 改进都无法凭空创造 alpha。",
+          "交易成本模型与市场冲击的精确刻画依赖评估器与数据层，Harness 无法改变成本假设本身；若成本参数本身过高导致所有候选费后为负，属于 evaluator/data 层问题。",
+          "横截面样本与时间窗口的统计功效限制：开发期探索节点数量有限（54 个），单节点 IC 估计噪声大，Harness 无法解决样本量不足导致的统计不确定性。"
+        ],
+        "overall_diagnosis_summary": "当前 R1_shadow_S 基线在成本感知提示上已有初步设计，但运行时与策略层执行不足：高换手（38/54 节点 >14x）与费后负超额普遍存在，复杂度软约束未被执行（ast_depth 达 9），失败记忆检索关闭（memory_retrieval_k=0）导致探索发散，错误恢复与意图检查闭环缺失。上述 D1–D5 均可通过 Harness 的运行时反馈、策略钩子与提示增强改善；但模型先验推理能力与底层信号真实存在性属于非 Harness 瓶颈，需诚实保留。"
+      },
+      "hypothesis": "将换手约束从“best_exploration_turnover 单点触发”升级为“基于高换手计数与连续无增益轮次的持续预算升级机制”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，在 experiment_planning_policy 中按 high_turnover_count 与 consecutive_no_gain_rounds 分层升级动作（先 prioritize_turnover_reduction，持续超阈值则叠加 prioritize_ast_simplification 强制降复杂度与长半衰期平滑），并在 exploration_branch_policy 中当高换手持续时改从最低换手节点分支，可系统性把平均 turnover 压回阈值内并改善费后超额。",
+      "proposed_change": {
+        "harness_id": "G2-03-turnover_budget_escalation_and_a",
+        "parent_id": "R1_shadow_S",
+        "generation": 2,
+        "provenance": "MODEL_GENERATED",
+        "level1_prompt": {
+          "research_instruction": "【成本预算升级纪律】每轮先读取上一轮 turnover 与 cost_drag：若 high_turnover_count 持续上升或连续无增益，必须优先采用更长半衰期平滑、行业中性化或减少条件分支来压降换手，而非继续堆叠阈值；高换手候选须在提交前自检是否可被更简结构替代。",
+          "planning_template": "",
+          "reflection_requirement": "",
+          "tool_guidance": "",
+          "error_recovery_guidance": ""
+        },
+        "level2_runtime": {
+          "context_max_nodes": 4,
+          "context_sort_by": "lowest_turnover",
+          "memory_retrieval_k": 0,
+          "trajectory_compression_mode": "full",
+          "feedback_fields": [
+            "mean_ic",
+            "full_ic",
+            "full_ctrl_t10",
+            "excess_0x",
+            "excess_1x",
+            "turnover",
+            "cost_drag",
+            "ast_depth"
+          ],
+          "include_cost_drag_telemetry": true,
+          "include_ast_complexity_telemetry": true,
+          "include_intent_checklist_reminder": false,
+          "max_retries_per_round": 3,
+          "ast_soft_depth_cap": 6,
+          "turnover_warning_threshold": 12.0,
+          "explore_exploit_ratio": 0.35,
+          "early_stop_patience": 2
+        },
+        "level3_policies": {
+          "error_recovery_policy": {
+            "hook_name": "error_recovery_policy",
+            "default_action": "standard_error_echo",
+            "default_params": {},
+            "rules": []
+          },
+          "experiment_planning_policy": {
+            "hook_name": "experiment_planning_policy",
+            "default_action": "standard_evidence_guided",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_high_turnover_guard",
+                "condition": {
+                  "var": "best_exploration_turnover",
+                  "op": "gt",
+                  "value": 14.0
+                },
+                "action": "prioritize_turnover_reduction",
+                "params": {
+                  "target_turnover_max": 12.0
+                },
+                "rationale": "保留父版本单点换手守卫并收紧目标阈值。"
+              },
+              {
+                "rule_id": "r2_sustained_high_turnover_escalation",
+                "condition": {
+                  "all": [
+                    {
+                      "var": "high_turnover_count",
+                      "op": "gte",
+                      "value": 2
+                    },
+                    {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 12.0
+                    }
+                  ]
+                },
+                "action": "prioritize_turnover_reduction",
+                "params": {
+                  "target_turnover_max": 10.0,
+                  "require_smoothing": true,
+                  "require_industry_neutral": true
+                },
+                "rationale": "高换手计数持续累积时升级为强制平滑与行业中性化，避免单点触发后仍产出高换手节点。"
+              },
+              {
+                "rule_id": "r3_no_gain_turnover_simplify",
+                "condition": {
+                  "all": [
+                    {
+                      "var": "consecutive_no_gain_rounds",
+                      "op": "gte",
+                      "value": 2
+                    },
+                    {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 12.0
+                    }
+                  ]
+                },
+                "action": "prioritize_ast_simplification",
+                "params": {
+                  "max_ast_depth": 5,
+                  "max_cond_branches": 1
+                },
+                "rationale": "连续无增益且换手偏高时，换手问题与结构堆叠耦合，先降复杂度再谈信号。"
+              }
+            ]
+          },
+          "exploration_branch_policy": {
+            "hook_name": "exploration_branch_policy",
+            "default_action": "branch_from_best",
+            "default_params": {},
+            "rules": [
+              {
+                "rule_id": "r1_branch_lowest_turnover_when_hot",
+                "condition": {
+                  "all": [
+                    {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 12.0
+                    },
+                    {
+                      "var": "consecutive_no_gain_rounds",
+                      "op": "gte",
+                      "value": 1
+                    }
+                  ]
+                },
+                "action": "branch_from_lowest_turnover",
+                "params": {},
+                "rationale": "高换手且无增益时改从最低换手节点分支，避免沿高换手路径继续发散。"
+              }
+            ]
+          },
+          "stop_policy": {
+            "hook_name": "stop_policy",
+            "default_action": "continue",
+            "default_params": {},
+            "rules": []
+          }
+        }
+      },
+      "executable_diff": {
+        "parent_sha256": "551e9f2ed8eaa749d2b46fc1",
+        "candidate_sha256": "c42dfa393f7e8ba08c415e5e",
+        "edit_magnitude": {
+          "level1_slots_changed": 1,
+          "level1_char_delta": -157,
+          "level2_keys_changed": 4,
+          "level3_hooks_changed": 2
+        },
+        "level1_prompt_changed": true,
+        "level2_runtime_changed": true,
+        "level3_executable_policy_changed": true,
+        "has_non_prompt_executable_change": true,
+        "changes": {
+          "level1_prompt": {
+            "research_instruction": {
+              "before": "【成本感知与简约性纪律（R1_shadow_S 人工基线 B2）】\n1. 每次提出下一轮实验前，先审视上一轮的 0x→1x 交易成本拖累、双周换手率与全控制残差 full_IC：若换手率超过 14x 且成本拖累吞噬毛超额，优先采用更简约、半衰期更长的平滑结构或行业中性化压降换手，而非堆叠多层条件阈值。\n2. 避免无经济含义的复杂嵌套（默认保持 AST 深度 <= 6、条件分支 <= 1）；如确需复杂结构须在 complexity_justification 中给出可证伪理由。\n3. 必须诚实声明 countertest_purpose 与 countertest_expected。",
+              "after": "【成本预算升级纪律】每轮先读取上一轮 turnover 与 cost_drag：若 high_turnover_count 持续上升或连续无增益，必须优先采用更长半衰期平滑、行业中性化或减少条件分支来压降换手，而非继续堆叠阈值；高换手候选须在提交前自检是否可被更简结构替代。"
+            }
+          },
+          "level2_runtime": {
+            "context_sort_by": {
+              "before": "chronological",
+              "after": "lowest_turnover"
+            },
+            "early_stop_patience": {
+              "before": 3,
+              "after": 2
+            },
+            "explore_exploit_ratio": {
+              "before": 0.5,
+              "after": 0.35
+            },
+            "turnover_warning_threshold": {
+              "before": 14.0,
+              "after": 12.0
+            }
+          },
+          "level3_policies": {
+            "exploration_branch_policy": {
+              "before": {
+                "hook_name": "exploration_branch_policy",
+                "default_action": "branch_from_best",
+                "default_params": {},
+                "rules": []
+              },
+              "after": {
+                "hook_name": "exploration_branch_policy",
+                "default_action": "branch_from_best",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_branch_lowest_turnover_when_hot",
+                    "condition": {
+                      "all": [
+                        {
+                          "var": "best_exploration_turnover",
+                          "op": "gt",
+                          "value": 12.0
+                        },
+                        {
+                          "var": "consecutive_no_gain_rounds",
+                          "op": "gte",
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "action": "branch_from_lowest_turnover",
+                    "params": {},
+                    "rationale": "高换手且无增益时改从最低换手节点分支，避免沿高换手路径继续发散。"
+                  }
+                ]
+              }
+            },
+            "experiment_planning_policy": {
+              "before": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_guard",
+                    "condition": {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 14.0
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 14.0
+                    },
+                    "rationale": "P05-S Factor A human baseline: guide smoothing when exploration turnover > 14x."
+                  }
+                ]
+              },
+              "after": {
+                "hook_name": "experiment_planning_policy",
+                "default_action": "standard_evidence_guided",
+                "default_params": {},
+                "rules": [
+                  {
+                    "rule_id": "r1_high_turnover_guard",
+                    "condition": {
+                      "var": "best_exploration_turnover",
+                      "op": "gt",
+                      "value": 14.0
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 12.0
+                    },
+                    "rationale": "保留父版本单点换手守卫并收紧目标阈值。"
+                  },
+                  {
+                    "rule_id": "r2_sustained_high_turnover_escalation",
+                    "condition": {
+                      "all": [
+                        {
+                          "var": "high_turnover_count",
+                          "op": "gte",
+                          "value": 2
+                        },
+                        {
+                          "var": "best_exploration_turnover",
+                          "op": "gt",
+                          "value": 12.0
+                        }
+                      ]
+                    },
+                    "action": "prioritize_turnover_reduction",
+                    "params": {
+                      "target_turnover_max": 10.0,
+                      "require_smoothing": true,
+                      "require_industry_neutral": true
+                    },
+                    "rationale": "高换手计数持续累积时升级为强制平滑与行业中性化，避免单点触发后仍产出高换手节点。"
+                  },
+                  {
+                    "rule_id": "r3_no_gain_turnover_simplify",
+                    "condition": {
+                      "all": [
+                        {
+                          "var": "consecutive_no_gain_rounds",
+                          "op": "gte",
+                          "value": 2
+                        },
+                        {
+                          "var": "best_exploration_turnover",
+                          "op": "gt",
+                          "value": 12.0
+                        }
+                      ]
+                    },
+                    "action": "prioritize_ast_simplification",
+                    "params": {
+                      "max_ast_depth": 5,
+                      "max_cond_branches": 1
+                    },
+                    "rationale": "连续无增益且换手偏高时，换手问题与结构堆叠耦合，先降复杂度再谈信号。"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "target_module": "quantevo.p05t.policy_dsl (level2/level3)",
+      "expected_effect": "降低平均 turnover 与 cost_drag，提升 excess_1x 与有效候选比例，减少高换手节点占比。",
+      "risk": "过度压制换手可能牺牲短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。",
+      "rollback_plan": "将 level2_runtime 与 level3_policies 恢复为父版本 R1_shadow_S 配置（turnover_warning_threshold=14.0、explore_exploit_ratio=0.5、仅保留 r1_high_turnover_guard 单点规则）即可一键回滚。",
+      "evaluation_results": {},
+      "promotion_decision": "PENDING",
+      "raw_model_response_sanitized": "{\n  \"candidates\": [\n    {\n      \"short_slug\": \"turnover_budget_escalation_and_ast_simplify\",\n      \"source_trajectory_ids\": [\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G0_R1_parent_dev\",\n        \"p05t_gen1_dev:dev_t01_overnight_gap_reversion_G1-02-failure_memory_convergence\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G0_R1_parent_dev\",\n        \"p05t_gen1_dev:dev_t02_lower_shadow_support_G1-01-turnover_budget_gate\"\n      ],\n      \"failure_evidence\": [\n        \"failure_corpus_stats 显示 54 个探索节点中 38 个 turnover>14x，且费后超额普遍为负（如 dev_t01 G0 node-01 turnover=20.14, excess_1x=-0.1374；dev_t02 G1-01 node-01 turnover=20.57, excess_1x=-0.113）。\",\n        \"现有 r1_high_turnover_guard 仅在 best_exploration_turnover>14 时单点触发 prioritize_turnover_reduction，但触发后仍产出 turnover 16–20 的节点，且未与复杂度/平滑结构约束联动。\",\n        \"高换手节点同时伴随高 AST 复杂度（dev_t02 G1-01 node-01 ast_depth=9, ast_nodes=39），说明换手问题与结构堆叠耦合，单点提示无法形成持续预算约束。\"\n      ],\n      \"hypothesis\": \"将换手约束从“best_exploration_turnover 单点触发”升级为“基于高换手计数与连续无增益轮次的持续预算升级机制”：在运行时把 turnover 与 cost_drag 作为每轮必读反馈并降低 explore_exploit_ratio，在 experiment_planning_policy 中按 high_turnover_count 与 consecutive_no_gain_rounds 分层升级动作（先 prioritize_turnover_reduction，持续超阈值则叠加 prioritize_ast_simplification 强制降复杂度与长半衰期平滑），并在 exploration_branch_policy 中当高换手持续时改从最低换手节点分支，可系统性把平均 turnover 压回阈值内并改善费后超额。\",\n      \"target_module\": \"quantevo.p05t.policy_dsl (level2/level3)\",\n      \"expected_effect\": \"降低平均 turnover 与 cost_drag，提升 excess_1x 与有效候选比例，减少高换手节点占比。\",\n      \"risk\": \"过度压制换手可能牺牲短期 IC 或信号强度，导致 full_ic 下降；平滑窗口过长可能引入滞后。\",\n      \"rollback_plan\": \"将 level2_runtime 与 level3_policies 恢复为父版本 R1_shadow_S 配置（turnover_warning_threshold=14.0、explore_exploit_ratio=0.5、仅保留 r1_high_turnover_guard 单点规则）即可一键回滚。\",\n      \"level1_patch\": {\n        \"research_instruction\": \"【成本预算升级纪律】每轮先读取上一轮 turnover 与 cost_drag：若 high_turnover_count 持续上升或连续无增益，必须优先采用更长半衰期平滑、行业中性化或减少条件分支来压降换手，而非继续堆叠阈值；高换手候选须在提交前自检是否可被更简结构替代。\"\n      },\n      \"level2_patch\": {\n        \"context_sort_by\": \"lowest_turnover\",\n        \"include_cost_drag_telemetry\": true,\n        \"turnover_warning_threshold\": 12.0,\n        \"explore_exploit_ratio\": 0.35,\n        \"early_stop_patience\": 2\n      },\n      \"level3_policies_patch\": {\n        \"experiment_planning_policy\": {\n          \"hook_name\": \"experiment_planning_policy\",\n          \"default_action\": \"standard_evidence_guided\",\n          \"default_params\": {},\n          \"rules\": [\n            {\n              \"rule_id\": \"r1_high_turnover_guard\",\n              \"condition\": {\"var\": \"best_exploration_turnover\", \"op\": \"gt\", \"value\": 14.0},\n              \"action\": \"prioritize_turnover_reduction\",\n              \"params\": {\"target_turnover_max\": 12.0},\n              \"rationale\": \"保留父版本单点换手守卫并收紧目标阈值。\"\n            },\n            {\n              \"rule_id\": \"r2_sustained_high_turnover_escalation\",\n              \"condition\": {\"all\": [{\"var\": \"high_turnover_count\", \"op\": \"gte\", \"value\": 2}, {\"var\": \"best_exploration_turnover\", \"op\": \"gt\", \"value\": 12.0}]},\n              \"action\": \"prioritize_turnover_reduction\",\n              \"params\": {\"target_turnover_max\": 10.0, \"require_smoothing\": true, \"require_industry_neutral\": true},\n              \"rationale\": \"高换手计数持续累积时升级为强制平滑与行业中性化，避免单点触发后仍产出高换手节点。\"\n            },\n            {\n              \"rule_id\": \"r3_no_gain_turnover_simplify\",\n              \"condition\": {\"all\": [{\"var\": \"consecutive_no_gain_rounds\", \"op\": \"gte\", \"value\": 2}, {\"var\": \"best_exploration_turnover\", \"op\": \"gt\", \"value\": 12.0}]},\n              \"a",
+      "static_verification": {
+        "passed": true,
+        "errors": [],
+        "warnings": [],
+        "dsl_meta": {
+          "valid": true,
+          "level1_chars": 137,
+          "level3_hooks": [
+            "error_recovery_policy",
+            "experiment_planning_policy",
+            "exploration_branch_policy",
+            "stop_policy"
+          ],
+          "level3_total_rules": 4,
+          "level3_total_ast_nodes": 10
+        },
+        "verified_utc": "2026-12-24T08:01:17Z"
+      },
+      "created_utc": "2026-12-24T08:01:17Z"
+    }
+  ],
+  "rej_g2": [],
+  "cost_prop_g2": 0.079172
+}

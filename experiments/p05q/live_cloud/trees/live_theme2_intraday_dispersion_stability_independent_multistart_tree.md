@@ -1,0 +1,37 @@
+### Research Tree: `live_theme2_intraday_dispersion_stability_independent_multistart` (live_llm_independent_multistart)
+- **研究目标**：动态中证500中，个股日内收益离散程度及其相对自身常态的偏离是否具有可交易的独立预测价值？请分析风格重叠、换手与真实交易成本。
+- **总实验节点**：4 · **最终选中**：`node-03`
+- **停止原因**：达到轮次上限
+
+- **`node-01`** (parent=`root`, action=`independent_draw_1`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：个股日内收益（close/open-1）相对其自身20日滚动均值的正向偏离，代表当日日内买盘相对常态的异常强度；当该偏离伴随换手率相对自身20日均值温和放大（未极端拥挤）时，后续5日收益更高；换手率极端放大则抵消该信号。经行业中性化后，该交互项具有正向5日预测力。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))`
+  - 反证公式：`neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, -1, -0.5)))`
+  - 探索集结果 (`exploration`): RankIC=-0.00274 (t=-1.64) · 全控制残差=-0.00371 (t=-2.35) · 回测=0x=-3.94%, 1x=-9.70%, turn=20.5x
+  - 新增信息：探索集主因子 RankIC=-0.00274 (t=-1.64)；全控制残差 IC=-0.00371 (t=-2.35)；探索期双周回测毛超额 -3.94% / 1x 费后 -9.70% (换手 20.5x)；最大风格相关为 corr_vol10=-0.045；低波/高波市场状态 IC=-0.0045/0.0006。
+- **`node-02`** (parent=`root`, action=`independent_draw_2`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：个股日内收益相对自身近期常态中位数的绝对偏离（横截面离散度代理）若显著高于自身20日常态，说明当日出现 idiosyncratic 日内冲击，未来5日存在均值回复/流动性补偿，分数越高未来5日收益越高；行业中性化后仍具独立预测力
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`neutral(safe_div(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), rolling_mean(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), 20)))`
+  - 反证公式：`neutral(safe_div(abs(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20)), rolling_std(hfq_close / hfq_open - 1, 20)))`
+  - 探索集结果 (`exploration`): RankIC=0.00284 (t=1.68) · 全控制残差=0.00862 (t=6.01) · 回测=0x=-8.73%, 1x=-14.37%, turn=21.1x
+  - 新增信息：探索集主因子 RankIC=0.00284 (t=1.68)；全控制残差 IC=0.00862 (t=6.01)；探索期双周回测毛超额 -8.73% / 1x 费后 -14.37% (换手 21.1x)；最大风格相关为 corr_vol10=+0.075；低波/高波市场状态 IC=0.0045/-0.0003。
+- **`node-03`** (parent=`root`, action=`independent_draw_3`, status=`selected`, oracle=`VERIFIED`)
+  - 假设：在中证500内，个股日内收益相对自身20日常态的负向偏离（当日日内表现弱于常态）在换手未极端放大时更可能被过度反应，未来5日有修复收益；当换手率超过20日均值1.5倍时该偏离多为信息驱动而非噪声，应压降权重。行业中性化后该信号具有独立于风格与换手的预测价值。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`neutral(-safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 0.3, 1))`
+  - 反证公式：`neutral(safe_div(hfq_close / hfq_open - 1 - rolling_mean(hfq_close / hfq_open - 1, 20), rolling_std(hfq_close / hfq_open - 1, 20)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, 0.3, 1))`
+  - 探索集结果 (`exploration`): RankIC=0.01871 (t=8.54) · 全控制残差=0.01074 (t=5.60) · 回测=0x=+8.78%, 1x=+2.25%, turn=20.4x
+  - 新增信息：探索集主因子 RankIC=0.01871 (t=8.54)；全控制残差 IC=0.01074 (t=5.60)；探索期双周回测毛超额 +8.78% / 1x 费后 +2.25% (换手 20.4x)；最大风格相关为 corr_ret5=-0.207；低波/高波市场状态 IC=0.0204/0.0154。
+- **`node-04`** (parent=`root`, action=`independent_draw_4`, status=`pruned`, oracle=`VERIFIED`)
+  - 假设：在动态中证500中，个股日内收益波动率相对自身60日常态显著抬升的股票，若同时伴随换手温和放大（非极端），其未来5日收益更高；极端换手时该信号反转。
+  - 相对父节点差异：相互独立的单轮抽样（不读取前轮实验反馈）
+  - 触发证据：无前轮反馈（独立抽样基线）
+  - 主公式：`neutral(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)) * where(safe_div(turn, rolling_mean(turn, 20)) > 1.5, -1, where(safe_div(turn, rolling_mean(turn, 20)) > 1, 1, 0.5)))`
+  - 反证公式：`neutral(safe_div(rolling_std(hfq_close / hfq_open - 1, 20), rolling_mean(rolling_std(hfq_close / hfq_open - 1, 20), 60)))`
+  - 探索集结果 (`exploration`): RankIC=0.01265 (t=6.80) · 全控制残差=0.00773 (t=4.58) · 回测=0x=-4.36%, 1x=-9.61%, turn=18.9x
+  - 新增信息：探索集主因子 RankIC=0.01265 (t=6.80)；全控制残差 IC=0.00773 (t=4.58)；探索期双周回测毛超额 -4.36% / 1x 费后 -9.61% (换手 18.9x)；最大风格相关为 corr_vol10=+0.102；低波/高波市场状态 IC=0.0132/0.0115。

@@ -1,0 +1,202 @@
+[
+  {
+    "ts": "2026-12-17T04:02:50.086Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 20,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:02:50.616Z",
+    "cmd_head": "python3 /tools/kb_query.py \"low volatility\" 2>&1 | head -50; echo ---; python3 /tools/kb_query.py \"book to price value\" 2>&1 | head -50",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 550,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:15.493Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -40; echo ---; python3 /tools/backtest.py --help 2>&1 | head -40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 594,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:15.537Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value bp pb\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(h['asset_id'],'|',h['title'],'|',json.dumps(h.get('key_results',{}))[:40",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 637,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:33.176Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value book-to-price pb\" 2>&1 | tail -n +2 | head -60",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 277,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:33.187Z",
+    "cmd_head": "python3 /tools/kb_query.py \"realized volatility low vol anomaly\" 2>&1 | tail -n +2 | head -80",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 287,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:53.343Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value book-to-price\" > /tmp/kb1.json 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 406,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:03:53.383Z",
+    "cmd_head": "python3 /tools/kb_query.py \"volatility\" > /tmp/kb2.json 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 444,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:04:15.710Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value book-to-price\" >/tmp/o.txt 2>/tmp/e.txt; echo \"STDOUT:\"; cat /tmp/o.txt | head -c 300; echo; echo \"STDERR:\"; cat /tmp/e.txt | head -c 300",
+    "ok": false,
+    "blocked_pre_exec": true,
+    "elapsed_ms": 0,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:04:24.030Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value book-to-price\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 289,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:04:32.873Z",
+    "cmd_head": "python3 /tools/kb_query.py \"vol60 low volatility anomaly csi500\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 271,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:06:00.556Z",
+    "cmd_head": "cat > /workspace/factor_bp.py <<'EOF'",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 31,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:07:12.517Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_bp.py --hypothesis \"Standalone book-to-price 1/pb_mrq predicts positive 5d returns in CSI500\" --decision \"test H1 standalone val",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 65086,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:08:24.781Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_lv.py --hypothesis \"Standalone 60d low realized volatility (-vol60) predicts positive 5d returns in CSI500\" --decision \"test H2 ",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 63409,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:09:40.008Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor.py --hypothesis \"Composite 50/50 book-to-price + 60d low-vol beats both standalone legs on IC and incremental residual IC\" --dec",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 67867,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:10:45.322Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_bp.py --direction 1 --label \"standalone_BP\" && echo && python3 /tools/backtest.py --file factor_lv.py --direction 1 --labe",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 51604,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:11:20.350Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_lv.py --direction 1 --label \"standalone_LowVol60\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 16269,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:11:46.932Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor.py --direction 1 --label \"composite_BP_LowVol60\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 18448,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:13:56.818Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_w37.py --hypothesis \"Weighted 0.3BP+0.7LowVol60 blend improves IC and net performance over 50/50\" --decision \"weight sensitivity",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 67245,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-17T04:14:21.120Z",
+    "cmd_head": "cd /workspace && python3 /tools/backtest.py --file factor_w37.py --direction 1 --label \"weighted_0.3BP_0.7LowVol60\"",
+    "ok": true,
+    "blocked_pre_exec": false,
+    "elapsed_ms": 16126,
+    "factor_sha256": "6f07443a53761666e75f51381ed8f8d0b14503847d5c61633b8befe77d4ac543",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

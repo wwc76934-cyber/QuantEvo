@@ -1,0 +1,25 @@
+import numpy as np
+import pandas as pd
+
+def signals(d):
+    o = d['hfq_open'].astype('float64')
+    c = d['hfq_close'].astype('float64')
+    h = d['hfq_high'].astype('float64')
+    l = d['hfq_low'].astype('float64')
+    turn = d['turn'].astype('float64')
+    n = 20
+    r = c / c.shift(1) - 1.0
+    rng = (h - l) / c.shift(1)
+    w = turn * rng
+    up = r.clip(lower=0.0) * w
+    dn = (-r).clip(lower=0.0) * w
+    su = up.rolling(n, min_periods=n).sum()
+    sd = dn.rolling(n, min_periods=n).sum()
+    sw = w.rolling(n, min_periods=n).sum()
+    asym = (su - sd) / (sw + 1e-12)
+    asym = asym.where(sw > 0, 0.0)
+    main = -asym
+    rev = -r.rolling(n, min_periods=n).mean()
+    main = main.replace([np.inf, -np.inf], np.nan).astype('float64')
+    rev = rev.replace([np.inf, -np.inf], np.nan).astype('float64')
+    return main, rev

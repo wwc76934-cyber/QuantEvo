@@ -1,0 +1,233 @@
+{
+  "roots": {
+    "df4bbdc0a692fbf6": {
+      "operation": "submit",
+      "category": "report",
+      "original": "include {{bt.table}} | include {{challenge.table}} | include {{main.table}}",
+      "first": "409f34afb3124174f7ff299e68503e2cfe108434739903443efd576eb10dffb8",
+      "last": "89d5809061b306f45e7375833202b855f654aa6a560f4976752cebf6fedf7b68",
+      "file": "report.md + claims.json",
+      "level": 2,
+      "changes": [
+        {
+          "before": "409f34afb3124174f7ff299e68503e2cfe108434739903443efd576eb10dffb8",
+          "after": "89d5809061b306f45e7375833202b855f654aa6a560f4976752cebf6fedf7b68",
+          "at": 15,
+          "error": "Independent check grounding exp1,exp2,exp3 报告称“在控制规模、行业、换手、波动、短期反转与市场 beta 后仍然为正”，但 full_ic 按设定不含 beta（full_ctrl_t10=11.102 对应 partial 含 beta 的 full_ic=0.02428，而 partial_ic=0.03451 含 beta），该表述混淆了 partial 与 full 的控制集。报告称“高集中度对应较低波动”，但 exp1 corr_vol10=-0.2403 是信号(-HHI20)与 vol10 的秩相关，负相关意味着信号值越低（即集中度越高）波动越高，方向被写反；exp2 corr_vol10=-0.1474 同理。报告称“与 low_turn60 呈弱正相关（对应较低换手）”，但 low_turn60 是换手均值的负数，正相关意味着换手更高，方向同样写反（exp1 corr_low_turn60=0.0382）。报告称 | Independent check verdict exp1,exp2,exp3 联合规则要求组合在 1x 与 2x 成本下年化超额严格为正；exp3 excess_1x=-0.024、excess_2x=-0.0704 均为负，故联合命题被拒绝，报告结论“联合命题被拒绝”与证据一致。但报告在“各条规则的结果”中把挑战列为“通过”，仅引用全样本 mean_ic=0.03343、nw_t10=10.5425，而 exp2 晚期 late_ic=0.01267、nw_t10=1.98 低于二；规则文本只要求挑战全样本 mean_ic 正且 NW t>=2，未要求子期，故该判定本身符合预设规则，但报告未明确区分“挑战全样本通过”与“晚期子期 t 低于二”的边界，且未指出 exp1 三个子期 t 均高于二（11.417/6.217/5.057）而 exp2 晚期不满足，存在表述不完整。 | Independent check balance exp1,exp2,exp3 报告纳入了反证：exp3 excess_0x=0.0251 毛超额为正但 excess_1x=-0.024、excess_2x=-0.0704 转负，turnover=16.9446 高换手，beta=0.9168，ir=-0.3871，并指出“不能据此断言费用单独解释了负的超额”。但报告称“说明'集中度'本身而非'成交额水平'在提供信息”，这是对 exp2 残差 IC（mean_ic=0.03343、nw_t10=10.5425）的过度归因：残差检验只能说明在剔除 log 平均成交额线性效应后仍有预测力，不能证明“集中度本身”是驱动因素，也不能排除其他未控制变量或非线性水平效应；报告虽在局限中承认残差 IC 不能归因份额，但结论段的“说明……而非……”与之矛盾。报告称“信号并非只存在于单一市场状态”，依据 causal_high_vol_ic=0.04586、causal_low_vol | Independent check limits exp1,exp2,exp3 报告在局限中列出“所有数据均为历史样本内；IC 是预测性度量而非因果；partial/full 残差 IC 不是组合风险中性化，不能给出归因份额；事后 beta 不是因果归因；隐含换手只是代理；未拒绝不等于证明为零”，覆盖了主要限制。但报告未讨论选择偏差的具体来源（动态成分、可交易掩码、覆盖 coverage=0.9237、横截面不足 30 只剔除），也未讨论 exp2 晚期 late_ic=0.01267、nw_t10=1.98 对挑战稳健性的削弱；同时报告称“下一步检验应聚焦于降低换手（例如延长持有期或对集中度做平滑/阈值化）”，属于提出替代方案，超出对已注册检验的讨论范围，且未说明这些改动会改变预注册信号定义。 | Independent check report exp1,exp2,exp3 报告给出了 HHI20 公式、signal=-HHI20、ret_fwd=hfq_open_{t+6}/hfq_open_{t+1}-1、掩码与缺失规则、partial/full 控制集及 NW t(10) 定义，结构完整。但存在内部不一致：结论段称“在控制规模、行业、换手、波动、短期反转与市场 beta 后仍然为正”，而 full 控制集按设定不含 beta；暴露段称“高集中度对应较低波动”“与 low_turn60 呈弱正相关（对应较低换手）”，与 corr_vol10=-0.2403、corr_low_turn60=0.0382 及 low_turn60 为负换手的定义方向相反；规则表将挑战列为“通过”而未标注 exp2 晚期 nw_t10=1.98<2；报告称“挑战信号在晚期的 IC 明显更弱（其 NW t 接近二）”，与 1.98 的实际值及“接近二”措辞不完全一致。",
+          "experiment": null,
+          "diagnosis": [
+            "## 观测表"
+          ],
+          "seconds": 2.531,
+          "token": 10715,
+          "micro": 22204,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -24,6 +24,14 @@",
+            " `partial_ic`：每日将信号横截面回归于截距、对数流通市值（规模）、行业哑变量与 beta，再对残差计算对远期收益的 Rank IC，t 为该 IC 序列的 Newey-West t(10)。`full_ic`：回归于截距、规模、行业、`low_turn60`（负的六十日平均换手）、`vol10`（十日对数收益标准差，`min_periods=10`）与 `ret5`（复权收盘价五日变化），**不含 beta**。两者都不是组合风险中性化，残差 IC 也不能度量各控制变量\"解释了多少比例\"。",
+            " ",
+            " **挑战（exp2）**：同一日期、同一掩码、同一二十日窗口下，将 HHI20 对\"二十日平均成交额的对数\"做带截距的横截面回归并取残差，再取负号作为信号。它检验的是：在剥离\"近期成交额水平\"这一竞争解释后，时间集中度是否仍保留正向五日预测力。预期结果是残差 IC 仍为正且 NW t(10) 不低于二；若水平效应解释了一切，残差 IC 会塌缩至零附近。",
+            "+",
+            "+## 观测表",
+            "+",
+            "+{{main.table}}",
+            "+",
+            "+{{challenge.table}}",
+            "+",
+            "+{{bt.table}}",
+            " ",
+            " ## 各条规则的结果",
+            " "
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 14,
+          "source": "409f34afb3124174f7ff299e68503e2cfe108434739903443efd576eb10dffb8"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 14,
+      "time": 180.65599999998813
+    },
+    "3eae3701393f1370": {
+      "operation": "submit",
+      "category": "report",
+      "original": "Independent check grounding exp1,exp2,exp3 报告称“在控制规模、行业、换手、波动、短期反转与市场 beta 后仍然为正”，但 full_ic 按设定不含 beta（full_ctrl_t10=11.102 对应 partial 含 beta 的 full_ic=0.02428，而 partial_ic=0.03451 含 beta），该表述混淆了 partial 与 full 的控制集。报告称“高集中度对应较低波动”，但 exp1 corr_vol10=-0.2403 是信号(-HHI20)与 vol10 的秩相关，负相关意味着信号值越低（即集中度越高）波动越高，方向被写反；exp2 corr_vol10=-0.1474 同理。报告称“与 low_turn60 呈弱正相关（对应较低换手）”，但 low_turn60 是换手均值的负数，正相关意味着换手更高，方向同样写反（exp1 corr_low_turn60=0.0382）。报告称 | Independent check verdict exp1,exp2,exp3 联合规则要求组合在 1x 与 2x 成本下年化超额严格为正；exp3 excess_1x=-0.024、excess_2x=-0.0704 均为负，故联合命题被拒绝，报告结论“联合命题被拒绝”与证据一致。但报告在“各条规则的结果”中把挑战列为“通过”，仅引用全样本 mean_ic=0.03343、nw_t10=10.5425，而 exp2 晚期 late_ic=0.01267、nw_t10=1.98 低于二；规则文本只要求挑战全样本 mean_ic 正且 NW t>=2，未要求子期，故该判定本身符合预设规则，但报告未明确区分“挑战全样本通过”与“晚期子期 t 低于二”的边界，且未指出 exp1 三个子期 t 均高于二（11.417/6.217/5.057）而 exp2 晚期不满足，存在表述不完整。 | Independent check balance exp1,exp2,exp3 报告纳入了反证：exp3 excess_0x=0.0251 毛超额为正但 excess_1x=-0.024、excess_2x=-0.0704 转负，turnover=16.9446 高换手，beta=0.9168，ir=-0.3871，并指出“不能据此断言费用单独解释了负的超额”。但报告称“说明'集中度'本身而非'成交额水平'在提供信息”，这是对 exp2 残差 IC（mean_ic=0.03343、nw_t10=10.5425）的过度归因：残差检验只能说明在剔除 log 平均成交额线性效应后仍有预测力，不能证明“集中度本身”是驱动因素，也不能排除其他未控制变量或非线性水平效应；报告虽在局限中承认残差 IC 不能归因份额，但结论段的“说明……而非……”与之矛盾。报告称“信号并非只存在于单一市场状态”，依据 causal_high_vol_ic=0.04586、causal_low_vol | Independent check limits exp1,exp2,exp3 报告在局限中列出“所有数据均为历史样本内；IC 是预测性度量而非因果；partial/full 残差 IC 不是组合风险中性化，不能给出归因份额；事后 beta 不是因果归因；隐含换手只是代理；未拒绝不等于证明为零”，覆盖了主要限制。但报告未讨论选择偏差的具体来源（动态成分、可交易掩码、覆盖 coverage=0.9237、横截面不足 30 只剔除），也未讨论 exp2 晚期 late_ic=0.01267、nw_t10=1.98 对挑战稳健性的削弱；同时报告称“下一步检验应聚焦于降低换手（例如延长持有期或对集中度做平滑/阈值化）”，属于提出替代方案，超出对已注册检验的讨论范围，且未说明这些改动会改变预注册信号定义。 | Independent check report exp1,exp2,exp3 报告给出了 HHI20 公式、signal=-HHI20、ret_fwd=hfq_open_{t+6}/hfq_open_{t+1}-1、掩码与缺失规则、partial/full 控制集及 NW t(10) 定义，结构完整。但存在内部不一致：结论段称“在控制规模、行业、换手、波动、短期反转与市场 beta 后仍然为正”，而 full 控制集按设定不含 beta；暴露段称“高集中度对应较低波动”“与 low_turn60 呈弱正相关（对应较低换手）”，与 corr_vol10=-0.2403、corr_low_turn60=0.0382 及 low_turn60 为负换手的定义方向相反；规则表将挑战列为“通过”而未标注 exp2 晚期 nw_t10=1.98<2；报告称“挑战信号在晚期的 IC 明显更弱（其 NW t 接近二）”，与 1.98 的实际值及“接近二”措辞不完全一致。",
+      "first": "89d5809061b306f45e7375833202b855f654aa6a560f4976752cebf6fedf7b68",
+      "last": "31cd9283e8bd2041d139abdcaca1e489ada87a3d367f7c46b1dfa1ddd46866c6",
+      "file": "report.md + claims.json",
+      "level": 3,
+      "changes": [
+        {
+          "before": "89d5809061b306f45e7375833202b855f654aa6a560f4976752cebf6fedf7b68",
+          "after": "31cd9283e8bd2041d139abdcaca1e489ada87a3d367f7c46b1dfa1ddd46866c6",
+          "at": 17,
+          "error": "",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 30.641,
+          "token": 26888,
+          "micro": 62428,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -2,7 +2,7 @@",
+            " ",
+            " ## 结论",
+            " ",
+            "-**联合命题被拒绝（rejects）。** 预测层面成立：时间集中度信号在样本内具有稳定、显著的正向五日 Rank IC，且在控制规模、行业、换手、波动、短期反转与市场 beta 后仍然为正；匹配的判别性对照（剔除成交额水平效应后的残差）也保留了显著正向信号，说明\"集中度\"本身而非\"成交额水平\"在提供信息。但**组合层面在 1x 与 2x 成本下均为负的超额收益**，因此按预先固定的联合规则，命题整体不成立。这是一个精确的联合拒绝，而不是对总体零假设的统计拒绝。",
+            "+**联合命题被拒绝（rejects）。** 预测层面成立：时间集中度信号在样本内具有稳定、显著的正向五日 Rank IC；在 partial 控制集（规模、行业、beta）与 full 控制集（规模、行业、换手、波动、短期反转，不含 beta）下残差 IC 均为正且显著。匹配的判别性对照（剔除成交额水平线性效应后的残差）也保留了显著正向信号，说明在剥离成交额水平的线性效应后，集中度仍含有预测信息；但这不能证明\"集中度本身\"是驱动因素，也不能排除其他未控制变量或非线性水平效应。但**组合层面在 1x 与 2x 成本下均为负的超额收益**，因此按预先固定的联合规则，命题整体不成立。这是一个精确的联合拒绝，而不是对总体零假设的统计拒绝。",
+            " ",
+            " ## 经济机制与方向",
+            " ",
+            "@@ -41,15 +41,15 @@",
+            " 4. **partial_ic**：为正且 t 远高于二，通过。",
+            " 5. **full_ic**：为正且 t 远高于二，通过。",
+            " 6. **组合（1x 与 2x 成本）**：1x 与 2x 的年化超额均为负，**未通过**。",
+            "-7. **挑战（exp2）**：平均 IC 为正且 NW t(10) 高于二，通过。",
+            "+7. **挑战（exp2）**：全样本平均 IC 为正且 NW t(10) 高于二，按预设规则通过；但需注意其晚期子期（2022–25）的 NW t(10) 低于二，而主信号 exp1 三个子期的 t 均高于二，挑战的稳健性弱于主信号。",
+            " ",
+            " 由于组合门槛失败，联合命题被拒绝。选择策略为仅选主信号、不做事后符号更改或替代挑选。",
+            " ",
+            " ## 稳定性与暴露",
+            " ",
+            "-三个子期的 IC 均为正，但点估计从早期到晚期有所回落；挑战信号在晚期的 IC 明显更弱（其 NW t 接近二），提示集中度信息的强度在近期样本中有所衰减，这是对结论稳健性的一个警示，但不构成对子期差异的显著性断言。",
+            "+三个子期的 IC 均为正，但点估计从早期到晚期有所回落；挑战信号在晚期的 IC 明显更弱，其 NW t(10) 低于二，提示集中度信息的强度在近期样本中有所衰减，这是对结论稳健性的一个警示，但不构成对子期差异的显著性断言。",
+            " ",
+            "-暴露方面：主信号与 `ret5` 呈负相关（与短期反转同向），与 `vol10` 呈负相关（高集中度对应较低波动），与 `low_turn60` 呈弱正相关（对应较低换手），与规模、动量、滚动 beta 的相关性都很弱。挑战信号在剥离成交额水平后，与 `low_turn60` 转为负相关、与规模的相关性上升，说明水平控制改变了暴露结构。按市场波动分区的 IC 在高低波动日期均为正，说明信号并非只存在于单一市场状态。这些相关性是描述性的，不构成因果归因，也不能推断相反方向策略的盈利性。",
+            "+暴露方面：主信号与 `ret5` 呈负相关（与短期反转同向），与 `vol10` 呈负相关（信号值越低即集中度越高，波动越高），与 `low_turn60` 呈弱正相关（`low_turn60` 是换手均值的负数，正相关意味着换手更高），与规模、动量、滚动 beta 的相关性都很弱。挑战信号在剥离成交额水平后，与 `low_turn60` 转为负相关、与规模的相关性上升，说明水平控制改变了暴露结构。按市场波动分区的 IC 在高低波动日期均为正，说明信号并非只存在于单一市场状态。这些相关性是描述性的，不构成因果归因，也不能推断相反方向策略的盈利性。",
+            " ",
+            " ## 毛收益与净收益、换手",
+            " ",
+            "@@ -57,6 +57,6 @@",
+            " ",
+            " ## 选择偏差与局限",
+            " ",
+            "-所有数据均为历史样本内；IC 是预测性度量而非因果；partial/full 残差 IC 不是组合风险中性化，不能给出归因份额；事后 beta 不是因果归因；隐含换手只是代理；未拒绝不等于证明为零。挑战信号在晚期的弱化、以及组合门槛的失败，都提示该信号在实现层面缺乏足够的成本后边际。下一步检验应聚焦于降低换手（例如延长持有期或对集中度做平滑/阈值化）并在样本外与更严格的成本假设下复核，同时检验集中度与流动性冲击、订单不平衡等微观结构变量的关系，以区分\"注意力驱动反转\"与\"信息到达延续\"两种机制。",
+            "+所有数据均为历史样本内；IC 是预测性度量而非因果；partial/full 残差 IC 不是组合风险中性化，不能给出归因份额；事后 beta 不是因果归因；隐含换手只是代理；未拒绝不等于证明为零。选择偏差的具体来源包括：动态成分与可交易掩码（`in_csi500` 与 `tradable` 的逐日变化）、覆盖率为样本内有效观测占比、以及横截面不足三十只的日期被剔除，这些都会影响样本代表性。挑战信号在晚期的弱化（晚期 NW t(10) 低于二）、以及组合门槛的失败，都提示该信号在实现层面缺乏足够的成本后边际。后续检验可在不改变预注册信号定义的前提下，于样本外与更严格的成本假设下复核，并检验集中度与流动性冲击、订单不平衡等微观结构变量的关系，以区分\"注意力驱动反转\"与\"信息到达延续\"两种机制；任何对持有期、平滑或阈值化的改动都会改变预注册信号定义，需作为新假设重新注册。",
+            " ",
+            " {\"final_experiment_id\":\"exp1\",\"verdict\":\"rejects\",\"support\":[\"exp1\",\"exp2\"],\"against\":[\"exp3\"]}"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 15,
+          "source": "89d5809061b306f45e7375833202b855f654aa6a560f4976752cebf6fedf7b68"
+        }
+      ],
+      "verification": "pending independent method audit",
+      "after": 15,
+      "time": 183.18700000000536,
+      "rerun": null
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "116eb5be61ea80e96869ad1144c7031b61202441abc13a94690e5efeaab94562"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "04ea84d1bbc12909718cae7ae6825f7df3fce636e5c7d1d9cf9497ef72cdfcdb"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "ed4dcc388dd42b19252f8205a0d89ffcd4744dfaab5cd186ea13d583918f85dd"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "384feea76703f6f484795e5983666baf4032329f8af5c79630205d3cda75497a"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d0d544fadd157f07fd7c9086d875b688e0dd5d8ace38eb265414ae20d6f89440",
+      "action": "4d4626a76ec115ca4129bcabd69ceb8e00297a62f4f1055ae2decba16b1a4f4c"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "d0d544fadd157f07fd7c9086d875b688e0dd5d8ace38eb265414ae20d6f89440",
+      "action": "eba96865e317b6be07eee99df3fa145ae80543e65de40b19b27cb4484b84c534"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "94e3aaacc0823a0ad5bcdfe3962dc3c0297c4596b0c14e9084f71920531090dc",
+      "action": "00240c10e486df04b50cd6899eba3a803f13839197bbf867e31178c5a30fbd15"
+    },
+    {
+      "call": 8,
+      "progress": "ae0653b87862ee3a1e182464f84142f495fea85308dcb8e01cb917db1ed37ce1",
+      "files": "94e3aaacc0823a0ad5bcdfe3962dc3c0297c4596b0c14e9084f71920531090dc",
+      "action": "c1a0da14075a2b8ae998eca4107a7dcbf6e5ad43efb28035d0d8223cb215b54c"
+    },
+    {
+      "call": 9,
+      "progress": "ae0653b87862ee3a1e182464f84142f495fea85308dcb8e01cb917db1ed37ce1",
+      "files": "4ec72e3bc253c1c928cbfe67845277af6a58d2d037f3e8efec4b3403a89a3d88",
+      "action": "65d3f61963673bfbbf4a878c18baa5bbb4a9498ce0eef180ff00bc059c129817"
+    },
+    {
+      "call": 10,
+      "progress": "42fcf04dd6bf92a319d397ab1c125cec4dd8eaa58b0bee5a636283dbb19e9589",
+      "files": "4d9113a66b4388a980bda57febda756d11bfebff1eb3c425a8f5f7076043c2b2",
+      "action": "7e444c44a6b29e2f1995396b3166a0826d2b10b1ed63534343466bd6ec406b4c"
+    },
+    {
+      "call": 11,
+      "progress": "89b7c77632942dfb6a8f92f2dd2e46dc6f9de2535aeccb2dd12c546c2ab9ce65",
+      "files": "4ec72e3bc253c1c928cbfe67845277af6a58d2d037f3e8efec4b3403a89a3d88",
+      "action": "9009a5298301473fbbfc3b91cc179c25ad1edaf103924d373ed2ae38d9e22ccb"
+    },
+    {
+      "call": 12,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "4ec72e3bc253c1c928cbfe67845277af6a58d2d037f3e8efec4b3403a89a3d88",
+      "action": "644cc1118cac8e524222a6f5a25d696bcdebc0e846e9931a735361495d838828"
+    },
+    {
+      "call": 13,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "a438d308ab7e7c5eb61fd14ca595e84b67861483985b33e6331908e60b9ceb4b",
+      "action": "6bd415be9458e74731c26478f1c25e489c3c728ab8486f7283e409e133812149"
+    },
+    {
+      "call": 14,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "f604332a5472e61664294c86b11957262558f04915d0d61f00244218368c3ad8",
+      "action": "553818ae27668dce3e67ae3c7500a84debb983c5cdfeef9517cd91afad3067a4"
+    },
+    {
+      "call": 15,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "77463f6474b1eea3de217889101bca43dc1f939406ea52a47578d9e45f3c3279",
+      "action": "9ff74d59641028cf44cd3045b5d63a19e763121f968430d738530656688f351e"
+    },
+    {
+      "call": 16,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "77463f6474b1eea3de217889101bca43dc1f939406ea52a47578d9e45f3c3279",
+      "action": "1943f5dd849e864b6430429421a17b5ce33173fd2ed6cc60f43b36b9365339d0"
+    },
+    {
+      "call": 17,
+      "progress": "67c04768d10f808059dd84ac8cc8c6fd10e7162326b68ec4c93112344bb8ce40",
+      "files": "8bce77715b54e1f9ba0ec2b06f554e1abb2ca741b9b8f0ef238e1a9f4a07a69e",
+      "action": "9fdf859bc4de386fae7c181b17188fd1cd2868f0f6744241a65be6657ff005fb"
+    }
+  ],
+  "stop": null
+}

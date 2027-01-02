@@ -1,0 +1,54 @@
+{
+  "ticket": "k-amount-k-draft-2",
+  "kind": "draft",
+  "dossier": "e295a334b79650321edd101c984d0ef1bc46856d62831fe6f0ab1055d7c8bf2f",
+  "response": "eebc885e8488c2405a48e55a2cb1f53dcc97285be24827b8088dcb7b9ccdbef1",
+  "passed": true,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告逐项核对封存门槛，数值与指标一致：exp1 mean_ic=0.0373、nw_t10=12.3033，early/mid/late IC=0.04694/0.0298/0.02974，partial_ic=0.03129、partial_t=14.748，full_ic=0.02272、full_ctrl_t10=10.729；exp2 mean_ic=0.05033、nw_t10=9.1769，三期均正；exp3 excess_0x=1.1700%、excess_1x=-3.6700%、excess_2x=-8.2400%，turnover=16.9252。报告明确 partial/full 是先截面回归取残差再算日度 Rank IC 的 NW t，不是系数 t；并明确未提供期间差异检验，未把分期 t 当作差异显著性。对 corr_low_turn60=0.0 与 exp2 的 0.9204 也按“负的 low_turn60 表示高换手”解释。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合历史门槛被正确判为拒绝：exp1 与 exp2 的统计门槛均通过，但 exp3 在 1x 与 2x 成本下年化超额分别为 -3.6700% 与 -8.2400%，不满足“strictly positive at both 1x and 2x costs”。报告明确“任一门槛失败即拒绝联合命题”，并声明“这不是对总体零假设的统计拒绝”，没有把未拒绝或失败当作零效应证明。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时呈现支持与削弱证据：exp1 三期 IC 均正且各期 NW t 为正（10.348/5.528/5.064），高/低波动分组 IC 为 0.04024/0.03486；但 exp2 mean_ic=0.05033 高于 exp1 的 0.0373，且 corr_low_turn60=0.9204，报告据此写明“本对照未能区分形状与水平”“主因子的预测力不能归因于‘时间集中度’本身”，并指出对照 NW t=9.1769 低于主因子 12.3033，避免笼统声称对照不低于主因子。对 exp3 也指出毛超额仅 1.1700%，费用与高换手共同导致净超额为负，未断言费用是唯一原因。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确残差检验“不能测量控制变量‘解释’或‘吸收’了多少信息”，线性残差 IC 不等于组合风险中性化；零相关不等于独立；exp2 与 low_turn60 高相关不能证明其“主要”捕捉水平或排除其他成分。组合层面指出 beta=0.9386 非市场中性、turnover=16.9252 很高、仅覆盖 2017–2025 单一规格，且全部为历史样本内、无样本外验证；未测试其他持有期或组合构建，不能推断盈利性。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告给出精确公式（20 日换手份额 HHI、primary=-HHI、challenge=-zscore(mean_20(turn))、IC 目标 hfq_open(t+6)/hfq_open(t+1)-1）、样本窗口、逐条门槛表、分期统计表与成本表，结论与指标一致；明确“期间差异未检验”“各期 t 值仅针对该期水平”，并说明 implied_turnover 只是代理指标而非实际换手。整体内部一致，无未支持断言。"
+    }
+  }
+}

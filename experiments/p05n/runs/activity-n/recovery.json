@@ -1,0 +1,266 @@
+{
+  "roots": {
+    "e63222f4f275e7ea": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "undeclared fields volume",
+      "first": "e7a8b5ffcb536d09b8fbeb39447ba8e84d8a9e95eeec7adb7bb9fa77c8a7606e",
+      "last": "beddb7eef43ea48d897066ea7828d204d54b14657a8547f97a94006343c6b49b",
+      "file": "signals.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "e7a8b5ffcb536d09b8fbeb39447ba8e84d8a9e95eeec7adb7bb9fa77c8a7606e",
+          "after": "d99e65b3ae7e2b62ce1213ca7643e22689cfc0a81784992a6013bb3d9e834655",
+          "at": 6,
+          "error": "undeclared fields volume",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 5.203,
+          "token": 12172,
+          "micro": 26780,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -3,7 +3,6 @@",
+            " ",
+            " ",
+            " def _hhi(x, w=20):",
+            "-    # x: date by security DataFrame of positive quantities",
+            "     pos = x.where(x > 0)",
+            "     s = pos.rolling(w, min_periods=w).sum()",
+            "     sq = (pos ** 2).rolling(w, min_periods=w).sum()"
+          ]
+        },
+        {
+          "before": "d99e65b3ae7e2b62ce1213ca7643e22689cfc0a81784992a6013bb3d9e834655",
+          "after": "beddb7eef43ea48d897066ea7828d204d54b14657a8547f97a94006343c6b49b",
+          "at": 10,
+          "error": "challenge: synthetic method mismatch: distinct; compare orderings. A reversal or rescaling is not a discriminating alternative.",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 31.891,
+          "token": 30296,
+          "micro": 65956,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -2,18 +2,13 @@",
+            " import pandas as pd",
+            " ",
+            " ",
+            "-def _hhi(x, w=20):",
+            "-    pos = x.where(x > 0)",
+            "-    s = pos.rolling(w, min_periods=w).sum()",
+            "-    sq = (pos ** 2).rolling(w, min_periods=w).sum()",
+            "+def signals(d):",
+            "+    amount = d['amount'].astype('float64')",
+            "+    pos = amount.where(amount > 0)",
+            "+    s = pos.rolling(20, min_periods=20).sum()",
+            "+    sq = (pos ** 2).rolling(20, min_periods=20).sum()",
+            "     hhi = sq / (s ** 2)",
+            "     hhi = hhi.where(s > 0)",
+            "-    return hhi",
+            "-",
+            "-",
+            "-def signals(d):",
+            "-    amount = d['amount'].astype('float64')",
+            "-    volume = d['volume'].astype('float64')",
+            "-    main = -_hhi(amount)",
+            "-    chal = -_hhi(volume)",
+            "+    main = -hhi",
+            "+    chal = -hhi",
+            "     return main.astype('float64'), chal.astype('float64')"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 4,
+          "source": "e7a8b5ffcb536d09b8fbeb39447ba8e84d8a9e95eeec7adb7bb9fa77c8a7606e"
+        },
+        {
+          "call": 6,
+          "source": "d99e65b3ae7e2b62ce1213ca7643e22689cfc0a81784992a6013bb3d9e834655"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 6,
+      "time": 22.34399999998277
+    },
+    "4304e90f559567c6": {
+      "operation": "eval main",
+      "category": "method",
+      "original": "challenge: synthetic method mismatch: distinct; compare orderings. A reversal or rescaling is not a discriminating alternative.",
+      "first": "beddb7eef43ea48d897066ea7828d204d54b14657a8547f97a94006343c6b49b",
+      "last": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015",
+      "file": "signals.py",
+      "level": 1,
+      "changes": [
+        {
+          "before": "beddb7eef43ea48d897066ea7828d204d54b14657a8547f97a94006343c6b49b",
+          "after": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015",
+          "at": 12,
+          "error": "align fields with exact raw keys in signal and challenge: volume",
+          "experiment": null,
+          "diagnosis": [],
+          "seconds": 6.703,
+          "token": 18266,
+          "micro": 41110,
+          "diff": [
+            "--- ",
+            "+++ ",
+            "@@ -4,11 +4,17 @@",
+            " ",
+            " def signals(d):",
+            "     amount = d['amount'].astype('float64')",
+            "+    volume = d['volume'].astype('float64')",
+            "     pos = amount.where(amount > 0)",
+            "     s = pos.rolling(20, min_periods=20).sum()",
+            "     sq = (pos ** 2).rolling(20, min_periods=20).sum()",
+            "     hhi = sq / (s ** 2)",
+            "     hhi = hhi.where(s > 0)",
+            "     main = -hhi",
+            "-    chal = -hhi",
+            "+    vpos = volume.where(volume > 0)",
+            "+    vs = vpos.rolling(20, min_periods=20).sum()",
+            "+    vsq = (vpos ** 2).rolling(20, min_periods=20).sum()",
+            "+    vhhi = vsq / (vs ** 2)",
+            "+    vhhi = vhhi.where(vs > 0)",
+            "+    chal = -vhhi",
+            "     return main.astype('float64'), chal.astype('float64')"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "call": 10,
+          "source": "beddb7eef43ea48d897066ea7828d204d54b14657a8547f97a94006343c6b49b"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 10,
+      "time": 54.23499999998603
+    },
+    "5883c04afc445b9b": {
+      "operation": "eval main",
+      "category": "code",
+      "original": "align fields with exact raw keys in signal and challenge: volume",
+      "first": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015",
+      "last": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015",
+      "file": "signals.py",
+      "level": 1,
+      "changes": [],
+      "events": [
+        {
+          "call": 12,
+          "source": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015"
+        },
+        {
+          "call": 14,
+          "source": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015"
+        },
+        {
+          "call": 16,
+          "source": "97470917bf302dcba28a6ed82af3256faeaca7ca387897edf28edb79d32e7015"
+        }
+      ],
+      "verification": "unresolved",
+      "after": 16,
+      "time": 71.78099999998813
+    }
+  },
+  "activity": [
+    {
+      "call": 1,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "c5c9798c6d89b9ed751e64badd13f0fbc57b7ccb6c6002d6c72bee47b9cfb52d"
+    },
+    {
+      "call": 2,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "action": "19b8c98065ec8c08d72cc3f1a083584355e21be4cd2b337bf773c10c729857a1"
+    },
+    {
+      "call": 3,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "1966af757ecf56f11c6acddf7e0eac95131c8c7014e50b46f3cdbf3a5924751a",
+      "action": "25d96b0362a692280c862c19a6ae17d7e9e42bd9fd83b1ae31653f09c14167fe"
+    },
+    {
+      "call": 4,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "80aa72982abe2b1db95ad4c5dee16237a9ca49de55476a78e89b10f5f127dd35",
+      "action": "40890ed575b2405d52b07f174133010c244a26a858b11b54897fe73a90f6a58d"
+    },
+    {
+      "call": 5,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "e9c9a645441be552855e427cd83d958514d47e4ed70f027b4def658eddae19fd",
+      "action": "a1d522ad8f0e7a681f18541b1b1e8e273cae2ac8dfac0c722e8d4279a038c6a0"
+    },
+    {
+      "call": 6,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "3d4d7a0082a5e093dcce207b027b6e737b157f2b86d6fb8d1a8b69a04221ee0f",
+      "action": "40890ed575b2405d52b07f174133010c244a26a858b11b54897fe73a90f6a58d"
+    },
+    {
+      "call": 7,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "3d4d7a0082a5e093dcce207b027b6e737b157f2b86d6fb8d1a8b69a04221ee0f",
+      "action": "26589bc9ca6d0ac18ae1ad84044b19df425671953321788c5ae44fa20e1c5b98"
+    },
+    {
+      "call": 8,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "3d4d7a0082a5e093dcce207b027b6e737b157f2b86d6fb8d1a8b69a04221ee0f",
+      "action": "6c2f6b2e96ed574b5fd695ceab6ffdb9a582eba081680fa6b2236bed996b6916"
+    },
+    {
+      "call": 9,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "c8bcc05c7d75ae4ff6479bc5b19a5923c94c47bbb5c286b3bcf056286ce4072c",
+      "action": "318d7966e2394a20912e5529b69438a242d059a2e09b05341abae1220649a750"
+    },
+    {
+      "call": 10,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "f9c831d9c8717dd7e31448dfdc8792e780a6f650a8e0416e81d01f2ce8dc2156",
+      "action": "40890ed575b2405d52b07f174133010c244a26a858b11b54897fe73a90f6a58d"
+    },
+    {
+      "call": 11,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "a207a4479133e192a86925344612fd6cb399897955aa21b352aed9879bef52b5",
+      "action": "2811750fdaad0619ab70f7fcba87c4648e362403ac02f581fe3bf9a83b69d76e"
+    },
+    {
+      "call": 12,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "08c060394345f40d0c2272acd0cfd878398b1dc7512e1d862d55141f4496d65b",
+      "action": "40890ed575b2405d52b07f174133010c244a26a858b11b54897fe73a90f6a58d"
+    },
+    {
+      "call": 13,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "317918756a0efa34c15ea0f18642bbc981e7940b8014101a26b7899a8bd0d79b",
+      "action": "7dab89518c26cae3b3e5e44e389159a5c645aa22dc9d58699c36e01ece014655"
+    },
+    {
+      "call": 14,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "317918756a0efa34c15ea0f18642bbc981e7940b8014101a26b7899a8bd0d79b",
+      "action": "40890ed575b2405d52b07f174133010c244a26a858b11b54897fe73a90f6a58d"
+    },
+    {
+      "call": 15,
+      "progress": "c8fe1f14e50ba152c2a142eff3b5d0264c44b73d46c205aaed960ea2370afd9f",
+      "files": "2509ed2a1074b77cb2dddaf86d6be781f780cd24c5a3912705a80ceb158861e6",
+      "action": "3f398ee8d0e155bdb93a366e14b33602f6f0362993c50077ca9a1aded28cd58d"
+    }
+  ],
+  "stop": "three unchanged failures"
+}

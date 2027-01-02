@@ -1,0 +1,128 @@
+[
+  {
+    "ts": "2026-12-16T22:57:42.273Z",
+    "cmd_head": "cat /data/schema.json",
+    "ok": true,
+    "elapsed_ms": 33,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:57:42.290Z",
+    "cmd_head": "ls -la /workspace /tools 2>/dev/null; head -50 /evaluate.py",
+    "ok": true,
+    "elapsed_ms": 49,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:57:42.545Z",
+    "cmd_head": "python3 /tools/kb_query.py \"CSI500 composite multi-factor\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 303,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:57:42.559Z",
+    "cmd_head": "python3 /tools/kb_query.py \"turnover low-turnover reversal momentum quality\" 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 318,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:58:05.270Z",
+    "cmd_head": "sed -n 1,120p /tools/backtest.py; echo ---; python3 /tools/kb_query.py \"value quality ROE earnings yield CSI500\" 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); [print(",
+    "ok": true,
+    "elapsed_ms": 281,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T22:58:34.962Z",
+    "cmd_head": "python3 /tools/kb_query.py \"value quality ROE earnings yield\" 2>&1 | head -40",
+    "ok": true,
+    "elapsed_ms": 266,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:00:27.712Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_A_lowturn60.py --hypothesis \"lowturn60: quiet stocks (low 60d turnover) outperform in CSI500\" --direction 1 2>&1 | tail -3",
+    "ok": false,
+    "elapsed_ms": 60150,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:00:27.752Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_B_value_ep.py --hypothesis \"value_ep: high earnings yield (cheap) outperforms in CSI500\" --direction 1 2>&1 | tail -3",
+    "ok": false,
+    "elapsed_ms": 60213,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:00:27.777Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor_C_quality_roe.py --hypothesis \"quality_roe: high smoothed ROE outperforms (expected weak standalone)\" --direction 1 2>&1 | tail ",
+    "ok": false,
+    "elapsed_ms": 60239,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:00:27.801Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file factor.py --hypothesis \"comp3: equal-weight lowturn60+value_ep+quality_roe beats best single on net IR at low turnover\" --direction 1 2",
+    "ok": false,
+    "elapsed_ms": 60261,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:03:06.633Z",
+    "cmd_head": "cd /workspace && mkdir -p receipts && for v in A_lowturn60 B_value_ep C_quality_roe; do python3 /evaluate.py --file factor_$v.py --hypothesis \"$v component test\" --direction 1 > re",
+    "ok": false,
+    "elapsed_ms": 150062,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:03:12.996Z",
+    "cmd_head": "cd /workspace && cat receipts/A_lowturn60.err 2>/dev/null | head -5; ls .qe_archive/snapshots 2>/dev/null | head; wc -l .qe_archive/experiments.jsonl 2>/dev/null; ls receipts/",
+    "ok": true,
+    "elapsed_ms": 46,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:04:19.539Z",
+    "cmd_head": "cd /workspace && head -20 receipts/A_lowturn60.err; echo ===; python3 /evaluate.py --file factor_A_lowturn60.py --hypothesis \"lowturn60: quiet stocks outperform\" --direction 1 2>&1",
+    "ok": true,
+    "elapsed_ms": 59398,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:07:07.333Z",
+    "cmd_head": "cd /workspace && echo \"--B.err:\"; head -c 300 receipts/B_value_ep.err; echo; echo \"--B.json:\"; head -c 300 receipts/B_value_ep.json; echo; for v in B_value_ep C_quality_roe; do pyt",
+    "ok": false,
+    "elapsed_ms": 150040,
+    "factor_sha256": "b416666603219205d235b937afb1b3c735a7492ae092ab1752fead4f9a5feeee",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

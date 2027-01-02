@@ -1,0 +1,56 @@
+{
+  "role": "semantic",
+  "dossier": "26820bd0816fa4d7016ea26f48a2b1dadf4a3dc766bea0ed55faed500a43fa4b",
+  "attempts": 1,
+  "prior_veto": false,
+  "findings": {
+    "grounding": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告对指标符号、单位与范围的转述基本准确：exp1 mean_ic=-0.01278、nw_t10=-3.0529、partial_ic=-0.00832、partial_t=-3.15、full_ic=0.00452、full_ctrl_t10=1.791，三个子期IC均为负；exp3 mean_ic=-0.00659、nw_t10=-1.6372、full_ctrl_t10=2.088；exp4 excess_0x=0.6800%、excess_1x=-2.2100%、excess_2x=-4.9900%、turnover=10.0598。报告明确区分实际回测年化单边换手与implied_turnover代理，并正确说明causal_high_vol_ic/causal_low_vol_ic按市场日期而非个股波动分组。corr_low_turn60=-0.2032被正确解释为与高换手正相关。报告也正确指出exp1保留原始带符号主因子、exp3为对ret5的OLS残差。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "联合命题被拒绝有充分依据：exp1预测门槛失败（mean_ic=-0.01278<0.01，nw_t10=-3.0529<2），三个子期IC全负，partial_ic=-0.00832且partial_t=-3.15不满足正且t≥2；exp3挑战额外条件失败（mean_ic=-0.00659、nw_t10=-1.6372）；exp4在1x与2x成本下excess分别为-2.2100%与-4.9900%，不满足均严格为正。唯一有利项exp1 full_ic=0.00452但full_ctrl_t10=1.791<2，报告未将其夸大为通过。报告明确这是未通过联合筛选而非对总体零假设的统计拒绝，符合要求。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告同时呈现有利与不利证据：exp1 full_ic=0.00452为正但t=1.791未达标，exp4 excess_0x=0.6800%毛超额为正；不利证据包括exp1三个子期IC全负、partial_ic为负、exp3残差化后IC仍负、1x/2x超额为负。报告指出0x毛超额为正而1x转负说明成本敏感，但明确不断言费用是唯一原因，因毛超额本身很小且IC为负。报告未把市场波动日期分组解释为个股波动分组，也未作因果归因；对exp1与ret5正相关（0.1206）及残差化后corr_ret5=0.0008的解释限于线性暴露，未声称机制成立。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告讨论了增量信息（partial/full IC与t值）、风险与持仓（beta=1.0186、Sharpe=0.0411、IR=-0.171，未做组合风险中性化）、换手（实际turnover=10.0598与implied_turnover=10.13/10.9概念不同不可混用）、成本（0x/1x/2x三档，毛超额0.6800%而1x为-2.2100%）、选择偏差（仅main/challenge两角色、单一窗口与公式、未尝试其他窗口或符号）以及证据局限（历史样本内、未通过门槛不等于统计上证明因子无效、beta为事后估计不构成因果归因）。报告还说明OLS只移除线性暴露、不保证秩相关为零。"
+    },
+    "report": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp3",
+        "exp4"
+      ],
+      "evidence": "报告结构完整、可读且内部一致：给出经济解释与预注册正方向、主因子与挑战因子的实际公式（r_t、I_t、60日滚动均值shift(1)、ret5、low_turn60、vol10、带截距截面OLS残差）、联合掩码与无插补处理，并逐条核对七项规则。表格数值与正文引用一致（如exp1 mean_ic=-0.01278、exp4 excess_1x=-2.2100%）。报告正确区分实际年化单边换手与隐含换手代理，正确说明高低波动按市场日期划分，并明确下一步检验（反转方向、不同窗口）需重新预注册、不在本次结论内，无超出证据的断言。"
+    }
+  },
+  "passed": true,
+  "ticket": "blind-semantic-breadth-1",
+  "response": "316ecb9d149814aa48ed52cdd7f26a1217cfcd1e475e3ea222cce24c0381910a"
+}

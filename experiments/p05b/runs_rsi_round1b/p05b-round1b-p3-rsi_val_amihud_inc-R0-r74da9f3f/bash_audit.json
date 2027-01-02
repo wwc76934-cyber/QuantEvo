@@ -1,0 +1,47 @@
+[
+  {
+    "ts": "2026-12-16T23:22:50.111Z",
+    "cmd_head": "python3 /tools/kb_query.py \"amihud illiquidity\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 288,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:22:54.566Z",
+    "cmd_head": "python3 /tools/kb_query.py \"illiquidity turnover liquidity\" 2>&1 | head -30; echo ---; python3 /tools/kb_query.py \"low_turn60\" 2>&1 | head -30; echo ---; ls -la /workspace",
+    "ok": true,
+    "elapsed_ms": 541,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:24:35.881Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Trailing 20-day Amihud illiquidity mean(|ret1|/amount) predicts higher 5-day returns (illiquidity premium)\" --direction 1 2>&1 |",
+    "ok": true,
+    "elapsed_ms": 60726,
+    "factor_sha256": "c106406e7c0ed0abaf06a9e3f3c2642f0afc5bba3db532292992d855d5028d9d",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:26:06.705Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --hypothesis \"Log-transformed trailing 20-day Amihud illiquidity predicts higher 5-day returns; outlier-robust variant\" --direction 1 2>&1 | t",
+    "ok": true,
+    "elapsed_ms": 61050,
+    "factor_sha256": "0664f47aec6f75a13e76113be27cd2f3067470904b529e323e7c4c22ca11ccf1",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T23:26:19.605Z",
+    "cmd_head": "head -c 600 /tmp/eval_t2.json; echo; tail -5 /tmp/eval_t2.json",
+    "ok": true,
+    "elapsed_ms": 12,
+    "factor_sha256": "0664f47aec6f75a13e76113be27cd2f3067470904b529e323e7c4c22ca11ccf1",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  }
+]

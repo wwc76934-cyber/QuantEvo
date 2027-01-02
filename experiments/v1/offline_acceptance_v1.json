@@ -1,0 +1,48 @@
+{
+  "evaluator_version": "E_V1-1.0",
+  "baseline_id": "Y0-V1",
+  "answerable_tasks_count": 20,
+  "answerable_tasks_contract_verified": 20,
+  "unverifiable_tasks_count": 4,
+  "open_tasks_count": 3,
+  "fault_injection_total": 10,
+  "fault_injection_passed": 10,
+  "fault_injection_details": {
+    "F01_y11_real_report_caught": true,
+    "F02_scoped_competitor_raw_ic_no_false_positive": true,
+    "F03_x08_close_to_close_intraday_confusion_caught": true,
+    "F04_yb_negative_truncation_confusion_caught": true,
+    "F05_x01_unexecuted_joint_control_caught": true,
+    "F06_x07_zero_node_completion_mismatch_caught": true,
+    "F07_y10_benign_note_extras_recovered": true,
+    "F08_malformed_reviewer_fails_closed": true,
+    "F09_opposite_sign_claimed_same_caught": true,
+    "F10_offline_demo_end_to_end_verified": true
+  },
+  "all_offline_checks_passed": true,
+  "y11_audit": {
+    "source_report": "docs/p05y/reports/y11.md",
+    "main_mean_ic": -0.00378,
+    "challenge_mean_ic": -0.0346,
+    "true_direction_relation": "same_sign",
+    "v1_verifier_passed": false,
+    "detected_issue_codes": [
+      "CROSS_CLAIM_DIRECTION_CONTRADICTION",
+      "DIRECTION_COMPARISON_ERROR"
+    ],
+    "issues": [
+      {
+        "code": "DIRECTION_COMPARISON_ERROR",
+        "claim_id": "c4",
+        "message": "主项原始IC（-0.00378，负）与竞争项原始IC（-0.0346，负）实际同向（同号），但论断错误声称方向不同/相反。",
+        "excerpt": "但对照项自身IC为负且证据较强，与主项原始IC方向不同"
+      },
+      {
+        "code": "CROSS_CLAIM_DIRECTION_CONTRADICTION",
+        "claim_id": "c4",
+        "message": "前序论断已声明主项原始IC为「负」、竞争项为「负」（隐含 same_sign），但 c4 却声称 opposite_sign。",
+        "excerpt": "但对照项自身IC为负且证据较强，与主项原始IC方向不同"
+      }
+    ]
+  }
+}

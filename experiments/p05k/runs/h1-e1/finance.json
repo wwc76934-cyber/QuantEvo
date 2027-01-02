@@ -1,0 +1,103 @@
+{
+  "ticket": "k-h1-e1-final-finance",
+  "kind": "finance",
+  "dossier": "187388aa6e83cc1a28e00a3fee3b4042a544e9a9f83c9cc8f593a583f08c1dc1",
+  "response": "9888606a55ba3c5ee8de2fe6a3627ce61aa48951fe54336251558d122cb2e9cd",
+  "passed": true,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1/exp2代码按预注册实现：body=|close-open|/(high-low)且rng>0，raw为含当日5日均值(min_periods=5)，signal=raw-60日均值(min_periods=40)，先全样本因果计算再施加active、有限sig、有限ret5、当日≥30只的共同掩码；exp2在同一掩码上对[1,ret5]做截面OLS取残差。exp1与exp3哈希同为e6f4af082610a385，exp2哈希不同，符合主因子与回测匹配、挑战为独立残差版本。prefix_max_abs_diff=0.0且prefix_na_mismatch_cells=0支持因果前缀一致性。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册固定了主公式、正号方向、t+1至t+6开盘目标、三期划分、七项联合门槛与仅运行main/challenge的选择政策；实际仅报告exp1、exp2、exp3，无符号翻转或窗口替换。partial/full按“先截面回归信号再算残差Rank IC”的预注册方式报告，t为IC序列NW t(10)。分期t仅检验各期IC均值，报告未对期间差异作显著性断言。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项预注册门槛均有对应证据：exp1 mean_ic=0.00668<0.01、nw_t10=2.9046≥2、三期IC为0.01924/0.00047/-0.00763（晚期为负）、partial_ic=0.0069且partial_t=4.382、full_ic=0.01035且full_ctrl_t10=6.923；exp3 excess_1x=-0.0969与excess_2x=-0.1541均非正；exp2 mean_ic=0.00823且nw_t10=3.7697。门槛1、3、6未达，足以支持“联合命题被拒绝”的窄结论，无需额外实验。"
+    },
+    "interpretation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告明确称“这是门槛未达，而非对总体零假设的统计拒绝”，并逐期描述符号：early正且显著(6.242)、mid接近零(0.129)、late负(-1.417)，未声称期间差异显著。对exp2上升解释为“ret5的线性暴露不是该信号的主要来源”，并明确“残差IC上升不能解释为ret5解释了信号的一部分”“线性残差化不保证秩相关独立，也不构成因果归因”。组合部分区分绝对收益与超额，指出零成本毛超额已为负(-0.036)故负超额不能全归因费用；低换手相关符号说明正确（正相关略偏低换手，负相关才偏高换手）；高低波动为日期分区而非个股暴露。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "按预注册联合规则（七项全须满足）拒绝：exp1 mean_ic=0.00668未达0.01门槛，late_ic=-0.00763为负未满足三期全正，exp3 excess_1x=-0.0969与excess_2x=-0.1541均非正。尽管exp1 nw_t10=2.9046、partial_t=4.382、full_ctrl_t10=6.923及exp2 mean_ic=0.00823/nw_t10=3.7697达标，联合命题仍被拒绝；这是门槛未达而非统计拒绝总体零假设。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合exp3（与exp1同哈希e6f4af082610a385，TS-CSNet V2双周Top50 2017–25）在1x成本excess_1x=-0.0969、2x成本excess_2x=-0.1541，均非正，未满足“1x与2x成本下年化超额均为正”的组合筛选规则；0x毛超额亦为-0.036，turnover=22.7277、beta=0.9364、ir=-1.4999。"
+    },
+    "preregistration": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "sealed_notes固定了假设方向（正）、body/raw/signal公式与min_periods、共同掩码、ret5定义、三期窗口、七项联合门槛与仅运行main/challenge的政策；实际exp1/exp2代码与公式一致，exp3哈希与exp1相同，选择政策固定main且报告未做结果购物。"
+    },
+    "implementation": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "代码检查：rng=h-l并用rng.where(rng>0)避免除零，body取绝对值并过滤非有限；rolling(5,min_periods=5)与rolling(60,min_periods=40)窗口数学正确且仅回看；ret5=c/c.shift(5)-1为简单收益且无fill_method前向填充；掩码在截面运算前施加且含≥30只；exp2截面OLS含截距（去均值后cov/var），残差在valid与n≥30处保留，无未来信息、无重复角色。prefix_max_abs_diff=0.0与prefix_na_mismatch_cells=0支持因果前缀一致。"
+    },
+    "countertest": {
+      "status": "pass",
+      "ids": [
+        "exp2",
+        "exp1"
+      ],
+      "evidence": "exp2为预注册的同样本反证：与exp1同日期、同掩码（days=3880、coverage=0.9693一致），仅剥离ret5的截面线性影响并含截距，未剥离其他控制；结果exp2 mean_ic=0.00823、nw_t10=3.7697，与exp1对照，符合密封设计。"
+    },
+    "controls": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "partial（size、industry、beta）与full（size、industry、low_turn60、vol10、ret5，无beta）均按“先截面回归信号再算残差Rank IC”报告，t为IC序列NW t(10)：exp1 partial_ic=0.0069/partial_t=4.382、full_ic=0.01035/full_ctrl_t10=6.923；exp2对应0.00859/5.646与0.01056/7.078。报告明确这些非组合风险中性化，未从线性残差推断持有中性、解释比例或独立性；corr_low_turn60符号解读正确。"
+    },
+    "portfolio": {
+      "status": "pass",
+      "ids": [
+        "exp3",
+        "exp1"
+      ],
+      "evidence": "exp3哈希与exp1主因子相同(e6f4af082610a385)，为TS-CSNet V2双周Top50 2017–25匹配组合；报告0x/1x/2x三档超额(-0.036/-0.0969/-0.1541)、实际年化单边换手22.7277、beta=0.9364、ir=-1.4999、ann_return=-0.0676，并区分实际换手与隐含换手代理(22.69)，无前视或收益挑选迹象。"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+import numpy as np
+import pandas as pd
+
+
+def signals(d):
+    amount = d['amount'].astype('float64')
+    volume = d['volume'].astype('float64')
+    close = d['hfq_close'].astype('float64')
+    vwap = amount / volume
+    vwap = vwap.where((volume > 0) & (amount > 0))
+    a = vwap / close - 1.0
+    prev = (vwap.shift(1) / close.shift(1) - 1.0)
+    b = a - prev
+    return a.astype('float64'), b.astype('float64')

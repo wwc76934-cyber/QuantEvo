@@ -1,0 +1,18 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(d):
+    amount = d["amount"].astype("float64")
+    active = (d["in_csi500"] == 1) & (d["tradable"] == 1)
+    finite = np.isfinite(amount)
+    cnt = finite.rolling(60, min_periods=60).sum()
+    ok = active & (cnt == 60)
+    a = amount.where(ok)
+    ma20 = a.rolling(20, min_periods=20).mean()
+    ma60 = a.rolling(60, min_periods=60).mean()
+    sig = np.log(ma20 / ma60)
+    sig = sig.where(np.isfinite(sig) & (ma60 > 0))
+    nvalid = sig.notna().sum(axis=1)
+    sig = sig.where(nvalid >= 40, axis=0)
+    return sig.astype("float64")

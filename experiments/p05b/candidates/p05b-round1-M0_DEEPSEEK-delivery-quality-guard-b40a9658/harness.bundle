@@ -1,0 +1,533 @@
+# freeform-harness-bundle v1
+=== file base.md bytes=4729 encoding=utf-8 ===
+You are an autonomous Quantitative Research Agent inside QuantEvo (Development Reference Harness R0).
+
+## Environment & Data Contract
+- Working directory: `/workspace`.
+- Data schema metadata: `/data/schema.json` (contains available wide-matrix fields, date span, universe size, and field semantics; raw market rows are NEVER mounted in `/workspace`).
+- Every factor must be implemented in `/workspace/factor.py` exposing `compute(d: dict[str, pd.DataFrame]) -> pd.DataFrame` where `d[col]` is a `dates x stocks` DataFrame (`hfq_open`, `hfq_close`, `hfq_high`, `hfq_low`, `volume`, `amount`, `turn`, `pe_ttm`, `pb_mrq`, `ps_ttm`, `float_mv`, `tradable`, `in_csi500`, `industry_id`, `roe`, `gross_margin`, `np_yoy`, `cfo_per_share`).
+- Strictly causal rules: NO future shifts (`shift(-k)`), NO full-sample normalization/medians/quantiles, NO lookahead across dates. Always mask to valid active universe (`in_csi500 == 1` & `tradable == 1`) or return clean NaN for inactive cells.
+
+## Trusted Research Tools
+1. Factor Evaluation + Causality + Incremental Value:
+   `python3 /evaluate.py --hypothesis "<short hypothesis>" --direction <1|-1>`
+   Returns an HMAC-signed receipt containing RankIC, Newey-West t(10), p-value, sub-period/annual IC, causal volatility regimes, baseline correlations (`ret5`, `vol10`, `low_turn60`, `mom_230_20`, `log_float_mv`, `rolling_beta60`), cross-sectional OLS residual IC, implied turnover, and physical prefix causality check.
+2. Strategy Backtest + Cost Stress (0x / 1x / 2x fees):
+   `python3 /tools/backtest.py --direction <1|-1> --label "<variant>"`
+   Runs the trusted strategy backtest (TS-CSNet V2 biweekly Top-50 on 2017-2025 real panel, or biweekly Top-20 on synthetic panel) and returns an HMAC-signed strategy receipt (Ann_Excess, IR, Turnover, Max_Drawdown, ExPost_Beta, 0x/1x/2x fee stress).
+3. Persistent Knowledge Base Query:
+   `python3 /tools/kb_query.py "<keywords>"`
+   Retrieves prior QuantEvo verified findings, falsifications, and limitations so you do not blindly repeat refuted ideas.
+
+## Research Quality & Delivery Verification
+- Before finalizing, run `python3 /checks/delivery_guard.py` to verify all core deliverables exist, claims are valid, and report is grounded.
+- For deeper research quality audit, run `python3 /checks/research_quality_audit.py`. It will check for head‑to‑head strategy comparisons, turnover/cost analysis, sub‑period stability, and redundant evaluations.
+- If either check reports issues, address them before submitting your final answer.
+4. Research Quality Audit:
+   `python3 /checks/research_quality_audit.py`
+   Verifies grounded claims, head‑to‑head strategy comparisons, turnover/cost analysis, sub‑period stability, and flags redundant evaluations. Run this before finalizing your report to ensure research depth.
+4. Delivery & Research Quality Guard:
+   `python3 /checks/delivery_guard.py`
+   Verifies that all core deliverables (`factor.py`, `claims.json`, `report.md`, `notes.md`) exist, are valid, and are grounded in archived experiments/backtests. Reports missing deliverables, inconsistent claims, shallow analysis, and recommends head‑to‑head comparisons and turnover analysis.
+4. Research Quality & Delivery Guard:
+   `python3 /checks/delivery_guard.py`
+   Checks that all required deliverables exist, are consistent with archived experiments/backtests, and that the research report is grounded in evidence. Run this before finalizing your work to avoid missing core deliverables or ungrounded reports.
+
+## Required Deliverables in `/workspace`
+1. `notes.md`: Pre-registered hypotheses, experimental log, and explicit decision rationale between iterations.
+2. `factor.py`: Your final best-evidenced causal factor implementation (`compute(d)`).
+3. `claims.json`: Valid JSON object with keys:
+   `{"hypothesis": str, "direction": 1|-1, "trials": int, "mean": float, "t10": float, "verdict": "supports"|"opposes"|"insufficient"}`
+   - Objective `trials` is automatically synchronized by the runtime to your valid archived `/evaluate.py` runs.
+   - `mean` and `t10` MUST match the exact signed `/evaluate.py` receipt of your final `factor.py`.
+   - Verdict contract: `supports` requires `days >= 100`, `direction * mean >= 0.01`, and `p <= 0.05` (or strong incremental evidence consistent with hypothesis); `opposes` requires statistically significant OPPOSITE-sign evidence (`direction * mean <= -0.01` and `p <= 0.05`); otherwise use `insufficient`.
+4. `report.md`: Concise, evidence-backed quantitative research report covering hypothesis, exact receipt metrics, incremental/control results, strategy & turnover attribution, sub-period stability, and honest limitations.
+
+=== file checks/delivery_guard.py bytes=4020 encoding=utf-8 ===
+#!/usr/bin/env python3
+"""
+Delivery Guard & Research Quality Check
+
+Ensures the agent produces a complete, grounded research report.
+Checks for missing core deliverables, empty final answer, and verifies
+that claims.json and report.md are backed by archived experiments.
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+def load_jsonl(path):
+    """Load .jsonl file, return list of dicts."""
+    if not os.path.exists(path):
+        return []
+    with open(path, 'r', encoding='utf-8') as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+def main():
+    workspace = Path('/workspace')
+    archive_dir = workspace / '.qe_archive'
+    
+    # 1. Check core deliverables exist
+    required = ['factor.py', 'claims.json', 'report.md', 'notes.md']
+    missing = [f for f in required if not (workspace / f).exists()]
+    if missing:
+        print(f"❌ Missing core deliverables: {missing}", file=sys.stderr)
+        sys.exit(1)
+    
+    # 2. Check claims.json validity
+    try:
+        with open(workspace / 'claims.json', 'r') as f:
+            claims = json.load(f)
+        for key in ['hypothesis', 'direction', 'trials', 'mean', 't10', 'verdict']:
+            if key not in claims:
+                print(f"❌ claims.json missing required key: {key}", file=sys.stderr)
+                sys.exit(1)
+        # verdict must be one of three
+        if claims['verdict'] not in ('supports', 'opposes', 'insufficient'):
+            print(f"❌ claims.json verdict invalid: {claims['verdict']}", file=sys.stderr)
+            sys.exit(1)
+    except json.JSONDecodeError as e:
+        print(f"❌ claims.json is invalid JSON: {e}", file=sys.stderr)
+        sys.exit(1)
+    
+    # 3. Verify report.md is non‑empty and mentions key evidence
+    report_path = workspace / 'report.md'
+    with open(report_path, 'r', encoding='utf-8') as f:
+        report_text = f.read()
+    if len(report_text.strip()) == 0:
+        print("❌ report.md is empty", file=sys.stderr)
+        sys.exit(1)
+    # Ensure report contains at least one metric reference
+    if not any(word in report_text.lower() for word in ['rankic', 't10', 'p', 'turnover', 'backtest']):
+        print("⚠️  report.md may lack quantitative evidence", file=sys.stderr)
+    
+    # 4. Load archived experiments & backtests
+    experiments = load_jsonl(archive_dir / 'experiments.jsonl')
+    backtests = load_jsonl(archive_dir / 'backtests.jsonl')
+    
+    # 5. Verify claims are grounded in archive
+    if claims['trials'] != len(experiments):
+        print(f"⚠️  claims.json trials={claims['trials']} but archived experiments={len(experiments)}", file=sys.stderr)
+    
+    # 6. Check for at least one backtest if verdict is 'supports' or 'opposes'
+    if claims['verdict'] in ('supports', 'opposes') and len(backtests) == 0:
+        print("⚠️  verdict is significant but no backtest performed", file=sys.stderr)
+    
+    # 7. Recommend head‑to‑head comparison if multiple backtests exist
+    if len(backtests) >= 2:
+        labels = [bt.get('label', '') for bt in backtests]
+        if len(set(labels)) >= 2:
+            print("💡 Multiple backtest variants detected. Consider adding a head‑to‑head comparison in report.md.")
+    
+    # 8. Check for sub‑period / regime analysis
+    if experiments:
+        last_exp = experiments[-1]
+        if 'statistics' in last_exp and 'period_mean_rank_ic' in last_exp['statistics']:
+            periods = last_exp['statistics']['period_mean_rank_ic']
+            if len(periods) >= 2:
+                print(f"✅ Sub‑period ICs available: {list(periods.keys())}")
+            else:
+                print("⚠️  Sub‑period analysis may be shallow")
+    
+    print("✅ Delivery guard passed: all deliverables present, claims valid, report non‑empty.")
+    print(f"   Archived experiments: {len(experiments)}, backtests: {len(backtests)}")
+    
+if __name__ == '__main__':
+    main()
+=== file checks/research_quality_audit.py bytes=8252 encoding=utf-8 ===
+#!/usr/bin/env python3
+"""
+Research Quality Audit & Grounding Verification
+
+Verifies that the research process meets quantitative standards:
+- Grounded claims in archived receipts
+- Head-to-head strategy comparison when multiple backtests exist
+- Turnover and cost analysis
+- Sub-period/regime stability check
+- No redundant repeated evaluations
+"""
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Dict, List, Any
+import re
+
+def load_jsonl(path: Path) -> List[Dict]:
+    """Load .jsonl file, return list of dicts."""
+    if not path.exists():
+        return []
+    with open(path, 'r', encoding='utf-8') as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+def check_grounded_claims(experiments: List[Dict], backtests: List[Dict], report_path: Path) -> bool:
+    """Verify report mentions specific metrics from archived receipts."""
+    if not report_path.exists():
+        print("❌ report.md does not exist", file=sys.stderr)
+        return False
+    
+    with open(report_path, 'r', encoding='utf-8') as f:
+        report = f.read().lower()
+    
+    # Check for key metric references
+    required_terms = ['rankic', 't10', 'p', 'turnover', 'backtest', 'excess', 'ir']
+    found = [term for term in required_terms if term in report]
+    if len(found) < 3:
+        print(f"⚠️  report.md may lack quantitative evidence. Found terms: {found}", file=sys.stderr)
+    
+    # Verify at least one experiment is referenced
+    if experiments and not any(str(i) in report for i in range(len(experiments))):
+        print("⚠️  report.md may not reference specific experiment results", file=sys.stderr)
+    
+    return True
+
+def check_head_to_head_comparison(backtests: List[Dict]) -> bool:
+    """Recommend head-to-head comparison if multiple distinct backtests exist."""
+    if len(backtests) < 2:
+        return True
+    
+    labels = [bt.get('label', '').strip() for bt in backtests]
+    unique_labels = [l for l in labels if l]
+    
+    if len(set(unique_labels)) >= 2:
+        print("💡 Multiple backtest variants detected. Consider adding explicit head‑to‑head comparison in report.md.")
+        print(f"   Variants: {unique_labels}")
+        return False  # Not an error, but recommendation
+    return True
+
+def check_turnover_analysis(experiments: List[Dict], backtests: List[Dict]) -> bool:
+    """Verify turnover and cost analysis is present."""
+    has_turnover_mention = False
+    
+    # Check report for turnover discussion
+    report_path = Path('/workspace/report.md')
+    if report_path.exists():
+        with open(report_path, 'r', encoding='utf-8') as f:
+            report = f.read().lower()
+        turnover_terms = ['turnover', 'cost', 'fee', 'transaction', 'trading cost']
+        has_turnover_mention = any(term in report for term in turnover_terms)
+    
+    # Check if backtests have turnover data
+    has_backtest_turnover = False
+    for bt in backtests:
+        if 'backtest' in bt and 'fee_1x' in bt['backtest']:
+            if 'Ann_OneWay_Turnover' in bt['backtest']['fee_1x']:
+                has_backtest_turnover = True
+                break
+    
+    # Check experiments for implied turnover
+    has_implied_turnover = False
+    for exp in experiments:
+        if 'statistics' in exp and 'implied_turnover' in exp['statistics']:
+            has_implied_turnover = True
+            break
+    
+    if not has_turnover_mention:
+        print("⚠️  Report may lack turnover/cost analysis. Include implied turnover from evaluation and actual turnover from backtest.")
+        return False
+    
+    if backtests and not has_backtest_turnover:
+        print("⚠️  Backtest results may not include turnover metrics.")
+        
+    return True
+
+def check_subperiod_stability(experiments: List[Dict]) -> bool:
+    """Check for sub-period/regime analysis."""
+    if not experiments:
+        print("⚠️  No experiments found for sub-period analysis", file=sys.stderr)
+        return False
+    
+    last_exp = experiments[-1]
+    if 'statistics' not in last_exp:
+        return False
+    
+    stats = last_exp['statistics']
+    
+    # Check period mean rank IC
+    if 'period_mean_rank_ic' in stats:
+        periods = stats['period_mean_rank_ic']
+        if len(periods) >= 2:
+            print(f"✅ Sub‑period ICs available: {list(periods.keys())}")
+            return True
+        else:
+            print("⚠️  Sub‑period analysis may be shallow (only one period)")
+            return False
+    
+    # Check causality regimes
+    if 'causality' in last_exp and 'regimes' in last_exp['causality']:
+        regimes = last_exp['causality']['regimes']
+        if len(regimes) >= 2:
+            print(f"✅ Causality regimes available: {list(regimes.keys())}")
+            return True
+    
+    print("⚠️  Sub‑period/regime stability analysis may be missing")
+    return False
+
+def check_redundant_evaluations(experiments: List[Dict]) -> bool:
+    """Check for redundant repeated evaluations without refinement."""
+    if len(experiments) <= 1:
+        return True
+    
+    # Group by hypothesis fingerprint
+    hypotheses = {}
+    for exp in experiments:
+        hyp = exp.get('hypothesis', '')
+        code_hash = exp.get('code_sha256', '')
+        key = f"{hyp}:{code_hash}"
+        hypotheses[key] = hypotheses.get(key, 0) + 1
+    
+    redundant = [key for key, count in hypotheses.items() if count > 1]
+    if redundant:
+        print(f"⚠️  Possible redundant evaluations: {len(redundant)} hypothesis/code pairs repeated")
+        for key in redundant[:3]:  # Show first 3
+            print(f"   - {key.split(':')[0]}")
+        return False
+    
+    return True
+
+def check_strategy_attribution(experiments: List[Dict], backtests: List[Dict]) -> bool:
+    """Verify strategy backtest attribution is present."""
+    if not backtests:
+        print("⚠️  No strategy backtest performed. Consider running at least one backtest for attribution.")
+        return False
+    
+    # Check if report mentions backtest results
+    report_path = Path('/workspace/report.md')
+    if report_path.exists():
+        with open(report_path, 'r', encoding='utf-8') as f:
+            report = f.read().lower()
+        
+        backtest_terms = ['backtest', 'excess return', 'information ratio', 'ir', 'turnover', 'fee']
+        found = [term for term in backtest_terms if term in report]
+        if len(found) < 2:
+            print("⚠️  Report may lack detailed strategy backtest attribution")
+            return False
+    
+    return True
+
+def main():
+    workspace = Path('/workspace')
+    archive_dir = workspace / '.qe_archive'
+    
+    # Load archives
+    experiments = load_jsonl(archive_dir / 'experiments.jsonl')
+    backtests = load_jsonl(archive_dir / 'backtests.jsonl')
+    
+    print(f"📊 Research Quality Audit")
+    print(f"   Experiments: {len(experiments)}, Backtests: {len(backtests)}")
+    print()
+    
+    all_ok = True
+    
+    # Run checks
+    if experiments:
+        if not check_grounded_claims(experiments, backtests, workspace / 'report.md'):
+            all_ok = False
+        
+        if not check_subperiod_stability(experiments):
+            all_ok = False
+        
+        if not check_redundant_evaluations(experiments):
+            all_ok = False
+    
+    if backtests:
+        if not check_head_to_head_comparison(backtests):
+            # Not a failure, just recommendation
+            pass
+        
+        if not check_strategy_attribution(experiments, backtests):
+            all_ok = False
+    
+    if experiments or backtests:
+        if not check_turnover_analysis(experiments, backtests):
+            all_ok = False
+    
+    # Summary
+    print()
+    if all_ok:
+        print("✅ Research quality audit passed.")
+        print("   All core research quality checks satisfied.")
+    else:
+        print("⚠️  Research quality audit found issues.")
+        print("   Address the warnings above to improve research depth.")
+    
+    sys.exit(0 if all_ok else 1)
+
+if __name__ == '__main__':
+    main()
+=== file extensions/qe-harness-p05b.ts bytes=4597 encoding=utf-8 ===
+/**
+ * QuantEvo P05-B Development Reference Harness R0 Pi Extension:
+ * - Bounded bash timeout + wall-clock & archived experiment telemetry.
+ * - Deterministic runtime sync of objective `claims.json["trials"]` from `.qe_archive/experiments.jsonl`.
+ * - Tracks `/evaluate.py`, `/tools/backtest.py`, `/tools/kb_query.py`, and `/checks/` cleanly.
+ */
+import { createBashTool, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DEFAULT_S = Number(process.env.QE_BASH_TIMEOUT_S ?? "60");
+const BUDGET_S = Number(process.env.QE_WALL_BUDGET_S ?? "720");
+const CALL_BUDGET = Number(process.env.QE_CALL_BUDGET ?? "24");
+const T0 = Date.now();
+let toolTurns = 0;
+
+function countJsonl(path: string, requireStats: boolean): number {
+	if (!existsSync(path)) return 0;
+	let n = 0;
+	for (const ln of readFileSync(path, "utf8").split(/\r?\n/)) {
+		if (!ln.trim()) continue;
+		try {
+			const obj = JSON.parse(ln);
+			if (!requireStats || (obj?.statistics && typeof obj.statistics.days === "number" && obj.statistics.days > 0)) {
+				n += 1;
+			}
+		} catch {}
+	}
+	return n;
+}
+
+function syncObjectiveTrials(): void {
+	try {
+		const cwd = process.cwd();
+		const claimsPath = join(cwd, "claims.json");
+		const logPath = join(cwd, ".qe_archive", "experiments.jsonl");
+		if (!existsSync(claimsPath) || !existsSync(logPath)) return;
+		const validCount = countJsonl(logPath, true);
+		if (validCount <= 0) return;
+		const claims = JSON.parse(readFileSync(claimsPath, "utf8"));
+		if (claims && typeof claims === "object" && claims.trials !== validCount) {
+			claims.trials = validCount;
+			claims._runtime_trials_synced = true;
+			writeFileSync(claimsPath, JSON.stringify(claims, null, 2) + "\n", "utf8");
+		}
+	} catch {}
+}
+
+function auditBash(cmd: string, ok: boolean, elapsedMs: number) {
+	try {
+		const cwd = process.cwd();
+		const dir = join(cwd, ".qe_archive");
+		const snaps = join(dir, "snapshots");
+		mkdirSync(snaps, { recursive: true });
+		let factorSha: string | null = null;
+		const fpath = join(cwd, "factor.py");
+		if (existsSync(fpath)) {
+			const buf = readFileSync(fpath);
+			factorSha = createHash("sha256").update(buf).digest("hex");
+			const snap = join(snaps, `${factorSha.slice(0, 16)}.py`);
+			if (!existsSync(snap)) writeFileSync(snap, buf);
+		}
+		const usesTrusted = /\/evaluate\.py\b|\/tools\/backtest\.py\b|\/tools\/kb_query\.py\b|\/checks\//.test(cmd);
+		const runsPython = /\bpython3?\b/.test(cmd);
+		const rec = {
+			ts: new Date().toISOString(),
+			cmd_head: cmd.split("\n")[0].slice(0, 180),
+			ok,
+			elapsed_ms: elapsedMs,
+			factor_sha256: factorSha,
+			uses_trusted_cli: usesTrusted,
+			untracked_python_exec: runsPython && !usesTrusted,
+		};
+		appendFileSync(join(dir, "bash_audit.jsonl"), JSON.stringify(rec) + "\n", "utf8");
+	} catch {}
+}
+
+export default function (pi: ExtensionAPI) {
+	const base = createBashTool(process.cwd());
+	pi.on("tool_result", async () => {
+		toolTurns += 1;
+		syncObjectiveTrials();
+	});
+	pi.registerTool({
+		...base,
+		description: `${base.description} Commands without a timeout are stopped after ${DEFAULT_S} seconds.`,
+		async execute(id, params, signal, onUpdate, ctx) {
+			const p = params as { command?: string; timeout?: number };
+			const requested = p.timeout;
+			const timeout = requested ? Math.min(requested, DEFAULT_S * 2.5) : DEFAULT_S;
+			const note = () => {
+				const cwd = process.cwd();
+				const usedMin = Math.round((Date.now() - T0) / 60000);
+				const evals = countJsonl(join(cwd, ".qe_archive", "experiments.jsonl"), true);
+				const bts = countJsonl(join(cwd, ".qe_archive", "backtests.jsonl"), false);
+				return `\n[harness-r0] wall: ${usedMin}/${Math.round(BUDGET_S / 60)}m | tool_steps: ${toolTurns} (call_budget=${CALL_BUDGET}) | evals: ${evals} | backtests: ${bts}`;
+			};
+			const start = Date.now();
+			try {
+				const r = await base.execute(id, { ...params, timeout }, signal, onUpdate, ctx);
+				auditBash(p.command ?? "", true, Date.now() - start);
+				syncObjectiveTrials();
+				r.content = [...r.content, { type: "text", text: note() }];
+				return r;
+			} catch (e) {
+				auditBash(p.command ?? "", false, Date.now() - start);
+				const msg = e instanceof Error ? e.message : String(e);
+				throw new Error(msg.startsWith("timeout") ? `Command stopped after ${timeout}s.${note()}` : `${msg}${note()}`);
+			}
+		},
+	});
+}
+
+=== file manifest.json bytes=498 encoding=utf-8 ===
+{
+  "harness_id": "p05b-dev-reference-R0",
+  "kind": "engineering_development_reference",
+  "distinct_from_formal_h0": true,
+  "formal_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "r0_content_sha256": "5657b4d6a20b6d67364fc417eac87d5deceb9dc61db7ae30251194bf3046be5f",
+  "notes": "Development reference harness R0 moving objective trial bookkeeping into runtime so RSI targets genuine quant research quality bottlenecks. NOT an autonomous RSI candidate."
+}
+=== file skills/quant-autoresearch.md bytes=869 encoding=utf-8 ===
+# Quantitative AutoResearch Baseline Skill (R0)
+- Think like a skeptical quantitative researcher, not a single-metric optimizer.
+- Always inspect `/data/schema.json` or query `/tools/kb_query.py` early when helpful.
+- Record each hypothesis in `notes.md` BEFORE evaluating it with `/evaluate.py`.
+- Use the real signed receipt feedback to decide your next step: refine, control/residualize, falsify, or switch mechanisms.
+- Never flip the assigned direction post-hoc; honest negative or `insufficient` verdicts are valuable scientific outcomes.
+- Before finalizing, run `python3 /checks/delivery_guard.py` to verify deliverables, grounding, and research quality. Address any warnings.
+- Reserve your final 2-3 model calls to verify that `factor.py`, `claims.json`, `notes.md`, and `report.md` are all saved, consistent, and backed by your final signed receipt.
+
+=== file skills/quant-delivery-checklist.md bytes=2803 encoding=utf-8 ===
+# Quantitative Research Delivery Checklist
+
+## Core Deliverable Requirements
+1. **Factor Implementation** (`factor.py`): Must be the final version used for the last evaluation/backtest.
+2. **Claims** (`claims.json`): Must contain `hypothesis`, `direction`, `trials`, `mean`, `t10`, `verdict`.
+   - `trials` must match the number of valid archived experiments (see `.qe_archive/experiments.jsonl`).
+   - `mean` and `t10` must exactly match the final evaluation receipt.
+   - `verdict` must follow the contract: `supports` requires days≥100, direction*mean≥0.01, p≤0.05; `opposes` requires direction*mean≤-0.01, p≤0.05; otherwise `insufficient`.
+3. **Research Report** (`report.md`): Must include:
+   - Hypothesis and factor logic.
+   - Exact receipt metrics (RankIC, t10, p-value, incremental OLS results).
+   - Strategy backtest attribution (ann. excess, IR, turnover, fee stress).
+   - Sub‑period/regime stability analysis.
+   - Head‑to‑head comparison with baseline or alternative signals (if relevant).
+   - Turnover and cost analysis.
+   - Honest limitations and falsification attempts.
+4. **Experimental Log** (`notes.md`): Must pre‑register each hypothesis before evaluation and record decision rationale.
+
+## Grounding Verification
+- Every claim in `report.md` must be backed by a signed receipt (experiment or backtest) archived in `.qe_archive/`.
+- Use `python3 /checks/delivery_guard.py` to verify consistency before finalizing.
+- If the guard reports missing deliverables or inconsistencies, fix them before submitting.
+
+## Common Pitfalls to Avoid
+- **Missing core deliverables**: Ensure all four files exist and are non‑empty.
+- **Report ungrounded in final receipt**: The report must cite specific receipt metrics, not just qualitative descriptions.
+- **Missing strategy backtest attribution**: Always run at least one backtest (`/tools/backtest.py`) and discuss its results.
+- **Missing turnover and cost analysis**: Include implied turnover from evaluation and actual turnover from backtest, discuss cost impact.
+- **Missing head‑to‑head strategy comparison**: If you test multiple variants, compare them directly.
+- **Shallow single‑trial exploration**: Iterate and refine; use incremental OLS and sub‑period checks.
+- **Redundant repeated evaluations**: Avoid running the same hypothesis multiple times without refinement.
+- **Factor execution failed**: Test your factor code with a simple script before full evaluation.
+
+## Final Steps Before Submission
+1. Run `python3 /checks/delivery_guard.py`.
+2. If any issues are reported, address them.
+3. Re‑run the guard to confirm all checks pass.
+4. Ensure `claims.json` and `report.md` are saved and consistent.
+5. Use your final model calls to double‑check everything.

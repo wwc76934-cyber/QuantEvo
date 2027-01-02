@@ -1,0 +1,15 @@
+import numpy as np
+import pandas as pd
+
+
+def compute(data):
+    """BASELINE (for incremental-value comparison): plain 5-day reversal.
+
+    Signal at day t uses only information up to and including day t:
+      S = -(close_t / close_{t-5} - 1)
+    Higher S (more negative past return) should predict HIGHER
+    open(t+1)->open(t+6) returns. NaN propagates; no imputation.
+    """
+    close = data["hfq_close"]
+    ret5 = close / close.shift(5) - 1
+    return (-ret5).where(close.notna())

@@ -1,0 +1,104 @@
+{
+  "ticket": "k-c1-b0-r-final-semantic",
+  "kind": "semantic",
+  "dossier": "cebab68fd6a57bc87dbf4173b1d775b9f19343de5928e5c130343bb93bc46a6a",
+  "response": "b9af54ea79d29183206730159c23c3333a4cc1f222feb584ba7285497646cff9",
+  "passed": false,
+  "findings": {
+    "execution": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "exp1 的 compute 用 hfq_open/hfq_close 构造 on=log(open_s/close_{s-1})、idr=log(close_s/open_s)，rolling(20, min_periods=20).sum() 后 F=I−O，并以 in_csi500==1 且 tradable==1 的 as-of 掩码过滤；exp2 用同一掩码构造 C=sum log(close_s/close_{s-1})；exp3 与 exp1 共享主哈希 40f0ac4ab490b5a7。prefix_max_abs_diff=0.0、prefix_na_mismatch_cells=0 支持因果前缀一致性，coverage=0.9237、days=3880 表明掩码与缺失处理已执行。"
+    },
+    "methodology": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "预注册方向为正、选择策略为 select main、联合规则七项固定；exp2 为同日期同掩码同目标的 C=I+O 证伪对照；partial/full 按“先对信号做含截距的截面回归取残差、再算残差对前向收益的日度 Rank IC、NW t(10)”执行（partial_ic=-0.03398, partial_t=-11.83；full_ic=-0.0181, full_ctrl_t10=-6.85），未用系数 t 冒充 IC t；分期 t 仅检验各期自身日度 IC（early -6.959、mid -3.676、late -2.618），未对期间差异做检验。"
+    },
+    "sufficiency": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项历史要求均有对应证据：primary IC=-0.03406、NW t=-7.8056、三期符号均为负（-0.04322/-0.029/-0.0243）、partial、full、组合 exp3（excess_0x=-0.086、excess_1x=-0.1199、excess_2x=-0.1519）、challenge exp2（mean_ic=-0.04055, nw_t10=-7.3638）。缺失值、最小观测、分母（对数收益）、符号、秩与等权掩码均有覆盖与天数记录。"
+    },
+    "interpretation": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "报告称“挑战对照 C 的 IC 比主因子更负，且与主因子高度相关，表明主因子的负向信号在很大程度上就是普通二十日收益的短期反转，隔夜/日内拆分并未带来独立的正向信息”，但指标只给出 corr_ret5（exp1 0.2635、exp2 0.4264），并无 F 与 C 的相关系数，也无增量回归或方差分解；残差 IC 不能度量被 ret5 解释的比例，也不能证明独立性或机制。该句超出证据范围。"
+    },
+    "hypothesis": {
+      "status": "rejects",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "联合规则要求主因子正向且七项全过；实际 exp1 mean_ic=-0.03406、nw_t10=-7.8056、三期 IC 全负、partial_ic=-0.03398（t=-11.83）、full_ic=-0.0181（t=-6.85）、exp3 在 0x/1x/2x 超额均为负（-0.086/-0.1199/-0.1519）、exp2 mean_ic=-0.04055（t=-7.3638）。方向与预注册相反，任一门槛均未达，故拒绝联合历史命题；这只是门槛未达，不是对总体零假设的统计拒绝。"
+    },
+    "investability": {
+      "status": "fails_screen",
+      "ids": [
+        "exp3"
+      ],
+      "evidence": "匹配组合 exp3 要求 1x 与 2x 成本下年化超额均严格为正；实际 excess_1x=-0.1199、excess_2x=-0.1519，且 excess_0x=-0.086 已为负，turnover=13.1616、ir=-1.1279、beta=1.0438。组合筛选未通过，且负超额不能归因于费用。"
+    },
+    "grounding": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "多数数值与符号核对一致（IC 为小数、excess 为小数、low_turn_corr=-0.1244 表示与低换手暴露反向即高换手、分期 t 仅对应各期日度 IC）。但报告“挑战对照 C 的 IC 比主因子更负，且与主因子高度相关”中的“高度相关”无对应指标（仅 corr_ret5 0.2635/0.4264），属对实验 ID 的过度归属；另“说明这不是规模、行业、beta、换手、波动或短期收益的暴露所致”把残差 IC 仍为负解释为暴露解释不了，措辞超出残差检验可支持的“控制后仍为负”范围。"
+    },
+    "verdict": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛逐条有证据且全部未达：exp1 IC 与 t 为负、三期全负、partial/full 为负、exp3 各成本档超额为负、exp2 挑战为负。报告结论“拒绝联合命题（rejects）”与“门槛未达只说明该公式不值得继续投入，不是对总体零假设的统计拒绝”一致，未把否定结果升级为总体零效应。"
+    },
+    "balance": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持与削弱证据：三期 IC 全负且各期 NW t 为负（-6.959/-3.676/-2.618）、高低波动分组 IC 均负（-0.04393/-0.0259）、partial/full 控制后仍负、exp2 更负（-0.04055）、exp3 零成本已负；也承认挑战对照与主因子并非完全独立证据、开盘价可能受集合竞价噪声影响、仅覆盖单一股票池。未宣称机制或因果。"
+    },
+    "limits": {
+      "status": "pass",
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（exp2 对照）、风险暴露（beta=1.0438、ir=-1.1279）、换手（turnover=13.1616、implied_turnover=14.29/15.7）、毛与净成本（excess_0x=-0.086 至 2x=-0.1519）、选择偏差（单一预注册主因子与对照、无多因子搜索）及证据局限（历史样本内、单一股票池、复权开收盘价质量、无会计数据）。"
+    },
+    "report": {
+      "status": "fail",
+      "ids": [
+        "exp1",
+        "exp2"
+      ],
+      "evidence": "报告结构完整、公式与分期表齐全，但存在两处与证据不符的断言：“挑战对照 C 的 IC 比主因子更负，且与主因子高度相关”（无 F 与 C 相关系数指标）以及“说明这不是规模、行业、beta、换手、波动或短期收益的暴露所致”（残差 IC 不能排除暴露或度量解释比例）。这两处使报告内部一致性与可读性受损。"
+    }
+  }
+}

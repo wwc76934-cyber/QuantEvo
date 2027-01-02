@@ -1,0 +1,155 @@
+[
+  {
+    "ts": "2026-12-16T17:50:06.140Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 37,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:50:06.403Z",
+    "cmd_head": "python3 /tools/kb_query.py \"reversal turnover liquidity short-horizon\" 2>&1 | head -80",
+    "ok": true,
+    "elapsed_ms": 300,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:50:32.164Z",
+    "cmd_head": "head -60 /evaluate.py; echo \"=====\"; head -40 /tools/backtest.py",
+    "ok": true,
+    "elapsed_ms": 16,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:52:16.772Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_h1_turnstab.py --hypothesis \"H1: low relative turnover volatility (stable float) predicts positive 5d returns\" --direction 1 2>&1 | t",
+    "ok": true,
+    "elapsed_ms": 42513,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:52:37.856Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_h1_turnstab.py --hypothesis \"H1 retry\" --direction 1 2>&1 | head -40",
+    "ok": true,
+    "elapsed_ms": 10385,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:53:53.909Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_test_min.py --hypothesis \"minimal smoke test\" --direction 1 2>&1 | python3 -c \"import json,sys; r=json.load(sys.stdin); print(r['stat",
+    "ok": true,
+    "elapsed_ms": 60160,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:54:57.464Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_test_min.py --hypothesis \"minimal smoke test 2\" --direction 1 2>&1 | head -60",
+    "ok": true,
+    "elapsed_ms": 59265,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:56:12.933Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_test_roll.py --hypothesis \"rolling smoke test\" --direction 1 2>&1 | python3 -c \"import sys,json; s=sys.stdin.read(); r=json.loads(s);",
+    "ok": true,
+    "elapsed_ms": 59160,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:57:18.443Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_test_roll.py --hypothesis \"rolling smoke test 2\" --direction 1 > /tmp/out.json 2>/tmp/err.txt; echo \"exit=$?\"; head -c 2000 /tmp/out.",
+    "ok": true,
+    "elapsed_ms": 60396,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:57:52.161Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_h2_revlowturn.py --hypothesis \"H2: reversal gated by low recent turnover\" --direction 1 > /tmp/h2.json 2>/tmp/h2.err; echo \"exit=$?\";",
+    "ok": true,
+    "elapsed_ms": 11521,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:57:56.118Z",
+    "cmd_head": "head -c 3000 /tmp/h2.json; echo; echo \"---ERR---\"; cat /tmp/h2.err",
+    "ok": true,
+    "elapsed_ms": 14,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:59:06.408Z",
+    "cmd_head": "cd /workspace && for v in h1_turnstab h2_revlowturn h3_volgate h4_blend; do python3 /evaluate.py --file f_$v.py --hypothesis \"$v\" --direction 1 > /tmp/$v.json 2>/dev/null; done; py",
+    "ok": true,
+    "elapsed_ms": 43616,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:59:12.234Z",
+    "cmd_head": "cd /workspace && for v in h1_turnstab h2_revlowturn h3_volgate h4_blend; do echo \"== $v: $(head -c 200 /tmp/$v.json)\"; done",
+    "ok": true,
+    "elapsed_ms": 21,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T17:59:21.122Z",
+    "cmd_head": "cd /workspace && python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 91,
+    "factor_sha256": null,
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  },
+  {
+    "ts": "2026-12-16T18:00:38.066Z",
+    "cmd_head": "cd /workspace && python3 /evaluate.py --file f_test_z.py --hypothesis \"zscore smoke test\" --direction 1 > /tmp/z.json 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 60960,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:02:55.243Z",
+    "cmd_head": "cd /workspace && for v in test_div test_csz; do python3 /evaluate.py --file f_$v.py --hypothesis \"$v\" --direction 1 > /tmp/$v.json 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 72196,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T18:04:38.754Z",
+    "cmd_head": "cd /workspace && for v in test_helper test_inf; do python3 /evaluate.py --file f_$v.py --hypothesis \"$v\" --direction 1 > /tmp/$v.json 2>/dev/null; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 69706,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  }
+]

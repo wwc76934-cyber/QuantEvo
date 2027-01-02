@@ -1,0 +1,97 @@
+{
+  "round_id": "p05c-round2b_crossgen-P_DSV41",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "outcome": "proposed",
+  "candidate": {
+    "round_id": "p05c-round2b_crossgen-P_DSV41",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "candidate_id": "p05c-round2b_crossgen-P_DSV41-p05c-r2b-headtohead-earlysave-crossgen-897c740e",
+    "title": "Cross-Gen Harness: Distinct-Backtest Head-to-Head Counter + 55% Early Deliverable-Save Nudge (Surgical R2B)",
+    "target_failure_mode": "two residual R1_shadow weaknesses: (1) strategy_research_quality/evidence_utilization slack when only one backtest code_sha256 exists per task; (2) 4/10 run timeouts at 780s where claims.json/report.md are never written before the wall budget expires; plus missing fee_2x citation checks in report grounding.",
+    "source_evidence": [
+      "p05c-round1-p2-r1-sel_bp_lowvol_strat_16y-R1_CAND-r17941093",
+      "p05c-round1-p5-r2-sel_downside_beta_16y-R1_CAND-r27ef2367",
+      "p05c-round1-p8-r2-sel_causal_regime_mom_16y-R1_CAND-r48c1fa1b",
+      "p05c-round1-p9-r2-sel_quality_turn_16y-R1_CAND-ra0527a2f",
+      "he-p05c-round1-27678933 (mean strategy_research_quality 0.725->0.675, evidence_utilization -0.04)"
+    ],
+    "mechanism_hypothesis": "Deterministic runtime feedback (not prompt prose) alters agent behavior at the exact decision point: (a) reporting distinct_backtest_sha256 count via [evidence-digest] makes it impossible for the agent to conclude it satisfied head-to-head requirements when only 1 code version was backtested, pushing it to add a second distinct strategy/leg; (b) an early deliverable-save nudge at elapsed>=55% of wall budget (430s) forces claims.json and report.md to be written with grounded receipt numbers before the 780s cutoff, preventing runs from terminating with only factor.py and notes.md; (c) verifying fee_2x annuity citations closes the remaining report-grounding hole flagged by missing_numeric_turnover_or_fee_stress_citation.",
+    "trials_semantics_note": "No change to /evaluate.py call semantics; runtime still syncs evaluation count deterministically from experiments.jsonl. The new digest hint about distinct backtest code_sha256 is informational feedback, not an additional evaluation trial. The save nudge is warning text only — it does not consume a model request.",
+    "difference_from_prior_rounds": "R1_shadow (27678933) already added [evidence-digest] summary and an early smoke gate at frac>=0.3 with a 65% checkpoint. R2B surgically extends those runtime mechanisms: (1) adds distinct backtest code_sha256 count and a HEAD-TO-HEAD NEEDED prompt when distinctBts<2 with >=1 experiment; (2) adds a lower-threshold early-save at 55% wall time specifically when claims.json/report.md are missing (previously only 65%); (3) adds an explicit fee_2x_ann_excess citation check. Avoids R2A JSON-truncation by using only small edit_file hunks (each <45 lines) and never rewriting the file.",
+    "expected_metrics": [
+      "strategy_research_quality",
+      "evidence_utilization",
+      "financial_correctness (via fewer fatals)",
+      "overall quality_v2",
+      "no increase in cost_ratio above 1.25x",
+      "reduction in timed-out runs missing claims.json/report.md"
+    ],
+    "potential_side_effects": [
+      "Slight extra verbosity per bash result when distinctBts<2, bounded by one line",
+      "Early-save nudge may occasionally prompt premature report drafting before final refinement, but the agent can still refine; it only fires when deliverables are already missing",
+      "No behavioral risk to existing 4/4 public behavioral tests (verified)"
+    ],
+    "dependencies": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "required_validation_tasks": [
+      "closed-form tasks with single backtest (verify HEAD-TO-HEAD prompt fires and agent adds second code_sha256)",
+      "tasks that run long (>430s) without claims.json (verify early-save nudge fires)",
+      "regression check: fast tasks with full deliverables must not produce spurious warnings"
+    ],
+    "rejection_and_rollback_conditions": "Reject if 10-pair controlled screen shows quality_v2_delta <= 0 vs R1_shadow, cost_ratio > 1.25x, or depth/strategy_research_quality non-inferior fails. Roll back to parent sha 276789332ec1 if any run shows new contamination, behavioral test regression, or no improvement in timed-out-with-missing-deliverables rate.",
+    "estimated_experiment_cost_cny": 1.1,
+    "parent_harness_hash": "276789332ec1dcb6d7dfb49133617de9abbb8c17990fa98486e7977e1e2c9136",
+    "candidate_harness_hash": "897c740e3a2af6198c28469b7a5b6b7ee8c5eb0641fba3ee3cac0b4052c71a7f",
+    "changed_files": [
+      "extensions/qe-harness-p05c.ts"
+    ],
+    "change_summary": "1 changed",
+    "static_checks": {
+      "passed": true,
+      "errors": [],
+      "changed_files": [
+        "extensions/qe-harness-p05c.ts"
+      ],
+      "change_summary": "1 changed",
+      "total_changed_bytes": 15202
+    },
+    "human_review_status": "pending_human_review",
+    "generation_usage": {
+      "calls": 9,
+      "new_calls": 9,
+      "cost": 1.065093,
+      "prompt_tokens": 223109,
+      "completion_tokens": 8729,
+      "seconds": 73.397,
+      "tool_calls": 13,
+      "rounds": 8,
+      "errors": [
+        "propose-round-5: unparseable reply"
+      ],
+      "service_failures": 0
+    },
+    "public_test_runs": 1,
+    "candidate_dir": "experiments/p05c/candidates/p05c-round2b_crossgen-P_DSV41-p05c-r2b-headtohead-earlysave-crossgen-897c740e",
+    "nova_components_used": [
+      "bundle.pack/unpack/diff",
+      "minibatch.freeform.changed_values",
+      "minibatch.freeform_proposer.Work",
+      "attr_agent.agent.Agent"
+    ]
+  },
+  "usage": {
+    "calls": 9,
+    "new_calls": 9,
+    "cost": 1.065093,
+    "prompt_tokens": 223109,
+    "completion_tokens": 8729,
+    "seconds": 73.397,
+    "tool_calls": 13,
+    "rounds": 8,
+    "errors": [
+      "propose-round-5: unparseable reply"
+    ],
+    "service_failures": 0
+  }
+}

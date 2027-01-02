@@ -1,0 +1,54 @@
+{
+  "ticket": "k-c1-k-draft-3",
+  "kind": "draft",
+  "dossier": "bacc51e7a54cf45f37555b568362b123da53b6f460ae90d10f0ade01eec17d16",
+  "response": "0d75be90dd80bc97757755c0a1613392ac9526b0d93c393e68801be94223e2fa",
+  "passed": false,
+  "findings": {
+    "grounding": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告把 exp1 与 low_turn60 的正相关解释为“正相关意味着与高换手相关”，但控制器明确 low_turn60 为负换手，正相关应解释为与低换手相关；报告同时称主要暴露为“高换手（与 low_turn60 正相关）”，方向自相矛盾。报告还称“挑战信号对 vol10 的相关性被构造性压到接近零”，但 exp2 的 corr_vol10=-0.0257、corr_ret5=-0.0027 是输出值，代码只对信号做秩残差，不能据此断言构造性压零。exp1 的 full_ic=0.01591、full_ctrl_t10=6.216，exp2 的 full_ic=0.01575、full_ctrl_t10=6.151，均支持 full 门槛通过；exp3 的 excess_1x=-0.0214、excess_2x=-0.0488 支持组合门槛失败。"
+    },
+    "verdict": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "七项联合门槛逐条核对：exp1 mean_ic=0.04238≥0.01、nw_t10=9.6429≥2；early/mid/late IC=0.05311/0.03152/0.03737 均为正；partial_ic=0.03354、partial_t=12.163≥2；full_ic=0.01591、full_ctrl_t10=6.216≥2；exp2 mean_ic=0.02766、nw_t10=7.6986≥2；但 exp3 excess_1x=-0.0214、excess_2x=-0.0488 均非严格正，故联合历史命题被拒绝。报告结论“联合命题被拒绝（rejects）”与证据一致，且未把失败解释为总体零假设。"
+    },
+    "balance": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告同时列出支持证据（exp1/exp2 的正 IC、各子期正 IC、partial/full 通过、exp3 excess_0x=0.007 为正）与反证（exp3 excess_1x=-0.0214、excess_2x=-0.0488、turnover=9.8585、ir=-0.2463）。报告明确“残差 IC 消失与否都不能量化‘被解释的比例’，也不能推出反向策略盈利”，并把小市值、被动资金流等列为“替代解释（均为假说，未检验）”，未作因果断言。"
+    },
+    "limits": {
+      "pass": true,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告讨论了增量信息（full 控制后 IC 从 0.04238 降至 0.01591）、风险与持仓（beta=0.8929，非市场中性）、换手（实际 turnover=9.8585 与 implied_turnover=10.85 口径不同）、毛与净成本（excess_0x=0.007 对 1x/2x 为负）、选择偏差（仅 main/challenge 两角色、无多窗口搜索）及证据局限（历史样本内、无 OOS、线性/秩统计不构成因果归因）。"
+    },
+    "report": {
+      "pass": false,
+      "ids": [
+        "exp1",
+        "exp2",
+        "exp3"
+      ],
+      "evidence": "报告公式部分出现损坏文本“`ret = hfq_close.pct_change(fill_method=None=None)`”，且信号公式写作“截面 z(log amihud) − 截面 z(log turn_ratio)”，与封存设计“z(-log(turn_ratio)) + z(log(amihud))”在符号表达上不一致（虽等价于 z(log amihud) − z(log turn_ratio)，但表述与代码 `sig = z_la - z_lr` 需一致）。此外“正相关意味着与高换手相关”与控制器“负相关与 low_turn60 表示更高换手”相矛盾，属内部不一致。"
+    }
+  }
+}

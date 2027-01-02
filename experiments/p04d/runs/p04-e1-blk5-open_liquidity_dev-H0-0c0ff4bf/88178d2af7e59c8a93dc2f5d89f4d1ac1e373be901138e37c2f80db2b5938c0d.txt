@@ -1,0 +1,46 @@
+"""Run 2 (pre-registered incremental test): LIF-20 residualized against basic
+volatility (10d std of daily returns) and reversal (5d return), via daily
+cross-sectional rank regression. Same hypothesis/direction (-1); this measures
+incremental value beyond volatility/reversal. No imputation, no file access.
+"""
+import numpy as np
+import pandas as pd
+
+WINDOW = 20
+MIN_OBS = 12
+
+
+def compute(data: dict) -> pd.DataFrame:
+    amount = data["amount"].astype(float)
+    close = data["hfq_close"].astype(float)
+    open_ = data["hfq_open"].astype(float)
+
+    # --- raw LIF-20: trailing 20d std of log1p(amount) ---
+    log_amt = np.log1p(amount)
+    lif = log_amt.rolling(WINDOW, min_periods=MIN_OBS).std().where(amount.notna())
+
+    # --- controls ---
+    ret1 = close.pct_change()
+    vol10 = ret1.rolling(10, min_periods=6).std()
+    ret5 = close.pct_change(5)
+
+    # --- daily cross-sectional rank regression residual ---
+    def ranks(df):
+        return df.rank(axis=1, pct=True)
+
+    rf, rv, rr = ranks(lif), ranks(vol10), ranks(ret5)
+    out = pd.DataFrame(np.nan, index=lif.index, columns=lif.columns)
+    idx = lif.index
+    # vectorized per-day lstsq via normal equations on common valid mask
+    for i in range(len(idx)):
+        m = rf.iloc[i].notna() & rv.iloc[i].notna() & rr.iloc[i].notna()
+        if m.sum() < 50:
+            continue
+        y = rf.iloc[i].values[m]
+        X = np.column_stack([np.ones(int(m.sum())),
+                             rv.iloc[i].values[m], rr.iloc[i].values[m]])
+        beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+        out.iloc[i, np.where(m.values)[0]] = y - X @ beta
+
+    out = out.reindex(index=open_.index, columns=open_.columns).astype(float)
+    return out

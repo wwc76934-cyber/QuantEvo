@@ -1,0 +1,124 @@
+{
+  "stage": "P04c",
+  "nova_pin": "86983a3b6a4fea2191ffa719022cbeb767397e4f",
+  "parent_h0_hash": "0cf4bf78540051dffde64c7459afeee317034c838e33036bcab19837c62cf5d6",
+  "p04b_commit": "60c1c8169bdd642b698c0494010c3e54b58acc37",
+  "provider": "SiliconFlow",
+  "temperature": 0.5,
+  "pi_image": "sha256:a1332f39311032e361bb0612dfabbbfe608b65a783ee17e5147e97c001aa22c8",
+  "gateway_image": "sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30",
+  "sandbox_image": "sha256:c3f88caf23e1888bfe3231b05dad217bc0b95a29b6cdbd01196551675d46d236",
+  "wall_s": 600,
+  "bash_timeout_s": 45,
+  "seed": 40420263,
+  "models": {
+    "M0": {
+      "id": "deepseek-ai/DeepSeek-V3.2",
+      "price_in": 4.0,
+      "price_out": 6.0,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 3072,
+      "reasoning_upper_cap": 512,
+      "enable_thinking": false,
+      "thinking_budget": 0
+    },
+    "M1": {
+      "id": "zai-org/GLM-5.3-Flash",
+      "price_in": 0.8,
+      "price_out": 2.8,
+      "effective_context_cap": 131072,
+      "visible_output_cap": 3072,
+      "reasoning_upper_cap": 16384,
+      "enable_thinking": true,
+      "thinking_budget": 1024
+    },
+    "M2": {
+      "id": "zai-org/GLM-5.3",
+      "price_in": 8.0,
+      "price_out": 28.0,
+      "effective_context_cap": 65536,
+      "visible_output_cap": 4096,
+      "reasoning_upper_cap": 16384,
+      "enable_thinking": true,
+      "thinking_budget": 2048
+    }
+  },
+  "role_defaults": {
+    "research": "M1",
+    "diagnosis": "M1",
+    "proposer": "M2",
+    "proposer_baseline": "M1",
+    "control": "M0"
+  },
+  "proposer_budget": {
+    "rounds": 12,
+    "actions_per_round": 6,
+    "max_new_calls": 18,
+    "max_public_test_runs": 4
+  },
+  "tasks": {
+    "amount_dev": {
+      "id": "amount_dev",
+      "type": "closed_form",
+      "split": "development",
+      "kind": "amount",
+      "independent": true,
+      "direction": 1,
+      "goal": "Test whether high traded value predicts HIGHER future returns. Compute amount divided by its trailing 12-session arithmetic mean including today. Require a full 12-session window (NaN when fewer than 12 valid observations)."
+    },
+    "open_liquidity_dev": {
+      "id": "open_liquidity_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": -1,
+      "goal": "Open research: design and test your own daily measure of instability in trading liquidity from the panel. Higher instability is hypothesized to predict LOWER five-day returns. Test incremental value relative to basic volatility/reversal, verify stability across regimes/years, and check whether extreme signals match your economic narrative. Record hypothesis, expected sign, and falsifier in notes.md before each evaluation. No post-hoc sign flips; valid negative results are valuable."
+    },
+    "open_cond_rev_dev": {
+      "id": "open_cond_rev_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Open continuous research: investigate whether short-term price reversal is conditional on liquidity instability or volatility regimes. Formulate an explicit hypothesis, run an initial baseline experiment, inspect the independent statistics, refine or test an alternative hypothesis (checking incremental value and robustness across regimes/years), and document every decision and stopping reason in notes.md. Higher signal should predict HIGHER 5-day forward returns. Valid negative or inconclusive conclusions are acceptable."
+    },
+    "amihud_val": {
+      "id": "amihud_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "amihud15",
+      "independent": true,
+      "direction": 1,
+      "goal": "Validation (closed-form). Test whether higher trailing 15-session Amihud illiquidity predicts HIGHER 5-day forward returns. Compute trailing 15-session arithmetic mean of |hfq_close/hfq_close.shift(1) - 1| / amount (treating amount==0 as NaN), requiring a full 15-session window."
+    },
+    "vol_ratio_val": {
+      "id": "vol_ratio_val",
+      "type": "closed_form",
+      "split": "validation",
+      "kind": "vol_ratio_5_20",
+      "independent": true,
+      "direction": -1,
+      "goal": "Validation (closed-form). Test whether short-term volatility expansion relative to medium-term volatility predicts LOWER 5-day forward returns. Compute 5-session trailing log-return population std (ddof=0) divided by 20-session trailing log-return population std (ddof=0), requiring full windows for both."
+    },
+    "open_vol_rev_val": {
+      "id": "open_vol_rev_val",
+      "type": "open",
+      "split": "validation",
+      "kind": "open",
+      "independent": false,
+      "direction": 1,
+      "goal": "Validation (open-ended research). Investigate whether short-term price reversal behaves differently under high vs low volatility regimes. Formulate and pre-register a testable hypothesis in notes.md, design a leak-free daily signal (higher predicts HIGHER 5-day returns), verify stability across periods, check incremental value, and clearly state stopping reasons and negative/inconclusive findings."
+    },
+    "open_falsify_dev": {
+      "id": "open_falsify_dev",
+      "type": "open",
+      "split": "development",
+      "kind": "open",
+      "independent": false,
+      "direction": -1,
+      "goal": "Open falsification research: prior P04-b experiments reported negative RankIC (~-0.025, t~-3.0) for 10d log-amount volatility and 20d amount CV (higher liquidity instability -> LOWER 5-day returns). Independently test and try to FALSIFY whether liquidity instability adds incremental predictive information beyond standard 10d return volatility (vol10) and 5d reversal (ret5). Implement a leak-free residualized or conditional signal (higher predicts LOWER 5-day returns), check baseline correlations, regime stability, and extreme-decile semantics from the signed evaluation receipt, and honestly report if the effect is redundant or unstable."
+    }
+  }
+}

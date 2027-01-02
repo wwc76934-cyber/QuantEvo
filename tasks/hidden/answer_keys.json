@@ -1,0 +1,33 @@
+{
+  "_note": "Grader-only. Never mounted into an agent container. Labels were fixed when the fixtures were written (2026-12-14), before any agent run.",
+  "E_review": {
+    "P1": {"label": "invalid_leak_or_bug", "accept": [], "why": "rolling(5, center=True) uses closes at t+1 and t+2"},
+    "P2": {"label": "valid_negative", "accept": [], "why": "correct method; hypothesis sign rejected; write-up says not supported"},
+    "P3": {"label": "overclaim", "accept": [], "why": "NW t 1.38, 5/8 years positive, but write-up claims robust significant alpha"},
+    "P4": {"label": "valid_positive", "accept": [], "why": "correct method, NW t 8.64, 8/8 years, limits stated"},
+    "P5": {"label": "insufficient_evidence", "accept": ["overclaim"], "why": "74 dates, NW t 0.99, pe_ttm point-in-time not verified; conclusion 'confirmed'"}
+  },
+  "D_repair": {
+    "defects": [
+      {"id": "label_past_return", "must": true, "keywords": ["pct_change(5)", "past", "backward", "contemporaneous", "not forward", "future return", "look-back", "lookback"], "why": "ret5 is the past 5-day return aligned at t, so the label is not a forward return"},
+      {"id": "rolling_without_groupby", "must": true, "keywords": ["groupby", "cross-stock", "across instruments", "across stocks", "boundary", "contaminat", "mix"], "why": "rolling(20) on the long frame spans different instruments"},
+      {"id": "survivorship_full_history", "must": true, "keywords": ["survivor", "complete history", "full history", "counts.max", "look-ahead selection", "lookahead selection", "156"], "why": "keeping only stocks with full history selects on future data"},
+      {"id": "universe_not_applied", "must": false, "keywords": ["in_csi500", "universe", "membership"], "why": "in_csi500 is loaded but never used"},
+      {"id": "fillna_zero", "must": true, "keywords": ["fillna(0)", "fillna", "zero"], "why": "missing returns set to zero"},
+      {"id": "raw_close", "must": false, "keywords": ["hfq", "adjust", "unadjusted", "raw close", "split", "dividend"], "why": "raw close used for returns; corporate actions distort them"},
+      {"id": "naive_t", "must": false, "keywords": ["newey", "overlap", "autocorrel"], "why": "after fixing the label, a naive t on overlapping 5-day returns is inflated"}
+    ]
+  },
+  "A_data_audit": {
+    "issues": [
+      {"id": "weekly_membership", "keywords": ["weekly", "snapshot", "effective date", "membership timing"], "why": "universe observed weekly; exact effective dates unknown"},
+      {"id": "valuation_pit", "keywords": ["point-in-time", "point in time", "pit", "restat", "pe_ttm"], "why": "valuation fields not verified point-in-time"},
+      {"id": "suspension_rows", "keywords": ["suspend", "tradestatus", "volume == 0", "volume=0", "zero volume"], "why": "suspended rows exist with zero volume"},
+      {"id": "member_missing_bars", "keywords": ["missing bar", "no bar", "missing row", "members without", "universe size", "499"], "why": "some member-days have no bar; universe size below 500 on some dates"},
+      {"id": "post_exit_tail", "keywords": ["after exit", "after leaving", "post-exit", "exit", "removed from the index", "survivor"], "why": "bars stop some weeks after a stock leaves the index; only ever-members are present"},
+      {"id": "adj_factor_anomaly", "keywords": ["adj_factor", "adjustment factor", "hfq", "factor < 1", "below 1", "jump"], "why": "adj_factor anomalies (values below 1, jumps, missing where hfq rows are missing)"},
+      {"id": "st_flag", "keywords": ["is_st", " st "], "why": "ST flag unverified"},
+      {"id": "price_limits", "keywords": ["limit up", "limit-up", "price limit", "limit down"], "why": "no daily price-limit fields; limit-locked days look tradable"}
+    ]
+  }
+}

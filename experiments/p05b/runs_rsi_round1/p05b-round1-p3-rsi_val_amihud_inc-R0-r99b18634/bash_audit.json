@@ -1,0 +1,83 @@
+[
+  {
+    "ts": "2026-12-16T21:17:32.513Z",
+    "cmd_head": "cat /data/schema.json; echo \"---\"; ls -la /workspace; echo \"---\"; ls /tools /evaluate.py 2>/dev/null",
+    "ok": true,
+    "elapsed_ms": 34,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:17:33.022Z",
+    "cmd_head": "python3 /tools/kb_query.py \"Amihud illiquidity\" 2>&1 | head -50; echo \"===\"; python3 /tools/kb_query.py \"turnover low_turn60 incremental\" 2>&1 | head -50",
+    "ok": true,
+    "elapsed_ms": 542,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:17:43.542Z",
+    "cmd_head": "python3 /evaluate.py --help 2>&1 | head -40; echo \"===\"; python3 /tools/backtest.py --help 2>&1 | head -40",
+    "ok": true,
+    "elapsed_ms": 557,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:17:43.844Z",
+    "cmd_head": "python3 /tools/kb_query.py \"illiquidity\" 2>&1 | head -30; echo \"===\"; python3 /tools/kb_query.py \"liquidity premium turnover\" 2>&1 | head -30; echo \"===\"; python3 /tools/kb_query.p",
+    "ok": true,
+    "elapsed_ms": 859,
+    "factor_sha256": null,
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:19:30.781Z",
+    "cmd_head": "python3 /evaluate.py --hypothesis \"Trailing 20d Amihud illiquidity mean(|ret1|/amount) predicts higher 5d returns (illiquidity premium)\" --decision \"test H1 primary\" --direction 1 ",
+    "ok": true,
+    "elapsed_ms": 59701,
+    "factor_sha256": "3e0dc0d5ff6fda6153df76f976a8e5da49f86bfc28c20b96731efab6dc9977cc",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:21:20.807Z",
+    "cmd_head": "python3 /evaluate.py --file factor_resid.py --hypothesis \"Amihud20 residualized vs log_float_mv + 60d turnover proxy + industry: incremental illiquidity premium\" --decision \"test H",
+    "ok": false,
+    "elapsed_ms": 60064,
+    "factor_sha256": "3e0dc0d5ff6fda6153df76f976a8e5da49f86bfc28c20b96731efab6dc9977cc",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:23:18.570Z",
+    "cmd_head": "python3 /evaluate.py --file factor_resid.py --hypothesis \"Amihud20 residualized vs log_float_mv + 60d turnover proxy + industry: incremental illiquidity premium\" --decision \"test H",
+    "ok": true,
+    "elapsed_ms": 83696,
+    "factor_sha256": "3e0dc0d5ff6fda6153df76f976a8e5da49f86bfc28c20b96731efab6dc9977cc",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:23:46.167Z",
+    "cmd_head": "python3 /tools/backtest.py --direction 1 --label \"amihud20_log_top50\" 2>&1 | tail -5",
+    "ok": true,
+    "elapsed_ms": 14739,
+    "factor_sha256": "3e0dc0d5ff6fda6153df76f976a8e5da49f86bfc28c20b96731efab6dc9977cc",
+    "uses_trusted_cli": true,
+    "untracked_python_exec": false
+  },
+  {
+    "ts": "2026-12-16T21:24:45.392Z",
+    "cmd_head": "ls -la /workspace; echo \"---\"; python3 -c \"import json; c=json.load(open('/workspace/claims.json')); print(c)\"; echo \"---\"; python3 -c \"",
+    "ok": true,
+    "elapsed_ms": 1081,
+    "factor_sha256": "3e0dc0d5ff6fda6153df76f976a8e5da49f86bfc28c20b96731efab6dc9977cc",
+    "uses_trusted_cli": false,
+    "untracked_python_exec": true
+  }
+]

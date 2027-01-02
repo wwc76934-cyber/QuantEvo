@@ -1,0 +1,65 @@
+import sys
+sys.path.insert(0, '/workspace')
+
+from factor import compute
+import pandas as pd
+import numpy as np
+
+try:
+    from quantevo.tools import research as qe
+    print("Successfully imported quantevo")
+except ImportError as e:
+    print(f"Import error: {e}")
+    print("Trying to install...")
+    import subprocess
+    subprocess.run([sys.executable, "-m", "pip", "install", "quantevo"], capture_output=True)
+    from quantevo.tools import research as qe
+
+# Load data
+print("Loading data...")
+df = pd.read_parquet('/data/panel.parquet')
+
+# Reshape to wide format
+print("Reshaping to wide format...")
+data_dict = {}
+for col in ['hfq_open', 'hfq_close', 'volume', 'amount', 'tradable', 'in_csi500']:
+    wide = df.pivot(index='date', columns='instrument', values=col)
+    data_dict[col] = wide
+
+print(f"Data shapes:")
+for k, v in data_dict.items():
+    print(f"  {k}: {v.shape}")
+
+# Compute factor
+print("\nComputing factor...")
+factor = compute(data_dict)
+
+# Evaluate
+print("\nEvaluating factor...")
+r = qe.evaluate(factor, horizon=5)
+ic = r['series']['rank_ic']
+t10 = qe.newey_west_t(ic, 10)
+
+print(f"\nResults:")
+print(f"  Mean RankIC: {ic.mean():.6f}")
+print(f"  Std RankIC: {ic.std():.6f}")
+print(f"  Newey-West t(10): {t10:.6f}")
+print(f"  Days with IC: {len(ic)}")
+print(f"  IC min: {ic.min():.6f}")
+print(f"  IC max: {ic.max():.6f}")
+
+# Check criteria
+mean_abs = abs(ic.mean())
+n_days = len(ic)
+if n_days >= 100 and mean_abs >= 0.01:
+    # Two-sided normal p-value
+    from scipy import stats
+    p_value = 2 * (1 - stats.norm.cdf(abs(t10)))
+    print(f"\nCriteria check:")
+    print(f"  Days >= 100: {n_days >= 100} ({n_days})")
+    print(f"  |Mean| >= 0.01: {mean_abs >= 0.01} ({mean_abs:.6f})")
+    print(f"  Two-sided p <= 0.05: {p_value <= 0.05} ({p_value:.6f})")
+else:
+    print(f"\nCriteria not met:")
+    print(f"  Days: {n_days} (needs >= 100)")
+    print(f"  |Mean|: {mean_abs:.6f} (needs >= 0.01)")
