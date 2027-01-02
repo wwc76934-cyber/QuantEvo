@@ -1,0 +1,38 @@
+name: QuantEvo V1.0 Offline CI
+
+on:
+  push:
+    branches: [main, release/quantevo-v1]
+  pull_request:
+    branches: [main, release/quantevo-v1]
+
+jobs:
+  offline-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install QuantEvo V1.0 package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Verify CLI doctor, offline demo & curated case replay (zero API keys)
+        run: |
+          quantevo doctor
+          quantevo demo --work-dir /tmp/quantevo_ci_demo
+          quantevo list --work-dir /tmp/quantevo_ci_demo
+          quantevo replay case1-low-volatility-cost
+          quantevo replay case2-autonomous-self-correction
+          quantevo replay case3-open-ended-factor-research
+          quantevo audit --work-dir /tmp/quantevo_ci_audit
+
+      - name: Run V1.0 credibility, acceptance & regression test suite
+        run: |
+          pytest -q tests/test_v1_release.py
